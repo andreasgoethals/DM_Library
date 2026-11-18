@@ -1,30 +1,16 @@
 # Decision models: source summaries
 
-The selected Zotero **Decision Models** collection contains nineteen research papers
-and eighteen web-only releases/model cards. The current evidence concerns fast,
-schema-conditioned probabilistic decisions. It does not constitute a general
-survey of decision theory or optimization. Read [the synthesis](SYNTHESIS.md) for
-comparisons, [the model comparison](DECISION_MODELS.md) for specifications and
-costs, and [the implementation guide](REPOSITORIES.md) for source maps.
+These 21 research papers and 18 web sources follow a deceptively simple idea: give a model an explicit set of answers and ask how much probability it assigns to each. To see both the appeal and the risk, start with two widely cited evaluations in this collection. [Deußer et al., *Evaluating and Benchmarking the System One Model Jev*](#deusser-benchmark), measure what a single answer gets right across 37 datasets. [Li et al., *JEV-as-a-Judge*](#jev-judge), ask when a second, more expensive judge is worth calling. The collection’s Zotero notes dated 28 October 2026 record 39 Google Scholar citations for *JEV-as-a-Judge* and 31 for the Deußer study, the two highest available paper-level counts. The counts are historical and coverage is incomplete.
 
-Dates below describe the PDF version filed. Publication dates remain separately
-recorded in [the provenance manifest](papers/manifest.json); multiple October
-versions are ordered by their confirmed day. All nineteen are arXiv preprints: no
-peer-reviewed venue is confirmed in the curated records. Source-specific numbers
-are reported results, not measurements rerun by this library. Citation keys come
-from Zotero and remain unchanged.
+Two newer studies change the unit of evaluation. [Shen et al., *MMDM*](#mmdm-measuring-massive-multitask-decision-making), score complete sets and distributions, where a correct top choice can conceal a poor answer. [Haochen Liu et al., *Actor, Judge, or Teacher?*](#actor-judge-or-teacher-understanding-decision-models-in-long-horizon-agents), score what a policy learns from a judge that can see a finished trajectory. For model specifications use the [release comparison](DECISION_MODELS.md). For the argument connecting the studies use the [synthesis](SYNTHESIS.md).
 
-Every paper entry uses the same order: provenance, citation key, **Where it fits**
-(position in the corpus), **What it contains** (method and protocol), **Key
-results** (the paper's own headline findings with table or section pointers),
-**Strengths**, **Limitations** (author-stated points separated from this
-library's reading where useful) and **Evidence locations**. Web-source entries
-use the same labels, and their contents are marked as provider claims.
+Paper entries follow the date of the filed version. The [manifest](papers/manifest.json) retains Zotero publication dates and provenance. Numerical results belong to the cited study. Model cards and release posts describe their developers’ claims.
 
 ## Overview table
 
 | Date | Authors | Title | Method and headline result | PDF |
 |---|---|---|---|---|
+| 2026-09 | Liu et al. | Decision 1.0: Towards Open Decision Foundation Models | Six open models implement the same typed questions with either a bidirectional encoder or a causal decoder. Lux leads on two panels and trails Jev overall. | [pdf](papers/2026/09_Liu_et_al._Decision_1.0_Towards_Open_Decision_Foundation_Models.pdf) |
 | 2026-09 | Li et al. | Beyond Calibration: Do a Typed-Decision Model's Probabilities Obey the Probability Axioms? | Label-free coherence battery over three-label partitions: Jev's negation violation is 0.064 vs 0.293 (Qwen first-token) and 0.122 (verbalized), but its single-label probabilities sum to 1.14. | [pdf](papers/2026/09_Li_et_al._Beyond_Calibration_Do_a_Typed_Decision_Models_Probabilities_Obey_the_Probability_Axioms.pdf) |
 | 2026-09 | Zhang et al. | AnyJev Technical Report | Training-free readout of frozen LLMs (label-token restriction, label-prior division, cyclic option rotations): flip rate 0.33 to 0.14–0.18 on 20-option tasks, no accuracy gain on JevBench, adaptive rotations give 2.22× throughput. | [pdf](papers/2026/09_Zhang_et_al._AnyJev_Technical_Report.pdf) |
 | 2026-10 | Rafe and Das | Benchmarking System One decision models against trained classifiers and language models for automated decision gates | One harness compares eight decision checkpoints, four generative LLMs (two readouts) and trained classifiers as decision gates: labelled DeBERTa wins most tasks, a 5%-risk guarantee leaves Jev 0.528 coverage, and its in-scope gate still accepts 0.310 of out-of-scope requests. | [pdf](papers/2026/10_Rafe_and_Das_Benchmarking_System_One_decision_models_against_trained_classifiers_and_language_models_for_automated_decision_gates.pdf) |
@@ -40,10 +26,33 @@ use the same labels, and their contents are marked as provider claims.
 | 2026-10 | Chen et al. | System1-Arena: Which Decisions Can Be Left to System 1? | Shared typed requests over 92k static questions and 138 closed loops for 30 models: Jev and Decision-2.0-Vega-27B match fast closed LLMs (72.6–73.0% vs 71.2%) with better Brier scores, but equal step accuracy yields 5.7–26.5% loop success. | [pdf](papers/2026/10_Chen_et_al._System1_Arena_Which_Decisions_Can_Be_Left_to_System_1.pdf) |
 | 2026-10 | Yang et al. | What Can't Jev Decide? Probing the Limits of One-Pass Decision Models | Controlled state-tracking and real-task probes distinguish accurate lookup from multi-step state reconstruction; confidence misses errors inherited from stale summaries. | [pdf](papers/2026/10_Yang_et_al._What_Cant_Jev_Decide_Probing_the_Limits_of_One_Pass_Decision_Models.pdf) |
 | 2026-10 | Zhuang et al. | StartLux-Decision: AutoThink Decision Models with Reinforcement Learning for Calibrated Deliberative Decisions | Letter-logit decision models (0.8B–27B) with bidirectional prompt attention (Instant) or confidence-gated reasoning trained with a proper-score RL reward (AutoThink); 27B AutoThink reaches 86.9% DecisionPivot pair accuracy and RLCD² cuts 9B reasoning length by 65%. | [pdf](papers/2026/10_Zhuang_et_al._StartLux_Decision_AutoThink_Decision_Models_with_Reinforcement_Learning_for_Calibrated_Deliberative_Decisions.pdf) |
-| 2026-10 | Cao et al. | SearchJev: A Fast and Calibrated System-1 Model for Search Agents | LoRA-trained label-logit readout with soft-label CE+Brier loss for six search decisions: 5.2–5.3× faster than JSON decoding; a 4B hybrid lifts BrowseComp-Plus accuracy from 45% to 54% in one 100-question run; v2 isolates sufficiency gains and mixed soft-label effects. | [pdf](papers/2026/10_Cao_et_al._SearchJev_A_Fast_and_Calibrated_System_1_Model_for_Search_Agents.pdf) |
 | 2026-10 | Deußer et al. | Evaluating and Benchmarking the System One Model Jev | Zero-shot Jev 1.13.0 on 37 full-split datasets (346,009 requests, under US$10) vs matched-readout open models: beats Qwen3.8-27B on 27/37, pooled Choice ECE 0.028, but binary thresholds misplaced. | [pdf](papers/2026/10_Deusser_et_al._Evaluating_and_Benchmarking_the_System_One_Model_Jev.pdf) |
 | 2026-10 | Li et al. | JEV-as-a-Judge: Accept When Confident, Escalate When Unsure | Two-order confidence gate escalates uncertain Jev verdicts to GPT-6: a frozen τ = 0.9 beats GPT-6 by 0.9 points at 41% of its fee on 1,610 held-out pairs, and lower-bound thresholds match it exactly on two new live workloads. | [pdf](papers/2026/10_Li_et_al._JEV_as_a_Judge_Accept_When_Confident_Escalate_When_Unsure.pdf) |
 | 2026-11 | Shen et al. | MMDM: Measuring Massive Multitask Decision Making | 5,448 text decisions separate single-choice accuracy, complete-set recovery and soft-label error. The best of 28 models reaches 76.00% on single-select and 36.81% on multi-select. | [pdf](papers/2026/11_Shen_et_al._MMDM_Measuring_Massive_Multitask_Decision_Making.pdf) |
+| 2026-11 | Liu et al. | Actor, Judge, or Teacher? Understanding Decision Models in Long-Horizon Agents | Jev often misses prerequisites as an actor. Given the finished trace, its step scores improve a smaller policy on ALFWorld and WebShop. | [pdf](papers/2026/11_Liu_et_al._Actor_Judge_or_Teacher_Understanding_Decision_Models_in_Long_Horizon_Agents.pdf) |
+| 2026-11 | Cao et al. | SearchJev: A Calibrated System-1 Model for Search Agents | LoRA-trained label-logit readout with soft-label CE+Brier loss for six search decisions: 5.2–5.3× faster than JSON decoding; a 4B hybrid lifts BrowseComp-Plus accuracy from 45% to 54% in one 100-question run; v2 isolates sufficiency gains and mixed soft-label effects. | [pdf](papers/2026/11_Cao_et_al._SearchJev_A_Calibrated_System_1_Model_for_Search_Agents.pdf) |
+
+<a id="decision-1-0-towards-open-decision-foundation-models"></a>
+
+## 2026-09 — Liu et al. — Decision 1.0: Towards Open Decision Foundation Models
+
+**Venue / provenance.** Developer report, arXiv v1 dated 22 September 2026 on the filed PDF and arXiv record. vLLM Semantic Router project. [Primary source](https://arxiv.org/abs/2611.18629v1) · [Filed PDF](papers/2026/09_Liu_et_al._Decision_1.0_Towards_Open_Decision_Foundation_Models.pdf)
+
+**Zotero citation key:** `2026.LIU.decision10opendecisionfoundationmodels`
+
+**Where it fits.** Xunzhuo Liu et al. explicitly credit [Almeida’s Jev release](#web-qezz55x7) for the interface. Their contribution is a way to inspect how different model families implement it. A program can ask the same question of a compact bidirectional encoder and a larger causal decoder.
+
+**What it contains.** The caller supplies a textual state, a question and its allowed answers. Choice compares candidates, Noul scores a binary condition and Score assigns probability across rubric levels. Kai and its workflow specialist Lex use separate type-specific encoder paths. The four larger models initialize from Qwen3.5 decoders and use a shared candidate scorer. Table 1 gives a 1K packed-question budget for the encoders and 16K for the decoders. The authors distinguish supervised decision training, workflow adaptation and temperature fitting.
+
+**Key results.** On 3,766 scored decisions across 54 slices, Lux-9B scores 84.17% on explicit decisions and 91.25% on inference. The post-hoc weighted overall score is 77.22%, below Jev 1.13.0 at 81.05%. The composition gap is larger, 52.75% versus 66.38%. Table 3 also favors Jev on Brier score, negative log-likelihood and expected calibration error. Lex has its own workflow evaluation and is outside this general ranking.
+
+**Strengths.** The report specifies the actual parameter counts, context budgets and fixed release revisions. Its separate panels show where an overall rank hides a reversal between models.
+
+**Limitations.** Comparisons across sizes also change initialization, architecture or training. The evaluation cannot attribute the difference to attention direction alone. A closed candidate set needs an explicit abstention option if the caller wants that behavior.
+
+**Evidence locations.** §§2–5, Tables 1–3 and Appendices A–C.
+
+---
 
 <a id="beyond-calibration-do-a-typed-decision-model-s-probabilities-obey-the-probability-axioms"></a>
 
@@ -351,32 +360,6 @@ The models are hosted Jev 1.13.0, two Laya 0.3.4 ModernBERT-encoder checkpoints 
 
 **Evidence locations.** Abstract; §2 (Eqs. 1–2; Figures 2–4; Table 1); §3 (Eqs. 3–6; Tables 2–3; Figures 5–6); §4 (Table 4; Figures 7–11); §5 (Figures 12–15); §6 (Tables 5–9); Appendices A, C and D.4. See [StartLux source map](REPOSITORIES.md#startluxdecisiontxt).
 
-<a id="searchjev"></a>
-
-## 2026-10 — Cao et al. — SearchJev: A Fast and Calibrated System-1 Model for Search Agents
-
-**Venue / provenance:** arXiv preprint `2610.05107v2`; filed PDF version dated 2026-10-23. Zotero publication date: 2026-10-04. No peer-reviewed venue recorded. DOI: [10.48550/arXiv.2610.05107](https://doi.org/10.48550/arXiv.2610.05107). [PDF](papers/2026/10_Cao_et_al._SearchJev_A_Fast_and_Calibrated_System_1_Model_for_Search_Agents.pdf) · [generated text](papers/text/2026/10_Cao_et_al._SearchJev_A_Fast_and_Calibrated_System_1_Model_for_Search_Agents.txt).
-
-**Filed-version metadata:** v2 is titled *SearchJev: A Calibrated System-1 Model for Search Agents* and adds Qianru Meng to the author list. The heading and stable filename retain the curated Zotero title; Zotero still holds v1. The manifest records the v2 title, authors, source URL and hash separately.
-
-**Zotero citation key:** `2026.CAO.searchjevfastcalibratedsystem1modelsearchagents`
-
-**Where it fits.** Cao et al. (2026), *SearchJev: A Fast and Calibrated System-1 Model for Search Agents*, train a domain-specific decision model for the short judgments inside a search agent and embed it in a hybrid controller: a larger model keeps planning, query writing and answer composition, while the decision model handles bounded judgments and is meant to delegate uncertain ones. It is a component inside a hand-designed controller, not an autonomous policy learner.
-
-**What it contains.** SearchDecision-Bench converts Chinese and English resources into state–schema pairs for six decision types (routing, rewriting, relevance, sufficiency, navigation, verification) with Choice, Score (ordinal) and Noul (binary) outputs; four types have held-out out-of-distribution (OOD) test sets (Tables 1–2). Splits are isolated by identity keys and query text, and synthetic variants of evaluation sources are discarded (§2.2). The model is a Qwen3.5 backbone (0.8B or 4B) that labels each option with a single token and reads the first-output-position logits of those labels through the existing LM head, normalized over legal options only (Eq. 1), so no JSON is generated. Soft-Label Learning for Calibrated Decisions (SLCD) trains these distributions with LoRA against source-dependent soft targets, combining cross-entropy and Brier loss (λ = 0.5) and down-weighting LLM-assigned or constructed labels (Eq. 2); a separate temperature per output type is then fitted on 5,000 held-out validation decisions (Eq. 3). In the agent, a confidence gate accepts a decision when its top calibrated probability reaches δ = 0.8 (Table 10) and otherwise asks the larger model; a rule-based controller maps decisions to search/open/rerank/stop (§3.3). Baselines include the same untrained backbones with constrained JSON decoding, Jev 1.13 via API, and a matched one-hot training variant using the same loss, data and temperature fitting. Relevance and sufficiency control search; verification only reports post-hoc answer support and does not revise an answer (Appendix B).
-
-**Key results.** In-distribution, both sizes beat same-size JSON baselines on all six families, run 5.2–5.3× faster (median 27.6/37.1 ms vs 144.2/195.2 ms at batch size 1) and cut mean ECE by 74.4% (0.8B) and 40.7% (4B) (Table 3). Against Jev 1.13 they win on sufficiency, routing, rewriting and verification, tie on relevance, and lose on navigation (Jev 72.1 vs 57.2 for 4B); Jev keeps the lowest mean ECE. On 100 sampled BrowseComp-Plus questions, run once each with Qwen3.5-27B as the larger model and BM25 retrieval, answer accuracy is 45% for the large model alone (median active time 4,080 s), 46% with Jev as the decision model (1,018 s), 46% with the 0.8B model (868 s, fewest large-model calls) and 54% with the 4B model (1,102 s) (Table 4). OOD, routing improves by about 12 points over the JSON baselines, but calibration transfer is uneven and 4B verification falls below its JSON baseline (65.0 vs 78.0; Table 5).
-
-**Revision evidence.** v2 adds matched one-hot comparisons (Tables 3, 5 and 9): ID accuracy differs by at most 1.9 points, and one-hot targets slightly lower mean ECE, so soft targets are not a uniform calibration improvement. At 4B, soft targets improve OOD routing (55.8 vs 51.2) and verification accuracy (65.0 vs 62.0); rewriting ECE instead worsens sharply (26.9 vs 1.1). In Table 4, replacing only sufficiency with the same-size JSON baseline reduces agent accuracy by 30 points at 0.8B and 10 at 4B; relevance replacement costs 5 and 1 points. Verification replacement differences are explicitly attributed to run-to-run variation because verification is post-hoc. Appendix G bounds binary expected-utility loss by twice the maximum utility times population calibration error, relative to a rule using the same score; empirical binned ECE does not establish that bound numerically.
-
-**Strengths.** A proper-scoring objective is tied to an explicit accept-or-escalate rule, and the evaluation reports final answer quality alongside local accuracy, large-model calls, output tokens and time. Holding the larger reasoner fixed and including a Jev-based hybrid makes the system comparison interpretable. Task-level and held-out results are reported separately rather than treating calibration as universal.
-
-**Limitations.** Author-stated (§7): Chinese and English text only; options must be enumerable; LLMs help label about a third of training rows. Reviewer reading: one run on 100 questions supports only a limited deployment claim. Table 8 (Appendix E.2) records zero explicit large-model short-decision calls in both SearchJev runs, despite the now-explicit δ = 0.8 (Appendix I, Table 10), so the gain cannot be attributed to uncertainty delegation. Task-specific training and the switch from JSON decoding to direct readout change together, so baseline gains do not isolate either. No OOD sufficiency or navigation tests exist. In the leaderboard comparison of Appendix F (self-reported peer numbers), the 4B model scores below its own untrained backbone on the hard JevBench tier (62.2 vs 65.8), and far below peers on RAGTruth.
-
-**Evidence locations.** Abstract; §§2.2, 3.1–3.3, 4–5 and 7; Eqs. 1–3; Tables 2–5; Appendices B (Algorithm 1), D.3, E.2 (Table 8), F (Table 9), G (Proposition 1) and I (Table 10). See [official code source maps](REPOSITORIES.md).
-
----
-
 <a id="deusser-benchmark"></a>
 
 ## 2026-10 — Deußer et al. — Evaluating and Benchmarking the System One Model Jev
@@ -385,7 +368,7 @@ The models are hosted Jev 1.13.0, two Laya 0.3.4 ModernBERT-encoder checkpoints 
 
 **Zotero citation key:** `2026.DEUSSER.evaluatingbenchmarkingsystemonemodeljev`
 
-**Where it fits.** Deußer, Sparrenberg and Sifa (2026), *Evaluating and Benchmarking the System One Model Jev*, provide the first broad public-benchmark baseline for a hosted typed-decision service. The contribution is measurement across Jev's three question primitives and many task families, with reusable raw responses, rather than a new model.
+**Where it fits.** Deußer et al. ask what remains of Jev’s advantage when two open LLMs get the same questions and a restricted next-token readout. That control matters: generating an explanation would add time and introduce a separate source of error. Their 37-dataset comparison anchors the static evidence. The sequential extension asks whether the same model can use its own previous decisions to make progress.
 
 **What it contains.** Thirty-seven public datasets in seven categories (classification, routing, NLI/grounding, reading comprehension and knowledge, commonsense, safety/moderation/legal, rubric scoring) are mapped onto Jev's primitives: Choice (pick one of up to 255 options), Noul (probability of "yes"; multi-label tasks become one Noul per label in one request) and Score (probability over a 2–10-level described rubric, summarized as a probability-weighted level) (§§3.1–3.3; Table 1). Jev 1.13.0 is queried zero-shot on full evaluation splits (346,009 requests) with one template per dataset, piloted on 20 training/validation examples and then frozen. Two open-weight controls, Qwen3.8-27B and Gemma-4-E4B, receive identical requests and are scored by their exact next-token probabilities restricted to single-token option codes and renormalized, with thinking disabled (§3.6) — a matched probability readout rather than generated JSON. Metrics include task-appropriate primary scores with bootstrap intervals, 15-bin ECE, Brier score, selective-prediction accuracy and AURC, thresholds tuned on 1,000 training examples, and two memorization probes (option rotation, question withheld).
 
@@ -418,7 +401,7 @@ imply reliable multi-step control.
 
 **Zotero citation key:** `2026.LI.jevasajudgeacceptwhenconfidentescalatewhenunsure`
 
-**Where it fits.** Li, Miao, Krishnan and Padman (2026), *JEV-as-a-Judge: Accept When Confident, Escalate When Unsure*, study a concrete accept-or-escalate decision: Jev acts as a cheap first-stage evaluation judge, and its confidence decides whether an expensive reasoning judge is called. The contribution is an empirical operating envelope and a threshold-validation procedure, not a new routing algorithm.
+**Where it fits.** Li et al. frame judging as a decision about when to spend more. A cheap judge that recognizes its easy cases can be valuable even when it loses head-to-head. The relevant comparison is the accuracy and price of the complete escalation rule on fresh pairs. [Rao and Callison-Burch, *Decision Models vs. LLMs as Rubric Judges*](#decision-models-vs-llms-as-rubric-judges-cheaper-faster-and-wrong-in-the-same-places), supply a complementary warning: two judges can share the very errors an escalation rule needs one of them to catch.
 
 **What it contains.** Jev 1.13.0 receives one Choice question per request (rubric, allowed labels, the item) and returns a probability per label; the paper's confidence q is the largest of these, not Jev's unpublished native confidence field (Spearman 0.958–0.999 with it; §4). Sixteen other configurations (fourteen generative LLM judges plus two reward models, PairRM and Skywork-Reward-V2) are compared on 5,172 base judgments: 1,500 RewardBench and 350 JudgeBench preference pairs, 3,000 HaluEval evidence-grounded factuality answers, 150 final-answer adjudications and two easy controls (§3). Generative judges answer under the same contract (verdict plus verbalized label probabilities, no rationale). The base set is split by source question into a 642-item pilot (40% selection set for temperatures and thresholds, 60% pilot test) and a 4,530-item held-out set whose 1,610 preference pairs test routing. Follow-ups cover reversed candidate order, RM-Bench style variation, four-way RewardBench 2 selection, answer format and 600 natural-prose judgments. Fees and latency come from a separate 120-judgment timing panel (§4). One team member, blind to labels and judge outputs, adjudicated all 163 items in a 990-item subset that Jev or GPT-6 Astra gets wrong under the supplied labels, plus 20 controls (183 adjudications; §6, Appendix D).
 
@@ -450,6 +433,54 @@ The cascade (§8) judges each pair in both candidate orders, averages the aligne
 **Limitations.** Author-stated: static text requests omit interaction and multimodality, multi-select is concentrated in a few task families, and 628 of 703 soft targets are rubric scores. Rewrites cannot rule out prior exposure to source material. Reviewer reading: grouping changes the request and can use the reference cardinality in the evaluation harness, so hard multi-select scores do not establish that the model can infer how many options to select. Native-only probability metrics need coverage counts or common cohorts for fair comparison.
 
 **Evidence locations.** §§3–4, Tables 1–3, Limitations, Appendices B–E and Table A9.
+
+---
+
+<a id="actor-judge-or-teacher-understanding-decision-models-in-long-horizon-agents"></a>
+
+## 2026-11 — Liu et al. — Actor, Judge, or Teacher? Understanding Decision Models in Long-Horizon Agents
+
+**Venue / provenance.** arXiv preprint v1, 12 November 2026. Zhejiang University and Baidu. [Primary source](https://arxiv.org/abs/2611.17167v1) · [Filed PDF](papers/2026/11_Liu_et_al._Actor_Judge_or_Teacher_Understanding_Decision_Models_in_Long_Horizon_Agents.pdf)
+
+**Zotero citation key:** `2026.LIU.actorjudgeteacherunderstandingdecisionmodelslonghorizonagents`
+
+**Where it fits.** Haochen Liu et al. evaluate Jev, GPT Decisions and Perplexity Decider alongside three general LLMs. Their actor study complements [Deußer et al., *Evaluating and Benchmarking the System One Model Jev*](#deusser-benchmark). The teacher experiment changes the information available: a judge can see how an action turned out before scoring its contribution.
+
+**What it contains.** On ALFWorld the same models first choose actions, then judge recorded trajectories. The authors vary the visible history and ask either whether the task will succeed or whether a particular action helped. Jev’s step scores are then used during reinforcement learning to train Qwen policies on ALFWorld and WebShop. The deployed student acts without seeing the future.
+
+**Key results.** A simple failure illustrates the distinction: a model can put a mug away before heating it. Jev as an actor succeeds on 42.9% of ALFWorld tasks. With full trajectories and progress questions, Jev teaches a Qwen2.5-1.5B policy that succeeds on 82.9% versus 72.8% for the reported GRPO baseline. WebShop success rises from 56.8% to 71.4%. Giving hindsight to a judge asked about eventual success instead produces 69.3% on ALFWorld, below that baseline.
+
+**Strengths.** Holding the teacher fixed while changing what it sees and what it is asked distinguishes hindsight from the choice of training signal. The authors report teacher API charges separately from policy success.
+
+**Limitations.** The policy comparison uses two simulated environments and one decision-model teacher. Table 3 averages three evaluation seeds and takes the GRPO baseline from the GiGPO study. These are not independent reruns of the entire training comparison or evidence of reliable online planning.
+
+**Evidence locations.** §§3.1–3.3, Tables 2–5 and Appendix E.
+
+---
+
+<a id="searchjev"></a>
+
+## 2026-11 — Cao et al. — SearchJev: A Calibrated System-1 Model for Search Agents
+
+**Venue / provenance:** arXiv preprint `2610.05107v3`; filed PDF version dated 2026-11-16. Zotero publication date: 2026-10-04. No peer-reviewed venue recorded. DOI: [10.48550/arXiv.2610.05107](https://doi.org/10.48550/arXiv.2610.05107). [PDF](papers/2026/11_Cao_et_al._SearchJev_A_Calibrated_System_1_Model_for_Search_Agents.pdf) · [generated text](papers/text/2026/11_Cao_et_al._SearchJev_A_Calibrated_System_1_Model_for_Search_Agents.txt).
+
+**Zotero citation key:** `2026.CAO.searchjevcalibratedsystem1modelsearchagents`
+
+**Where it fits.** Cao et al. (2026), *SearchJev: A Calibrated System-1 Model for Search Agents*, train a domain-specific decision model for the short judgments inside a search agent and embed it in a hybrid controller: a larger model keeps planning, query writing and answer composition, while the decision model handles bounded judgments and is meant to delegate uncertain ones. It is a component inside a hand-designed controller, not an autonomous policy learner.
+
+**What it contains.** SearchDecision-Bench converts Chinese and English resources into state–schema pairs for six decision types (routing, rewriting, relevance, sufficiency, navigation, verification) with Choice, Score (ordinal) and Noul (binary) outputs; four types have held-out out-of-distribution (OOD) test sets (Tables 1–2). Splits are isolated by identity keys and query text, and synthetic variants of evaluation sources are discarded (§2.2). The model is a Qwen3.5 backbone (0.8B or 4B) that labels each option with a single token and reads the first-output-position logits of those labels through the existing LM head, normalized over legal options only (Eq. 1), so no JSON is generated. Soft-Label Learning for Calibrated Decisions (SLCD) trains these distributions with LoRA against source-dependent soft targets, combining cross-entropy and Brier loss (λ = 0.5) and down-weighting LLM-assigned or constructed labels (Eq. 2); a separate temperature per output type is then fitted on 5,000 held-out validation decisions (Eq. 3). In the agent, a confidence gate accepts a decision when its top calibrated probability reaches δ = 0.8 (Table 10) and otherwise asks the larger model; a rule-based controller maps decisions to search/open/rerank/stop (§3.3). Baselines include the same untrained backbones with constrained JSON decoding, Jev 1.13 via API, and a matched one-hot training variant using the same loss, data and temperature fitting. Relevance and sufficiency control search; verification only reports post-hoc answer support and does not revise an answer (Appendix B).
+
+**Key results.** In-distribution, both sizes beat same-size JSON baselines on all six families, run 5.2–5.3× faster (median 27.6/37.1 ms vs 144.2/195.2 ms at batch size 1) and cut mean ECE by 74.4% (0.8B) and 40.7% (4B) (Table 3). Against Jev 1.13 they win on sufficiency, routing, rewriting and verification, tie on relevance, and lose on navigation (Jev 72.1 vs 57.2 for 4B); Jev keeps the lowest mean ECE. On 100 sampled BrowseComp-Plus questions, run once each with Qwen3.5-27B as the larger model and BM25 retrieval, answer accuracy is 45% for the large model alone (median active time 4,080 s), 46% with Jev as the decision model (1,018 s), 46% with the 0.8B model (868 s, fewest large-model calls) and 54% with the 4B model (1,102 s) (Table 4). OOD, routing improves by about 12 points over the JSON baselines, but calibration transfer is uneven and 4B verification falls below its JSON baseline (65.0 vs 78.0; Table 5).
+
+**Matched targets.** The paper reports matched one-hot comparisons (Tables 3, 5 and 9): ID accuracy differs by at most 1.9 points, and one-hot targets slightly lower mean ECE, so soft targets are not a uniform calibration improvement. At 4B, soft targets improve OOD routing (55.8 vs 51.2) and verification accuracy (65.0 vs 62.0); rewriting ECE instead worsens sharply (26.9 vs 1.1). In Table 4, replacing only sufficiency with the same-size JSON baseline reduces agent accuracy by 30 points at 0.8B and 10 at 4B; relevance replacement costs 5 and 1 points. Verification replacement differences are explicitly attributed to run-to-run variation because verification is post-hoc. Appendix G bounds binary expected-utility loss by twice the maximum utility times population calibration error, relative to a rule using the same score; empirical binned ECE does not establish that bound numerically.
+
+**External comparison in the filed version.** Appendix F compares the models on common public tasks with other System One releases. On JevBench Hard the 4B soft-label model scores 62.2 versus 52.3 for its matched one-hot variant. On the Open-Jev control tasks the ordering reverses (57.0 versus 64.5). The authors measure hosted Jev directly but take the other peers’ results from their reports. These comparisons have different evidential weight from the matched training ablation.
+
+**Strengths.** A proper-scoring objective is tied to an explicit accept-or-escalate rule, and the evaluation reports final answer quality alongside local accuracy, large-model calls, output tokens and time. Holding the larger reasoner fixed and including a Jev-based hybrid makes the system comparison interpretable. Task-level and held-out results are reported separately rather than treating calibration as universal.
+
+**Limitations.** Author-stated (§7): Chinese and English text only; options must be enumerable; LLMs help label about a third of training rows. Reviewer reading: one run on 100 questions supports only a limited deployment claim. Table 8 (Appendix E.2) records zero explicit large-model short-decision calls in both SearchJev runs, despite the reported δ = 0.8 (Appendix I, Table 10), so the gain cannot be attributed to uncertainty delegation. Task-specific training and the switch from JSON decoding to direct readout change together, so baseline gains do not isolate either. No OOD sufficiency or navigation tests exist. In the leaderboard comparison of Appendix F (self-reported peer numbers), the 4B model scores below its own untrained backbone on the hard JevBench tier (62.2 vs 65.8), and far below peers on RAGTruth.
+
+**Evidence locations.** Abstract; §§2.2, 3.1–3.3, 4–5 and 7; Eqs. 1–3; Tables 2–5; Appendices B (Algorithm 1), D.3, E.2 (Table 8), F (Table 9), G (Proposition 1) and I (Table 10). See [official code source maps](REPOSITORIES.md).
 
 ---
 

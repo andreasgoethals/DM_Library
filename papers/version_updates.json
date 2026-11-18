@@ -24,6 +24,18 @@
       "previous_sha256": "a78edff547f1d714c4fb9c71dfb7866bc2171062c21d112c5f2721bd769c2ef7",
       "retrieved": "2026-11-03",
       "zotero_attachment": "Existing Zotero records and attachments preserved unchanged; repository revision refreshed from the primary arXiv source."
+    },
+    {
+      "arxiv": "2610.05107",
+      "version": 3,
+      "filed_version_date": "2026-11-16",
+      "source_url": "https://arxiv.org/pdf/2610.05107v3",
+      "path": "papers/2026/11_Cao_et_al._SearchJev_A_Calibrated_System_1_Model_for_Search_Agents.pdf",
+      "sha256": "6756f7693f45b98964f61207ddf099e03a865c12b022b2298b3d296328f195b8",
+      "previous_path": "papers/2026/10_Cao_et_al._SearchJev_A_Fast_and_Calibrated_System_1_Model_for_Search_Agents.pdf",
+      "previous_sha256": "4c6042bd7a17e505e80698d5d31bb3167fb2bcc17faa4bb4ecb9ff643a62c174",
+      "retrieved": "2026-11-18",
+      "zotero_attachment": "7D4I3SZ7"
     }
   ]
 }

@@ -2,12 +2,12 @@ DM Library source snapshot
 Do not edit: regenerate with scripts/dumps/refresh_repositories.py
 {
   "upstream": "https://github.com/strands-labs/strands-decider",
-  "revision": "1ace5aaa86a8c59d949ac97810f9f2e3b79a1ff8",
-  "revision_date": "2026-11-11T15:05:53-05:00",
+  "revision": "2230d342d16f65561e4d70ec2eb5c12541d96b44",
+  "revision_date": "2026-11-17T14:20:02-05:00",
   "slug": "strands-labs/strands-decider",
-  "retrieved_utc": "2026-11-12T09:49:28+00:00",
+  "retrieved_utc": "2026-11-18T13:45:18+00:00",
   "identity_source": "https://strandsagents.com/blog/introducing-strands-decider/",
-  "included_files": 239,
+  "included_files": 242,
   "excluded_files": 95,
   "file_sha256": [
     {
@@ -17,8 +17,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": ".github/ISSUE_TEMPLATE/bug_report.yml",
-      "bytes": 4108,
-      "sha256": "8b9c1cc3c05c0fff7b8443b0f7e7af87974770d89be5c64516f99b8e12198378"
+      "bytes": 4107,
+      "sha256": "76743066775645c77dad0b83f66f7d22db3885fd1a56b0a161e605d6334e1966"
     },
     {
       "path": ".github/ISSUE_TEMPLATE/config.yml",
@@ -78,12 +78,12 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     {
       "path": ".github/workflows/tests-noop.yml",
       "bytes": 841,
-      "sha256": "e03f060b11073f20536bad15ae115fbe170e63b405ffe64b6d765508a4615600"
+      "sha256": "1dd1f4cfff99c1048bbcf7cc384ccd152790e68686332ef9df1a87aa35460f0c"
     },
     {
       "path": ".github/workflows/tests.yml",
       "bytes": 4244,
-      "sha256": "9401cfee4733cc5629503bd4f1b6c87359ebcaf9283089f3dfaef9c848718cf3"
+      "sha256": "d9d2cd4a71ea57e30cbbafa60c91d07aabafb31a24fc819cc4b3c1eef1902bed"
     },
     {
       "path": ".pre-commit-config.yaml",
@@ -103,7 +103,7 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     {
       "path": "CONTRIBUTING.md",
       "bytes": 8844,
-      "sha256": "ff041e7a98218e7e7cc7a72d8c275ec19ffa00f1c9bab62ac891f0bb44cd664c"
+      "sha256": "ab5a13c4657c2b03b27fca9ba79743945469184e9a9a9cb052a824d219cccca4"
     },
     {
       "path": "LICENSE",
@@ -143,7 +143,7 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     {
       "path": "benchmark/pyproject.toml",
       "bytes": 291,
-      "sha256": "42f0a5239524ca535f9d90aeefd1b3c0212552d63b01dc320f1e917db9acc586"
+      "sha256": "2fa2b3af62c0bee548f9da99535081b0ad956b05f263af9f51cb3e9ea7e75d65"
     },
     {
       "path": "benchmark/runner/__main__.py",
@@ -352,18 +352,18 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "deploy/README.md",
-      "bytes": 1056,
-      "sha256": "8bb398b9886c57004f3f1375b88cfdfbfa606c2266c4c92069f7c4a7d7da0441"
+      "bytes": 1107,
+      "sha256": "e4779688f524c3479b92cbc4ef5b937ecd0733473e1a527ebd3b9776264c34fd"
     },
     {
       "path": "deploy/lambda/Dockerfile",
-      "bytes": 4478,
-      "sha256": "a1acf8dd1c913a0b19cdb240d3e3906ca62c660cc1f48b48197dae3697be0a09"
+      "bytes": 5640,
+      "sha256": "e19348ea380f5bb76cb3f6dd1feea2143a93803e898f53742671525404760d3d"
     },
     {
       "path": "deploy/lambda/README.md",
-      "bytes": 10295,
-      "sha256": "a7cfea042ff42c548355bc15c6764b4f03ed74c2c64befb1defbd78cf116758f"
+      "bytes": 16110,
+      "sha256": "70edbf633ee4c6a66d4794b22a3ea9d138caeeead8e39480200b8935a18a13df"
     },
     {
       "path": "deploy/lambda/bin/cdk-app.ts",
@@ -372,23 +372,23 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "deploy/lambda/cdk.json",
-      "bytes": 209,
-      "sha256": "98242bcadb02945aebab0e10a35d1e3ac2007c53f24d75c6bc1e709272881ae4"
+      "bytes": 322,
+      "sha256": "f6a5d3903c5abbee65c992964ce042579b7567cffcc7fa6f78c36fb44fc875e2"
     },
     {
       "path": "deploy/lambda/function/backend.py",
-      "bytes": 2152,
-      "sha256": "4b5bdb5089f160af3ad39e2bd19e735f808090bee06ae78087ec4eef00d1406a"
+      "bytes": 4827,
+      "sha256": "19a509c8baaa9e388efb4928deadda022f5123c9a837bba51acc5ca0717ab2f9"
     },
     {
       "path": "deploy/lambda/function/handler.py",
-      "bytes": 6759,
-      "sha256": "1000853ac59bd848cabe701a2f1714106aa351e4c78dc0e77362296e84cd0574"
+      "bytes": 8090,
+      "sha256": "77feec616f0d71493d87688990a0b5c20419ea755e08016ee12d8a7318de743e"
     },
     {
       "path": "deploy/lambda/lib/decider-function-stack.ts",
-      "bytes": 6526,
-      "sha256": "557b823bba659eb2ae3537d7c4d63098df6b14cd373f98154a0fee2785ba53c7"
+      "bytes": 7721,
+      "sha256": "8786d3907ac9d6e3be21857805eb160b5e59396238ab224fe947d2dcdd8593c0"
     },
     {
       "path": "deploy/lambda/package-lock.json",
@@ -402,8 +402,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "deploy/lambda/scripts/prepare_model.py",
-      "bytes": 1778,
-      "sha256": "1b034a18b8abea88dc46b8b0d045acfe5d2641c743be1493fd0f0722cf6f9332"
+      "bytes": 2666,
+      "sha256": "978b96bc018ef027604643b22f63b18f31a0839b492c99bf65e6b3f950946343"
     },
     {
       "path": "deploy/lambda/tsconfig.json",
@@ -462,8 +462,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "docs/inference.md",
-      "bytes": 23695,
-      "sha256": "a2cf59cc0ada5b86db6f2927e1c8af1a3e8c103c513744135f2637e2df062728"
+      "bytes": 23681,
+      "sha256": "1a992b80ecd68e01726f8bef3c08fdb59894b9e1467aeef35f4675b5240af5da"
     },
     {
       "path": "docs/naming.md",
@@ -482,8 +482,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "docs/vision.md",
-      "bytes": 9387,
-      "sha256": "adbdabe3a3c4878aa671c7b1afaf4915d7c2ba1819fceb928632e15875193ef9"
+      "bytes": 9625,
+      "sha256": "d962d9f13d5cd886a609e6e3b1346c280711eff5da1143da3b89af3a6399980a"
     },
     {
       "path": "evaluation/README.md",
@@ -567,8 +567,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "evaluation/vision/run.py",
-      "bytes": 19741,
-      "sha256": "af6b8205f5226ba6174e3f55251bf36feac9552f72121320f5b0b0562800ed9e"
+      "bytes": 19771,
+      "sha256": "92d2621c22cebe1bb1c3be79d91d524a3a1541c3cc5045bb13a94556135c08ba"
     },
     {
       "path": "examples/strands/README.md",
@@ -587,8 +587,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "pyproject.toml",
-      "bytes": 7258,
-      "sha256": "419e42ada11e0f615458d1a7eb1b5bce68eb4cf7e57d0cdf5a3c5b52ac5b7ba3"
+      "bytes": 7283,
+      "sha256": "08d9774dac73e61242a9451b4a84c2ef4a0af5a753ac9b164f0a9c3449b8d0b6"
     },
     {
       "path": "research/README.md",
@@ -696,6 +696,11 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
       "sha256": "e5d33b07d16775d12177333a465370784d1f02fd64101236bbbe439d774cfffe"
     },
     {
+      "path": "scripts/preview_docs_site.sh",
+      "bytes": 2501,
+      "sha256": "0498d5f6848f4d3b842eccf0167bb16be202ac1bdef3c438eefc109088db70d4"
+    },
+    {
       "path": "skills/benchmark-decider/SKILL.md",
       "bytes": 7751,
       "sha256": "cd40a805ab53e94c4a805ae8963f02ee06fc3f04432ed45c6d37cc9726111731"
@@ -762,8 +767,13 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "src/strands_decider/hidden_engine.py",
-      "bytes": 9710,
-      "sha256": "3ef7d116ea7645c55498ba5c6ef12f7edac9060bd407034044dd2a01ba7c9e74"
+      "bytes": 15025,
+      "sha256": "f80db2a7a477fa837fe9e43e6ff98dc5c2e1e61ceeb1cc9f7350c8c5ccb7585e"
+    },
+    {
+      "path": "src/strands_decider/images.py",
+      "bytes": 7506,
+      "sha256": "687cc29b6fa9aa203cfc2ff6d53b64a64410eb884baba03bb8369e8bc2612976"
     },
     {
       "path": "src/strands_decider/infer.py",
@@ -802,8 +812,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "src/strands_decider/vision.py",
-      "bytes": 23476,
-      "sha256": "44d800df702e08daf58b8f7287d1f967a6e0c9659549a54681037c9d488aa3db"
+      "bytes": 19134,
+      "sha256": "cbe7dee6ccd26c099ca7a6f9de68ee8a426981d0c970aca76f9005f5044d1c0c"
     },
     {
       "path": "tests/fixtures/v19-p5-run1/hobson_config.json",
@@ -876,6 +886,11 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
       "sha256": "922d96d811b1b74665c891082ce817ed8180e7c73d91e927122c434828f44dfc"
     },
     {
+      "path": "tests/test_hidden_engine_images.py",
+      "bytes": 8910,
+      "sha256": "ef3ae241c8011a5d74c2288b0a6394ccbfce84af064d8a8e1c5a8009df8f9878"
+    },
+    {
       "path": "tests/test_hidden_engine_imports.py",
       "bytes": 516,
       "sha256": "27253a2c67829ed917bb33993b6c3a07f986e047bd3d7885dd7e13c407deac28"
@@ -887,8 +902,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "tests/test_lambda_handler.py",
-      "bytes": 9506,
-      "sha256": "882293f13765d3a69cb58ffb4a810216c6ba843f7b6d68cceb92baa50dc38c4d"
+      "bytes": 13459,
+      "sha256": "e444edd04ece13a9cca93b252dd21288b425228882d412b4b55435602995cd1d"
     },
     {
       "path": "tests/test_llm_client.py",
@@ -932,8 +947,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "tests/test_vision.py",
-      "bytes": 18199,
-      "sha256": "ba82154c0ad74ad4e4a6f588ecbe34333ea8bba1abcd3ba73a8e28103cef5bce"
+      "bytes": 30237,
+      "sha256": "0d5f422a3735121144f4896be01421d5e9fd1861d2aa80f97229783cfca9352a"
     },
     {
       "path": "training/AGENTS.md",
@@ -1814,7 +1829,7 @@ GitHub provides additional document on [forking a repository](https://help.githu
 
 ## Development
 
-The package needs Python 3.10 or later. Install it with the `dev` extra, which adds pytest, ruff, pre-commit and commitizen. Training and the data build need the `train` extra as well ([training/README.md](training/README.md#setup)):
+The package needs Python 3.11 or later. Install it with the `dev` extra, which adds pytest, ruff, pre-commit and commitizen. Training and the data build need the `train` extra as well ([training/README.md](training/README.md#setup)):
 
 ```bash
 python3 -m venv .venv
@@ -1827,7 +1842,7 @@ ruff check .               # the whole tree, as CI does
 mypy ./src                 # the published package only, as CI does
 ```
 
-On an Apple-silicon Mac, `pip install -e ".[dev,mlx]"` also runs `tests/test_mlx_engine.py`, which skips elsewhere, CI included. On Linux without an NVIDIA GPU, install the CPU build of torch first: `pip install torch --index-url https://download.pytorch.org/whl/cpu`. The suite downloads nothing from Hugging Face. CI runs `pytest -q` with `HF_HUB_OFFLINE=1` on Python 3.10 and 3.12; it does not run the distributed tests, so run those yourself. A separate CI job runs `ruff check .` over the whole tree and `mypy ./src`, with the latest ruff that `pyproject.toml` admits; both must pass.
+On an Apple-silicon Mac, `pip install -e ".[dev,mlx]"` also runs `tests/test_mlx_engine.py`, which skips elsewhere, CI included. On Linux without an NVIDIA GPU, install the CPU build of torch first: `pip install torch --index-url https://download.pytorch.org/whl/cpu`. The suite downloads nothing from Hugging Face. CI runs `pytest -q` with `HF_HUB_OFFLINE=1` on Python 3.11 and 3.12; it does not run the distributed tests, so run those yourself. A separate CI job runs `ruff check .` over the whole tree and `mypy ./src`, with the latest ruff that `pyproject.toml` admits; both must pass.
 
 No test checks the documents. If you move a file or rename a heading, search the markdown files and the code comments for the old path or heading and fix every reference.
 
@@ -2143,7 +2158,7 @@ description = "An experimental typed classifier: calibrated yes/no, choice and s
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = [
     "torch>=2.7",
     "transformers>=5.15,<6",
@@ -2168,13 +2183,13 @@ dependencies = [
 train = ["datasets>=2.20"]
 # Image input (`serve --vision`, `ask --image`, docs/vision.md); also needs transformers >= 5.18.
 vision = ["pillow>=10"]
-# `--device mlx`: the torso on Apple silicon's GPU through mlx-lm (Python 3.11+;
-# src/strands_decider/mlx_engine.py).
+# `--device mlx`: the torso on Apple silicon's GPU through mlx-lm
+# (src/strands_decider/mlx_engine.py).
 # mlx-lm is capped at the minor version tested: the backend uses its Qwen3.5 module layout and
 # prompt-cache classes, which are internals.
 mlx = [
-    "mlx>=0.32.2; python_version >= '3.11' and sys_platform == 'darwin' and platform_machine == 'arm64'",
-    "mlx-lm>=0.32,<0.33; python_version >= '3.11' and sys_platform == 'darwin' and platform_machine == 'arm64'",
+    "mlx>=0.32.2; sys_platform == 'darwin' and platform_machine == 'arm64'",
+    "mlx-lm>=0.32,<0.33; sys_platform == 'darwin' and platform_machine == 'arm64'",
 ]
 # `--device cuda`: flash-linear-attention's Triton kernels for the Gated DeltaNet layers. The conv
 # layer's kernel, causal-conv1d, compiles against the local CUDA toolkit and is not listed; on a
@@ -2216,6 +2231,7 @@ git_describe_command = ["git", "describe", "--dirty", "--tags", "--long", "--mat
 
 [tool.ruff]
 line-length = 100
+# Not requires-python's py311: that would add pyupgrade rewrites (UP017) unrelated to the floor.
 target-version = "py310"
 
 [tool.ruff.lint]
@@ -2238,7 +2254,7 @@ ignore = [
 # published surface (`src/strands_decider`) and the training package; the rest of the tree
 # (tests, evaluation, research, inference scripts) is deliberately looser. `hatch run
 # lint:check` passes `./src ./training --exclude training/tests` to pin that scope.
-python_version = "3.10"
+python_version = "3.11"
 warn_return_any = true
 warn_unused_configs = true
 disallow_untyped_defs = true
@@ -2828,7 +2844,7 @@ FILE: benchmark/pyproject.toml
 [project]
 name = "strands-decider-benchmark-client"
 version = "0.1.0"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = [
     "boto3>=1.34",
     "matplotlib>=3.8",
@@ -9817,7 +9833,7 @@ removes it. See
 Serverless, on arm64 CPUs: no GPU, no instance to reserve, nothing standing between requests.
 One CDK stack builds an image with the 2B Qwen3.5 model in it, quantized for llama.cpp, in AWS
 CodeBuild, and creates a function behind an IAM-authenticated Function URL; requests take
-seconds. See [lambda/README.md](lambda/README.md).
+seconds. With `-c vision=true`, it answers over images too. See [lambda/README.md](lambda/README.md).
 
 
 
@@ -9834,7 +9850,7 @@ function. The function serves `strands-decider serve`'s `POST /v1/systemone` and
 ([docs/inference.md, Serve](../../docs/inference.md#serve)) behind an IAM-authenticated
 Function URL, and takes the same request as a direct invocation too.
 
-The torso runs in [llama.cpp](https://github.com/ggml-org/llama.cpp), quantized to Q8_0, and the
+The torso runs in [llama.cpp](https://github.com/ggml-org/llama.cpp), quantized to Q8_0 by default ([Precision](#precision)), and the
 rest is the package's torch-free `HiddenStateEngine`
 ([src/strands_decider/hidden_engine.py](../../src/strands_decider/hidden_engine.py)), which its
 tests hold to the torch engine's answers. A request with three questions about a short state
@@ -9916,9 +9932,9 @@ for the default. It holds:
    ([deploy-time-build](https://github.com/cdklabs/deploy-time-build)) and published to an ECR
    repository in the stack. The build downloads the model and its base model from the Hugging Face
    Hub, folds the model's LoRA into the torso (`scripts/prepare_model.py`), converts the torso to a
-   GGUF and quantizes it to Q8_0 (about 2 GB), and builds llama.cpp and `function/shim.c` into
+   GGUF and quantizes it to Q8_0 (about 2 GB; [Precision](#precision)), and builds llama.cpp and `function/shim.c` into
    one library. The image holds those, the pointer head, the tokenizer, and the package without
-   torch. It runs on the CodeBuild project's `LARGE` instance (16 GB of memory), as the merge
+   torch; with `vision=true`, also the base model's vision tower ([Images](#images)). It runs on the CodeBuild project's `LARGE` instance (16 GB of memory), as the merge
    takes about 8 GB.
 2. The function: arm64, 10,240 MB (the most Lambda gives, and the only size with 6 vCPUs), a
    15-minute timeout, SnapStart if you turn it on ([What it costs](#what-it-costs)), and a log
@@ -9935,6 +9951,10 @@ Every setting is a CDK context value. Change it in `cdk.json`, or pass `-c key=v
 | `model` | `StrandsAgents/strands-decider-2B-qwen3.5-v1-2610` | The strands-decider model, a Hugging Face Hub id. Any Qwen3.5 model with a pointer head works. It names the stack. |
 | `model_revision` | `main` | The model's revision. Use a release's date tag (`YYMMDD`) to pin it ([docs/inference.md, Model artifact](../../docs/inference.md#model-artifact)). |
 | `snapstart` | `false` | `true` turns SnapStart on: new execution environments answer in about 6 s instead of up to 30 s, for about $39.50 a month while the stack exists ([What it costs](#what-it-costs)) |
+| `vision` | `false` | `true` adds the base model's vision tower, for requests with images ([Images](#images)) |
+| `image_long_side` | `448` | The longest side, in pixels, an image is scaled to, as for `serve --vision`; `768` makes a square image 576 tokens instead of 196 ([Image size](#image-size)) |
+| `decoder_precision` | `q8_0` | `f16` keeps the decoder unquantized: closer to the torch engine, and slower ([Precision](#precision)) |
+| `vision_precision` | `f16` | `f32` for the vision tower ([Precision](#precision)) |
 | `max_request_tokens` | `24576` | The most tokens one request may forward, the state once plus every question; `0` for no limit ([Limits](#limits)) |
 
 ## What it costs
@@ -9992,6 +10012,88 @@ moved probabilities and confidences by at most 0.026 and changed no choice; one 
 went from 0.495 to 0.505. The quantization to Q8_0 accounts for most of that. Requests that
 `serve` refuses, this function refuses too, with the same status.
 
+## Images
+
+The 2B Qwen3.5 decider can answer over images: its base model is multimodal, and with the base
+model's vision tower beside it, the published checkpoint reads images with no image training
+([docs/vision.md](../../docs/vision.md)). Deploy with the vision tower:
+
+```bash
+npx cdk deploy -c vision=true
+```
+
+A request then takes `images`, as `serve --vision` does: up to 4 base64 PNG, JPEG, WebP or GIF
+images, each scaled so its longer side is at most 448 px (a square image is 196 tokens). They
+go first in the state, and count against the same window.
+
+```bash
+awscurl --service lambda --region <region> -X POST -H 'content-type: application/json' \
+  -d '{"state": "The checkout page after the user tapped Pay.",
+       "images": ["'"$(base64 < screenshot.png | tr -d '\n')"'"],
+       "questions": {"paid": {"type": "noul", "instructions": "Did the payment succeed?"}}}' \
+  <FunctionUrl>v1/systemone
+```
+
+The vision tower is the base model's, unchanged, since the decider's adapter never touched it.
+The build converts it to a GGUF (about 0.7 GB in f16, the default), and llama.cpp's multimodal library
+(`mtmd`) runs it. The engine sizes each image as the Qwen image processor does, so the vision
+tower sees the processor's pixels.
+
+Measured in us-east-1 with vision on: a request with one 448 px screenshot and three questions
+(411 tokens) takes 5.5 s on Graviton3 and 8.5 s on Graviton2 (medians of 15), against 1.6 s and
+2.4 s for three questions about a short text state. Over 13 requests (screenshots, photographs and
+charts from 60 to 1,280 px, non-square and upscaled images, one, two and four images, and a state
+over the window), the function's token counts matched `serve --vision`'s exactly, and its answers
+were within 0.048 of `serve --vision`'s in fp32 on CPU, with no choice changed. One yes/no answer,
+about a photograph scaled down from 1,280 px, went from 0.477 to 0.520: that is the quantization,
+and with both halves at full precision the function was within 0.016 of it
+([Precision](#precision)). A prompt over the window gets the same 422.
+
+The vision tower makes the image about 0.7 GB larger, and a new execution environment slower to
+start. Without SnapStart, 14 new environments loaded the model and the vision tower in 16 to 34 s,
+and the first one after the deploy took 3 minutes. With
+SnapStart, new environments answered in 6.6 to 8.9 s, so turn it on for image traffic
+(`npx cdk deploy -c vision=true -c snapstart=true`).
+
+### Image size
+
+`image_long_side` sets the longest side an image is scaled to before the processor's grid. At
+768, a square image is 576 tokens instead of 196, and the vision tower reads more of a large
+image's detail. Measured in us-east-1, with images larger than 768 px, three questions each
+(medians of 3 to 17 per cell):
+
+| Request | 448 px, Graviton2 | 768 px, Graviton2 | 448 px, Graviton3 | 768 px, Graviton3 |
+| --- | --- | --- | --- | --- |
+| 1 image | 8.6 s | 24.0 s | 5.5 s | 15.6 s |
+| 2 images | 12.3 s | 36.7 s | 7.9 s | 23.7 s |
+| 4 images (1,009 and 2,529 tokens) | 26.7 s | 90.1 s | 17.0 s | 57.8 s |
+
+At 768 the function's answers were within 0.016 of `VisionEngine`'s at the same size, with the
+same token counts, and memory stayed at 6.6 GB. But the size changes what the model sees, not only
+what it costs: `serve --vision`'s own answers moved by up to 0.21 from 448 to 768 on these images,
+and one yes/no answer crossed 0.5. The published measurements are all at 448 px
+([docs/vision.md](../../docs/vision.md)); whether 768 answers better has not been measured.
+
+## Precision
+
+The decoder is quantized to Q8_0 and the vision tower stored in f16 by default. `decoder_precision`
+and `vision_precision` keep either at full precision, for answers closer to the torch engine's, at a
+cost in speed and memory. Measured in us-east-1 with vision on and 448 px images, against
+`serve --vision` and `serve` in fp32 on CPU (13 image and 9 text requests; medians, Graviton2 /
+Graviton3):
+
+| `decoder_precision` / `vision_precision` | Images: largest difference | Text: largest difference | 1 image, 3 questions | 4 images | 4,061-token text | Peak memory |
+| --- | --- | --- | --- | --- | --- | --- |
+| `q8_0` / `f16` (the default) | 0.048, one yes/no answer across 0.5 | 0.026 | 8.6 / 5.5 s | 26.7 / 17.0 s | 45.3 / 28.8 s | 6.5 GB |
+| `q8_0` / `f32` | 0.041, the same answer across 0.5 | 0.026 | 11.4 / 7.0 s | 38.3 / 22.9 s | 45.6 / 28.8 s | 8.5 GB |
+| `f16` / `f16` | 0.038, the same answer across 0.5 | 0.004 | 12.8 / 7.3 s | 35.9 / 21.4 s | 77.9 / 44.1 s | 7.0 GB |
+| `f16` / `f32` | 0.016 | 0.004 | 15.7 / 8.9 s | 47.6 / 27.0 s | 77.8 / 44.0 s | 8.2 GB |
+
+The default is the fastest, and its answers are close to the torch engine's; the one answer that
+crossed 0.5 was at 0.48 in fp32. `f16` / `f32` gives the torch engine's answers to within 0.016,
+for 1.5 to 1.8 times the time and cost. For text only, `decoder_precision=f16` alone brings the
+text answers to within 0.004. An `f32` vision tower with the Q8_0 decoder is slower and no closer.
+
 ## Limits
 
 - The state and the longest question must fit the model's window (`max_length`, 4,096 tokens for
@@ -10000,8 +10102,9 @@ went from 0.495 to 0.505. The quantization to Q8_0 accounts for most of that. Re
 - A request may forward at most `max_request_tokens` tokens, the state once plus every question.
   The default, 24,576, stays well inside the 15-minute timeout; a larger request is refused with
   a 422 before any work is done.
-- No images: a request with `images` gets a 422.
-- A Function URL request or response is at most 6 MB.
+- Images need `vision=true` ([Images](#images)); without it, a request with `images` gets a 422.
+- A Function URL request or response is at most 6 MB, so send images at the size they are read
+  at, not as camera originals.
 - One request at a time per execution environment. Lambda scales by adding environments.
 
 ## Deleting it
@@ -10028,6 +10131,10 @@ FILE: deploy/lambda/cdk.json
     "model": "StrandsAgents/strands-decider-2B-qwen3.5-v1-2610",
     "model_revision": "main",
     "snapstart": false,
+    "vision": false,
+    "image_long_side": 448,
+    "decoder_precision": "q8_0",
+    "vision_precision": "f16",
     "max_request_tokens": 24576
   }
 }
@@ -10037,14 +10144,15 @@ FILE: deploy/lambda/cdk.json
 ================================================
 FILE: deploy/lambda/Dockerfile
 ================================================
-# AWS Lambda image for strands-decider (README.md): the torso as a Q8_0 GGUF that llama.cpp runs,
+# AWS Lambda image for strands-decider (README.md): the torso as a GGUF that llama.cpp runs,
 # and the rest in the package's torch-free HiddenStateEngine. `cdk deploy` builds it; by hand, from
 # the repository root:
 #   docker build --platform linux/arm64 -f deploy/lambda/Dockerfile --build-arg MODEL=<Hub id> .
 # Every stage is the Lambda base image, so what is built links against the libraries it runs on.
 ARG BASE=public.ecr.aws/lambda/python:3.12
 
-# llama.cpp, static, and the shim linked against it into one library.
+# llama.cpp, static, and the shim linked against it into one library, with mtmd, llama.cpp's
+# multimodal library, for an image built with vision on.
 FROM ${BASE} AS llama
 RUN dnf -y install cmake gcc gcc-c++ git && dnf clean all
 # The llama.cpp commit this image was tested with, fetched by its hash, which git checks the
@@ -10059,10 +10167,13 @@ RUN git init -q . && git fetch -q --depth 1 https://github.com/ggml-org/llama.cp
 RUN cmake -S . -B /build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF \
       -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DGGML_NATIVE=OFF \
       -DGGML_CPU_ARM_ARCH=armv8.2-a+fp16+dotprod -DLLAMA_CURL=OFF \
-    && cmake --build /build --target llama llama-quantize -j"$(nproc)"
+    && cmake --build /build --target llama llama-quantize mtmd -j"$(nproc)"
 COPY deploy/lambda/function/shim.c /build/
-RUN gcc -O3 -fPIC -shared -o /build/libdecider.so /build/shim.c -Iinclude -Iggml/include \
-      -Wl,--start-group /build/src/libllama.a /build/ggml/src/libggml*.a -Wl,--end-group \
+# --no-undefined: a symbol no archive defines fails the build, not the function's first load.
+RUN gcc -O3 -fPIC -shared -o /build/libdecider.so /build/shim.c \
+      -Iinclude -Iggml/include -Itools/mtmd -Wl,--no-undefined \
+      -Wl,--start-group /build/tools/mtmd/libmtmd.a /build/vendor/hash/libvendor-hash.a \
+      /build/src/libllama.a /build/ggml/src/libggml*.a -Wl,--end-group \
       -fopenmp -lstdc++ -lm \
     && objdump -d /build/libdecider.so > /build/libdecider.s \
     && if grep -q smmla /build/libdecider.s; then echo "i8mm in libdecider.so" >&2; exit 1; fi
@@ -10084,14 +10195,28 @@ COPY --from=llama /build/bin/llama-quantize /usr/local/bin/
 COPY deploy/lambda/scripts/prepare_model.py ./
 ARG MODEL
 ARG MODEL_REVISION=main
+# true adds the base model's vision tower, as an mmproj GGUF, for requests with images.
+ARG VISION=false
+# The weights' precision (README.md, Precision): the decoder q8_0 or f16, the vision tower f16 or f32.
+ARG DECODER_PRECISION=q8_0
+ARG VISION_PRECISION=f16
 # Each step deletes what the next does not read: the downloads and the merged torso are about
-# 4.5 and 3.8 GB. The f16 GGUF goes to memory (/tmp/gguf): written to Docker's storage in
+# 4.5 and 3.8 GB. The GGUFs are written to memory (/tmp/gguf): written to Docker's storage in
 # CodeBuild, the converter's write fails with "Not enough free space" with hundreds of GB free.
 RUN --mount=type=tmpfs,target=/tmp/gguf \
-    python prepare_model.py "${MODEL}" "${MODEL_REVISION}" /tmp/out && rm -rf /tmp/hf \
+    case "${DECODER_PRECISION}/${VISION_PRECISION}" in q8_0/f16|q8_0/f32|f16/f16|f16/f32) ;; \
+      *) echo "DECODER_PRECISION q8_0 or f16, VISION_PRECISION f16 or f32" >&2; exit 1;; esac \
+    && python prepare_model.py "${MODEL}" "${MODEL_REVISION}" /tmp/out "${VISION}" "${DECODER_PRECISION}" \
+    && mkdir /model \
+    && if [ "${VISION}" = true ]; then \
+      python /llama/convert_hf_to_gguf.py /tmp/out/vision --mmproj --outtype "${VISION_PRECISION}" \
+        --outfile /tmp/gguf/vision.gguf && mv /tmp/gguf/vision.gguf /model/; fi \
+    && rm -rf /tmp/hf \
     && python /llama/convert_hf_to_gguf.py /tmp/out/torso --outtype f16 --outfile /tmp/gguf/torso.gguf \
-    && rm -rf /tmp/out/torso && mkdir /model && mv /tmp/out/assets /model/ \
-    && llama-quantize /tmp/gguf/torso.gguf /model/decider-q8_0.gguf Q8_0 \
+    && rm -rf /tmp/out/torso && mv /tmp/out/assets /model/ \
+    && if [ "${DECODER_PRECISION}" = q8_0 ]; then \
+      llama-quantize /tmp/gguf/torso.gguf /model/decider.gguf Q8_0; \
+    else mv /tmp/gguf/torso.gguf /model/decider.gguf; fi \
     && rm -rf /tmp/out \
     && chmod -R a+rX /model  # Lambda runs the function as a user other than root
 
@@ -10100,10 +10225,11 @@ RUN dnf -y install libgomp && dnf clean all
 COPY --from=model /model /opt/model
 COPY pyproject.toml README.md LICENSE /tmp/strands-decider/
 COPY src /tmp/strands-decider/src
-# What HiddenStateEngine imports, then the package without its dependencies, which include torch.
+# What HiddenStateEngine imports (Pillow decodes images), then the package without its
+# dependencies, which include torch.
 ENV PIP_NO_CACHE_DIR=1
 RUN pip install --target "${LAMBDA_TASK_ROOT}" \
-      pydantic==2.14.0 numpy==2.5.3 tokenizers==0.23.2 safetensors==0.8.0 \
+      pydantic==2.14.0 numpy==2.5.3 tokenizers==0.23.2 safetensors==0.8.0 pillow==12.0.0 \
     && SETUPTOOLS_SCM_PRETEND_VERSION=0.0.0+lambda pip install --target "${LAMBDA_TASK_ROOT}" \
       --no-deps /tmp/strands-decider \
     && rm -rf /tmp/strands-decider
@@ -11418,7 +11544,8 @@ new DeciderFunctionStack(app, stackNameFor(app.node.tryGetContext("model")), {
 FILE: deploy/lambda/function/backend.py
 ================================================
 """llama.cpp as the backend of strands_decider.hidden_engine.HiddenStateEngine, through
-shim.c (libdecider.so).
+shim.c (libdecider.so). LlamaVisionBackend also reads images, with a vision tower beside the
+model; LlamaBackend has no forward_images, so the engine refuses images over it.
 
 Calls run one at a time, as HiddenStateEngine's Backend contract asks of a backend that has
 not been shown to run them concurrently: each call already uses a thread per core. Lambda sends
@@ -11478,6 +11605,61 @@ class LlamaBackend:
         return [h[r] for h, r in zip(hidden, rows, strict=True)]
 
 
+_U8P = ctypes.POINTER(ctypes.c_ubyte)
+
+
+class LlamaVisionBackend(LlamaBackend):
+    def __init__(self, lib_path: str, model_path: str, mmproj_path: str, threads: int):
+        super().__init__(lib_path, model_path, threads)
+        self.lib.dh_load_mm.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
+        self.lib.dh_load_mm.restype = ctypes.c_int
+        self.lib.dh_forward_mm.argtypes = [
+            ctypes.c_void_p, _I, _I, ctypes.POINTER(_U8P), _I, _I, ctypes.c_int,
+            _I, _I, ctypes.c_int, ctypes.POINTER(ctypes.c_float), _I,
+        ]  # fmt: skip
+        self.lib.dh_forward_mm.restype = ctypes.c_int
+        rc = self.lib.dh_load_mm(self.handle, mmproj_path.encode())
+        if rc != 0:
+            raise RuntimeError(f"llama.cpp could not load the vision tower {mmproj_path} ({rc})")
+
+    def forward_images(
+        self,
+        segments: list[list[int]],
+        images: list[tuple[bytes, int, int]],
+        questions: list[list[int]],
+        rows: list[list[int]],
+    ) -> tuple[list[np.ndarray], list[int]]:
+        if len(segments) != len(images) + 1:
+            raise ValueError(f"{len(segments)} text segments around {len(images)} images")
+        for i, (rgb, w, h) in enumerate(images):
+            if len(rgb) != w * h * 3:  # the shim reads w * h * 3 bytes
+                raise ValueError(f"image {i} is {len(rgb)} bytes, not {w}x{h} RGB")
+        buffers = [ctypes.create_string_buffer(rgb, len(rgb)) for rgb, _, _ in images]
+        pixels = (_U8P * len(images))(*[ctypes.cast(b, _U8P) for b in buffers])
+        lens = [len(q) for q in questions]
+        out = np.empty((sum(lens), self.n_embd), dtype=np.float32)
+        tokens = (ctypes.c_int * len(images))()
+        with self._lock:
+            rc = self.lib.dh_forward_mm(
+                self.handle,
+                _ints([t for segment in segments for t in segment]),
+                _ints([len(segment) for segment in segments]),
+                pixels,
+                _ints([w for _, w, _ in images]),
+                _ints([h for _, _, h in images]),
+                len(images),
+                _ints([t for q in questions for t in q]),
+                _ints(lens),
+                len(lens),
+                out.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
+                tokens,
+            )
+        if rc != 0:
+            raise RuntimeError(f"dh_forward_mm failed with {rc}")
+        hidden = np.split(out, np.cumsum(lens)[:-1])
+        return [h[r] for h, r in zip(hidden, rows, strict=True)], list(tokens)
+
+
 
 ================================================
 FILE: deploy/lambda/function/handler.py
@@ -11504,7 +11686,7 @@ import time
 from concurrent.futures import Future, ThreadPoolExecutor
 from typing import Any
 
-from backend import LlamaBackend
+from backend import LlamaBackend, LlamaVisionBackend
 from pydantic import ValidationError
 
 from strands_decider.hidden_engine import HiddenStateEngine
@@ -11515,6 +11697,11 @@ log.setLevel(logging.INFO)
 
 MODEL_DIR = os.environ.get("DECIDER_MODEL_DIR", "/opt/model")  # the Dockerfile's, unless set
 ROUTES = {"/health": "GET", "/v1/systemone": "POST"}
+# A 64x64 white PNG, for the image warm-up.
+_WARM_UP_IMAGE = (
+    "iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAATUlEQVR42u3PQQ0AAAgEILV/5zOFDzdoQCepz6aeEx"
+    "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQELi3cqoDfaKuZM4AAAAASUVORK5CYII="
+)
 
 
 def _prefetch(path: str, chunk: int = 16 << 20, readers: int = 32) -> None:
@@ -11547,20 +11734,35 @@ def _load() -> HiddenStateEngine:
         raise ValueError(
             f"DECIDER_MAX_REQUEST_TOKENS must be 0 (no limit) or more, not {max_request_tokens}"
         )
-    model = os.path.join(MODEL_DIR, "decider-q8_0.gguf")
-    _prefetch(model)
+    image_long_side = int(os.environ.get("DECIDER_IMAGE_LONG_SIDE") or 448)
+    if image_long_side < 32:
+        raise ValueError(f"DECIDER_IMAGE_LONG_SIDE must be 32 or more, not {image_long_side}")
+    model = os.path.join(MODEL_DIR, "decider.gguf")
+    # The vision tower, in an image built with vision on (README.md, Images).
+    mmproj = os.path.join(MODEL_DIR, "vision.gguf")
+    vision = os.path.exists(mmproj)
+    for path in (model, mmproj) if vision else (model,):
+        _prefetch(path)
     log.info("model read in %.1f s", time.perf_counter() - started)
-    backend = LlamaBackend(
-        os.path.join(os.path.dirname(os.path.abspath(__file__)), "libdecider.so"),
-        model,
-        os.cpu_count() or 1,
+    lib = os.path.join(os.path.dirname(os.path.abspath(__file__)), "libdecider.so")
+    threads = os.cpu_count() or 1
+    backend = (
+        LlamaVisionBackend(lib, model, mmproj, threads)
+        if vision
+        else LlamaBackend(lib, model, threads)
     )
-    engine = HiddenStateEngine.from_assets(os.path.join(MODEL_DIR, "assets"), backend)
+    engine = HiddenStateEngine.from_assets(
+        os.path.join(MODEL_DIR, "assets"), backend, image_long_side=image_long_side
+    )
     # The first forward's one-time costs, paid before the snapshot is taken, and before the
     # request limit, which could refuse even this.
-    engine.evaluate(
-        {"state": "Warm up.", "questions": {"q": {"type": "noul", "instructions": "?"}}}
-    )
+    warm_up: dict[str, Any] = {
+        "state": "Warm up.",
+        "questions": {"q": {"type": "noul", "instructions": "?"}},
+    }
+    engine.evaluate(warm_up)
+    if vision:
+        engine.evaluate({**warm_up, "images": [_WARM_UP_IMAGE]})
     engine.cfg.max_request_tokens = max_request_tokens or None
     log.info("model ready in %.1f s", time.perf_counter() - started)
     return engine
@@ -11629,6 +11831,8 @@ def _http(event: dict[str, Any]) -> dict[str, Any]:
                 "max_length": engine.cfg.max_length,
                 "temperature": engine.cfg.temperature,
                 "max_request_tokens": engine.cfg.max_request_tokens,
+                "vision": hasattr(engine.backend, "forward_images"),
+                "image_long_side": engine.cfg.image_long_side,
             },
         )
     body = event.get("body") or ""
@@ -11641,8 +11845,11 @@ def _http(event: dict[str, Any]) -> dict[str, Any]:
         return _response(422, {"detail": [{**err, "loc": ["body", *err["loc"]]} for err in errors]})
     try:
         return _response(200, _evaluate(request))
-    except ValueError as e:  # over the window or the request limit
+    except ValueError as e:  # a request the engine refuses: over the window or the limit, say
         return _response(422, {"detail": str(e)})
+    except Exception:  # a fault in the function, such as a failed forward, as serve's 500
+        log.exception("request failed")
+        return _response(500, {"detail": "Internal Server Error"})
 
 
 def handler(event: Any, context: Any) -> dict[str, Any]:
@@ -11692,6 +11899,14 @@ function flag(value: unknown, key: string): boolean {
   return String(value) === "true";
 }
 
+/** One of `allowed`, from cdk.json or `-c key=value`. */
+function choice(value: unknown, key: string, allowed: string[]): string {
+  if (!allowed.includes(String(value))) {
+    throw new Error(`${key} must be ${allowed.join(" or ")}, not ${JSON.stringify(value)}`);
+  }
+  return String(value);
+}
+
 const REPO_ROOT = path.join(__dirname, "..", "..", "..");
 
 // The build uploads this directory to S3; keep only what the image needs, as
@@ -11729,11 +11944,25 @@ export class DeciderFunctionStack extends Stack {
     if (!Number.isInteger(maxRequestTokens) || maxRequestTokens < 0) {
       throw new Error(`max_request_tokens must be a whole number, 0 for no limit, not ${ctx("max_request_tokens")}`);
     }
+    // The longest side an image is scaled to before the processor's 32-pixel grid: 448 is
+    // serve --vision's, 196 tokens for a square image; 768 is 576 (README.md, Images).
+    const imageLongSide = Number(ctx("image_long_side"));
+    if (!Number.isInteger(imageLongSide) || imageLongSide < 32) {
+      throw new Error(`image_long_side must be a whole number of pixels, 32 or more, not ${ctx("image_long_side")}`);
+    }
 
     // Builds the image in AWS CodeBuild during `cdk deploy` (deploy-time-build) and publishes it
     // to an ECR repository that belongs to the stack. The build downloads the model, folds its
     // LoRA into the torso and converts it, so the image holds the model.
-    const buildArgs = { MODEL: ctx("model"), MODEL_REVISION: ctx("model_revision") };
+    // Vision adds the base model's vision tower (about 0.7 GB) to the image, for requests with
+    // images; without it, they get a 422.
+    const buildArgs = {
+      MODEL: ctx("model"),
+      MODEL_REVISION: ctx("model_revision"),
+      VISION: String(flag(ctx("vision"), "vision")),
+      DECODER_PRECISION: choice(ctx("decoder_precision"), "decoder_precision", ["q8_0", "f16"]),
+      VISION_PRECISION: choice(ctx("vision_precision"), "vision_precision", ["f16", "f32"]),
+    };
     const image = new ContainerImageBuild(this, "Image", {
       directory: REPO_ROOT,
       file: "deploy/lambda/Dockerfile",
@@ -11765,7 +11994,10 @@ export class DeciderFunctionStack extends Stack {
       timeout: Duration.minutes(15),
       snapStart: snapStart ? lambda.SnapStartConf.ON_PUBLISHED_VERSIONS : undefined,
       logGroup,
-      environment: { DECIDER_MAX_REQUEST_TOKENS: String(maxRequestTokens) },
+      environment: {
+        DECIDER_MAX_REQUEST_TOKENS: String(maxRequestTokens),
+        DECIDER_IMAGE_LONG_SIDE: String(imageLongSide),
+      },
       // Each deploy that changes the function publishes a version, and CloudFormation deletes the
       // one it replaces: Lambda bills a version's SnapStart snapshot for as long as it exists.
       currentVersionOptions: { removalPolicy: RemovalPolicy.DESTROY },
@@ -11800,11 +12032,14 @@ FILE: deploy/lambda/scripts/prepare_model.py
 ================================================
 """Write what the Lambda image serves from a strands-decider checkpoint.
 
-    python prepare_model.py MODEL REVISION OUT_DIR
+    python prepare_model.py MODEL REVISION OUT_DIR [VISION] [DECODER_PRECISION]
 
 MODEL is a Hugging Face Hub id. The script writes OUT_DIR/torso, the torso with its LoRA folded
 in, as the Qwen3_5ForCausalLM checkpoint llama.cpp's convert_hf_to_gguf.py reads, and
 OUT_DIR/assets, the tokenizer, pointer head and settings HiddenStateEngine.from_assets reads.
+With VISION `true`, OUT_DIR/vision links to the base model at the revision MODEL records: its
+vision tower, which the adapter leaves as it is, for convert_hf_to_gguf.py --mmproj. The model is
+named for DECODER_PRECISION (q8_0 by default), the precision the Dockerfile gives the decoder.
 The Dockerfile runs it.
 """
 
@@ -11820,7 +12055,9 @@ from strands_decider.hidden_engine import save_assets
 from strands_decider.modeling import StrandsDeciderModel, checkpoint_dir
 
 
-def main(model_id: str, revision: str, out: str) -> None:
+def main(
+    model_id: str, revision: str, out: str, vision: str = "false", decoder: str = "q8_0"
+) -> None:
     model = StrandsDeciderModel.load(checkpoint_dir(model_id, revision))
     torso = (
         model.torso.merge_and_unload() if hasattr(model.torso, "merge_and_unload") else model.torso
@@ -11835,8 +12072,20 @@ def main(model_id: str, revision: str, out: str) -> None:
     lm.model.load_state_dict(torso.state_dict())
     lm.save_pretrained(os.path.join(out, "torso"))
     model.tokenizer.save_pretrained(os.path.join(out, "torso"))
-    # Named as `strands-decider serve` names it, and for the quantization the Dockerfile applies.
-    save_assets(model, os.path.join(out, "assets"), f"{model_id.split('/')[-1]}-q8_0")
+    # Named as `strands-decider serve` names it, and for the decoder's precision in the image.
+    save_assets(model, os.path.join(out, "assets"), f"{model_id.split('/')[-1]}-{decoder}")
+    if vision == "true":
+        from huggingface_hub import snapshot_download
+
+        # The weights, the config, and the image processor's preprocessor_config.json.
+        base = snapshot_download(
+            model.config.base_model,
+            revision=model.config.base_revision,
+            allow_patterns=["*.json", "*.safetensors", "*.txt"],
+        )
+        os.symlink(base, os.path.join(out, "vision"))
+    elif vision != "false":
+        raise SystemExit(f"VISION must be true or false, not {vision!r}")
 
 
 if __name__ == "__main__":
@@ -14492,7 +14741,7 @@ from a clone, for example `pip install -e ".[mlx]"`.
 | `cuda` | `pip install "strands-decider[cuda]"` | flash-linear-attention (Linux). causal-conv1d compiles against the local CUDA toolkit and is installed separately: `pip install causal-conv1d --no-build-isolation`. |
 | `mps` | `pip install "strands-decider[mps]"` | Nothing: the base install. |
 | `cpu` | `pip install "strands-decider[cpu]"` | Nothing: the base install. |
-| `mlx` | `pip install "strands-decider[mlx]"` | mlx and mlx-lm (Python 3.11+, Apple silicon only). |
+| `mlx` | `pip install "strands-decider[mlx]"` | mlx and mlx-lm (Apple silicon only). |
 
 flash-linear-attention installs on a Mac without Triton, but its kernels need Triton, so it
 cannot run there. `mps_kernels.py` therefore steps aside only when Triton is present too, and
@@ -15063,8 +15312,11 @@ requests as it does to text ones.
 
 Limits, fixed per server:
 
-- Each image is scaled down (never up) so its longer side is at most 448 px: 196 tokens
-  for a square image (patch 16, merge 2). At most 4 images per request.
+- Each image is scaled down so its longer side is at most 448 px, then fitted to the image
+  processor's grid: sides that are multiples of 32, and an area of at least 65,536 pixels, so a
+  small image is scaled up (a 64 px square becomes 256 x 256). A 448 px square is 196 tokens
+  (patch 16, merge 2). An image more than 200 times as long as it is wide is refused. At most 4
+  images per request.
 - An image over 4096 x 4096 pixels is refused from its header, before it is decoded.
   Other formats are refused before they are parsed. EXIF rotation is applied, and
   transparent areas are read as white.
@@ -17833,16 +18085,16 @@ import torch
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from metrics import image_dependence, naturalbench_paired, summarise
 
-from strands_decider.modeling import StrandsDeciderConfig, masked_log_softmax
-from strands_decider.prompting import option_token_index, render_question
-from strands_decider.schema import ChoiceQuestion, NoulQuestion, Question
-from strands_decider.vision import (
-    VisionDeciderModel,
+from strands_decider.images import (
     expand_image_tokens,
     fit_image,
     image_tokens_for_grid,
     render_image_state,
 )
+from strands_decider.modeling import StrandsDeciderConfig, masked_log_softmax
+from strands_decider.prompting import option_token_index, render_question
+from strands_decider.schema import ChoiceQuestion, NoulQuestion, Question
+from strands_decider.vision import VisionDeciderModel
 
 # Every download is pinned to the revision the published results were measured on.
 V19, V19_REV = (
@@ -24521,6 +24773,89 @@ def scatter_chart(
 
 
 ================================================
+FILE: scripts/preview_docs_site.sh
+================================================
+#!/usr/bin/env bash
+# Run the real strands-agents/harness-sdk Astro site locally, with this
+# checkout substituted for the published strands-decider product. This renders
+# the docs the way strandsagents.com does (Starlight theme, nav, search, code
+# blocks), so you can sanity-check docs/ edits before pushing.
+#
+# Astro's dev server daemonizes itself, so this script also owns teardown:
+#   scripts/preview_docs_site.sh start   # default — clones if needed, starts
+#   scripts/preview_docs_site.sh stop    # astro dev stop
+#   scripts/preview_docs_site.sh status  # astro dev status
+#   scripts/preview_docs_site.sh restart
+#
+# Env:
+#   HARNESS_SDK=~/src/harness-sdk   reuse an existing harness-sdk checkout
+#   PORT=4322                       dev server port (default 4321)
+set -euo pipefail
+
+REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+CACHE_DIR="${REPO_ROOT}/.cache"
+HARNESS_SDK="${HARNESS_SDK:-${CACHE_DIR}/harness-sdk}"
+PORT="${PORT:-4321}"
+SITE_DIR="${HARNESS_SDK}/site"
+
+astro() {
+  if [ ! -d "${SITE_DIR}" ]; then
+    echo "[preview-site] no harness-sdk site checkout at ${SITE_DIR} — nothing to do" >&2
+    return 0
+  fi
+  (cd "${SITE_DIR}" && npx --no-install astro "$@")
+}
+
+cmd_start() {
+  if [ ! -d "${HARNESS_SDK}" ]; then
+    mkdir -p "$(dirname "${HARNESS_SDK}")"
+    echo "[preview-site] cloning strands-agents/harness-sdk into ${HARNESS_SDK}"
+    git clone --depth=1 https://github.com/strands-agents/harness-sdk.git "${HARNESS_SDK}"
+  else
+    echo "[preview-site] reusing ${HARNESS_SDK}"
+  fi
+
+  if [ ! -d "${SITE_DIR}" ]; then
+    echo "[preview-site] error: ${SITE_DIR} not found — is this a harness-sdk checkout?" >&2
+    exit 1
+  fi
+
+  cd "${SITE_DIR}"
+  if [ ! -d node_modules ]; then
+    echo "[preview-site] installing site dependencies (first run)…"
+    npm install
+  fi
+
+  export EXTERNAL_DOCS_STRANDS_DECIDER_SOURCE="${REPO_ROOT}"
+  echo "[preview-site] starting Astro dev server on :${PORT}"
+  echo "[preview-site] Decider docs: http://localhost:${PORT}/docs/labs/strands-decider/overview/"
+  echo "[preview-site] stop with: scripts/preview_docs_site.sh stop"
+  npm run dev -- --port "${PORT}" --host 127.0.0.1
+}
+
+cmd_stop() {
+  echo "[preview-site] stopping Astro dev server"
+  astro dev stop || true
+}
+
+cmd_status() {
+  astro dev status || true
+}
+
+case "${1:-start}" in
+  start)   cmd_start ;;
+  stop)    cmd_stop ;;
+  restart) cmd_stop; cmd_start ;;
+  status)  cmd_status ;;
+  *)
+    echo "usage: $0 [start|stop|restart|status]" >&2
+    exit 2
+    ;;
+esac
+
+
+
+================================================
 FILE: skills/benchmark-decider/SKILL.md
 ================================================
 ---
@@ -26946,6 +27281,9 @@ tests/test_hidden_engine.py checks that the two engines give the same answers.
 The engine asks the backend only for the hidden states the head reads: at each option's
 last token, and at the question's last token, `<answer>`.
 
+With a backend that also reads images (`ImageBackend`), it answers over images as
+`vision.VisionEngine` does: images.py renders, decodes and sizes them for both engines.
+
 The answers are the same; `usage.input_tokens` can differ: this engine counts the state
 once, then every question. `SystemOneEngine` counts the state once per question on its
 batched path (with `use_prefix_cache=False`, or when its cache cannot be forked), and
@@ -26967,8 +27305,15 @@ from typing import TYPE_CHECKING, Any, Protocol, cast
 import numpy as np
 from tokenizers import Tokenizer
 
-from .prompting import fit_window, option_token_index, render_question, render_state, to_answer
-from .schema import Answer, SystemOneRequest, SystemOneResponse, Usage
+from .prompting import (
+    RenderedQuestion,
+    fit_window,
+    option_token_index,
+    render_question,
+    render_state,
+    to_answer,
+)
+from .schema import Answer, Content, SystemOneRequest, SystemOneResponse, Usage
 
 if TYPE_CHECKING:
     from torch import nn
@@ -26993,6 +27338,25 @@ class Backend(Protocol):
         run calls concurrently serializes them itself. A backend whose answers can depend
         on what it batches together should say so. Later backends may declare
         capabilities such as these, and media support, through an optional attribute."""
+        ...
+
+
+class ImageBackend(Backend, Protocol):
+    """A backend that also reads images. The engine sends a request with images to
+    forward_images, and refuses images when its backend has no such method."""
+
+    def forward_images(
+        self,
+        segments: list[list[int]],
+        images: list[tuple[bytes, int, int]],
+        questions: list[list[int]],
+        rows: list[list[int]],
+    ) -> tuple[list[np.ndarray], list[int]]:
+        """forward over a state that holds images. The state is `segments`, its text as
+        token ids around the images, with image i between segment i and segment i + 1;
+        each image is (RGB bytes, width, height), already at the processor's grid size
+        (images.to_grid). Returns forward's hidden states, and each image's token count,
+        its `<|vision_start|>` and `<|vision_end|>` included."""
         ...
 
 
@@ -27027,6 +27391,10 @@ class HiddenEngineConfig:
     # The most tokens one request may run through the backend, the state once plus every
     # question; a larger request is refused before the backend runs. None: no limit.
     max_request_tokens: int | None = None
+    # As in VisionEngineConfig, for an engine whose backend reads images.
+    image_long_side: int = 448
+    max_images: int = 4
+    max_image_pixels: int = 4096 * 4096
 
 
 class HiddenStateEngine:
@@ -27076,30 +27444,110 @@ class HiddenStateEngine:
         with self._tok_lock:
             return fit_window(self.tok, state_text, question_texts, self.cfg.max_length)
 
+    def fit_images(
+        self, state: Content, image_tokens: list[int], question_texts: list[str]
+    ) -> tuple[list[list[int]], list[list[int]], list[list[tuple[int, int]]]]:
+        """VisionEngine._fit_images for a backend: the state's text around its images
+        (images.state_segments) as token ids, then each question's ids and character
+        offsets. `image_tokens` are each image's tokens, its start and end included. A
+        prompt over the window is refused, as VisionEngine refuses it."""
+        from .images import state_segments
+
+        texts = state_segments(state, len(image_tokens))
+        with self._tok_lock:
+            self.tok.no_padding()
+            self.tok.no_truncation()
+            segments = [
+                self.tok.encode(t, add_special_tokens=i == 0).ids for i, t in enumerate(texts)
+            ]
+            encodings = self.tok.encode_batch(question_texts, add_special_tokens=False)
+        q = [e.ids for e in encodings]
+        offsets = [list(e.offsets) for e in encodings]
+        longest = max(len(x) for x in q)
+        n_state = sum(len(x) for x in segments) + sum(image_tokens)
+        if n_state + longest > self.cfg.max_length:
+            # VisionEngine's message: the image's start and end tokens count as state.
+            n_image = sum(image_tokens) - 2 * len(image_tokens)
+            raise ValueError(
+                f"prompt of {n_state + longest} tokens ({n_state - n_image} state + "
+                f"{n_image} image + {longest} question) exceeds the context window "
+                f"of {self.cfg.max_length} tokens"
+            )
+        return segments, q, offsets
+
     def evaluate(self, request: SystemOneRequest | Mapping[str, Any]) -> SystemOneResponse:
         req = (
             request
             if isinstance(request, SystemOneRequest)
             else SystemOneRequest.model_validate(request)
         )
-        if req.images:
-            raise ValueError("this engine has no vision tower; images are not supported")
         names = list(req.questions)
         rendered = [render_question(req.questions[n]) for n in names]
+        if req.images:
+            return self._evaluate_images(req, names, rendered)
         s, q, offs = self.fit(render_state(req.state), [rq.text for rq in rendered])
-        n_input = len(s) + sum(len(x) for x in q)
+        n_input = self._check_limit(len(s), q)
+        rows = self._rows(rendered, q, offs)
+        return self._read(names, rendered, self.backend.forward(s, q, rows), rows, n_input)
+
+    def _evaluate_images(
+        self, req: SystemOneRequest, names: list[str], rendered: list[RenderedQuestion]
+    ) -> SystemOneResponse:
+        forward_images = getattr(self.backend, "forward_images", None)
+        if forward_images is None:
+            raise ValueError("this engine has no vision tower; images are not supported")
+        if len(req.images) > self.cfg.max_images:
+            raise ValueError(
+                f"{len(req.images)} images; this server takes at most {self.cfg.max_images}"
+            )
+        from .images import decode_image, fit_image, to_grid
+
+        long_side, max_pixels = self.cfg.image_long_side, self.cfg.max_image_pixels
+        pictures = [to_grid(fit_image(decode_image(b, max_pixels), long_side)) for b in req.images]
+        image_tokens = [n + 2 for *_, n in pictures]  # with <|vision_start|> and <|vision_end|>
+        segments, q, offs = self.fit_images(req.state, image_tokens, [rq.text for rq in rendered])
+        n_input = self._check_limit(sum(len(x) for x in segments) + sum(image_tokens), q)
+        rows = self._rows(rendered, q, offs)
+        hidden, made = forward_images(segments, [(rgb, w, h) for rgb, w, h, _ in pictures], q, rows)
+        if list(made) != image_tokens:
+            # The backend sized an image otherwise, so the window and the token count were
+            # computed for a prompt it did not run.
+            raise RuntimeError(f"backend made {list(made)} image tokens; expected {image_tokens}")
+        return self._read(names, rendered, hidden, rows, n_input)
+
+    def _check_limit(self, n_state: int, q: list[list[int]]) -> int:
+        """The request's tokens, the state once then every question, within the limit."""
+        n_input = n_state + sum(len(x) for x in q)
         if self.cfg.max_request_tokens and n_input > self.cfg.max_request_tokens:
             raise ValueError(
-                f"request of {n_input} tokens (the state's {len(s)} once, then its questions) "
+                f"request of {n_input} tokens (the state's {n_state} once, then its questions) "
                 f"exceeds the limit of {self.cfg.max_request_tokens} tokens per request"
             )
-        # Found before the backend runs, so a question whose options were trimmed away is
-        # refused without the work.
+        return n_input
+
+    @staticmethod
+    def _rows(
+        rendered: list[RenderedQuestion],
+        q: list[list[int]],
+        offs: list[list[tuple[int, int]]],
+    ) -> list[list[int]]:
+        """Each question's rows for the backend: its options' last tokens, then
+        `<answer>`. Found before the backend runs, so a question whose options were
+        trimmed away is refused without the work."""
         options = [
             option_token_index(o, rq.option_spans, 0) for rq, o in zip(rendered, offs, strict=True)
         ]
-        rows = [[*opts, len(x) - 1] for opts, x in zip(options, q, strict=True)]
-        hidden = self.backend.forward(s, q, rows)
+        return [[*opts, len(x) - 1] for opts, x in zip(options, q, strict=True)]
+
+    def _read(
+        self,
+        names: list[str],
+        rendered: list[RenderedQuestion],
+        hidden: list[np.ndarray],
+        rows: list[list[int]],
+        n_input: int,
+    ) -> SystemOneResponse:
+        """The answers from the backend's hidden states, checked against what was asked."""
         if len(hidden) != len(names):
             raise ValueError(f"backend returned {len(hidden)} arrays for {len(names)} questions")
         answers: dict[str, Answer] = {}
@@ -27146,6 +27594,193 @@ def save_assets(model: StrandsDeciderModel, path: str, model_name: str) -> None:
     }
     with open(os.path.join(path, "head_config.json"), "w", encoding="utf-8") as f:
         json.dump(saved, f, indent=2)
+
+
+
+================================================
+FILE: src/strands_decider/images.py
+================================================
+"""Images for the decider without torch: decoding, sizing, and where they go in the prompt.
+
+vision.py (the torch engine) and hidden_engine.py (any backend that returns hidden states,
+such as llama.cpp in deploy/lambda) read images through these functions, so both prepare
+the same pixels and the same prompt. Pillow is imported on first use
+(`pip install "strands-decider[vision]"`).
+"""
+
+from __future__ import annotations
+
+import base64
+import binascii
+import io
+import math
+import re
+from collections.abc import Sequence
+from typing import TYPE_CHECKING, Any
+
+from .prompting import render_state
+from .schema import Content
+
+if TYPE_CHECKING:
+    from PIL import Image
+
+VISION_START = "<|vision_start|>"
+IMAGE_PAD = "<|image_pad|>"
+VISION_END = "<|vision_end|>"
+
+
+# ---- prompt ------------------------------------------------------------------------
+
+
+def render_image_state(state: Content, n_images: int) -> str:
+    """`render_state(state)` with one unexpanded placeholder per image, before the text.
+
+    Images come first so the expensive part of the prefix (the vision tower and the
+    image tokens through the decoder) is identical across the questions of a request.
+    """
+    text = render_state(state)
+    if not n_images:
+        return text
+    placeholders = "\n".join(f"{VISION_START}{IMAGE_PAD}{VISION_END}" for _ in range(n_images))
+    body = text[len("<state>\n") : -len("\n</state>\n")]
+    inner = f"{placeholders}\n{body}" if body else placeholders
+    return f"<state>\n{inner}\n</state>\n"
+
+
+def expand_image_tokens(prompt: str, tokens_per_image: Sequence[int]) -> str:
+    """Replace the i-th `<|image_pad|>` with `tokens_per_image[i]` copies.
+
+    The processor does the same expansion; doing it on the string lets the tokeniser's
+    offsets be read against exactly the text the model sees.
+    """
+    parts = prompt.split(IMAGE_PAD)
+    if len(parts) - 1 != len(tokens_per_image):
+        raise ValueError(
+            f"prompt holds {len(parts) - 1} image placeholders but "
+            f"{len(tokens_per_image)} token counts were given"
+        )
+    out = [parts[0]]
+    for n, tail in zip(tokens_per_image, parts[1:], strict=True):
+        out.append(IMAGE_PAD * int(n))
+        out.append(tail)
+    return "".join(out)
+
+
+def image_tokens_for_grid(grid_thw: Sequence[Sequence[int]], merge_size: int) -> list[int]:
+    """Tokens each image contributes after the patch merger: t*h*w // merge_size**2."""
+    m = merge_size * merge_size
+    return [int(t) * int(h) * int(w) // m for t, h, w in grid_thw]
+
+
+# ---- images ------------------------------------------------------------------------
+
+
+def _pil() -> Any:
+    try:
+        from PIL import Image as PILImage
+    except ImportError as e:  # pragma: no cover - depends on the environment
+        raise ImportError('image input needs Pillow: pip install "strands-decider[vision]"') from e
+    return PILImage
+
+
+# What docs/vision.md promises. Anything else Pillow can open (EPS through Ghostscript, for
+# one) is refused before it is parsed further.
+IMAGE_FORMATS = ("PNG", "JPEG", "WEBP", "GIF")
+
+
+def decode_image(data: str, max_pixels: int = 4096 * 4096) -> Image.Image:
+    """A base64 image (optionally a `data:image/...;base64,` URI) as an upright RGB image.
+
+    Only IMAGE_FORMATS are opened, and the size is checked from the header before any
+    pixel is decoded, so a small file that expands to a huge bitmap is refused cheaply.
+    """
+    payload = re.sub(r"^data:image/[\w.+-]+;base64,", "", data.strip())
+    try:
+        raw = base64.b64decode(payload, validate=True)
+    except (binascii.Error, ValueError) as e:
+        raise ValueError(f"image is not valid base64: {e}") from e
+    pil = _pil()
+    try:
+        img = pil.open(io.BytesIO(raw), formats=IMAGE_FORMATS)
+    except Exception as e:
+        raise ValueError(f"image could not be read as {'/'.join(IMAGE_FORMATS)}: {e}") from e
+    w, h = img.size
+    if w * h > max_pixels:
+        raise ValueError(f"image is {w}x{h}; at most {max_pixels:,} pixels are accepted")
+    from PIL import ImageOps
+
+    try:
+        img.load()
+        # Phone photos store their rotation in EXIF. A malformed EXIF block raises
+        # SyntaxError or struct.error here, which would otherwise surface as HTTP 500.
+        img = ImageOps.exif_transpose(img)
+    except Exception as e:
+        raise ValueError(f"image could not be decoded: {e}") from e
+    if img.mode in ("RGBA", "LA") or (img.mode == "P" and "transparency" in img.info):
+        rgba = img.convert("RGBA")
+        white = pil.new("RGBA", rgba.size, (255, 255, 255, 255))
+        img = pil.alpha_composite(white, rgba)  # transparent areas read as white, not black
+    return fit_image(img, 0)
+
+
+def fit_image(img: Image.Image, long_side: int) -> Image.Image:
+    """RGB, scaled down (never up) so the longer side is at most `long_side` (0: as is)."""
+    img = img.convert("RGB")
+    w, h = img.size
+    if long_side and max(w, h) > long_side:
+        s = long_side / max(w, h)
+        img = img.resize((max(1, round(w * s)), max(1, round(h * s))), _pil().BICUBIC)
+    return img
+
+
+# ---- the processor's grid -----------------------------------------------------------
+# What Qwen2VLImageProcessorPil does to an image after fit_image, for a backend that is
+# handed pixels instead of running the processor: patch 16 and merge 2 make a 32-pixel grid,
+# and Qwen3.5-2B-Base's preprocessor_config.json bounds its area.
+GRID_FACTOR = 32
+GRID_MIN_PIXELS = 65536
+GRID_MAX_PIXELS = 16777216
+
+
+def smart_resize(height: int, width: int) -> tuple[int, int]:
+    """The processor's smart_resize: sides that are multiples of 32, the area in its bounds.
+    An image more than 200 times as long as it is wide is refused, as the processor refuses it."""
+    ratio = max(height, width) / min(height, width)
+    if ratio > 200:
+        raise ValueError(f"absolute aspect ratio must be smaller than 200, got {ratio}")
+    f = GRID_FACTOR
+    h_bar, w_bar = round(height / f) * f, round(width / f) * f
+    if h_bar * w_bar > GRID_MAX_PIXELS:
+        beta = math.sqrt(height * width / GRID_MAX_PIXELS)
+        h_bar = max(f, math.floor(height / beta / f) * f)
+        w_bar = max(f, math.floor(width / beta / f) * f)
+    elif h_bar * w_bar < GRID_MIN_PIXELS:
+        beta = math.sqrt(GRID_MIN_PIXELS / (height * width))
+        h_bar, w_bar = math.ceil(height * beta / f) * f, math.ceil(width * beta / f) * f
+    return h_bar, w_bar
+
+
+def to_grid(img: Image.Image) -> tuple[bytes, int, int, int]:
+    """The image resized as the processor resizes it (bicubic, to its grid), as RGB bytes,
+    with its width, its height and its tokens after the patch merger."""
+    w, h = img.size
+    gh, gw = smart_resize(h, w)
+    if (gw, gh) != (w, h):
+        img = img.resize((gw, gh), _pil().BICUBIC)
+    return img.tobytes(), gw, gh, (gh // GRID_FACTOR) * (gw // GRID_FACTOR)
+
+
+def state_segments(state: Content, n_images: int) -> list[str]:
+    """render_image_state's text around its images: n_images + 1 segments, with image i
+    between segment i and segment i + 1. A state that holds an `<|image_pad|>` of its own is
+    refused, as expand_image_tokens refuses it for VisionEngine, with the same message."""
+    text = render_image_state(state, n_images)
+    n_pads = text.count(IMAGE_PAD)
+    if n_pads != n_images:
+        raise ValueError(
+            f"prompt holds {n_pads} image placeholders but {n_images} token counts were given"
+        )
+    return text.split(f"{VISION_START}{IMAGE_PAD}{VISION_END}")
 
 
 
@@ -29598,9 +30233,6 @@ Needs transformers >= 5.18 and Pillow (`pip install "strands-decider[vision]"`).
 
 from __future__ import annotations
 
-import base64
-import binascii
-import io
 import os
 import re
 from collections.abc import Sequence
@@ -29610,6 +30242,13 @@ from typing import TYPE_CHECKING, Any, cast
 import torch
 from torch import nn
 
+from .images import (
+    decode_image,
+    expand_image_tokens,
+    fit_image,
+    image_tokens_for_grid,
+    render_image_state,
+)
 from .infer import EngineConfig, SystemOneEngine, UnforkableCache, _expand_cache
 from .modeling import (
     StrandsDeciderConfig,
@@ -29623,120 +30262,13 @@ from .modeling import (
     masked_log_softmax,
     pool_last_token,
 )
-from .prompting import RenderedQuestion, render_question, render_state, to_answer
+from .prompting import RenderedQuestion, render_question, to_answer
 from .schema import Answer, Content, Question, SystemOneRequest, SystemOneResponse, Usage
 
 if TYPE_CHECKING:
     from PIL import Image
 
-VISION_START = "<|vision_start|>"
-IMAGE_PAD = "<|image_pad|>"
-VISION_END = "<|vision_end|>"
 MIN_TRANSFORMERS = (5, 18)
-
-
-# ---- prompt ------------------------------------------------------------------------
-
-
-def render_image_state(state: Content, n_images: int) -> str:
-    """`render_state(state)` with one unexpanded placeholder per image, before the text.
-
-    Images come first so the expensive part of the prefix (the vision tower and the
-    image tokens through the decoder) is identical across the questions of a request.
-    """
-    text = render_state(state)
-    if not n_images:
-        return text
-    placeholders = "\n".join(f"{VISION_START}{IMAGE_PAD}{VISION_END}" for _ in range(n_images))
-    body = text[len("<state>\n") : -len("\n</state>\n")]
-    inner = f"{placeholders}\n{body}" if body else placeholders
-    return f"<state>\n{inner}\n</state>\n"
-
-
-def expand_image_tokens(prompt: str, tokens_per_image: Sequence[int]) -> str:
-    """Replace the i-th `<|image_pad|>` with `tokens_per_image[i]` copies.
-
-    The processor does the same expansion; doing it on the string lets the tokeniser's
-    offsets be read against exactly the text the model sees.
-    """
-    parts = prompt.split(IMAGE_PAD)
-    if len(parts) - 1 != len(tokens_per_image):
-        raise ValueError(
-            f"prompt holds {len(parts) - 1} image placeholders but "
-            f"{len(tokens_per_image)} token counts were given"
-        )
-    out = [parts[0]]
-    for n, tail in zip(tokens_per_image, parts[1:], strict=True):
-        out.append(IMAGE_PAD * int(n))
-        out.append(tail)
-    return "".join(out)
-
-
-def image_tokens_for_grid(grid_thw: Sequence[Sequence[int]], merge_size: int) -> list[int]:
-    """Tokens each image contributes after the patch merger: t*h*w // merge_size**2."""
-    m = merge_size * merge_size
-    return [int(t) * int(h) * int(w) // m for t, h, w in grid_thw]
-
-
-# ---- images ------------------------------------------------------------------------
-
-
-def _pil() -> Any:
-    try:
-        from PIL import Image as PILImage
-    except ImportError as e:  # pragma: no cover - depends on the environment
-        raise ImportError('image input needs Pillow: pip install "strands-decider[vision]"') from e
-    return PILImage
-
-
-# What docs/vision.md promises. Anything else Pillow can open (EPS through Ghostscript, for
-# one) is refused before it is parsed further.
-IMAGE_FORMATS = ("PNG", "JPEG", "WEBP", "GIF")
-
-
-def decode_image(data: str, max_pixels: int = 4096 * 4096) -> Image.Image:
-    """A base64 image (optionally a `data:image/...;base64,` URI) as an upright RGB image.
-
-    Only IMAGE_FORMATS are opened, and the size is checked from the header before any
-    pixel is decoded, so a small file that expands to a huge bitmap is refused cheaply.
-    """
-    payload = re.sub(r"^data:image/[\w.+-]+;base64,", "", data.strip())
-    try:
-        raw = base64.b64decode(payload, validate=True)
-    except (binascii.Error, ValueError) as e:
-        raise ValueError(f"image is not valid base64: {e}") from e
-    pil = _pil()
-    try:
-        img = pil.open(io.BytesIO(raw), formats=IMAGE_FORMATS)
-    except Exception as e:
-        raise ValueError(f"image could not be read as {'/'.join(IMAGE_FORMATS)}: {e}") from e
-    w, h = img.size
-    if w * h > max_pixels:
-        raise ValueError(f"image is {w}x{h}; at most {max_pixels:,} pixels are accepted")
-    from PIL import ImageOps
-
-    try:
-        img.load()
-        # Phone photos store their rotation in EXIF. A malformed EXIF block raises
-        # SyntaxError or struct.error here, which would otherwise surface as HTTP 500.
-        img = ImageOps.exif_transpose(img)
-    except Exception as e:
-        raise ValueError(f"image could not be decoded: {e}") from e
-    if img.mode in ("RGBA", "LA") or (img.mode == "P" and "transparency" in img.info):
-        rgba = img.convert("RGBA")
-        white = pil.new("RGBA", rgba.size, (255, 255, 255, 255))
-        img = pil.alpha_composite(white, rgba)  # transparent areas read as white, not black
-    return fit_image(img, 0)
-
-
-def fit_image(img: Image.Image, long_side: int) -> Image.Image:
-    """RGB, scaled down (never up) so the longer side is at most `long_side` (0: as is)."""
-    img = img.convert("RGB")
-    w, h = img.size
-    if long_side and max(w, h) > long_side:
-        s = long_side / max(w, h)
-        img = img.resize((max(1, round(w * s)), max(1, round(h * s))), _pil().BICUBIC)
-    return img
 
 
 # ---- model -------------------------------------------------------------------------
@@ -32705,6 +33237,246 @@ def test_the_head_uses_the_saved_eps(engines, tmp_path):
 
 
 ================================================
+FILE: tests/test_hidden_engine_images.py
+================================================
+"""HiddenStateEngine's image path, without torch or transformers.
+
+tests/test_vision.py holds this engine's answers to VisionEngine's over a tiny vision
+checkpoint, which needs transformers 5.18. This module needs only what the engine does (numpy,
+tokenizers, Pillow), so it runs on every CI path: the processor's grid, the state's layout around
+images, the window, the limits and the refusals, over a backend that records what it is sent.
+"""
+
+from __future__ import annotations
+
+import base64
+import io
+
+import numpy as np
+import pytest
+from tokenizers import AddedToken, Tokenizer, models, pre_tokenizers
+
+PIL = pytest.importorskip("PIL")
+from PIL import Image  # noqa: E402
+
+from strands_decider.hidden_engine import (  # noqa: E402
+    HiddenEngineConfig,
+    HiddenStateEngine,
+    NumpyPointerHead,
+)
+from strands_decider.images import (  # noqa: E402
+    IMAGE_PAD,
+    VISION_END,
+    VISION_START,
+    smart_resize,
+    state_segments,
+    to_grid,
+)
+
+HIDDEN, POINTER = 8, 4
+QUESTIONS = {
+    "paid": {"type": "noul", "instructions": "Did the payment succeed?"},
+    "next": {
+        "type": "choice",
+        "instructions": "Which control next?",
+        "criteria": {"retry": "the retry button", "cancel": "the cancel link"},
+    },
+}
+
+
+def _png(width: int, height: int) -> str:
+    buf = io.BytesIO()
+    Image.new("RGB", (width, height), (40, 120, 200)).save(buf, "PNG")
+    return base64.b64encode(buf.getvalue()).decode()
+
+
+class RecordingBackend:
+    """An ImageBackend that records what it is sent, sizes images as the processor's grid
+    does, and draws hidden states from the request's shape."""
+
+    def __init__(self, extra_tokens: int = 0):
+        self.extra_tokens = extra_tokens  # added to each image's count, to size it otherwise
+        self.sent: list[dict] = []
+
+    def forward(self, state, questions, rows):
+        return [np.random.default_rng(len(q)).normal(size=(len(r), HIDDEN)) for q, r in zip(questions, rows, strict=True)]  # fmt: skip
+
+    def forward_images(self, segments, images, questions, rows):
+        self.sent.append(
+            {"segments": segments, "sizes": [(w, h) for _, w, h in images], "rows": rows}
+        )
+        tokens = [(w // 32) * (h // 32) + 2 + self.extra_tokens for _, w, h in images]
+        return self.forward([t for s in segments for t in s], questions, rows), tokens
+
+
+class TextOnlyBackend:
+    def forward(self, state, questions, rows):
+        return RecordingBackend().forward(state, questions, rows)
+
+
+def _engine(backend=None, **config) -> HiddenStateEngine:
+    vocab = {"<unk>": 0, VISION_START: 1, IMAGE_PAD: 2, VISION_END: 3}
+    tok = Tokenizer(models.WordLevel(vocab, unk_token="<unk>"))
+    tok.pre_tokenizer = pre_tokenizers.Whitespace()
+    tok.add_special_tokens(
+        [AddedToken(t, normalized=False) for t in (VISION_START, IMAGE_PAD, VISION_END)]
+    )
+    rng = np.random.default_rng(0)
+    head = NumpyPointerHead(
+        {
+            "norm.weight": rng.normal(size=HIDDEN),
+            "norm.bias": rng.normal(size=HIDDEN),
+            "q.weight": rng.normal(size=(POINTER, HIDDEN)),
+            "q.bias": rng.normal(size=POINTER),
+            "k.weight": rng.normal(size=(POINTER, HIDDEN)),
+            "k.bias": rng.normal(size=POINTER),
+        },
+        POINTER,
+        1e-5,
+    )
+    return HiddenStateEngine(
+        tok,
+        head,
+        HiddenEngineConfig(**{"max_length": 4096, **config}),
+        backend or RecordingBackend(),
+    )
+
+
+def _request(
+    n_images: int = 1, state: str = "The checkout page after the user tapped Pay.", size=(320, 320)
+):
+    return {
+        "state": state,
+        "questions": QUESTIONS,
+        "images": [_png(*size) for _ in range(n_images)],
+    }
+
+
+# ---- the processor's grid -------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("height", "width", "grid"),
+    [(448, 448, (448, 448)), (64, 64, (256, 256)), (299, 448, (288, 448)), (149, 224, (224, 320))],
+)
+def test_smart_resize_fits_the_grid(height, width, grid):
+    """Sizes from transformers' Qwen2-VL smart_resize, as tests/test_vision.py checks it."""
+    assert smart_resize(height, width) == grid
+
+
+def test_smart_resize_keeps_sides_on_the_grid_and_the_area_in_bounds():
+    rng = np.random.default_rng(0)
+    for _ in range(2000):
+        h, w = int(rng.integers(8, 5000)), int(rng.integers(8, 5000))
+        if max(h, w) / min(h, w) > 200:
+            continue
+        gh, gw = smart_resize(h, w)
+        assert gh % 32 == 0 and gw % 32 == 0
+        assert 65536 <= gh * gw <= 16777216
+
+
+def test_smart_resize_refuses_an_aspect_ratio_over_200_as_the_processor_does():
+    assert smart_resize(1, 200) == (32, 3648)  # exactly 200 is allowed, as transformers allows it
+    with pytest.raises(
+        ValueError, match=r"^absolute aspect ratio must be smaller than 200, got 224\.0$"
+    ):
+        smart_resize(2, 448)
+
+
+def test_to_grid_resizes_and_counts_tokens():
+    rgb, w, h, tokens = to_grid(Image.new("RGB", (448, 299)))
+    assert (w, h, tokens, len(rgb)) == (448, 288, 14 * 9, 448 * 288 * 3)
+
+
+# ---- the state's layout ---------------------------------------------------------------------
+
+
+def test_state_segments_put_each_image_between_two_segments():
+    segments = state_segments("The page.", 2)
+    assert len(segments) == 3 and segments[-1].endswith("The page.\n</state>\n")
+
+
+def test_state_segments_refuse_a_state_with_an_image_pad_of_its_own():
+    with pytest.raises(
+        ValueError, match=r"^prompt holds 2 image placeholders but 1 token counts were given$"
+    ):
+        state_segments(f"see {IMAGE_PAD} here", 1)
+
+
+# ---- the engine ----------------------------------------------------------------------------
+
+
+def test_four_images_are_answered_and_five_refused():
+    backend = RecordingBackend()
+    response = _engine(backend).evaluate(_request(4))
+    assert set(response.answers) == {"paid", "next"}
+    assert backend.sent[0]["sizes"] == [(320, 320)] * 4 and len(backend.sent[0]["segments"]) == 5
+    with pytest.raises(ValueError, match="5 images; this server takes at most 4"):
+        _engine(backend).evaluate(_request(5))
+    assert len(backend.sent) == 1
+
+
+def test_images_are_sized_with_the_engines_settings():
+    backend = RecordingBackend()
+    _engine(backend, image_long_side=224).evaluate(_request(1, size=(600, 400)))
+    # 600 x 400 is 224 x 149 at a long side of 224, which the grid's least area raises to 320 x 224.
+    assert backend.sent[0]["sizes"] == [(320, 224)]
+    with pytest.raises(ValueError, match="at most 10,000 pixels"):
+        _engine(backend, max_image_pixels=10_000).evaluate(_request(1, size=(101, 100)))
+    assert len(backend.sent) == 1
+
+
+def test_the_request_limit_counts_the_images():
+    backend = RecordingBackend()
+    usage = _engine(backend).evaluate(_request(1)).usage.input_tokens
+    image_tokens = 10 * 10 + 2  # 320 px square: 10 x 10 on the grid, with its start and end
+    _engine(backend, max_request_tokens=usage).evaluate(_request(1))
+    with pytest.raises(ValueError, match=f"request of {usage} tokens .* the limit of {usage - 1}"):
+        _engine(backend, max_request_tokens=usage - 1).evaluate(_request(1))
+    assert len(backend.sent) == 2
+    text_only = _engine(TextOnlyBackend()).evaluate({**_request(0)}).usage.input_tokens
+    assert usage - text_only == image_tokens
+
+
+def test_a_prompt_over_the_window_is_refused_with_its_parts():
+    engine = _engine()
+    segments, q, _ = engine.fit_images("The page.", [102], ["Did it work ? <answer>"])
+    exact = sum(len(s) for s in segments) + 102 + max(len(x) for x in q)
+    _engine(max_length=exact).fit_images("The page.", [102], ["Did it work ? <answer>"])
+    with pytest.raises(
+        ValueError,
+        match=rf"^prompt of {exact} tokens \(.* state \+ 100 image \+ .* question\) exceeds the context window of {exact - 1} tokens$",
+    ):
+        _engine(max_length=exact - 1).fit_images("The page.", [102], ["Did it work ? <answer>"])
+
+
+@pytest.mark.parametrize(
+    ("request_", "message"),
+    [
+        (_request(1, size=(2000, 8)), "absolute aspect ratio must be smaller than 200"),
+        (_request(1, state=f"see {IMAGE_PAD} here"), "prompt holds 2 image placeholders"),
+    ],
+    ids=["aspect ratio", "image pad in the state"],
+)
+def test_requests_vision_refuses_are_refused_before_the_backend(request_, message):
+    backend = RecordingBackend()
+    with pytest.raises(ValueError, match=message):
+        _engine(backend).evaluate(request_)
+    assert not backend.sent
+
+
+def test_images_need_a_backend_that_reads_them():
+    with pytest.raises(ValueError, match="no vision tower"):
+        _engine(TextOnlyBackend()).evaluate(_request(1))
+
+
+def test_a_backend_that_sizes_images_otherwise_is_named():
+    with pytest.raises(RuntimeError, match=r"backend made \[103\] image tokens; expected \[102\]"):
+        _engine(RecordingBackend(extra_tokens=1)).evaluate(_request(1))
+
+
+
+================================================
 FILE: tests/test_hidden_engine_imports.py
 ================================================
 """hidden_engine must import without torch or transformers: it exists to serve where they
@@ -32786,6 +33558,7 @@ from __future__ import annotations
 
 import base64
 import importlib
+import io
 import itertools
 import json
 import os
@@ -32834,12 +33607,27 @@ class FakeBackend:
         ]
 
 
+class FakeVisionBackend(FakeBackend):
+    """FakeBackend that also reads images, sizing each as the engine does."""
+
+    images: ClassVar[list[list[tuple[int, int]]]] = []
+
+    def __init__(self, lib_path: str, model_path: str, mmproj_path: str, threads: int):
+        super().__init__(lib_path, model_path, threads)
+        self.mmproj_path = mmproj_path
+
+    def forward_images(self, segments, images, questions, rows):
+        FakeVisionBackend.images.append([(w, h) for _, w, h in images])
+        state = [t for segment in segments for t in segment]
+        return self.forward(state, questions, rows), [w // 32 * (h // 32) + 2 for _, w, h in images]
+
+
 @pytest.fixture
 def model_dir(tmp_path):
     """What the image holds in /opt/model: the GGUF (any bytes here) and the assets."""
     assets = tmp_path / "assets"
     assets.mkdir()
-    (tmp_path / "decider-q8_0.gguf").write_bytes(os.urandom(1000))
+    (tmp_path / "decider.gguf").write_bytes(os.urandom(1000))
     tok = Tokenizer(models.WordLevel({"<unk>": 0}, unk_token="<unk>"))
     tok.pre_tokenizer = pre_tokenizers.Whitespace()
     tok.save(str(assets / "tokenizer.json"))
@@ -32873,12 +33661,18 @@ def load(model_dir, monkeypatch):
         monkeypatch.setenv("DECIDER_MODEL_DIR", str(model_dir))
         monkeypatch.delenv("AWS_LAMBDA_INITIALIZATION_TYPE", raising=False)
         monkeypatch.delenv("DECIDER_MAX_REQUEST_TOKENS", raising=False)
+        monkeypatch.delenv("DECIDER_IMAGE_LONG_SIDE", raising=False)
         for key, value in env.items():
             monkeypatch.setenv(key, value)
-        monkeypatch.setitem(sys.modules, "backend", types.SimpleNamespace(LlamaBackend=FakeBackend))
+        monkeypatch.setitem(
+            sys.modules,
+            "backend",
+            types.SimpleNamespace(LlamaBackend=FakeBackend, LlamaVisionBackend=FakeVisionBackend),
+        )
         monkeypatch.syspath_prepend(str(FUNCTION))
         monkeypatch.delitem(sys.modules, "handler", raising=False)
         FakeBackend.calls.clear()
+        FakeVisionBackend.images.clear()
         return importlib.import_module("handler")
 
     yield _load
@@ -32909,7 +33703,7 @@ def test_loads_the_model_from_the_image(load, model_dir):
     backend = handler._engine.result().backend
     lib_path, model_path, threads = backend.args
     assert lib_path == str(FUNCTION / "libdecider.so")
-    assert model_path == str(model_dir / "decider-q8_0.gguf")
+    assert model_path == str(model_dir / "decider.gguf")
     assert threads == os.cpu_count()
     assert len(FakeBackend.calls) == 1  # the warm-up, before any request
 
@@ -32923,6 +33717,8 @@ def test_health_reports_the_model_and_settings(load):
             "max_length": 512,
             "temperature": 1.0,
             "max_request_tokens": None,
+            "vision": False,
+            "image_long_side": 448,
         },
     )
     handler = load(DECIDER_MAX_REQUEST_TOKENS="24576")
@@ -33027,11 +33823,80 @@ def test_prefetch_reads_every_byte_once(load, model_dir, monkeypatch):
         return data
 
     monkeypatch.setattr(os, "pread", recording_pread)
-    handler._prefetch(str(model_dir / "decider-q8_0.gguf"), chunk=64, readers=4)
+    handler._prefetch(str(model_dir / "decider.gguf"), chunk=64, readers=4)
     covered = sorted(read)
     assert covered[0][0] == 0
     assert all(a + n == b for (a, n), (b, _) in itertools.pairwise(covered))
     assert sum(n for _, n in covered) == 1000
+
+
+def _png(width: int, height: int) -> str:
+    from PIL import Image
+
+    buf = io.BytesIO()
+    Image.new("RGB", (width, height), (40, 120, 200)).save(buf, "PNG")
+    return base64.b64encode(buf.getvalue()).decode()
+
+
+def test_an_image_with_a_vision_tower_answers_over_images(load, model_dir):
+    pytest.importorskip("PIL")
+    (model_dir / "vision.gguf").write_bytes(os.urandom(500))
+    handler = load()
+    backend = handler._engine.result().backend
+    assert isinstance(backend, FakeVisionBackend)
+    assert backend.mmproj_path == str(model_dir / "vision.gguf")
+    # The image warm-up: 64 px, raised to the processor grid's least area, 256 x 256.
+    assert FakeVisionBackend.images == [[(256, 256)]]
+    assert call(handler, url_event("GET", "/health"))[1]["vision"] is True
+    status, body = call(
+        handler, url_event("POST", "/v1/systemone", {**REQUEST, "images": [_png(600, 400)]})
+    )
+    assert status == 200 and set(body["answers"]) == {"urgent", "team"}
+    assert FakeVisionBackend.images[-1] == [(448, 288)]  # 448 x 299, on the processor's grid
+
+
+def test_an_image_without_a_vision_tower_refuses_images(load):
+    pytest.importorskip("PIL")
+    handler = load()
+    assert not isinstance(handler._engine.result().backend, FakeVisionBackend)
+    status, body = call(
+        handler, url_event("POST", "/v1/systemone", {**REQUEST, "images": [_png(64, 64)]})
+    )
+    assert status == 422 and "images are not supported" in body["detail"]
+    assert not FakeVisionBackend.images
+
+
+def test_a_fault_in_the_function_is_a_500_with_its_traceback_logged(load, monkeypatch, caplog):
+    handler = load()
+
+    def broken_forward(self, state, questions, rows):
+        raise RuntimeError("dh_forward failed with 4")
+
+    monkeypatch.setattr(FakeBackend, "forward", broken_forward)
+    with caplog.at_level("ERROR", logger="decider"):
+        status, body = call(handler, url_event("POST", "/v1/systemone", REQUEST))
+    assert (status, body) == (500, {"detail": "Internal Server Error"})
+    assert "dh_forward failed with 4" in caplog.text  # the traceback, in the function's log
+    with pytest.raises(RuntimeError, match="dh_forward failed"):
+        handler.handler(REQUEST, None)  # a direct invocation fails, as Lambda reports it
+
+
+def test_the_image_size_setting_reaches_the_engine(load, model_dir):
+    pytest.importorskip("PIL")
+    (model_dir / "vision.gguf").write_bytes(os.urandom(500))
+    handler = load(DECIDER_IMAGE_LONG_SIDE="768")
+    assert call(handler, url_event("GET", "/health"))[1]["image_long_side"] == 768
+    status, _ = call(
+        handler, url_event("POST", "/v1/systemone", {**REQUEST, "images": [_png(1200, 800)]})
+    )
+    assert status == 200
+    assert FakeVisionBackend.images[-1] == [(768, 512)]  # 768 x 512, already on the grid
+
+
+def test_an_image_size_under_the_grid_fails_the_init_before_the_load(load):
+    with pytest.raises(ValueError, match="DECIDER_IMAGE_LONG_SIDE must be 32 or more, not 16"):
+        load(DECIDER_IMAGE_LONG_SIDE="16")
+    assert not FakeBackend.calls
 
 
 
@@ -34904,7 +35769,9 @@ import base64
 import io
 import re
 from dataclasses import replace
+from functools import partial
 
+import numpy as np
 import pytest
 
 transformers = pytest.importorskip("transformers")
@@ -34915,6 +35782,19 @@ if tuple(int(x) for x in re.findall(r"\d+", transformers.__version__)[:2]) < (5,
 import torch  # noqa: E402
 from PIL import Image  # noqa: E402
 
+from strands_decider.hidden_engine import HiddenStateEngine, save_assets  # noqa: E402
+from strands_decider.images import (  # noqa: E402
+    IMAGE_PAD,
+    VISION_END,
+    VISION_START,
+    decode_image,
+    expand_image_tokens,
+    fit_image,
+    image_tokens_for_grid,
+    render_image_state,
+    smart_resize,
+    to_grid,
+)
 from strands_decider.infer import EngineConfig, SystemOneEngine  # noqa: E402
 from strands_decider.modeling import (  # noqa: E402
     StrandsDeciderConfig,
@@ -34929,17 +35809,10 @@ from strands_decider.schema import (  # noqa: E402
     SystemOneRequest,
 )
 from strands_decider.vision import (  # noqa: E402
-    IMAGE_PAD,
-    VISION_END,
     VisionDeciderModel,
     VisionEngine,
     VisionEngineConfig,
-    decode_image,
-    expand_image_tokens,
-    fit_image,
-    image_tokens_for_grid,
     load_vision_engine,
-    render_image_state,
 )
 
 TARGETS = [
@@ -35359,6 +36232,265 @@ def test_server_routes_images(ckpt):
         assert vision_app.get("/health").json()["vision"] is True
     with TestClient(server.create_app(ckpt, device="cpu")) as text_app:
         assert text_app.post("/v1/systemone", json=body).status_code == 422
+
+
+# ---- the hidden-state engine (hidden_engine.py, without torch) ------------------------------
+# deploy/lambda runs it over llama.cpp. Here its backend is this module's vision model, one
+# plain full forward per question with positions left to transformers, so any difference from
+# VisionEngine is the hidden-state engine's: the grid sizing, the state layout, the window,
+# the head or the readouts.
+
+
+class TorchImageBackend:
+    """The vision model as a hidden_engine.ImageBackend."""
+
+    def __init__(self, vision: VisionEngine):
+        self.vision = vision
+        self.calls: list[str] = []
+
+    @torch.no_grad()
+    def _hidden(self, prefix: list[int], q: list[int], r: list[int], **images) -> np.ndarray:
+        ids = torch.tensor([prefix + q])
+        hidden = self.vision.model.encode(ids, torch.ones_like(ids), **images)
+        return hidden[0, len(prefix) :][r].float().numpy()
+
+    def forward(self, state, questions, rows):
+        self.calls.append("forward")
+        return [self._hidden(state, q, r) for q, r in zip(questions, rows, strict=True)]
+
+    def forward_images(self, segments, images, questions, rows):
+        self.calls.append("forward_images")
+        pil = [Image.frombytes("RGB", (w, h), rgb) for rgb, w, h in images]
+        proc = self.vision.image_processor(images=pil, return_tensors="pt")
+        merge = self.vision.image_processor.merge_size
+        counts = image_tokens_for_grid(proc["image_grid_thw"].tolist(), merge)
+        start, pad, end = (
+            self.vision.tok.convert_tokens_to_ids(t) for t in (VISION_START, IMAGE_PAD, VISION_END)
+        )
+        prefix: list[int] = []
+        for i, segment in enumerate(segments):
+            prefix += segment
+            if i < len(images):
+                prefix += [start] + [pad] * counts[i] + [end]
+        mm = {"pixel_values": proc["pixel_values"], "image_grid_thw": proc["image_grid_thw"]}
+        hidden = [self._hidden(prefix, q, r, **mm) for q, r in zip(questions, rows, strict=True)]
+        self.vision._reset_positions()  # the plain forward stores rope_deltas on the torso
+        return hidden, [c + 2 for c in counts]
+
+
+class TextOnlyBackend(TorchImageBackend):
+    forward_images = None  # type: ignore[assignment]
+
+
+class MisSizingBackend(TorchImageBackend):
+    def forward_images(self, segments, images, questions, rows):
+        hidden, made = super().forward_images(segments, images, questions, rows)
+        return hidden, [n + 1 for n in made]
+
+
+def _hidden_engine(vision: VisionEngine, tmp_path, backend=None, **config) -> HiddenStateEngine:
+    save_assets(vision.model, str(tmp_path / "assets"), vision.cfg.model_name)
+    return HiddenStateEngine.from_assets(
+        str(tmp_path / "assets"), backend or TorchImageBackend(vision), **config
+    )
+
+
+def _probabilities(response):
+    return {
+        name: [a.noul] if a.type == "noul" else list(a.probabilities.values())
+        for name, a in response.answers.items()
+    }
+
+
+def test_grid_is_the_processors(engines):
+    """images.to_grid sizes and resamples as the processor does, so a backend handed its
+    pixels sees what VisionEngine's processor sees."""
+    from transformers.models.qwen2_vl.image_processing_pil_qwen2_vl import smart_resize as hf
+
+    _, vision = engines
+    rng = np.random.default_rng(0)
+    for _ in range(2000):
+        h, w = int(rng.integers(8, 5000)), int(rng.integers(8, 5000))
+        try:
+            want = hf(h, w, factor=32, min_pixels=65536, max_pixels=16777216)
+        except ValueError as refused:  # an aspect ratio over 200: refused alike
+            with pytest.raises(ValueError) as got:
+                smart_resize(h, w)
+            assert str(got.value) == str(refused)
+            continue
+        assert smart_resize(h, w) == want
+    for i, (w, h) in enumerate([(448, 448), (448, 301), (300, 448), (120, 90), (1000, 200)]):
+        img = fit_image(decode_image(_b64(w, h, i)), 448)
+        rgb, gw, gh, n = to_grid(img)
+        out = vision.image_processor(
+            images=[img], return_tensors="np", do_rescale=False, do_normalize=False
+        )
+        t, gy, gx = (int(x) for x in out["image_grid_thw"][0])
+        assert (gh, gw, n) == (gy * 16, gx * 16, image_tokens_for_grid([[t, gy, gx]], 2)[0])
+        # The processor's patches, put back together as the image: its pixels are to_grid's.
+        pv = out["pixel_values"].reshape(gy // 2, gx // 2, 2, 2, 3, 2, 16, 16)[:, :, :, :, :, 0]
+        pv = pv.transpose(0, 2, 5, 1, 3, 6, 4).reshape(gy * 16, gx * 16, 3)
+        assert np.array_equal(np.frombuffer(rgb, np.uint8).reshape(gh, gw, 3), pv.astype(np.uint8))
+
+
+def test_hidden_engine_fits_images_as_vision_does(engines, tmp_path):
+    _, vision = engines
+    state = "First words. " + "filler " * 20 + "Last words."
+    imgs = [
+        fit_image(decode_image(_b64(w, h, i)), 448)
+        for i, (w, h) in enumerate([(320, 320), (448, 200)])
+    ]
+    texts = [render_question(q).text for q in QUESTIONS.values()]
+    s, q, _, offs = vision._fit_images(state, imgs, texts)
+    tokens = [to_grid(img)[3] + 2 for img in imgs]
+    segments, hq, hoffs = _hidden_engine(vision, tmp_path).fit_images(state, tokens, texts)
+    start, pad, end = (
+        vision.tok.convert_tokens_to_ids(t) for t in (VISION_START, IMAGE_PAD, VISION_END)
+    )
+    flat: list[int] = []
+    for i, segment in enumerate(segments):
+        flat += segment + ([start] + [pad] * (tokens[i] - 2) + [end] if i < len(tokens) else [])
+    assert (flat, hq) == (s, q)
+    assert hoffs == [[tuple(o) for o in x] for x in offs]
+
+
+def test_hidden_engine_refuses_a_prompt_over_the_window_as_vision_does(engines, tmp_path):
+    _, vision = engines
+    original = vision.model.config.max_length
+    state = "First words. " + "filler " * 200 + "Last words."
+    imgs = [fit_image(decode_image(_b64(320, 320, 4)), 448)]
+    texts = [render_question(QUESTIONS["signed"]).text]
+    try:
+        with pytest.raises(ValueError, match="context window of 700 tokens") as want:
+            _small_window(vision, 700)._fit_images(state, imgs, texts)
+    finally:
+        vision.model.config.max_length = original
+    hidden = _hidden_engine(vision, tmp_path, max_length=700)
+    with pytest.raises(ValueError) as got:
+        hidden.fit_images(state, [to_grid(imgs[0])[3] + 2], texts)
+    assert str(got.value) == str(want.value)
+
+
+@pytest.mark.parametrize(
+    "sizes",
+    [[(600, 800)], [(448, 448), (1000, 200)], [(320, 320), (448, 200), (64, 64), (300, 448)]],
+    ids=["one image", "two images", "four images"],
+)
+def test_hidden_engine_answers_over_images_as_vision_does(engines, tmp_path, sizes):
+    _, vision = engines
+    req = SystemOneRequest(
+        state="Checkout page after the user tapped pay.",
+        questions=QUESTIONS,
+        images=[_b64(w, h, i) for i, (w, h) in enumerate(sizes)],
+    )
+    want = vision.evaluate(req)
+    backend = TorchImageBackend(vision)
+    got = _hidden_engine(vision, tmp_path, backend).evaluate(req)
+    assert backend.calls == ["forward_images"]
+    assert got.usage == want.usage
+    have, expected = _probabilities(got), _probabilities(want)
+    for name in expected:
+        assert have[name] == pytest.approx(expected[name], abs=1.5e-4), name  # both round to 4
+
+
+def test_hidden_engine_sends_text_requests_to_forward(engines, tmp_path):
+    _, vision = engines
+    req = SystemOneRequest(state=STATE, questions=QUESTIONS)
+    backend = TorchImageBackend(vision)
+    got = _hidden_engine(vision, tmp_path, backend).evaluate(req)
+    assert backend.calls == ["forward"]
+    have, expected = _probabilities(got), _probabilities(vision.evaluate(req))
+    for name in expected:
+        assert have[name] == pytest.approx(expected[name], abs=1.5e-4), name
+
+
+@pytest.mark.parametrize(
+    ("state", "size"),
+    [("Checkout.", (2000, 8)), (f"see {IMAGE_PAD} here", (320, 320))],
+    ids=["aspect ratio over 200", "an image pad in the state"],
+)
+def test_hidden_engine_refuses_what_vision_refuses_with_its_message(engines, tmp_path, state, size):
+    _, vision = engines
+    req = SystemOneRequest(state=state, questions=QUESTIONS, images=[_b64(*size, 3)])
+    with pytest.raises(ValueError) as want:
+        vision.evaluate(req)
+    with pytest.raises(ValueError) as got:
+        _hidden_engine(vision, tmp_path).evaluate(req)
+    assert str(got.value) == str(want.value)
+
+
+def test_hidden_engine_refuses_images_it_cannot_read(engines, tmp_path):
+    _, vision = engines
+    one = SystemOneRequest(state="Checkout.", questions=QUESTIONS, images=[_b64(160, 160, 1)])
+    with pytest.raises(ValueError, match="no vision tower"):
+        _hidden_engine(vision, tmp_path, TextOnlyBackend(vision)).evaluate(one)
+    five = one.model_copy(update={"images": [_b64(64, 64, i) for i in range(5)]})
+    for engine in (vision, _hidden_engine(vision, tmp_path)):
+        with pytest.raises(ValueError, match="5 images; this server takes at most 4"):
+            engine.evaluate(five)
+
+
+def test_a_backend_that_sizes_images_otherwise_is_named(engines, tmp_path):
+    _, vision = engines
+    req = SystemOneRequest(state="Checkout.", questions=QUESTIONS, images=[_b64(320, 320, 2)])
+    engine = _hidden_engine(vision, tmp_path, MisSizingBackend(vision))
+    with pytest.raises(RuntimeError, match=r"backend made \[103\] image tokens; expected \[102\]"):
+        engine.evaluate(req)
+
+
+def test_hidden_engine_fits_exactly_the_window_vision_does(engines, tmp_path):
+    """At the window's edge: a prompt of exactly max_length tokens fits both engines, and
+    one token more is refused by both."""
+    _, vision = engines
+    state = "First words. " + "filler " * 20 + "Last words."
+    imgs = [fit_image(decode_image(_b64(320, 320, 6)), 448)]
+    texts = [render_question(q).text for q in QUESTIONS.values()]
+    s, q, _, _ = vision._fit_images(state, imgs, texts)
+    exact = len(s) + max(len(x) for x in q)
+    tokens = [to_grid(imgs[0])[3] + 2]
+    original = vision.model.config.max_length
+    try:
+        for window, fits in ((exact, True), (exact - 1, False)):
+            torch_engine = _small_window(vision, window)
+            hidden = _hidden_engine(vision, tmp_path / str(window), max_length=window)
+            for fit in (
+                partial(torch_engine._fit_images, state, imgs, texts),
+                partial(hidden.fit_images, state, tokens, texts),
+            ):
+                if fits:
+                    fit()
+                else:
+                    with pytest.raises(ValueError, match=f"context window of {window} tokens"):
+                        fit()
+    finally:
+        vision.model.config.max_length = original
+
+
+def test_hidden_engine_adds_special_tokens_once_before_the_state(engines, tmp_path):
+    """The state is tokenized in segments around its images. With a tokenizer that adds a
+    BOS, the segments together must be the whole state's tokens: one BOS, at the start."""
+    from tokenizers.processors import TemplateProcessing
+
+    _, vision = engines
+    engine = _hidden_engine(vision, tmp_path)
+    bos = engine.tok.token_to_id("<|endoftext|>")
+    engine.tok.post_processor = TemplateProcessing(
+        single="<|endoftext|> $A", special_tokens=[("<|endoftext|>", bos)]
+    )
+    state = "Before the images. And after them."
+    texts = [render_question(QUESTIONS["signed"]).text]
+    segments, _, _ = engine.fit_images(state, [7, 9], texts)
+    whole = engine.tok.encode(
+        render_image_state(state, 2).replace(
+            f"{VISION_START}{IMAGE_PAD}{VISION_END}", f"{VISION_START}{VISION_END}"
+        )
+    ).ids
+    start, end = (engine.tok.token_to_id(t) for t in (VISION_START, VISION_END))
+    flat: list[int] = []
+    for i, segment in enumerate(segments):
+        flat += segment + ([start, end] if i < 2 else [])
+    assert flat == whole
+    assert flat.count(bos) == 1 and flat[0] == bos
 
 
 
@@ -50213,7 +51345,7 @@ body:
     attributes:
       label: Python version
       description: Output of `python --version`.
-      placeholder: e.g., Python 3.10.14
+      placeholder: e.g., Python 3.12.8
     validations:
       required: true
   - type: input
@@ -51161,7 +52293,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python: ["3.10", "3.12"]
+        python: ["3.11", "3.12"]
     steps:
       - run: echo "No src/tests changes; skipping tests."
 
@@ -51219,7 +52351,7 @@ jobs:
       matrix:
         include:
           # The tested floor versions and the lowest supported Python.
-          - python: "3.10"
+          - python: "3.11"
             torch: torch==2.7.1
             pins: transformers==5.15.0 peft==0.21.0 huggingface_hub==1.5.0
           # The newest versions that pyproject.toml admits.

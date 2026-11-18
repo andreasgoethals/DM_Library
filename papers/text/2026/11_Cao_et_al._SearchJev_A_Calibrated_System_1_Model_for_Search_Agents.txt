@@ -88,7 +88,7 @@ the same generative process adds sequential decod-
 ing overhead to frequent search decisions.
 Two common approaches illustrate the diffi-
 1
-arXiv:2610.05107v2  [cs.IR]  23 Oct 2026
+arXiv:2610.05107v3  [cs.IR]  16 Nov 2026
 
 culty of unifying search decisions. Task-specific
 rerankers (Nogueira et al., 2020) and query-
@@ -1842,7 +1842,7 @@ Sufficiency input 6 documents, 200 tokens each
 Option permutation Choice and Noul fields Verification input 3 documents, 200 tokens each
 Temperature fitting per output type, 5,000 validation decisions Confidence gateδ= 0.8
 Test cap 10,000 decisions per dataset Answer judge Qwen3-32B, temperature 0
-Latency batch size 1, merged LoRA, one H200 Questions / seed 100 / 42
+Latency batch size 1, merged LoRA Questions / seed 100 / 42
 Table 10: Core hyperparameters. SEARCHJEV(one-hot) uses the same training settings with one-hot labels in place
 of soft targets; the AR (JSON) ablations in Table 4 use the same agent settings.
 License Datasets and models

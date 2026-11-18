@@ -1,0 +1,2678 @@
+DM Library source snapshot
+Do not edit: regenerate with scripts/dumps/refresh_repositories.py
+{
+  "upstream": "https://huggingface.co/llm-semantic-router/Decision-1.0-Lux-9B",
+  "revision": "95bcd72d2ea1d30ac09eb433f71cb4a128ed8261",
+  "revision_date": "2026-10-10T20:30:00.000Z",
+  "slug": "llm-semantic-router/Decision-1.0-Lux-9B",
+  "retrieved_utc": "2026-11-18T13:44:36+00:00",
+  "identity_source": "https://arxiv.org/abs/2611.18629",
+  "included_files": 12,
+  "excluded_files": 29,
+  "file_sha256": [
+    {
+      "path": "LICENSE",
+      "bytes": 11544,
+      "sha256": "bbedc3fda3305820b977265f01b8619d87570a6739de3a5582c3464840f1e57a"
+    },
+    {
+      "path": "QWEN-LICENSE",
+      "bytes": 11544,
+      "sha256": "bbedc3fda3305820b977265f01b8619d87570a6739de3a5582c3464840f1e57a"
+    },
+    {
+      "path": "README.md",
+      "bytes": 7461,
+      "sha256": "fc7b0b73d53c3c14e47cc2e5bac55c01488f3dfddbbf8ee70f0716c3586ffa0a"
+    },
+    {
+      "path": "backbone/config.json",
+      "bytes": 1980,
+      "sha256": "4a87e4e7e11a11284a210066648b6d7616fda2872caeadec015aecb26dd9cffe"
+    },
+    {
+      "path": "config.json",
+      "bytes": 1188,
+      "sha256": "fe8780776f5bd30e3cd6a34e311b3168249d9a039d35f92d614a07fddfad848a"
+    },
+    {
+      "path": "configuration_decision1.py",
+      "bytes": 3874,
+      "sha256": "9c2543721dd14485d2d1415b3f89de626d9c2a04eb5ad4e352809a1130d26df7"
+    },
+    {
+      "path": "decision1_qwen.py",
+      "bytes": 17015,
+      "sha256": "015fe2e874063e122a631de67cb3824148ffa1a76498ad6cf73971c6876e0d26"
+    },
+    {
+      "path": "decision1_rocm_conv.py",
+      "bytes": 3018,
+      "sha256": "24b442956c24dff8ff3ed5612ed84dc4d96426b9028fe6aaee437bbd41c2ea6e"
+    },
+    {
+      "path": "decision1_system_one.py",
+      "bytes": 9112,
+      "sha256": "cb5354d79af24deaf888625f755662f4dee6070229d9fe924ca5820801d5c7ff"
+    },
+    {
+      "path": "decision1_vela.py",
+      "bytes": 22516,
+      "sha256": "7f9c9dd8a73105fcee94ec1d9f334053694b33716f0a8a0a4007b57c78543898"
+    },
+    {
+      "path": "modeling_decision1.py",
+      "bytes": 13868,
+      "sha256": "c658d64fece379c5cf9632301f924282a933b00e11712a40a013d13d314a3f43"
+    },
+    {
+      "path": "pipeline_decision1.py",
+      "bytes": 2183,
+      "sha256": "d3ecd0dbbf6a5ab86ab8cf550bc829670b1b247ee3cfa337b2c9d78338e20feb"
+    }
+  ]
+}
+
+================================================
+FILE: README.md
+================================================
+---
+pipeline_tag: zero-shot-classification
+license: apache-2.0
+base_model: Qwen/Qwen3.5-9B
+base_model_relation: finetune
+tags:
+- zero-shot-classification
+- multilingual
+- decision-model
+- classification
+- qwen3_5
+- pytorch
+---
+
+![Open Decision Foundation Models — Lux-9B](assets/decision-lux-9b-header.png)
+
+
+# Decision-1.0-Lux-9B
+
+*Lux, Latin for light.*
+
+Give Lux evidence, questions and possible answers. It returns decisions and probabilities for labels you define at runtime.
+
+
+[Decision family](https://huggingface.co/collections/vllm-sr/decision-10-6ab12177bd0002394d8409f9)
+
+| Type | Use it for | Output |
+|---|---|---|
+| **Choice** | Route a request or choose among 2–255 actions. | Selected ID + probability distribution |
+| **Noul** | Judge a condition against supplied evidence. | P(true) |
+| **Score** | Apply 2–10 ordered rubric descriptions. | Expected index + probability distribution |
+
+## Measured capability
+
+**77.40% weighted accuracy** across 3,766 decisions and 54 tasks: **+5.51 points over Kev-9B** and **+4.32 over Nox-4B** on the same benchmark.
+
+| Model | Size | Decisions | Composition | Reading | Inference | Transfer | Overall |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Lux-9B | 9B | **84.38** | **52.75** | 90.16 | **91.46** | 77.72 | **77.40** |
+| Nox-4B | 4B | **83.00** | **51.79** | 79.06 | **86.25** | 69.60 | **73.09** |
+| Kev-9B | 9B | 76.75 | 45.75 | 86.72 | 83.54 | 79.25 | 71.89 |
+| Kev-4B | 4B | 71.90 | 48.54 | 81.88 | 84.58 | 76.10 | 70.09 |
+| Qwen3.5-9B | 9B | 73.91 | 44.62 | 89.84 | 79.58 | 73.23 | 69.73 |
+| Decider | 2B | 64.01 | 46.58 | 92.03 | 84.38 | 69.31 | 67.71 |
+| Qwen3.5-4B | 4B | 69.89 | 43.33 | 87.97 | 79.79 | 68.83 | 67.29 |
+| Sol-2B | 2B | 73.75 | 46.08 | 76.56 | 84.17 | 57.07 | 66.32 |
+| Eos-0.8B | 0.8B | 65.94 | 46.04 | 70.31 | 81.67 | 52.01 | 61.89 |
+| Kev-0.8B | 0.8B | 60.14 | 42.29 | 67.81 | 68.75 | 61.19 | 58.28 |
+| Qwen3.5-2B | 2B | 57.12 | 39.00 | 73.75 | 72.29 | 56.31 | 57.24 |
+| Kai-0.6B | 0.6B | 57.96 | 40.83 | 54.69 | 69.79 | 48.37 | 53.52 |
+| Laya · English | 0.421B | 56.54 | 35.33 | 51.41 | 63.75 | 53.06 | 51.03 |
+| Laya · Multilingual | 0.322B | 47.25 | 38.92 | 50.78 | 57.29 | 47.13 | 47.19 |
+| Jev | — | 79.10 | 66.38 | 94.53 | 89.79 | 87.19 | 81.05 |
+
+Accuracy (%), using the same five-panel decision benchmark. General decisions contribute 30%; composition contributes 25%; reading, inference and external transfer each contribute 15%. Bold marks a Decision model strictly above every external open reference in that column; Jev and other Decision models are excluded from this threshold. [Full tasks, uncertainty and comparator identities](evaluation/EVALUATION.md).
+
+![Decision benchmark ranking](assets/decision-ranking.png)
+
+![Capability matrix](assets/decision-matrix.png)
+
+[All 54 tasks](evaluation/TASKS.md) · [Probability quality, order and missing evidence](evaluation/DIAGNOSTICS.md)
+
+## Download the complete model repository
+
+```bash
+hf download vllm-sr/Decision-1.0-Lux-9B --local-dir Decision-1.0-Lux-9B
+```
+
+This downloads the complete model release. The root `config.json` lists the backbone, tokenizer, decision head, and calibration files.
+
+## Use with 🤗 Transformers
+
+The repository includes its inference code, so stock Transformers can download and run the complete model locally with `trust_remote_code=True`. `system_one` takes and returns the same System One request and response bodies as the Decision runtime; nothing is generated.
+
+```bash
+pip install "transformers>=5.17" torch safetensors huggingface_hub
+```
+
+```python
+from transformers import AutoModel
+
+model = AutoModel.from_pretrained("vllm-sr/Decision-1.0-Lux-9B", trust_remote_code=True)
+response = model.system_one(
+    state="Customer requests a refund.",
+    questions={
+        "route": {
+            "type": "choice",
+            "instructions": "Which team should handle this?",
+            "criteria": {"billing": "Payments and refunds", "technical": "Product faults"},
+        },
+        "priority": {
+            "type": "score",
+            "instructions": "How urgent is this request?",
+            "criteria": ["Not urgent", "Soon", "Today", "Immediately"],
+        },
+    },
+)
+print(response["answers"]["route"]["choice"], response["answers"]["priority"]["score"])
+```
+
+`pipeline("decision", model="vllm-sr/Decision-1.0-Lux-9B", trust_remote_code=True)` accepts the same request body. A malformed question is answered with an `invalid_question` error. The model loads on the first GPU when one is visible, otherwise on the CPU (pass `device="cpu"` or `device="cuda:0"` to choose). On a GPU the backbone runs in BF16 with an FP32 decision head; on the CPU everything runs in FP32. A complete question, its candidates and the state are limited to 16,384 tokens; if a question is longer, every question of the request is answered with a `max_length_exceeded` error and nothing is truncated. [flash-linear-attention](https://github.com/fla-org/flash-linear-attention) speeds up the linear-attention layers on a GPU.
+
+## Serve with vLLM Semantic Router
+
+This repository contains model data and its Transformers loading code. Use the vLLM Semantic Router Decision runtime to load `vllm-sr/Decision-1.0-Lux-9B` and serve Choice, Noul, and Score requests. The serving implementation and its dependencies live in vLLM Semantic Router; this release bundles no serving code. The weights do not depend on a particular accelerator; which hardware can serve them is decided by the runtime. For local inference without a server, see Use with 🤗 Transformers above.
+
+After configuring a compatible Decision endpoint, send a [SystemOne request](https://docs.typesafe.ai/api) (replace the placeholder URL and key):
+
+```bash
+curl -X POST 'https://your-decision-endpoint.example/v1/systemone' \
+  -H 'Authorization: Bearer YOUR_ENDPOINT_API_KEY' \
+  -H 'Content-Type: application/json' \
+  --data-raw '{"model":"Decision-1.0-Lux-9B","state":"Customer requests a refund.","questions":{"route":{"type":"choice","instructions":"Which team should handle this?","criteria":{"billing":"Payments and refunds","technical":"Product faults"}}}}'
+```
+
+The Hugging Face repository is a model download, not a hosted inference endpoint.
+
+The published model's complete state, question, and candidates have a 16,384-token input limit. See the [evaluation scope](evaluation/EVALUATION.md) for measured conditions.
+
+## More questions, measured
+
+![Lux request latency](assets/decision-question-scaling.png)
+
+Latency uses the same architecture and runtime, measured with earlier weights.
+
+Distinct Choice questions, fixed at 499 input tokens per question. Thirty measured requests per point across six fresh processes on an otherwise idle AMD GPU. Python latency includes tokenization, inference and response construction; loading and network are excluded. [p95, memory and hardware](evaluation/QUESTION-SCALING.md).
+
+## Architecture
+
+![Lux decoder architecture](assets/architecture.png)
+
+A causal Qwen3.5 text backbone combines Gated DeltaNet and full attention. A shared candidate head reads contextual candidate endpoints and the final query vector, producing one probability per supplied answer.
+
+[Candidate head](assets/readout.png) · [Vector architecture](assets/architecture.svg) · [Model details](evaluation/METHODS.md)
+
+Lux judges supplied evidence without live retrieval, so confidence does not guarantee factual correctness.
+
+[License](LICENSE) · [Attributions](ATTRIBUTIONS.md)
+
+
+
+================================================
+FILE: config.json
+================================================
+{
+  "decision_format": "vllm-sr-decision",
+  "format_version": 1,
+  "model_name": "Decision-1.0-Lux-9B",
+  "runtime_family": "qwen3.5-decision",
+  "model_config": "decision_config.json",
+  "backbone": {
+    "config": "backbone/config.json",
+    "weights": [
+      "backbone/model-00001-of-00004.safetensors",
+      "backbone/model-00002-of-00004.safetensors",
+      "backbone/model-00003-of-00004.safetensors",
+      "backbone/model-00004-of-00004.safetensors"
+    ],
+    "index": "backbone/model.safetensors.index.json"
+  },
+  "tokenizer": {
+    "json": "tokenizer.json",
+    "config": "tokenizer_config.json",
+    "chat_template": "chat_template.jinja"
+  },
+  "decision_weights": {
+    "decision_head": "decision_head.safetensors"
+  },
+  "calibration": {
+    "temperature_file": "temperature.json"
+  },
+  "model_type": "decision1",
+  "architectures": [
+    "Decision1Model"
+  ],
+  "auto_map": {
+    "AutoConfig": "configuration_decision1.Decision1Config",
+    "AutoModel": "modeling_decision1.Decision1Model"
+  },
+  "custom_pipelines": {
+    "decision": {
+      "impl": "pipeline_decision1.Decision1Pipeline",
+      "pt": [
+        "AutoModel"
+      ],
+      "type": "text"
+    }
+  }
+}
+
+
+
+================================================
+FILE: configuration_decision1.py
+================================================
+# Copyright 2026 The vLLM Semantic Router Authors.
+# SPDX-License-Identifier: Apache-2.0
+"""Decision 1.0 configuration for 🤗 Transformers (``trust_remote_code=True``).
+
+The repository's root ``config.json`` is its Decision file map
+(``decision_format: vllm-sr-decision``): model name, runtime family and the
+paths of the backbone, tokenizer, decision weights and calibration, plus
+``model_type``, ``architectures``, ``auto_map`` and ``custom_pipelines``.
+"""
+
+from __future__ import annotations
+
+from pathlib import PurePosixPath
+from typing import Any
+
+try:
+    from transformers import PreTrainedConfig
+except ImportError:  # Transformers 4
+    from transformers import PretrainedConfig as PreTrainedConfig
+
+FAMILIES = ("vela-encoder", "qwen3.5-decision")
+DESCRIPTOR_KEYS = (
+    "decision_format",
+    "format_version",
+    "model_name",
+    "runtime_family",
+    "model_config",
+    "backbone",
+    "tokenizer",
+    "decision_weights",
+    "calibration",
+)
+
+
+def _relative(path: Any) -> str:
+    if not isinstance(path, str) or not path or "\\" in path:
+        raise ValueError("config.json names a file with an invalid path")
+    parts = PurePosixPath(path)
+    if parts.is_absolute() or ".." in parts.parts or "." in parts.parts:
+        raise ValueError("config.json names a file outside the repository")
+    return path
+
+
+class Decision1Config(PreTrainedConfig):
+    model_type = "decision1"
+
+    def __init__(
+        self,
+        decision_format: str = "vllm-sr-decision",
+        format_version: int = 1,
+        model_name: str | None = None,
+        runtime_family: str | None = None,
+        model_config: str | None = None,
+        backbone: dict[str, Any] | None = None,
+        tokenizer: dict[str, Any] | None = None,
+        decision_weights: dict[str, str] | None = None,
+        calibration: dict[str, Any] | None = None,
+        **kwargs: Any,
+    ):
+        self.decision_format = decision_format
+        self.format_version = format_version
+        self.model_name = model_name
+        self.runtime_family = runtime_family
+        self.model_config = model_config
+        self.backbone = backbone
+        self.tokenizer = tokenizer
+        self.decision_weights = decision_weights
+        if calibration is not None:
+            self.calibration = calibration
+        super().__init__(**kwargs)
+
+    def descriptor(self) -> dict[str, Any]:
+        """The Decision file map of ``config.json``."""
+        if self.decision_format != "vllm-sr-decision" or self.format_version != 1:
+            raise ValueError("config.json is not a Decision 1.0 file map")
+        if self.runtime_family not in FAMILIES:
+            raise ValueError(
+                f"Unsupported Decision runtime family: {self.runtime_family!r}"
+            )
+        descriptor = {
+            key: getattr(self, key)
+            for key in DESCRIPTOR_KEYS
+            if getattr(self, key, None) is not None
+        }
+        for key in ("model_config", "backbone", "tokenizer", "decision_weights"):
+            if key not in descriptor:
+                raise ValueError(f"config.json does not name {key}")
+        return descriptor
+
+    def files(self) -> list[str]:
+        """Every repository file that inference reads."""
+        descriptor = self.descriptor()
+        backbone, tokenizer = descriptor["backbone"], descriptor["tokenizer"]
+        names = [descriptor["model_config"], backbone["config"], *backbone["weights"]]
+        if backbone.get("index"):
+            names.append(backbone["index"])
+        names += [value for value in tokenizer.values() if isinstance(value, str)]
+        names += list(descriptor["decision_weights"].values())
+        calibration = descriptor.get("calibration") or {}
+        if calibration.get("temperature_file"):
+            names.append(calibration["temperature_file"])
+        return sorted({_relative(name) for name in names})
+
+
+
+================================================
+FILE: decision1_qwen.py
+================================================
+# Copyright 2026 The vLLM Semantic Router Authors.
+# SPDX-License-Identifier: Apache-2.0
+"""Eos / Sol / Nox / Lux: a Qwen3.5 text backbone with a candidate-endpoint head.
+
+Inference follows the native Decision 1.0 runtime: every candidate is tokenized
+as its own segment, its last token is the candidate endpoint and the final token
+the global query; a shared bilinear + MLP head scores the endpoints in FP32.
+On a GPU the backbone runs in BF16 (its stored precision) under BF16 autocast;
+on CPU it runs in FP32. Questions run in physical batches of eight, padded to a
+multiple of 32 tokens. Complete inputs only: nothing is truncated.
+"""
+
+from __future__ import annotations
+
+import functools
+import inspect
+import json
+import math
+import sys
+import types
+from contextlib import nullcontext
+from pathlib import Path
+from typing import Any
+
+import torch
+from torch import nn
+from torch.nn import functional
+
+from .decision1_system_one import (
+    DecisionInputTooLongError,
+    Row,
+    canonical_json,
+    content_text,
+)
+
+PHYSICAL_BATCH = 8
+PAD_MULTIPLE = 32
+NOUL_DEFAULT_FALSE = "The answer to the question is no."
+NOUL_DEFAULT_TRUE = "The answer to the question is yes."
+PROMPT_VERSION = "structured-segmented-candidate-endpoints-global-query-v2"
+SUFFIX = "\n\nSelect the single option best supported by the context and instructions.\nDecision:"
+QWEN3_5_MODELING = "transformers.models.qwen3_5.modeling_qwen3_5"
+# Gated-delta functions that Transformers binds at import to these packages' GPU-only kernels.
+GATED_DELTA = (
+    "causal_conv1d_fn",
+    "causal_conv1d_update",
+    "torch_chunk_gated_delta_rule",
+    "torch_recurrent_gated_delta_rule",
+)
+KERNEL_PACKAGES = ("fla", "causal_conv1d")
+
+
+def _accepting(function: Any) -> Any:
+    """``function`` called with only the keywords it takes, as Transformers' fallback wrapper calls it."""
+    parameters = inspect.signature(function).parameters
+    if any(p.kind is inspect.Parameter.VAR_KEYWORD for p in parameters.values()):
+        return function
+
+    @functools.wraps(function)
+    def call(*args: Any, **kwargs: Any) -> Any:
+        return function(*args, **{k: v for k, v in kwargs.items() if k in parameters})
+
+    return call
+
+
+def cpu_reference_layers(root: nn.Module) -> int:
+    """Bind the Qwen3.5 gated-delta layers under ``root`` to the PyTorch reference functions.
+
+    Transformers binds those functions at import to the flash-linear-attention /
+    causal-conv1d kernels when they are installed, and the kernels are GPU-only.
+    Each layer gets its own forward whose globals name the reference functions;
+    nothing global changes. Returns the number of layers rebound.
+    """
+    modeling = sys.modules.get(QWEN3_5_MODELING)
+    layer_class = getattr(modeling, "Qwen3_5GatedDeltaNet", None)
+    if layer_class is None or not any(name in sys.modules for name in KERNEL_PACKAGES):
+        return 0
+    references = {
+        name: _accepting(inspect.unwrap(getattr(modeling, name)))
+        for name in GATED_DELTA
+        if callable(getattr(modeling, name, None))
+    }
+    forward = inspect.unwrap(layer_class.forward)
+    reference_forward = types.FunctionType(
+        forward.__code__,
+        {**forward.__globals__, **references},
+        forward.__name__,
+        forward.__defaults__,
+        forward.__closure__,
+    )
+    reference_forward.__kwdefaults__ = forward.__kwdefaults__
+    layers = [m for m in root.modules() if isinstance(m, layer_class)]
+    for layer in layers:
+        layer.forward = types.MethodType(reference_forward, layer)
+    return len(layers)
+
+
+def rocm_conv_layers(root: nn.Module, device: torch.device) -> int:
+    """Eos's native ROCm convolution (``decision1_rocm_conv``) on gfx942 GPUs; returns the layers rebound."""
+    if torch.version.hip is None or device.type != "cuda":
+        return 0
+    if torch.cuda.get_device_properties(device).gcnArchName.split(":")[0] != "gfx942":
+        return 0
+    try:
+        from .decision1_rocm_conv import ConvController
+    except ImportError:
+        return 0
+    modeling = sys.modules.get(QWEN3_5_MODELING)
+    layer_class = getattr(modeling, "Qwen3_5GatedDeltaNet", None)
+    if layer_class is None:
+        return 0
+    forward = inspect.unwrap(layer_class.forward)
+    controlled = types.FunctionType(
+        forward.__code__,
+        {
+            **forward.__globals__,
+            "causal_conv1d_fn": ConvController(modeling.causal_conv1d_fn),
+        },
+        forward.__name__,
+        forward.__defaults__,
+        forward.__closure__,
+    )
+    controlled.__kwdefaults__ = forward.__kwdefaults__
+    layers = [m for m in root.modules() if isinstance(m, layer_class)]
+    for layer in layers:
+        layer.forward = types.MethodType(controlled, layer)
+    return len(layers)
+
+
+class CandidateHead(nn.Module):
+    def __init__(self, hidden_size: int, head_dim: int):
+        super().__init__()
+        self.head_dim = head_dim
+        self.candidate_norm = nn.LayerNorm(hidden_size)
+        self.query_norm = nn.LayerNorm(hidden_size)
+        self.key = nn.Linear(hidden_size, head_dim, bias=False)
+        self.query = nn.Linear(hidden_size, head_dim, bias=False)
+        self.candidate_mlp = nn.Linear(hidden_size, head_dim, bias=True)
+        self.query_mlp = nn.Linear(hidden_size, head_dim, bias=False)
+        self.scalar = nn.Linear(head_dim, 1, bias=False)
+
+    def forward(self, candidates, query):
+        with torch.autocast(device_type=candidates.device.type, enabled=False):
+            c = self.candidate_norm(candidates.float())
+            q = self.query_norm(query.float())
+            bilinear = (self.key(c) * self.query(q)[:, None, :]).sum(-1) / math.sqrt(
+                self.head_dim
+            )
+            interaction = self.scalar(
+                functional.gelu(self.candidate_mlp(c) + self.query_mlp(q)[:, None, :])
+            ).squeeze(-1)
+            return bilinear + interaction
+
+
+class QwenDecision(nn.Module):
+    def __init__(self, backbone: nn.Module, head: CandidateHead):
+        super().__init__()
+        self.backbone = backbone
+        self.head = head
+
+    def forward(
+        self,
+        input_ids,
+        attention_mask,
+        candidate_positions,
+        candidate_mask,
+        query_positions,
+    ):
+        hidden = self.backbone(
+            input_ids=input_ids, attention_mask=attention_mask, use_cache=False
+        ).last_hidden_state
+        batches = torch.arange(hidden.shape[0], device=hidden.device)
+        candidates = hidden[batches[:, None], candidate_positions]
+        query = hidden[batches, query_positions]
+        scores = self.head(candidates, query).float()
+        return scores.masked_fill(~candidate_mask, -float("inf"))
+
+
+def head_parameters(hidden: int, head_dim: int) -> int:
+    return 4 * hidden + 4 * hidden * head_dim + 2 * head_dim
+
+
+class QwenRuntime:
+    """Loaded backbone, head, tokenizer, temperatures and prompt policy of one decoder."""
+
+    noul_default_false = NOUL_DEFAULT_FALSE
+    noul_default_true = NOUL_DEFAULT_TRUE
+    noul_explicit_null = "preserve_json_null"
+
+    def __init__(
+        self, model, tokenizer, temperatures, max_input_tokens, choice_null_description
+    ):
+        self.model = model
+        self.tokenizer = tokenizer
+        self.temperatures = temperatures
+        self.max_input_tokens = max_input_tokens
+        self.choice_null_description = choice_null_description
+        pad = (
+            tokenizer.pad_token_id
+            if tokenizer.pad_token_id is not None
+            else tokenizer.eos_token_id
+        )
+        if pad is None:
+            raise ValueError("The tokenizer must define a PAD or EOS token")
+        self.pad = pad
+
+    @classmethod
+    def load(
+        cls,
+        root: Path,
+        descriptor: dict[str, Any],
+        *,
+        max_input_tokens: int,
+        choice_null_description: str,
+        rocm_conv: bool = False,
+        device,
+    ):
+        from safetensors.torch import load_file
+        from transformers import AutoTokenizer
+        from transformers.models.qwen3_5.modeling_qwen3_5 import Qwen3_5TextModel
+
+        metadata = json.loads(
+            (root / descriptor["model_config"]).read_text(encoding="utf-8")
+        )
+        if metadata.get("prompt_version") != PROMPT_VERSION:
+            raise ValueError("Not a pointer-v2 Decision 1.0 checkpoint")
+        dtype = torch.float32 if device.type == "cpu" else torch.bfloat16
+        loaded = Qwen3_5TextModel.from_pretrained(
+            str((root / descriptor["backbone"]["config"]).parent),
+            dtype=dtype,
+            attn_implementation="sdpa",
+            output_loading_info=True,
+        )
+        backbone, info = loaded
+        if any(
+            info.get(key)
+            for key in (
+                "missing_keys",
+                "unexpected_keys",
+                "mismatched_keys",
+                "error_msgs",
+            )
+        ):
+            raise ValueError("Backbone tensors do not match the Qwen3.5 architecture")
+        backbone.config.use_cache = False
+        hidden = backbone.config.hidden_size
+        head = CandidateHead(hidden, metadata["head_dim"])
+        state = load_file(str(root / descriptor["decision_weights"]["decision_head"]))
+        if any(tensor.dtype != torch.float32 for tensor in state.values()):
+            raise ValueError("The candidate head must be FP32")
+        head.load_state_dict(state, strict=True)
+        model = QwenDecision(backbone, head)
+        expected_text = metadata.get("text_parameter_count")
+        loaded_text = sum(parameter.numel() for parameter in backbone.parameters())
+        if expected_text is not None and loaded_text != expected_text:
+            raise ValueError(
+                f"Loaded {loaded_text:,} backbone parameters; expected {expected_text:,}"
+            )
+        if sum(p.numel() for p in head.parameters()) != head_parameters(
+            hidden, metadata["head_dim"]
+        ):
+            raise ValueError("Unexpected candidate-head geometry")
+        model.to(device).eval()
+        if device.type == "cpu":
+            cpu_reference_layers(model)
+        elif rocm_conv:
+            rocm_conv_layers(model, device)
+        tokenizer = AutoTokenizer.from_pretrained(
+            str((root / descriptor["tokenizer"]["json"]).parent),
+            trust_remote_code=False,
+        )
+        temperatures = _temperatures(root, descriptor)
+        return cls(
+            model, tokenizer, temperatures, max_input_tokens, choice_null_description
+        )
+
+    def segments(self, row: Row) -> tuple[str, list[str]]:
+        prefix = (
+            f"Context:\n{content_text(row.state)}\n\n"
+            f"Task type: {row.type}\n"
+            f"Question:\n{content_text(row.instructions)}\n"
+            "Options:"
+        )
+        options = []
+        for candidate in row.candidates:
+            description = candidate.description
+            if (
+                description is None
+                and row.type == "choice"
+                and self.choice_null_description == "render_key"
+            ):
+                description = candidate.key
+            options.append(
+                "\n<option>\n"
+                + canonical_json({"key": candidate.key, "description": description})
+                + "\n</option>"
+            )
+        return prefix, options
+
+    def encode(self, row: Row, cache: dict[str, list[int]]) -> dict[str, Any]:
+        def tokens(text):
+            if text not in cache:
+                cache[text] = list(
+                    self.tokenizer.encode(text, add_special_tokens=False)
+                )
+            return cache[text]
+
+        prefix, options = self.segments(row)
+        ids = list(tokens(prefix))
+        positions = []
+        for option in options:
+            part = tokens(option)
+            if not part:
+                raise ValueError("A candidate renders to no tokens")
+            ids.extend(part)
+            positions.append(len(ids) - 1)
+        ids.extend(tokens(SUFFIX))
+        if len(ids) > self.max_input_tokens:
+            raise DecisionInputTooLongError(
+                f"{row.question_id}: {len(ids)} tokens exceeds max_length="
+                f"{self.max_input_tokens}; no truncation allowed"
+            )
+        return {"ids": ids, "positions": positions, "query": len(ids) - 1}
+
+    def _check_precision(self, device) -> None:
+        backbone = {parameter.dtype for parameter in self.model.backbone.parameters()}
+        wanted = torch.float32 if device.type == "cpu" else torch.bfloat16
+        head = {parameter.dtype for parameter in self.model.head.parameters()}
+        if backbone != {wanted} or head != {torch.float32}:
+            raise RuntimeError(
+                "The model was cast or moved outside Decision1Model.to(); reload it"
+            )
+
+    def predict(self, rows: list[Row]) -> tuple[list[list[float]], list[int]]:
+        """Probabilities per row in request order, and input tokens per row."""
+        cache: dict[str, list[int]] = {}
+        encoded = [self.encode(row, cache) for row in rows]
+        device = next(self.model.parameters()).device
+        self._check_precision(device)
+        results = []
+        with torch.inference_mode():
+            for start in range(0, len(rows), PHYSICAL_BATCH):
+                items = encoded[start : start + PHYSICAL_BATCH]
+                length = (
+                    (max(len(item["ids"]) for item in items) + PAD_MULTIPLE - 1)
+                    // PAD_MULTIPLE
+                ) * PAD_MULTIPLE
+                width = max(len(item["positions"]) for item in items)
+                input_ids = torch.full((len(items), length), self.pad, dtype=torch.long)
+                mask = torch.zeros_like(input_ids)
+                positions = torch.zeros((len(items), width), dtype=torch.long)
+                candidate_mask = torch.zeros((len(items), width), dtype=torch.bool)
+                for slot, item in enumerate(items):
+                    input_ids[slot, : len(item["ids"])] = torch.tensor(item["ids"])
+                    mask[slot, : len(item["ids"])] = 1
+                    positions[slot, : len(item["positions"])] = torch.tensor(
+                        item["positions"]
+                    )
+                    candidate_mask[slot, : len(item["positions"])] = True
+                queries = torch.tensor([item["query"] for item in items])
+                autocast = (
+                    nullcontext()
+                    if device.type == "cpu"
+                    else torch.autocast(device.type, dtype=torch.bfloat16)
+                )
+                with autocast:
+                    logits = self.model(
+                        input_ids.to(device),
+                        mask.to(device),
+                        positions.to(device),
+                        candidate_mask.to(device),
+                        queries.to(device),
+                    )
+                staged = []
+                for row, item, values in zip(
+                    rows[start : start + PHYSICAL_BATCH], items, logits
+                ):
+                    values = values[: len(item["positions"])].float()
+                    staged.append((values / self.temperatures[row.type]).softmax(-1))
+                host = torch.cat(staged).tolist()
+                offset = 0
+                for item in items:
+                    count = len(item["positions"])
+                    values = host[offset : offset + count]
+                    offset += count
+                    if any(not math.isfinite(value) for value in values):
+                        raise FloatingPointError("Non-finite Decision probabilities")
+                    total = sum(values)
+                    results.append([value / total for value in values])
+        return results, [len(item["ids"]) for item in encoded]
+
+
+def _temperatures(root: Path, descriptor: dict[str, Any]) -> dict[str, float]:
+    calibration = descriptor.get("calibration") or {}
+    if "temperature" in calibration:
+        value = calibration["temperature"]
+        temperatures = {kind: value for kind in ("choice", "noul", "score")}
+    elif "temperature_file" in calibration:
+        document = json.loads(
+            (root / calibration["temperature_file"]).read_text(encoding="utf-8")
+        )
+        per_type = document.get("temperatures")
+        if isinstance(per_type, dict) and set(per_type) == {"choice", "noul", "score"}:
+            temperatures = dict(per_type)
+        else:
+            temperatures = {
+                kind: document["temperature"] for kind in ("choice", "noul", "score")
+            }
+    else:
+        raise ValueError("Decision 1.0 decoders need a calibration temperature")
+    for value in temperatures.values():
+        if (
+            isinstance(value, bool)
+            or not isinstance(value, (int, float))
+            or not math.isfinite(value)
+            or value <= 0
+        ):
+            raise ValueError("Calibration temperatures must be finite and positive")
+    return {kind: float(value) for kind, value in temperatures.items()}
+
+
+
+================================================
+FILE: decision1_rocm_conv.py
+================================================
+# Copyright 2026 The vLLM Semantic Router Authors.
+# SPDX-License-Identifier: Apache-2.0
+"""Eos's ROCm depthwise causal convolution + SiLU, as its native runtime runs it.
+
+The native Decision-1.0-Eos runtime replaced the Qwen3.5 gated-delta layers'
+``causal_conv1d_fn`` with this Triton kernel on gfx942 GPUs for full-forward
+inference calls whose batch times length is at least 2048: the four-tap
+convolution accumulates in FP64, is rounded to BF16 like the reference
+convolution's output, and SiLU is computed in FP32. Every other call keeps the
+reference function. Only this model's layers are rebound; nothing global changes.
+"""
+
+from __future__ import annotations
+
+import torch
+
+try:
+    import triton
+    import triton.language as tl
+    from triton.language.extra import libdevice
+except ImportError:
+    triton = None
+
+MINIMUM_BATCH_TIMES_LENGTH = 2048
+if triton is None:
+    raise ImportError("Eos's native ROCm convolution needs Triton")
+
+
+@triton.jit
+def _causal_silu(
+    X,
+    W,
+    Y,
+    L: tl.constexpr,
+    D: tl.constexpr,
+    N: tl.constexpr,
+    S0: tl.constexpr,
+    S1: tl.constexpr,
+    S2: tl.constexpr,
+    K: tl.constexpr,
+    BLOCK: tl.constexpr,
+):
+    i = tl.program_id(0) * BLOCK + tl.arange(0, BLOCK)
+    valid = i < N
+    d = i % D
+    t = (i // D) % L
+    b = i // (D * L)
+    acc = tl.full((BLOCK,), 0, tl.float64)
+    for k in tl.static_range(K):
+        pos = t - (K - 1) + k
+        x = tl.load(
+            X + b * S0 + d * S1 + pos * S2, mask=valid & (pos >= 0), other=0
+        ).to(tl.float64)
+        w = tl.load(W + d * K + k, mask=valid, other=0).to(tl.float64)
+        acc = tl.fma(x, w, acc)
+    v = acc.to(tl.float32).to(X.dtype.element_ty).to(tl.float32)
+    y = tl.div_rn(v, 1.0 + libdevice.exp(-v))
+    tl.store(Y + i, y, mask=valid)
+
+
+def causal_silu(x, weight, bias=None, activation=None, **kwargs):
+    b, d, length = x.shape
+    y = torch.empty((b, length, d), device=x.device, dtype=x.dtype)
+    _causal_silu[(triton.cdiv(b * length * d, 256),)](
+        x,
+        weight,
+        y,
+        length,
+        d,
+        b * length * d,
+        *x.stride(),
+        4,
+        256,
+        num_warps=4,
+        enable_fp_fusion=False,
+    )
+    return y.transpose(1, 2)
+
+
+class ConvController:
+    def __init__(self, reference):
+        self.reference = reference
+
+    def __call__(self, x, weight, bias=None, activation=None, **kwargs):
+        if (
+            not torch.is_grad_enabled()
+            and x.device.type == "cuda"
+            and x.ndim == 3
+            and x.dtype == torch.bfloat16
+            and weight.dtype == torch.bfloat16
+            and bias is None
+            and activation in ("silu", "swish")
+            and tuple(weight.shape) == (x.shape[1], 4)
+            and weight.is_contiguous()
+            and x.shape[0] * x.shape[2] >= MINIMUM_BATCH_TIMES_LENGTH
+        ):
+            return causal_silu(x, weight, bias, activation=activation, **kwargs)
+        return self.reference(x, weight, bias, activation=activation, **kwargs)
+
+
+
+================================================
+FILE: decision1_system_one.py
+================================================
+# Copyright 2026 The vLLM Semantic Router Authors.
+# SPDX-License-Identifier: Apache-2.0
+"""System One requests and answers for Decision 1.0 models.
+
+Answers have the schema of the System One API that the vLLM Semantic Router
+Decision runtime serves for these models; Choice and Score confidence is its
+``decision_type_aware_v1`` statistic. Question IDs are bookkeeping only and never
+enter model text. Nothing is generated.
+"""
+
+from __future__ import annotations
+
+import copy
+import json
+import math
+from dataclasses import dataclass
+from typing import Any
+
+MAX_QUESTIONS = 1024
+PROBABILITY_SUM_TOLERANCE = 2e-5
+KINDS = ("noul", "choice", "score")
+
+
+class DecisionInputError(ValueError):
+    """The request or one of its questions does not follow System One."""
+
+
+class DecisionInputTooLongError(DecisionInputError):
+    """A complete question exceeds the model's input limit; nothing is truncated."""
+
+
+@dataclass(frozen=True)
+class Candidate:
+    key: str
+    description: Any
+
+
+@dataclass(frozen=True)
+class Row:
+    """One typed decision: the rendered state, instructions and ordered candidates."""
+
+    question_id: str
+    type: str
+    state: str
+    instructions: Any
+    candidates: tuple[Candidate, ...]
+
+
+def canonical_json(value: Any) -> str:
+    return json.dumps(
+        value,
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+        allow_nan=False,
+    )
+
+
+def content_text(value: Any) -> str:
+    """Strings stay as written; objects and arrays use the canonical JSON form."""
+    return value if isinstance(value, str) else canonical_json(value)
+
+
+def _json_value(value: Any, where: str) -> None:
+    if value is None or isinstance(value, (str, bool, int)):
+        return
+    if isinstance(value, float):
+        if not math.isfinite(value):
+            raise DecisionInputError(f"{where} must not contain NaN or infinity")
+        return
+    if isinstance(value, list):
+        for item in value:
+            _json_value(item, where)
+        return
+    if isinstance(value, dict):
+        for key, item in value.items():
+            if not isinstance(key, str):
+                raise DecisionInputError(f"{where} object keys must be strings")
+            _json_value(item, where)
+        return
+    raise DecisionInputError(f"{where} must contain JSON values only")
+
+
+def _content(value: Any, where: str, *, nullable: bool = False) -> Any:
+    if value is None and nullable:
+        return None
+    if isinstance(value, str):
+        if not value.strip():
+            raise DecisionInputError(f"{where} must not be empty or whitespace")
+        return value
+    if isinstance(value, (dict, list)):
+        _json_value(value, where)
+        return copy.deepcopy(value)
+    raise DecisionInputError(f"{where} must be text, an object or an array")
+
+
+def _identifier(value: Any, where: str) -> str:
+    if not isinstance(value, str) or not value.strip():
+        raise DecisionInputError(f"{where} must be a nonempty string")
+    return value
+
+
+def validate_request(state: Any, questions: Any) -> Any:
+    """Request-level checks; returns a detached copy of the state."""
+    if not isinstance(questions, dict) or not 1 <= len(questions) <= MAX_QUESTIONS:
+        raise DecisionInputError(
+            f"questions must be a mapping of 1 to {MAX_QUESTIONS} named questions"
+        )
+    for question_id in questions:
+        _identifier(question_id, "question ID")
+    return _content(state, "state")
+
+
+def validate_question(question_id: str, question: Any) -> dict[str, Any]:
+    """A detached, validated copy of one System One question."""
+    where = f"questions.{question_id}"
+    if not isinstance(question, dict):
+        raise DecisionInputError(f"{where} must be an object")
+    kind = question.get("type")
+    if kind not in KINDS:
+        raise DecisionInputError(f"{where}.type must be noul, choice or score")
+    unknown = set(question) - {"type", "instructions", "criteria"}
+    if unknown:
+        raise DecisionInputError(f"{where} has unsupported fields {sorted(unknown)}")
+    if "instructions" not in question:
+        raise DecisionInputError(f"{where}.instructions is required")
+    item = {
+        "type": kind,
+        "instructions": _content(question["instructions"], f"{where}.instructions"),
+    }
+    criteria = question.get("criteria")
+    if kind == "noul":
+        if criteria is not None:
+            if not isinstance(criteria, dict) or set(criteria) - {"true", "false"}:
+                raise DecisionInputError(
+                    f"{where}.criteria may contain only true and false"
+                )
+            item["criteria"] = {
+                key: _content(value, f"{where}.criteria.{key}", nullable=True)
+                for key, value in criteria.items()
+            }
+    elif kind == "choice":
+        if not isinstance(criteria, dict) or not 2 <= len(criteria) <= 255:
+            raise DecisionInputError(f"{where}.criteria must name 2 to 255 options")
+        item["criteria"] = {
+            _identifier(name, f"{where} option name"): _content(
+                value, f"{where}.criteria.{name}", nullable=True
+            )
+            for name, value in criteria.items()
+        }
+    else:
+        if not isinstance(criteria, list) or not 2 <= len(criteria) <= 10:
+            raise DecisionInputError(f"{where}.criteria must list 2 to 10 levels")
+        item["criteria"] = [
+            _content(value, f"{where}.criteria[{index}]")
+            for index, value in enumerate(criteria)
+        ]
+    return item
+
+
+def build_row(
+    question_id: str,
+    state: Any,
+    question: dict[str, Any],
+    *,
+    noul_default_false: str,
+    noul_default_true: str,
+    noul_explicit_null: str,
+) -> Row:
+    """Ordered candidates of one validated question; Noul is always (false, true)."""
+    kind = question["type"]
+    if kind == "noul":
+        criteria = question.get("criteria") or {}
+        candidates = []
+        for key, default in (
+            ("false", noul_default_false),
+            ("true", noul_default_true),
+        ):
+            if key not in criteria:
+                description = default
+            elif criteria[key] is None and noul_explicit_null == "use_default":
+                description = default
+            else:
+                description = criteria[key]
+            candidates.append(Candidate(key, description))
+    elif kind == "choice":
+        candidates = [
+            Candidate(key, value) for key, value in question["criteria"].items()
+        ]
+    else:
+        candidates = [
+            Candidate(str(index), value)
+            for index, value in enumerate(question["criteria"])
+        ]
+    return Row(
+        question_id,
+        kind,
+        content_text(state),
+        question["instructions"],
+        tuple(candidates),
+    )
+
+
+def error_answer(question: Any, code: str) -> dict[str, Any]:
+    kind = question.get("type") if isinstance(question, dict) else None
+    return {"type": kind if kind in KINDS else None, "error": code}
+
+
+def choice_confidence(probabilities: list[float]) -> float:
+    """Top-two margin; a sole available choice has concentration one."""
+    if len(probabilities) == 1:
+        return 1.0
+    first, second = sorted(probabilities, reverse=True)[:2]
+    return min(1.0, max(0.0, first - second))
+
+
+def score_confidence(probabilities: list[float]) -> float:
+    """Concentration around the expected ordered Score, relative to uniform."""
+    if len(probabilities) == 1:
+        return 1.0
+    mean = math.fsum(index * value for index, value in enumerate(probabilities))
+    variance = math.fsum(
+        value * (index - mean) ** 2 for index, value in enumerate(probabilities)
+    )
+    uniform_variance = (len(probabilities) ** 2 - 1) / 12
+    return min(1.0, max(0.0, 1.0 - variance / uniform_variance))
+
+
+def answer(row: Row, probabilities: list[float]) -> dict[str, Any]:
+    """Typed answer for one row's ordered candidate distribution."""
+    values = [float(value) for value in probabilities]
+    if (
+        len(values) != len(row.candidates)
+        or any(not math.isfinite(value) or not 0.0 <= value <= 1.0 for value in values)
+        or not math.isclose(
+            math.fsum(values), 1.0, rel_tol=0.0, abs_tol=PROBABILITY_SUM_TOLERANCE
+        )
+    ):
+        return {"type": row.type, "error": "invalid_model_output"}
+    if row.type == "noul":
+        return {"type": "noul", "noul": values[1]}
+    keys = [candidate.key for candidate in row.candidates]
+    distribution = dict(zip(keys, values))
+    if row.type == "choice":
+        winner = max(range(len(keys)), key=values.__getitem__)
+        return {
+            "type": "choice",
+            "choice": keys[winner],
+            "confidence": choice_confidence(values),
+            "probabilities": distribution,
+        }
+    return {
+        "type": "score",
+        "score": math.fsum(index * value for index, value in enumerate(values)),
+        "confidence": score_confidence(values),
+        "legend": {
+            candidate.key: candidate.description for candidate in row.candidates
+        },
+        "probabilities": distribution,
+    }
+
+
+
+================================================
+FILE: decision1_vela.py
+================================================
+# Copyright 2026 The vLLM Semantic Router Authors.
+# Copyright 2024 Answer.AI, LightOn, and contributors, and the HuggingFace Inc. team.
+# SPDX-License-Identifier: Apache-2.0
+#
+# The ModernBERT encoder below is adapted from Hugging Face Transformers 4.57.6
+# (models/modernbert/modeling_modernbert.py and modeling_rope_utils.py, Apache-2.0):
+# the SDPA path with YaRN rotary embeddings, reduced to inference.
+"""Kai / Lex / Route: one ModernBERT encoder with Choice, Noul and Score paths.
+
+Inference follows the native Decision 1.0 runtime: FP32 weights and math (no TF32,
+no fused attention fast path), one marker per candidate, complete inputs only (no
+truncation), and rows sorted by question type into physical batches of eight.
+"""
+
+from __future__ import annotations
+
+import copy
+import json
+import math
+from contextlib import contextmanager
+from pathlib import Path
+from typing import Any
+
+import torch
+from torch import nn
+from torch.nn import functional
+
+from .decision1_system_one import DecisionInputTooLongError, Row, content_text
+
+KINDS = ("choice", "noul", "score")
+PHYSICAL_BATCH = 8
+NOUL_DEFAULT_FALSE = "No. The statement or question is not satisfied."
+NOUL_DEFAULT_TRUE = "Yes. The statement or question is satisfied."
+ENCODER_GEOMETRY = {
+    "model_type": "modernbert",
+    "hidden_size": 768,
+    "num_hidden_layers": 22,
+    "num_attention_heads": 12,
+    "max_position_embeddings": 32768,
+}
+
+
+def _yarn_inverse_frequencies(
+    config: dict[str, Any], base: float
+) -> tuple[torch.Tensor, float]:
+    scaling = config["rope_scaling"]
+    dim = config["hidden_size"] // config["num_attention_heads"]
+    factor = scaling["factor"]
+    original = (
+        scaling.get("original_max_position_embeddings")
+        or config["max_position_embeddings"]
+    )
+
+    def get_mscale(scale, mscale=1):
+        if scale <= 1:
+            return 1.0
+        return 0.1 * mscale * math.log(scale) + 1.0
+
+    attention_factor = scaling.get("attention_factor")
+    mscale, mscale_all_dim = scaling.get("mscale"), scaling.get("mscale_all_dim")
+    if attention_factor is None:
+        if mscale and mscale_all_dim:
+            attention_factor = float(
+                get_mscale(factor, mscale) / get_mscale(factor, mscale_all_dim)
+            )
+        else:
+            attention_factor = get_mscale(factor)
+    beta_fast = scaling.get("beta_fast") or 32
+    beta_slow = scaling.get("beta_slow") or 1
+
+    def correction_dim(rotations):
+        return (dim * math.log(original / (rotations * 2 * math.pi))) / (
+            2 * math.log(base)
+        )
+
+    low, high = correction_dim(beta_fast), correction_dim(beta_slow)
+    if scaling.get("truncate", True):
+        low, high = math.floor(low), math.ceil(high)
+    low, high = max(low, 0), min(high, dim - 1)
+    if low == high:
+        high += 0.001
+    ramp = torch.clamp(
+        (torch.arange(dim // 2, dtype=torch.float32) - low) / (high - low), 0, 1
+    )
+    pos_freqs = base ** (torch.arange(0, dim, 2).to(dtype=torch.float) / dim)
+    extrapolation = 1.0 / pos_freqs
+    interpolation = 1.0 / (factor * pos_freqs)
+    extrapolation_factor = 1 - ramp.to(dtype=torch.float)
+    inverse = (
+        interpolation * (1 - extrapolation_factor)
+        + extrapolation * extrapolation_factor
+    )
+    return inverse, attention_factor
+
+
+class RotaryEmbedding(nn.Module):
+    def __init__(self, config: dict[str, Any], base: float):
+        super().__init__()
+        scaling = config.get("rope_scaling")
+        if (
+            not isinstance(scaling, dict)
+            or scaling.get("rope_type", scaling.get("type")) != "yarn"
+        ):
+            raise ValueError("Decision 1.0 encoders use YaRN rotary embeddings")
+        inverse, self.attention_scaling = _yarn_inverse_frequencies(config, base)
+        self.register_buffer("inv_freq", inverse, persistent=False)
+
+    @torch.no_grad()
+    def forward(self, x: torch.Tensor, position_ids: torch.Tensor):
+        inverse = (
+            self.inv_freq[None, :, None]
+            .float()
+            .expand(position_ids.shape[0], -1, 1)
+            .to(x.device)
+        )
+        positions = position_ids[:, None, :].float()
+        device_type = x.device.type if x.device.type != "mps" else "cpu"
+        with torch.autocast(device_type=device_type, enabled=False):
+            freqs = (inverse.float() @ positions.float()).transpose(1, 2)
+            emb = torch.cat((freqs, freqs), dim=-1)
+            cos = emb.cos() * self.attention_scaling
+            sin = emb.sin() * self.attention_scaling
+        return cos.to(dtype=x.dtype), sin.to(dtype=x.dtype)
+
+
+def _rotate_half(x: torch.Tensor) -> torch.Tensor:
+    x1 = x[..., : x.shape[-1] // 2]
+    x2 = x[..., x.shape[-1] // 2 :]
+    return torch.cat((-x2, x1), dim=-1)
+
+
+def _apply_rotary(q, k, cos, sin):
+    cos, sin = cos.unsqueeze(1), sin.unsqueeze(1)
+    return (q * cos) + (_rotate_half(q) * sin), (k * cos) + (_rotate_half(k) * sin)
+
+
+class Attention(nn.Module):
+    def __init__(self, config: dict[str, Any], layer_id: int):
+        super().__init__()
+        hidden = config["hidden_size"]
+        self.num_heads = config["num_attention_heads"]
+        self.head_dim = hidden // self.num_heads
+        self.all_head_size = self.head_dim * self.num_heads
+        self.Wqkv = nn.Linear(
+            hidden, 3 * self.all_head_size, bias=config["attention_bias"]
+        )
+        if layer_id % config["global_attn_every_n_layers"] != 0:
+            self.local = True
+            base = config["local_rope_theta"]
+            if base is None:
+                base = config["global_rope_theta"]
+        else:
+            self.local = False
+            base = config["global_rope_theta"]
+        self.rotary_emb = RotaryEmbedding(config, base)
+        self.Wo = nn.Linear(hidden, hidden, bias=config["attention_bias"])
+
+    def forward(self, hidden_states, attention_mask, sliding_window_mask, position_ids):
+        batch = hidden_states.shape[0]
+        qkv = self.Wqkv(hidden_states).view(batch, -1, 3, self.num_heads, self.head_dim)
+        cos, sin = self.rotary_emb(qkv, position_ids=position_ids)
+        query, key, value = qkv.transpose(3, 1).unbind(dim=2)
+        query, key = _apply_rotary(query, key, cos, sin)
+        mask = sliding_window_mask if self.local else attention_mask
+        if (
+            torch.version.hip is not None
+            and hidden_states.device.type == "cuda"
+            and torch.backends.cuda.mem_efficient_sdp_enabled()
+        ):
+            # ROCm's efficient SDPA kernel needs contiguous post-RoPE inputs.
+            query, key, value = query.contiguous(), key.contiguous(), value.contiguous()
+        output = functional.scaled_dot_product_attention(
+            query, key, value, attn_mask=mask
+        )
+        output = output.transpose(1, 2).contiguous().view(batch, -1, self.all_head_size)
+        return self.Wo(output)
+
+
+class MLP(nn.Module):
+    def __init__(self, config: dict[str, Any]):
+        super().__init__()
+        hidden, intermediate = config["hidden_size"], int(config["intermediate_size"])
+        if config["hidden_activation"] != "gelu":
+            raise ValueError("Decision 1.0 encoders use exact GELU")
+        self.Wi = nn.Linear(hidden, intermediate * 2, bias=config["mlp_bias"])
+        self.Wo = nn.Linear(intermediate, hidden, bias=config["mlp_bias"])
+
+    def forward(self, hidden_states):
+        values, gate = self.Wi(hidden_states).chunk(2, dim=-1)
+        return self.Wo(functional.gelu(values) * gate)
+
+
+class EncoderLayer(nn.Module):
+    def __init__(self, config: dict[str, Any], layer_id: int):
+        super().__init__()
+        hidden, eps, bias = (
+            config["hidden_size"],
+            config["norm_eps"],
+            config["norm_bias"],
+        )
+        self.attn_norm = (
+            nn.Identity() if layer_id == 0 else nn.LayerNorm(hidden, eps=eps, bias=bias)
+        )
+        self.attn = Attention(config, layer_id)
+        self.mlp_norm = nn.LayerNorm(hidden, eps=eps, bias=bias)
+        self.mlp = MLP(config)
+
+    def forward(self, hidden_states, attention_mask, sliding_window_mask, position_ids):
+        hidden_states = hidden_states + self.attn(
+            self.attn_norm(hidden_states),
+            attention_mask,
+            sliding_window_mask,
+            position_ids,
+        )
+        return hidden_states + self.mlp(self.mlp_norm(hidden_states))
+
+
+class Embeddings(nn.Module):
+    def __init__(self, config: dict[str, Any]):
+        super().__init__()
+        hidden = config["hidden_size"]
+        self.tok_embeddings = nn.Embedding(
+            config["vocab_size"], hidden, padding_idx=config["pad_token_id"]
+        )
+        self.norm = nn.LayerNorm(
+            hidden, eps=config["norm_eps"], bias=config["norm_bias"]
+        )
+
+    def forward(self, input_ids):
+        return self.norm(self.tok_embeddings(input_ids))
+
+
+class Encoder(nn.Module):
+    """Parameter names match transformers' ModernBertModel."""
+
+    def __init__(self, config: dict[str, Any]):
+        super().__init__()
+        self.config = config
+        self.embeddings = Embeddings(config)
+        self.layers = nn.ModuleList(
+            [
+                EncoderLayer(config, index)
+                for index in range(config["num_hidden_layers"])
+            ]
+        )
+        self.final_norm = nn.LayerNorm(
+            config["hidden_size"], eps=config["norm_eps"], bias=config["norm_bias"]
+        )
+
+    def masks(self, attention_mask: torch.Tensor, dtype: torch.dtype):
+        batch, length = attention_mask.shape
+        expanded = (
+            attention_mask[:, None, None, :].expand(batch, 1, length, length).to(dtype)
+        )
+        inverted = torch.tensor(1.0, dtype=dtype) - expanded
+        global_mask = inverted.masked_fill(
+            inverted.to(torch.bool), torch.finfo(dtype).min
+        )
+        rows = torch.arange(length).unsqueeze(0)
+        window = (
+            (torch.abs(rows - rows.T) <= self.config["local_attention"] // 2)
+            .unsqueeze(0)
+            .unsqueeze(0)
+            .to(attention_mask.device)
+        )
+        sliding = global_mask.masked_fill(window.logical_not(), torch.finfo(dtype).min)
+        return global_mask, sliding
+
+
+class VelaDecision(nn.Module):
+    """Shared encoder (Noul path), private Choice and Score encoder copies, typed heads."""
+
+    def __init__(self, encoder_config: dict[str, Any], head: dict[str, Any]):
+        super().__init__()
+        for key, expected in ENCODER_GEOMETRY.items():
+            if encoder_config.get(key) != expected:
+                raise ValueError(
+                    f"Unsupported Decision 1.0 encoder configuration: {key}"
+                )
+        if head.get("head_layers") != 2 or head.get("head_heads") != 12:
+            raise ValueError("Unsupported Decision 1.0 head geometry")
+        hidden = encoder_config["hidden_size"]
+        self.encoder = Encoder(encoder_config)
+        self.type_embedding = nn.Embedding(3, hidden)
+        self.heads = nn.ModuleDict(
+            {
+                kind: nn.ModuleList(
+                    [
+                        nn.TransformerEncoderLayer(
+                            hidden,
+                            12,
+                            4 * hidden,
+                            0.1,
+                            activation="relu",
+                            batch_first=True,
+                            norm_first=True,
+                        )
+                        for _ in range(2)
+                    ]
+                )
+                for kind in KINDS
+            }
+        )
+        self.scorers = nn.ModuleDict(
+            {
+                kind: nn.Sequential(
+                    nn.LayerNorm(hidden),
+                    nn.Linear(hidden, hidden),
+                    nn.GELU(),
+                    nn.Linear(hidden, 1),
+                )
+                for kind in KINDS
+            }
+        )
+        self.choice_blocks = nn.ModuleList(
+            copy.deepcopy(layer) for layer in self.encoder.layers
+        )
+        self.choice_final_norm = copy.deepcopy(self.encoder.final_norm)
+        self.score_blocks = nn.ModuleList(
+            copy.deepcopy(layer) for layer in self.encoder.layers
+        )
+        self.score_final_norm = copy.deepcopy(self.encoder.final_norm)
+
+    @staticmethod
+    def _path(hidden, layers, final_norm, masks, positions):
+        for layer in layers:
+            hidden = layer(hidden, masks[0], masks[1], positions)
+        return final_norm(hidden)
+
+    def forward(
+        self, input_ids, attention_mask, kind_ids, marker_positions, valid_candidates
+    ):
+        positions = torch.arange(input_ids.shape[1], device=input_ids.device).unsqueeze(
+            0
+        )
+        masks = self.encoder.masks(attention_mask, torch.float32)
+        embedded = self.encoder.embeddings(input_ids)
+        present = set(kind_ids.tolist())
+        type_offset = self.type_embedding(kind_ids)[:, None, :]
+        hidden_by_kind = {}
+        if 0 in present:
+            hidden = self._path(
+                embedded, self.choice_blocks, self.choice_final_norm, masks, positions
+            )
+            hidden_by_kind["choice"] = hidden + type_offset.to(hidden.dtype)
+        if 1 in present:
+            hidden = self._path(
+                embedded, self.encoder.layers, self.encoder.final_norm, masks, positions
+            )
+            hidden_by_kind["noul"] = hidden + type_offset.to(hidden.dtype)
+        if 2 in present:
+            hidden = self._path(
+                embedded, self.score_blocks, self.score_final_norm, masks, positions
+            )
+            hidden_by_kind["score"] = hidden + type_offset.to(hidden.dtype)
+        pad = ~attention_mask.bool()
+        output = torch.empty(
+            marker_positions.shape, device=input_ids.device, dtype=torch.float32
+        )
+        for index, kind in enumerate(KINDS):
+            rows = torch.nonzero(kind_ids == index, as_tuple=False).flatten()
+            if rows.numel() == 0:
+                continue
+            hidden = hidden_by_kind[kind].index_select(0, rows)
+            branch_pad = pad.index_select(0, rows)
+            for layer in self.heads[kind]:
+                hidden = layer(hidden, src_key_padding_mask=branch_pad)
+            where = marker_positions.index_select(0, rows)
+            markers = torch.gather(
+                hidden, 1, where[:, :, None].expand(-1, -1, hidden.shape[-1])
+            )
+            output = output.index_copy(
+                0, rows, self.scorers[kind](markers).squeeze(-1).float()
+            )
+        return output.masked_fill(~valid_candidates, torch.finfo(torch.float32).min)
+
+
+@contextmanager
+def native_flags():
+    """The published runtime's settings: no fused attention fast path and no TF32, restored afterwards."""
+    fastpath = torch.backends.mha.get_fastpath_enabled()
+    matmul, cudnn = (
+        torch.backends.cuda.matmul.allow_tf32,
+        torch.backends.cudnn.allow_tf32,
+    )
+    torch.backends.mha.set_fastpath_enabled(False)
+    torch.backends.cuda.matmul.allow_tf32 = False
+    torch.backends.cudnn.allow_tf32 = False
+    try:
+        yield
+    finally:
+        torch.backends.mha.set_fastpath_enabled(fastpath)
+        torch.backends.cuda.matmul.allow_tf32 = matmul
+        torch.backends.cudnn.allow_tf32 = cudnn
+
+
+class VelaRuntime:
+    """Loaded weights, tokenizer and the complete-input limit of one Decision 1.0 encoder."""
+
+    noul_default_false = NOUL_DEFAULT_FALSE
+    noul_default_true = NOUL_DEFAULT_TRUE
+    noul_explicit_null = "use_default"
+
+    def __init__(self, model: VelaDecision, tokenizer: Any, max_input_tokens: int):
+        self.model = model
+        self.tokenizer = tokenizer
+        self.max_input_tokens = max_input_tokens
+        special = (
+            (
+                tokenizer.cls_token_id
+                if tokenizer.cls_token_id is not None
+                else tokenizer.bos_token_id
+            ),
+            (
+                tokenizer.sep_token_id
+                if tokenizer.sep_token_id is not None
+                else tokenizer.eos_token_id
+            ),
+            tokenizer.pad_token_id,
+            tokenizer.mask_token_id,
+        )
+        if any(value is None for value in special):
+            raise ValueError(
+                "The tokenizer must define CLS/BOS, SEP/EOS, PAD and MASK tokens"
+            )
+        self.bos, self.sep, self.pad, self.marker = special
+
+    @classmethod
+    def load(
+        cls, root: Path, descriptor: dict[str, Any], *, max_input_tokens: int, device
+    ):
+        from safetensors.torch import load_file
+        from transformers import AutoTokenizer
+
+        model_config = json.loads(
+            (root / descriptor["model_config"]).read_text(encoding="utf-8")
+        )
+        if (
+            model_config.get("arm") != "all22"
+            or model_config.get("training_arm") != "S22"
+            or model_config.get("type_order") != list(KINDS)
+            or model_config.get("packing", {}).get("state_truncation") != "error"
+        ):
+            raise ValueError(
+                "Only the three-path all22 / S22 Decision 1.0 encoder is supported"
+            )
+        encoder_config = json.loads(
+            (root / descriptor["backbone"]["config"]).read_text(encoding="utf-8")
+        )
+        model = VelaDecision(encoder_config, model_config["head"])
+        state = {
+            f"encoder.{name}": tensor
+            for name, tensor in load_file(
+                str(root / descriptor["backbone"]["weights"][0])
+            ).items()
+        }
+        for role in ("decision_heads", "choice_encoder", "score_encoder"):
+            part = load_file(str(root / descriptor["decision_weights"][role]))
+            if set(part) & set(state):
+                raise ValueError("Decision 1.0 weight files overlap")
+            state.update(part)
+        if any(tensor.dtype != torch.float32 for tensor in state.values()):
+            raise ValueError("Decision 1.0 encoder weights must be FP32")
+        model.load_state_dict(state, strict=True)
+        expected = model_config.get("parameters")
+        loaded = sum(parameter.numel() for parameter in model.parameters())
+        if expected is not None and loaded != expected:
+            raise ValueError(
+                f"Loaded {loaded:,} parameters; the model declares {expected:,}"
+            )
+        model.to(device).eval()
+        tokenizer = AutoTokenizer.from_pretrained(
+            str((root / descriptor["tokenizer"]["json"]).parent),
+            trust_remote_code=False,
+        )
+        return cls(model, tokenizer, max_input_tokens)
+
+    def _tokens(self, text: str) -> list[int]:
+        ids = self.tokenizer(text, add_special_tokens=False, truncation=False)[
+            "input_ids"
+        ]
+        if not ids:
+            raise ValueError("A candidate, question or state renders to no tokens")
+        return list(ids)
+
+    def encode(self, row: Row, cache: dict[str, list[int]]) -> dict[str, Any]:
+        def tokens(text):
+            if text not in cache:
+                cache[text] = self._tokens(text)
+            return cache[text]
+
+        ids = [
+            self.bos,
+            *tokens(f"{row.type} question: {content_text(row.instructions)}"),
+            self.sep,
+        ]
+        positions = []
+        for index, candidate in enumerate(row.candidates):
+            if candidate.description is None:
+                text = candidate.key
+            else:
+                text = content_text(candidate.description)
+                if row.type == "choice":
+                    text = f"{candidate.key}: {text}"
+            if row.type == "score":
+                text = f"level {index}: {text}"
+            positions.append(len(ids))
+            ids.extend((self.marker, *tokens(text), self.sep))
+        state = tokens(row.state)
+        room = self.max_input_tokens - len(ids) - 1
+        if room < 1 or len(state) > room:
+            raise DecisionInputTooLongError(
+                f"{row.question_id}: the complete input exceeds {self.max_input_tokens} "
+                "tokens; no truncation allowed"
+            )
+        ids.extend((*state, self.sep))
+        return {"ids": ids, "positions": positions, "kind": KINDS.index(row.type)}
+
+    def predict(self, rows: list[Row]) -> tuple[list[list[float]], list[int]]:
+        """Probabilities per row in request order, and input tokens per row."""
+        cache: dict[str, list[int]] = {}
+        encoded = [self.encode(row, cache) for row in rows]
+        order = sorted(
+            range(len(rows)), key=lambda index: rows[index].type.capitalize()
+        )
+        device = next(self.model.parameters()).device
+        results: list[list[float] | None] = [None] * len(rows)
+        with torch.inference_mode(), native_flags():
+            for start in range(0, len(order), PHYSICAL_BATCH):
+                chunk = order[start : start + PHYSICAL_BATCH]
+                items = [encoded[index] for index in chunk]
+                length = max(len(item["ids"]) for item in items)
+                width = max(len(item["positions"]) for item in items)
+                input_ids = torch.full((len(items), length), self.pad, dtype=torch.long)
+                mask = torch.zeros((len(items), length), dtype=torch.bool)
+                markers = torch.zeros((len(items), width), dtype=torch.long)
+                valid = torch.zeros((len(items), width), dtype=torch.bool)
+                for slot, item in enumerate(items):
+                    input_ids[slot, : len(item["ids"])] = torch.tensor(item["ids"])
+                    mask[slot, : len(item["ids"])] = True
+                    markers[slot, : len(item["positions"])] = torch.tensor(
+                        item["positions"]
+                    )
+                    valid[slot, : len(item["positions"])] = True
+                kinds = torch.tensor([item["kind"] for item in items])
+                logits = self.model(
+                    input_ids.to(device),
+                    mask.to(device),
+                    kinds.to(device),
+                    markers.to(device),
+                    valid.to(device),
+                )
+                if not torch.isfinite(logits).all():
+                    raise FloatingPointError("Non-finite Decision logits")
+                for slot, index in enumerate(chunk):
+                    count = len(encoded[index]["positions"])
+                    results[index] = logits[slot, :count].softmax(-1).cpu().tolist()
+        return results, [len(item["ids"]) for item in encoded]  # type: ignore[return-value]
+
+
+
+================================================
+FILE: LICENSE
+================================================
+
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright 2026 Alibaba Cloud
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+
+
+================================================
+FILE: modeling_decision1.py
+================================================
+# Copyright 2026 The vLLM Semantic Router Authors.
+# SPDX-License-Identifier: Apache-2.0
+"""Decision 1.0 model for 🤗 Transformers (``trust_remote_code=True``).
+
+``AutoModel.from_pretrained(repo, trust_remote_code=True)`` downloads the files
+named by the repository's ``config.json`` and builds the Decision 1.0 native
+inference path from the modules next to this one. ``system_one(state=...,
+questions={...})`` answers typed Choice, Noul and Score questions with the System
+One response body; there is no text generation and no chat API.
+"""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+from typing import Any
+
+import torch
+from transformers import PreTrainedModel
+
+from .configuration_decision1 import Decision1Config
+from .decision1_system_one import (
+    DecisionInputError,
+    DecisionInputTooLongError,
+    answer,
+    build_row,
+    error_answer,
+    validate_question,
+    validate_request,
+)
+
+HUB_OPTIONS = (
+    "cache_dir",
+    "force_download",
+    "local_files_only",
+    "proxies",
+    "revision",
+    "token",
+)
+RUNTIME_OPTIONS = ("device", "threads")
+# Options of Transformers' own weight loader, which this model does not use.
+LOADER_FLAGS = (
+    "trust_remote_code",
+    "_from_auto",
+    "_from_pipeline",
+    "adapter_kwargs",
+    "code_revision",
+    "_commit_hash",
+    "low_cpu_mem_usage",
+    "use_safetensors",
+    "resume_download",
+    "user_agent",
+)
+# Input limits and prompt policies of the published models, as the Decision runtime serves them.
+FAMILY_PROFILES = {
+    "vela-encoder": {"max_input_tokens": 1024, "choice_null_description": "render_key"},
+    "qwen3.5-decision": {
+        "max_input_tokens": 16384,
+        "choice_null_description": "preserve_json_null",
+    },
+}
+MODEL_PROFILES = {
+    "Decision-1.0-Nox-4B": {"choice_null_description": "render_key"},
+    "Decision-1.0-Eos-0.8B": {"rocm_conv": True},
+}
+
+__all__ = ["Decision1Model", "DecisionInputError", "DecisionInputTooLongError"]
+
+
+def _device_name(value: Any) -> str:
+    if isinstance(value, bool):
+        raise ValueError(f"Not a device: {value!r}")
+    if isinstance(value, int):
+        return "cpu" if value < 0 else f"cuda:{value}"
+    if isinstance(value, (str, torch.device)):
+        return str(torch.device(value))
+    raise ValueError(f"Not a device: {value!r}")
+
+
+def _device(device: Any, device_map: Any) -> torch.device:
+    if isinstance(device_map, dict):
+        if set(device_map) != {""}:
+            raise ValueError(
+                "Decision 1.0 models run on one device: pass a device name or {'': device}"
+            )
+        device_map = device_map[""]
+    if device_map == "auto":
+        device_map = None
+    names = {_device_name(v) for v in (device, device_map) if v is not None}
+    if len(names) > 1:
+        raise ValueError("device and device_map name different devices")
+    if names:
+        return torch.device(names.pop())
+    return torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
+
+
+def _offline(options: dict[str, Any]) -> dict[str, Any]:
+    """With HF_HUB_OFFLINE, read the cache only (huggingface_hub would still list a commit's files)."""
+    try:
+        from huggingface_hub import is_offline_mode
+
+        offline = is_offline_mode()
+    except ImportError:
+        from huggingface_hub import constants
+
+        offline = constants.HF_HUB_OFFLINE
+    return {**options, "local_files_only": True} if offline else options
+
+
+def _package_dir(
+    name_or_path: Any, config: Decision1Config, hub: dict[str, Any]
+) -> Path:
+    """The repository revision as a directory: a local download, or a snapshot in the Hugging Face cache."""
+    local = Path(os.fspath(name_or_path)).expanduser()
+    if local.is_dir():
+        return local.resolve()
+    from huggingface_hub import snapshot_download
+
+    revision = hub.get("revision")
+    # Weights come from the commit the config came from: Transformers 5.18 passes a
+    # ResolvedRevision, earlier versions record the commit on the config.
+    commit = getattr(revision, "resolved", None)
+    if commit is None and getattr(config, "name_or_path", None) == str(name_or_path):
+        commit = getattr(config, "_commit_hash", None)
+    options = _offline(
+        {
+            k: v
+            for k, v in hub.items()
+            if k != "revision" and v is not None and v is not False
+        }
+    )
+    return Path(
+        snapshot_download(
+            str(name_or_path),
+            revision=commit or revision,
+            allow_patterns=config.files(),
+            **options,
+        )
+    )
+
+
+class Decision1Model(PreTrainedModel):
+    """A Decision 1.0 model behind System One: ``system_one(state=..., questions={...})``."""
+
+    config_class = Decision1Config
+    base_model_prefix = "decision"
+    main_input_name = "state"
+    supports_gradient_checkpointing = False
+    _no_split_modules: list[str] = []
+
+    def __init__(self, config: Decision1Config):
+        super().__init__(config)
+        self.runtime = None
+        self._source: Path | None = None
+        self._threads: int | None = None
+        self.post_init()
+
+    def _init_weights(self, module: Any) -> None:
+        """Every weight comes from the repository files; nothing is initialized here."""
+
+    @classmethod
+    def from_pretrained(
+        cls,
+        pretrained_model_name_or_path: str | os.PathLike,
+        *model_args: Any,
+        config: Decision1Config | None = None,
+        **kwargs: Any,
+    ) -> Decision1Model:
+        """Load a Hub repository or a local download on one device.
+
+        Hub options: ``revision``, ``cache_dir``, ``token``, ``local_files_only``,
+        ``force_download``. ``device`` or ``device_map`` names one device (default:
+        cuda:0 if a GPU is visible, else CPU); ``threads`` sets CPU threads.
+        Numerics are the model's own, so ``dtype`` is only None or "auto".
+        """
+        if model_args:
+            raise TypeError("Decision 1.0 models take no positional model arguments")
+        hub = {k: kwargs.pop(k) for k in HUB_OPTIONS if k in kwargs}
+        if kwargs.pop("subfolder", "") not in ("", None):
+            raise ValueError("A Decision 1.0 repository loads from its root")
+        options = {k: kwargs.pop(k) for k in RUNTIME_OPTIONS if k in kwargs}
+        device_map = kwargs.pop("device_map", None)
+        for key in ("dtype", "torch_dtype"):
+            if kwargs.pop(key, None) not in (None, "auto"):
+                raise ValueError(
+                    f"{key}: Decision 1.0 numerics are fixed (FP32 encoders; decoders BF16 on a "
+                    "GPU with an FP32 head, FP32 on CPU); pass None or 'auto'"
+                )
+        if kwargs.pop("attn_implementation", None) not in (None, "sdpa"):
+            raise ValueError("Decision 1.0 models use SDPA attention")
+        loading_info = kwargs.pop("output_loading_info", False)
+        for key in LOADER_FLAGS:
+            kwargs.pop(key, None)
+        if kwargs:
+            raise TypeError(
+                f"Unsupported keyword arguments for a Decision 1.0 model: {sorted(kwargs)}"
+            )
+        if config is None:
+            config = Decision1Config.from_pretrained(
+                pretrained_model_name_or_path,
+                **{k: v for k, v in hub.items() if v is not None},
+            )
+        model = cls(config)
+        model._source = _package_dir(pretrained_model_name_or_path, config, hub)
+        model._threads = options.get("threads")
+        model._load(_device(options.get("device"), device_map))
+        model.name_or_path = str(pretrained_model_name_or_path)
+        if loading_info:
+            return model, {
+                "missing_keys": [],
+                "unexpected_keys": [],
+                "mismatched_keys": [],
+                "error_msgs": [],
+            }
+        return model
+
+    def _load(self, device: torch.device) -> None:
+        if self._threads:
+            torch.set_num_threads(self._threads)
+        descriptor = self.config.descriptor()
+        profile = dict(FAMILY_PROFILES[descriptor["runtime_family"]])
+        profile.update(MODEL_PROFILES.get(descriptor["model_name"], {}))
+        if descriptor["runtime_family"] == "vela-encoder":
+            from .decision1_vela import VelaRuntime
+
+            runtime = VelaRuntime.load(
+                self._source,
+                descriptor,
+                max_input_tokens=profile["max_input_tokens"],
+                device=device,
+            )
+        else:
+            from .decision1_qwen import QwenRuntime
+
+            runtime = QwenRuntime.load(
+                self._source,
+                descriptor,
+                max_input_tokens=profile["max_input_tokens"],
+                choice_null_description=profile["choice_null_description"],
+                rocm_conv=profile.get("rocm_conv", False),
+                device=device,
+            )
+        self._modules.pop("decision", None)
+        self.decision = runtime.model
+        self.runtime = runtime
+        super().train(False)
+
+    def _require(self) -> Any:
+        if self.runtime is None:
+            raise RuntimeError("Load the model with from_pretrained")
+        return self.runtime
+
+    @property
+    def model_name(self) -> str:
+        return self.config.model_name
+
+    @property
+    def max_input_tokens(self) -> int:
+        return self._require().max_input_tokens
+
+    def system_one(self, *, state: Any, questions: dict[str, Any]) -> dict[str, Any]:
+        """Typed Choice / Noul / Score answers about one state: ``{"model", "answers", "usage"}``.
+
+        ``questions`` maps question IDs to ``{"type": "choice" | "noul" | "score",
+        "instructions": ..., "criteria": ...}``. A malformed question is answered with
+        ``invalid_question``. As in the native runtime, a request is admitted only when
+        every question fits the input limit; otherwise each question is answered with
+        ``max_length_exceeded`` and nothing is truncated.
+        """
+        runtime = self._require()
+        state = validate_request(state, questions)
+        answers: dict[str, Any] = {}
+        rows = []
+        for question_id, question in questions.items():
+            try:
+                checked = validate_question(question_id, question)
+            except DecisionInputError:
+                answers[question_id] = error_answer(question, "invalid_question")
+                continue
+            rows.append(
+                build_row(
+                    question_id,
+                    state,
+                    checked,
+                    noul_default_false=runtime.noul_default_false,
+                    noul_default_true=runtime.noul_default_true,
+                    noul_explicit_null=runtime.noul_explicit_null,
+                )
+            )
+        tokens = 0
+        if rows:
+            try:
+                probabilities, counts = runtime.predict(rows)
+            except DecisionInputTooLongError:
+                for row in rows:
+                    answers[row.question_id] = {
+                        "type": row.type,
+                        "error": "max_length_exceeded",
+                    }
+            else:
+                tokens = sum(counts)
+                for row, values in zip(rows, probabilities):
+                    answers[row.question_id] = answer(row, values)
+        return {
+            "model": self.config.model_name,
+            "answers": {question_id: answers[question_id] for question_id in questions},
+            "usage": {"input_tokens": tokens, "output_tokens": 0},
+        }
+
+    def forward(
+        self, state: Any = None, questions: dict[str, Any] | None = None
+    ) -> dict[str, Any]:
+        return self.system_one(state=state, questions=questions)
+
+    def to(self, *args: Any, **kwargs: Any) -> Decision1Model:
+        """Move to another device by loading the repository there through the same path."""
+        device, dtype, _, memory_format = torch._C._nn._parse_to(*args, **kwargs)
+        if dtype is not None or memory_format is not None:
+            raise TypeError(
+                "Decision 1.0 numerics are fixed; only the device can change"
+            )
+        if device is None:
+            return self
+        current = next(self.decision.parameters()).device
+        if device.type == "cuda" and device.index is None:
+            device = torch.device("cuda", torch.cuda.current_device())
+        if device != current:
+            self._load(device)
+        return self
+
+    def cuda(self, device: Any = None) -> Decision1Model:
+        if isinstance(device, int):
+            device = torch.device("cuda", device)
+        return self.to(device if device is not None else "cuda")
+
+    def cpu(self) -> Decision1Model:
+        return self.to("cpu")
+
+    def _cast(self, *args: Any, **kwargs: Any) -> Decision1Model:
+        raise TypeError(
+            "Decision 1.0 numerics are fixed; dtype casts are not supported"
+        )
+
+    def half(self, *args: Any, **kwargs: Any) -> Decision1Model:
+        return self._cast()
+
+    def float(self, *args: Any, **kwargs: Any) -> Decision1Model:
+        return self._cast()
+
+    def bfloat16(self, *args: Any, **kwargs: Any) -> Decision1Model:
+        return self._cast()
+
+    def double(self, *args: Any, **kwargs: Any) -> Decision1Model:
+        return self._cast()
+
+    def train(self, mode: bool = True) -> Decision1Model:
+        if mode:
+            raise RuntimeError("Decision 1.0 models are inference-only")
+        return super().train(False)
+
+    def save_pretrained(self, *args: Any, **kwargs: Any) -> None:
+        raise NotImplementedError(
+            "The repository itself is the model; copy it with "
+            "huggingface_hub.snapshot_download(repo_id, local_dir=...)"
+        )
+
+    def push_to_hub(self, *args: Any, **kwargs: Any) -> None:
+        raise NotImplementedError(
+            "Decision 1.0 repositories are published by their release"
+        )
+
+
+
+================================================
+FILE: pipeline_decision1.py
+================================================
+# Copyright 2026 The vLLM Semantic Router Authors.
+# SPDX-License-Identifier: Apache-2.0
+"""The ``decision`` pipeline for Decision 1.0 models (``trust_remote_code=True``).
+
+``pipeline("decision", model=repo, trust_remote_code=True)`` loads the model with
+``AutoModel`` and answers ``{"state": ..., "questions": {...}}`` requests (or
+``state=..., questions=...`` keywords, or a list of requests) with the model's
+``system_one`` response. The model batches the questions of one request itself.
+"""
+
+from transformers import Pipeline
+
+_UNSET = object()
+
+
+class Decision1Pipeline(Pipeline):
+    _load_tokenizer = False
+    _load_processor = False
+    _load_image_processor = False
+    _load_feature_extractor = False
+    _load_video_processor = False
+
+    def _sanitize_parameters(self, **kwargs):
+        if kwargs:
+            raise TypeError(
+                f"The decision pipeline takes no parameters: {sorted(kwargs)}"
+            )
+        return {}, {}, {}
+
+    def __call__(self, inputs=None, *, state=_UNSET, questions=_UNSET, **kwargs):
+        if state is not _UNSET or questions is not _UNSET:
+            if inputs is not None:
+                raise TypeError("Pass one request, or state= and questions=")
+            inputs = {
+                "state": None if state is _UNSET else state,
+                "questions": None if questions is _UNSET else questions,
+            }
+        if kwargs.get("batch_size") not in (None, 1):
+            raise ValueError(
+                "The decision pipeline runs one request at a time (batch_size=1)"
+            )
+        return super().__call__(inputs, **kwargs)
+
+    def preprocess(self, inputs):
+        if not isinstance(inputs, dict) or set(inputs) != {"state", "questions"}:
+            raise ValueError(
+                'A decision request is {"state": ..., "questions": {<id>: <question>, ...}}'
+            )
+        return {"state": inputs["state"], "questions": inputs["questions"]}
+
+    def _forward(self, model_inputs):
+        return self.model.system_one(
+            state=model_inputs["state"], questions=model_inputs["questions"]
+        )
+
+    def postprocess(self, model_outputs):
+        return model_outputs
+
+
+
+================================================
+FILE: QWEN-LICENSE
+================================================
+
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright 2026 Alibaba Cloud
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+
+
+================================================
+FILE: backbone/config.json
+================================================
+{
+  "architectures": [
+    "Qwen3_5TextModel"
+  ],
+  "attention_bias": false,
+  "attention_dropout": 0.0,
+  "attn_output_gate": true,
+  "bos_token_id": null,
+  "dtype": "bfloat16",
+  "eos_token_id": 248044,
+  "full_attention_interval": 4,
+  "head_dim": 256,
+  "hidden_act": "silu",
+  "hidden_size": 4096,
+  "initializer_range": 0.02,
+  "intermediate_size": 12288,
+  "layer_types": [
+    "linear_attention",
+    "linear_attention",
+    "linear_attention",
+    "full_attention",
+    "linear_attention",
+    "linear_attention",
+    "linear_attention",
+    "full_attention",
+    "linear_attention",
+    "linear_attention",
+    "linear_attention",
+    "full_attention",
+    "linear_attention",
+    "linear_attention",
+    "linear_attention",
+    "full_attention",
+    "linear_attention",
+    "linear_attention",
+    "linear_attention",
+    "full_attention",
+    "linear_attention",
+    "linear_attention",
+    "linear_attention",
+    "full_attention",
+    "linear_attention",
+    "linear_attention",
+    "linear_attention",
+    "full_attention",
+    "linear_attention",
+    "linear_attention",
+    "linear_attention",
+    "full_attention"
+  ],
+  "linear_conv_kernel_dim": 4,
+  "linear_key_head_dim": 128,
+  "linear_num_key_heads": 16,
+  "linear_num_value_heads": 32,
+  "linear_value_head_dim": 128,
+  "mamba_ssm_dtype": "float32",
+  "max_position_embeddings": 262144,
+  "mlp_only_layers": [],
+  "model_type": "qwen3_5_text",
+  "mtp_num_hidden_layers": 1,
+  "mtp_use_dedicated_embeddings": false,
+  "num_attention_heads": 16,
+  "num_hidden_layers": 32,
+  "num_key_value_heads": 4,
+  "pad_token_id": null,
+  "partial_rotary_factor": 0.25,
+  "rms_norm_eps": 1e-06,
+  "rope_parameters": {
+    "mrope_interleaved": true,
+    "mrope_section": [
+      11,
+      11,
+      10
+    ],
+    "partial_rotary_factor": 0.25,
+    "rope_theta": 10000000,
+    "rope_type": "default"
+  },
+  "tie_word_embeddings": false,
+  "transformers_version": "5.17.0",
+  "use_cache": false,
+  "vocab_size": 248320
+}
+
+

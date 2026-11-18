@@ -2,13 +2,13 @@ DM Library source snapshot
 Do not edit: regenerate with scripts/dumps/refresh_repositories.py
 {
   "upstream": "https://github.com/AppliedMachineLearning-Lab/jev-benchmarking",
-  "revision": "a06196c4af4053eeafc445b5cfdb2a4bc53b7fb2",
-  "revision_date": "2026-11-04T12:27:22+01:00",
+  "revision": "b8e825b44fb8429842b589057258d9af3ab3213f",
+  "revision_date": "2026-11-18T07:10:59+01:00",
   "slug": "AppliedMachineLearning-Lab/jev-benchmarking",
-  "retrieved_utc": "2026-11-10T09:28:25+00:00",
+  "retrieved_utc": "2026-11-18T13:45:01+00:00",
   "identity_source": "https://arxiv.org/html/2609.37647v1",
-  "included_files": 73,
-  "excluded_files": 187,
+  "included_files": 74,
+  "excluded_files": 210,
   "file_sha256": [
     {
       "path": "LICENSE",
@@ -222,6 +222,11 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "paper/arxiv_v1/License_tex_template.txt",
+      "bytes": 1101,
+      "sha256": "2050b21a2ad65fce3a8498b272fe24306789e30828af26711fc529287e55dc49"
+    },
+    {
+      "path": "paper/arxiv_v2/License_tex_template.txt",
       "bytes": 1101,
       "sha256": "2050b21a2ad65fce3a8498b272fe24306789e30828af26711fc529287e55dc49"
     },
@@ -5648,6 +5653,35 @@ class HelpSteer2(Task):
 
 ================================================
 FILE: paper/arxiv_v1/License_tex_template.txt
+================================================
+LICENSE FOR THE LATEX TEMPLATE:
+
+MIT License
+
+Copyright (c) 2020 George Kour
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+
+================================================
+FILE: paper/arxiv_v2/License_tex_template.txt
 ================================================
 LICENSE FOR THE LATEX TEMPLATE:
 

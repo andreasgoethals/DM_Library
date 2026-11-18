@@ -12,6 +12,8 @@ code snapshots and need not equal the dates of the filed papers.
 
 | Snapshot | Official upstream | Purpose | Revision prefix | Files | License notice |
 |---|---|---|---|---:|---|
+| [Decision1.txt](repositories/Decision1.txt) | [official source](https://huggingface.co/llm-semantic-router/Decision-1.0-Lux-9B) | Shared Python implementation for six Decision 1.0 variants, with the Lux configuration | 95bcd72d2ea1 | 12 | Apache-2.0 and retained Qwen notice |
+| [DecisionAgents.txt](repositories/DecisionAgents.txt) | [official source](https://github.com/ZJU-REAL/decision-agents) | Actor, hindsight and progress prompts, judgment and policy-training integration | 824b394878f2 | 69 | Apache-2.0 |
 | [MMDM.txt](repositories/MMDM.txt) | [mmdm-benchmark/mmdm](https://github.com/mmdm-benchmark/mmdm) | Static decision evaluation, context budgets and complete-set scoring | eedc865ef730 | 20 | MIT |
 | [VLLMDecision2.txt](repositories/VLLMDecision2.txt) | [official source](https://huggingface.co/vllm-sr/Decision-2.0-Vega-27B) | Decision 2.0 Vega renderer, readout and model wrapper | 71d6ae1db4a7 | 26 | Apache-2.0 |
 | [Kev.txt](repositories/Kev.txt) | [official source](https://github.com/jaredpalmer/kev) | Kev pointer-head models, training and serving | 2074cc442562 | 253 | Apache-2.0; per-source data terms retained |
@@ -22,9 +24,9 @@ code snapshots and need not equal the dates of the filed papers.
 | [JevOut.txt](repositories/JevOut.txt) | [xzx34/JevOut](https://github.com/xzx34/JevOut) | Context sensitivity and targeted decision flips | c8ab231728ab | 47 | Apache-2.0 |
 | [SearchJev.txt](repositories/SearchJev.txt) | [EvoScientist/SearchJev](https://github.com/EvoScientist/SearchJev) | Search decision training, restricted scoring and calibration | 054ea81d4307 | 22 | Apache-2.0 |
 | [SIIDecision.txt](repositories/SIIDecision.txt) | [amazingljy1206/SII-Decision](https://github.com/amazingljy1206/SII-Decision) | General decision training and JEVal evaluation | 1723d83cbda6 | 29 | Apache-2.0 |
-| [JevBenchmarking.txt](repositories/JevBenchmarking.txt) | [AppliedMachineLearning-Lab/jev-benchmarking](https://github.com/AppliedMachineLearning-Lab/jev-benchmarking) | Benchmark tasks, response caching and probability metrics | a06196c4af40 | 73 | MIT; response-specific notices retained |
-| [StrandsDecider.txt](repositories/StrandsDecider.txt) | [strands-labs/strands-decider](https://github.com/strands-labs/strands-decider) | Pointer-head architecture, training recipes and calibration | 1ace5aaa86a8 | 239 | Apache-2.0; third-party notices retained |
-| [InternDecision.txt](repositories/InternDecision.txt) | [InternLM/Intern-Decision](https://github.com/InternLM/Intern-Decision) | Masked decision training, inference and calibration pilot | 565350244af8 | 69 | Apache-2.0; benchmark notices retained |
+| [JevBenchmarking.txt](repositories/JevBenchmarking.txt) | [AppliedMachineLearning-Lab/jev-benchmarking](https://github.com/AppliedMachineLearning-Lab/jev-benchmarking) | Benchmark tasks, response caching and probability metrics | b8e825b44fb8 | 74 | MIT; response-specific notices retained |
+| [StrandsDecider.txt](repositories/StrandsDecider.txt) | [strands-labs/strands-decider](https://github.com/strands-labs/strands-decider) | Pointer-head architecture, training recipes and calibration | 2230d342d16f | 242 | Apache-2.0; third-party notices retained |
+| [InternDecision.txt](repositories/InternDecision.txt) | [InternLM/Intern-Decision](https://github.com/InternLM/Intern-Decision) | Masked decision training, inference and calibration pilot | a7b01e276cd5 | 69 | Apache-2.0; benchmark notices retained |
 | [TypeSafeSystemOneAdapter.txt](repositories/TypeSafeSystemOneAdapter.txt) | [typesafe-ai/system-one-adapter-python](https://github.com/typesafe-ai/system-one-adapter-python) | LLM baseline adapter for the TypeSafe decision interface | e1d4cc938204 | 40 | MIT |
 | [Clef.txt](repositories/Clef.txt) | [Cloudflare/clef](https://huggingface.co/Cloudflare/clef) | Joint-schema decision head and inference | 171287b25710 | 11 | Apache-2.0 |
 | [LiquidD1_3B.txt](repositories/LiquidD1_3B.txt) | [LiquidAI/d1-3B](https://huggingface.co/LiquidAI/d1-3B) | Text/image decision inference | 05b80faf5553 | 12 | LFM Open License v1.0 |
@@ -32,6 +34,12 @@ code snapshots and need not equal the dates of the filed papers.
 | [PerplexityDecider.txt](repositories/PerplexityDecider.txt) | [perplexity-ai/pplx-decider-v1.1-27b](https://huggingface.co/perplexity-ai/pplx-decider-v1.1-27b) | Decision readout, training and data construction | 14c9d9013796 | 33 | Apache-2.0; NOTICE retained |
 | [AnyJev.txt](repositories/AnyJev.txt) | [nokia-applied-research/AnyJev](https://github.com/nokia-applied-research/AnyJev) | Training-free typed readout, order marginalization and selective prediction | 35311c589557 | 66 | Apache-2.0; third-party notices retained |
 | [StartLuxDecision.txt](repositories/StartLuxDecision.txt) | [StartLuxLabs/StartLux-Decision](https://github.com/StartLuxLabs/StartLux-Decision) | Instant/deliberative inference, readout controls and adaptation | a99977d9332d | 136 | Apache-2.0 |
+
+## Decision 1.0 and decision-agents
+
+[Decision1.txt](repositories/Decision1.txt) contains the shared inference code for Xunzhuo Liu et al.’s six Decision 1.0 variants. All six release repositories had identical Python file hashes in their main-branch inventories on 18 November 2026. This snapshot includes the configuration for Lux. Appendix A of the paper links the exact revisions used for its experiments. [Decision 1.0 summary](SUMMARIES.md#decision-1-0-towards-open-decision-foundation-models)
+
+[DecisionAgents.txt](repositories/DecisionAgents.txt) captures the decision-model component of Haochen Liu et al.’s experiments. Compare the progress and value prompts and the prefix and hindsight contexts before interpreting the student’s success rate. The authors’ reported results and the scope of the training comparison are in the [paper summary](SUMMARIES.md#actor-judge-or-teacher-understanding-decision-models-in-long-horizon-agents).
 
 ## `MMDM.txt`
 
@@ -66,7 +74,7 @@ trajectories are not part of the snapshot.
 
 ## `SearchJev.txt`
 
-**Identity:** Cao et al. (2026), *SearchJev: A Fast and Calibrated System-1 Model
+**Identity:** Cao et al. (2026), *SearchJev: A Calibrated System-1 Model
 for Search Agents*, links [EvoScientist/SearchJev](https://arxiv.org/html/2610.05107v1).
 This release contains training and inference code, including the task schema.
 
@@ -361,7 +369,7 @@ python scripts/checks/check_symbols.py
 ```
 
 The mapping in [refresh_repositories.py](scripts/dumps/refresh_repositories.py)
-is authoritative. All nineteen snapshots participate in a normal refresh and the
+is authoritative. All registered snapshots participate in a normal refresh and the
 consolidated maintenance command. Repeat `--only` for several targets. For exact
 historical regeneration, pass one target and `--revision` with the full revision
 embedded in its header. The source files and their hashes can be reproduced;

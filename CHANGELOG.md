@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-18
+
+- Refreshed JevBenchmarking, StrandsDecider and InternDecision source snapshots and reconciled the overview with the recorded revisions.
+
+- Filed Decision 1.0 and Actor, Judge, or Teacher? from Zotero, updated the model comparison and registered the shared Decision 1.0 implementation and decision-agents source.
+- Updated SearchJev to the Zotero v3 PDF and reconciled Deußer et al.’s author list. Revised the literature around matched readouts, selective judging and the information available to actors and teachers.
+
 ## 2026-11-12
 
 - Added Shen et al., *MMDM: Measuring Massive Multitask Decision Making*, with PDF, text and the official evaluator snapshot. Integrated complete-set recovery, soft-label scoring and model-limit handling into the summary and synthesis.

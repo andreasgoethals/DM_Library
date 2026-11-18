@@ -1,75 +1,23 @@
 # Decision models: cross-source synthesis
 
-This selected corpus studies **fast decisions over supplied options**: a model
-receives a state, one or more typed questions and a finite option set, and returns
-a probability for each option instead of generating text. It contains nineteen
-arXiv preprints and eighteen provider release posts, model cards or API references,
-all dated September–October 2026. [SUMMARIES.md](SUMMARIES.md) records evidence
-locations, limitations and Zotero citation keys; [DECISION_MODELS.md](DECISION_MODELS.md)
-lists release dates, licenses, context limits and prices;
-[REPOSITORIES.md](REPOSITORIES.md) maps official code snapshots. The corpus is not
-a survey of classical decision theory, optimization or causal policy learning.
+Consider a search agent deciding whether it has enough evidence to stop. The expensive part may be writing a defensible answer. The immediate question, however, has only two outcomes. A decision model lets an application describe the current state, supply the allowed responses and read a score for each. The application can use those scores to stop, keep searching or call a more capable model. Whether that choice saves time depends on what happens to the final answer.
 
-**Attribution convention.** "Reports", "finds" and "measures" introduce results
-observed in a paper under its stated protocol. "States", "describes" and "claims"
-introduce provider statements that no source in this library independently
-verifies. *Interpretation* marks this synthesis's own reading. Numbers are taken
-from the sources, not rerun here.
+The collection contains 21 research papers and 18 release posts, model cards and API references. The [source summaries](SUMMARIES.md) locate the evidence, the [model comparison](DECISION_MODELS.md) records release contracts, and the [implementation guide](REPOSITORIES.md) identifies the code available for inspection. Results below are attributed to the studies that measured them. A provider’s specification answers a different question from an independent evaluation of the system using it.
 
 ## TL;DR
 
-- **What it is.** A decision model maps (state, instruction, supplied options) to
-  a probability vector over those options, usually through choice, yes/no and
-  ordinal-score primitives. The application supplies the options and decides what
-  to execute; a valid typed answer is not necessarily a correct one.
-- **How it differs from a chat LLM.** The same pretrained decoders are used, but
-  output is a *restricted readout* rather than free generation: option-letter
-  logits from the existing LM head, a learned pointer or marker head, or joint
-  suffix likelihood. Some releases also change attention (bidirectional prompt
-  attention), score several fields in one pass, or train specifically for
-  calibration (proper-scoring losses, temperature fitting). See the
-  [comparison table](#model-and-architecture-comparison).
-- **Much of the capability is already in open LLMs.** Li and Wagle 2026
-  (*LLM-as-Jev: LLMs Are Already Jev-Style Decision Models -- When and How to
-  Fine-Tune Them*) and Geuter et al. 2026 (*Releasing the Inner Jev: A Simple
-  Recipe for Open Decision Models*) report frozen open models, read at the answer
-  position, within about 0.5–5 points of Jev on JevBench-style sets; short LoRA
-  training closes or reverses the gap on represented task families. Zhang et al.
-  2026 (*AnyJev Technical Report*) show that readout corrections alone change
-  order sensitivity and cost without retraining.
-- **Established by independent evaluation.** On bounded tasks whose evidence is in
-  the input, the best decision models match fast general LLMs at a fraction of
-  their latency and cost, with useful confidence rankings for selective
-  prediction and cascades (Chen et al. 2026, *System1-Arena: Which Decisions Can
-  Be Left to System 1?*; Li et al. 2026, *JEV-as-a-Judge: Accept When Confident,
-  Escalate When Unsure*; Deußer et al. 2026, *Evaluating and Benchmarking the
-  System One Model Jev*).
-- **Also established, negatively.** They trail reasoning LLMs where the answer
-  must be derived (computation, expert knowledge, forecasting); good local
-  choices do not produce good closed-loop control; probabilities can be badly
-  distorted, logically incoherent across question forms and costly to act on;
-  and wording, option names, table layout or adversarially chosen context can
-  flip confident answers. See [calibration](#calibration-has-several-meanings)
-  and [robustness](#robustness-and-input-sensitivity).
-- **Trained classifiers remain a strong baseline.** When labels and a stable
-  taxonomy exist, a fine-tuned encoder was the most accurate system on most
-  labelled tasks in the one study that tested this (Rafe and Das 2026,
-  *Benchmarking System One decision models against trained classifiers and
-  language models for automated decision gates*).
-- **Provider claims dominate the release record.** Of eighteen web sources, none
-  is an independent evaluation; benchmark wins, context limits and calibration
-  statements in them are provider claims. Several research benchmarks are
-  authored by teams whose own model leads them. See
-  [which evidence to trust](#which-evidence-to-trust).
-- **Open problems.** Calibration and threshold transfer under shift; coherence
-  across question forms; robustness to natural and adversarial context;
-  closed-loop reliability; matched-compute and matched-supervision comparisons;
-  and whether one-pass savings survive reasoning, rejection and fallback costs.
+**The interface is the common idea.** An application can supply two possible routes, a longer candidate list or an ordered rubric. Almeida’s *Introducing System One Models & Jev* made that style of interaction prominent. Xunzhuo Liu et al.’s *Decision 1.0* demonstrates how little it tells us about the machinery beneath: a bidirectional encoder and a causal decoder can return the same three kinds of answer. Even a frozen LLM can score supplied labels. Any speed or accuracy claim needs a baseline with a comparably restricted output. [Jev release](SUMMARIES.md#web-qezz55x7) · [Decision 1.0](SUMMARIES.md#decision-1-0-towards-open-decision-foundation-models) · [LLM-as-Jev](SUMMARIES.md#llm-as-jev-llms-are-already-jev-style-decision-models-when-and-how-to-fine-tune-them)
+
+**Confidence can buy a cheaper decision, under a measured rule.** Deußer et al., *Evaluating and Benchmarking the System One Model Jev*, compare Jev with restricted-token LLM baselines on 37 datasets. On Banking77, accuracy rises from 79.7% over all examples to 96.3% on the most confident half. Someone still has to handle the other half. Li et al., *JEV-as-a-Judge*, price that step: their frozen two-order cascade sends 31.5% of 1,610 held-out pairs to GPT-6 and scores 93.4% at 41.4% of its fee. RewardBench accounts for 83% of the pool. On JudgeBench alone, escalation reaches 65% and the cascade trails GPT-6. [Broad evaluation](SUMMARIES.md#deusser-benchmark) · [Judge cascade](SUMMARIES.md#jev-judge)
+
+**The right unit of evaluation depends on what the software does next.** Shen et al., *MMDM*, report 76.00% hard single-select accuracy for their leading model and 36.81% exact-set accuracy on the multi-select evaluation. One plausible option is easier to recover than every applicable option. In a sequential setting, an early, plausible action can also prevent a later success. Haochen Liu et al., *Actor, Judge, or Teacher?*, find that Jev often puts an object away before satisfying a prerequisite. Yet after seeing the whole episode, it gives step-level feedback that trains a more successful policy. The actor and the teacher see different evidence and optimize different outcomes. [MMDM](SUMMARIES.md#mmdm-measuring-massive-multitask-decision-making) · [Actor, Judge, or Teacher?](SUMMARIES.md#actor-judge-or-teacher-understanding-decision-models-in-long-horizon-agents)
+
+**End-to-end gains need an end-to-end explanation.** Cao et al., *SearchJev*, hold the large reasoner fixed and replace selected judgments inside a search system. Swapping out the small model’s sufficiency decision changes final accuracy much more than swapping out relevance. The reported runs make zero explicit fallback calls for short decisions, so they measure the value of assigning work to the smaller model, while the added benefit of the fallback threshold remains open. [SearchJev](SUMMARIES.md#searchjev)
 
 ## What a decision model is
 
 The interface named by Almeida 2026 ([*Introducing System One Models & Jev*](SUMMARIES.md#web-qezz55x7))
-and adopted across the corpus takes a **state** (text, JSON and, for some
+and adopted by many releases takes a **state** (text, JSON and, for some
 releases, images or audio), one or more **questions** with a primitive type and
 an explicit option set, and returns a probability per option. Choice selects
 from an unordered set; yes/no returns one binary probability; score assigns mass
@@ -83,7 +31,7 @@ to another (*interpretation*):
 
 1. **Restricted readout.** Probabilities come from a constrained scoring step
    rather than generated text: legal option-letter logits from the unchanged LM
-   head (Cao et al. 2026, *SearchJev: A Fast and Calibrated System-1 Model for
+   head (Cao et al. 2026, *SearchJev: A Calibrated System-1 Model for
    Search Agents*; Duan et al. 2026, *General Decision Models: Benchmarking and
    Insights Beyond Jev*; Geuter et al. 2026, *Releasing the Inner Jev: A Simple
    Recipe for Open Decision Models*), a learned pointer or option-marker head
@@ -129,7 +77,7 @@ are not repeated. Evidence keys name the sources:
 **[DB]** Deußer et al. 2026, [*Evaluating and Benchmarking the System One Model Jev*](SUMMARIES.md#deusser-benchmark);
 **[BC]** Li, He and Li 2026, [*Beyond Calibration: Do a Typed-Decision Model's Probabilities Obey the Probability Axioms?*](SUMMARIES.md#beyond-calibration-do-a-typed-decision-model-s-probabilities-obey-the-probability-axioms);
 **[AJ]** Zhang et al. 2026, [*AnyJev Technical Report*](SUMMARIES.md#anyjev-technical-report);
-**[SJ]** Cao et al. 2026, [*SearchJev: A Fast and Calibrated System-1 Model for Search Agents*](SUMMARIES.md#searchjev);
+**[SJ]** Cao et al. 2026, [*SearchJev: A Calibrated System-1 Model for Search Agents*](SUMMARIES.md#searchjev);
 **[RD]** Rafe and Das 2026, [*Benchmarking System One decision models against trained classifiers and language models for automated decision gates*](SUMMARIES.md#benchmarking-system-one-decision-models-against-trained-classifiers-and-language-models-for-automated-decision-gates);
 **[TB]** Sharma et al. 2026, [*TypedBench: A Benchmark for Calibration, Framing Sensitivity, and Cost in System One Decision Models*](SUMMARIES.md#typedbench-a-benchmark-for-calibration-framing-sensitivity-and-cost-in-system-one-decision-models);
 **[GDM]** Duan et al. 2026, [*General Decision Models: Benchmarking and Insights Beyond Jev*](SUMMARIES.md#general-decision-models);
@@ -143,6 +91,7 @@ Provider records are linked by title in the first column; "card" denotes that re
 | Model (provider) | Backbone / size | Readout | Attention | Several fields in one pass? | Weights | Calibration method | Evidence type |
 |---|---|---|---|---|---|---|---|
 | Jev 1.13 (TypeSafe; [*Introducing System One Models & Jev*](SUMMARIES.md#web-qezz55x7)) | n.d. [RD] | n.d.; probabilities on a two-decimal grid [BC, RD] | n.d. | Launch post describes parallel outputs; bundling ten questions moved answers no more than repeating a request [BC] | Hosted only | Launch post describes RLCD; under-confident on TypedBench [TB] | Provider claim; independent black-box evaluations |
+| Decision 1.0 ([X. Liu et al., *Decision 1.0*](SUMMARIES.md#decision-1-0-towards-open-decision-foundation-models)) | Kai/Lex 0.57B each, four Qwen3.5-derived models 0.75–7.94B deployed | Type-specific encoder paths or shared causal candidate readout | Bidirectional or causal by variant | Per packed question | Open weights | Model-specific temperature fitting and workflow training | Developer report, Tables 1–3 |
 | Laya (Convai Innovations; no primary record in library) | ModernBERT-large 421M encoder; mmBERT-base 322M multilingual [RD, TB] | Option-marker scorer [RD] | Encoder | n.d. | Apache-2.0 [TB] | RLCD per its developers; per-question-type temperatures [RD, TB] | Third-party evaluations only |
 | Kev family (Palmer; [*Kev-27B*](SUMMARIES.md#web-q9s5d6r2)) | Qwen3.5 0.8B/4B/9B + LoRA rank 16 [RD, TB]; 27B v2 fully fine-tuned Qwen3.8-27B torso (card) | Pointer head | Causal backbone; Qwen3.5 interleaves linear- and full-attention layers [TB] | n.d. | Open (card) | Stored temperatures 2.1–2.4 [RD, TB] | Model card; third-party evaluations |
 | Tev1-4B-experimental (Together AI; [*Tev1-4B-experimental*](SUMMARIES.md#web-rgvmcn25)) | Qwen3.5-4B LoRA; 0.8B variant | Generates an answer letter through the ordinary LM head | Causal | No: one question, 2–24 options | Downloadable; weight license pending | n.d. | Model card |
@@ -182,6 +131,7 @@ are not claims about training-data inheritance or priority.
 
 | Date | Paper | What it added | Builds on |
 |---|---|---|---|
+| 2026-09 | Liu et al. (2026), [Decision 1.0: Towards Open Decision Foundation Models](SUMMARIES.md#decision-1-0-towards-open-decision-foundation-models) | Six released models implement one runtime schema with two backbone families | Jev interface, mmBERT and Qwen3.5 |
 | 2026-09 | Li et al. (2026), [Beyond Calibration: Do a Typed-Decision Model's Probabilities Obey the Probability Axioms?](SUMMARIES.md#beyond-calibration-do-a-typed-decision-model-s-probabilities-obey-the-probability-axioms) | Label-free logical checks expose inconsistency between negation, disjunction, yes/no and categorical probabilities. | Probability coherence beyond marginal calibration |
 | 2026-09 | Zhang et al. (2026), [AnyJev Technical Report](SUMMARIES.md#anyjev-technical-report) | Frozen-LLM readouts separate label-prior correction, option-order averaging, calibration and adaptive rotation cost. | Restricted next-token probabilities and permutation averaging |
 | 2026-10 | Rafe and Das (2026), [Benchmarking System One decision models against trained classifiers and language models for automated decision gates](SUMMARIES.md#benchmarking-system-one-decision-models-against-trained-classifiers-and-language-models-for-automated-decision-gates) | Matched decision gates compare specialist models, trained classifiers and LLM readouts under calibration, rejection and cascade costs. | Supervised baselines, selective risk and application-level routing |
@@ -197,10 +147,11 @@ are not claims about training-data inheritance or priority.
 | 2026-10 | Chen et al. 2026 — [System1-Arena: Which Decisions Can Be Left to System 1?](SUMMARIES.md#system1-arena-which-decisions-can-be-left-to-system-1) | Shared probability-scoring requests separate strong static decisions from weak closed-loop control across 30 models. | Typed decisions, broad benchmarks and latency-aware closed-loop evaluation |
 | 2026-10 | Yang et al. (2026), [What Can't Jev Decide? Probing the Limits of One-Pass Decision Models](SUMMARIES.md#what-can-t-jev-decide-probing-the-limits-of-one-pass-decision-models) | Controlled state-tracking and real-task probes distinguish accurate lookup from multi-step state reconstruction; confidence misses errors inherited from stale summaries. | One-pass computation limits and confidence-based handoff |
 | 2026-10 | Zhuang et al. (2026), [StartLux-Decision: AutoThink Decision Models with Reinforcement Learning for Calibrated Deliberative Decisions](SUMMARIES.md#startlux-decision-autothink-decision-models-with-reinforcement-learning-for-calibrated-deliberative-decisions) | Instant and AutoThink models combine bidirectional readout, selective reasoning and decision-weighted probability rewards. | Direct option scoring, reasoning supervision and proper scoring rules |
-| 2026-10 | Cao et al. (2026), [SearchJev: A Fast and Calibrated System-1 Model for Search Agents](SUMMARIES.md#searchjev) | Search-specific probability learning; v2 adds one-hot and component ablations; filed 23 October | Direct readout and hybrid search control |
 | 2026-10 | Deußer et al. (2026), [Evaluating and Benchmarking the System One Model Jev](SUMMARIES.md#deusser-benchmark) | v2 combines the 37-dataset static benchmark with sequential environments: static confidence and near-optimal one-step actions do not ensure effective multi-step control | Typed choice, binary and ordinal interfaces |
 | 2026-10 | Li et al. (2026), [JEV-as-a-Judge: Accept When Confident, Escalate When Unsure](SUMMARIES.md#jev-judge) | Frozen and prospective escalation tests; filed 29 October | Selective prediction and cascaded judging |
 | 2026-11 | Shen et al. (2026), [MMDM: Measuring Massive Multitask Decision Making](SUMMARIES.md#mmdm-measuring-massive-multitask-decision-making) | Static benchmark separates complete valid-set recovery and soft-label fidelity from single-select accuracy on long inputs and large option sets. | Typed probability outputs, constrained selection and source-grounded task construction |
+| 2026-11 | Liu et al. (2026), [Actor, Judge, or Teacher? Understanding Decision Models in Long-Horizon Agents](SUMMARIES.md#actor-judge-or-teacher-understanding-decision-models-in-long-horizon-agents) | Retrospective progress judgments improve policy training on two environments | Jev, GPT Decisions, Decider and GRPO |
+| 2026-11 | Cao et al. (2026), [SearchJev: A Calibrated System-1 Model for Search Agents](SUMMARIES.md#searchjev) | Six search decisions, matched one-hot supervision and peer comparisons in v3 | Direct readout and hybrid search control |
 
 ## Web-source timeline
 
@@ -238,7 +189,7 @@ evaluate mappings from state, instruction and finite options to probabilities.
 The application supplies the candidates; the model neither discovers a feasible
 set nor shows that all useful actions were offered.
 
-Cao et al. 2026 (*SearchJev: A Fast and Calibrated System-1 Model for Search
+Cao et al. 2026 (*SearchJev: A Calibrated System-1 Model for Search
 Agents*) make the controller explicit: bounded relevance and sufficiency
 judgments guide search while a larger model generates queries and answers;
 verification is a post-hoc support score that does not control the loop. Li et al. 2026 (*JEV-as-a-Judge: Accept When Confident, Escalate When
@@ -266,6 +217,8 @@ choosing optimal Blackjack actions 90% of the time. Repeated ineffective actions
 and FrozenLake detour failures show that one-step selection and accumulated
 environment control are different tests. These are task-specific observations,
 not a universal claim that direct decision models cannot act sequentially.
+
+Haochen Liu et al. (2026, [*Actor, Judge, or Teacher?*](SUMMARIES.md#actor-judge-or-teacher-understanding-decision-models-in-long-horizon-agents)) test what changes when the outcome becomes visible. On ALFWorld, Jev succeeds as an actor on 42.9% of tasks. The smaller Qwen policy trained with its hindsight progress scores succeeds on 82.9%, against 72.8% for the reported GRPO baseline. Simply asking the hindsight judge about eventual success yields 69.3%. Hindsight helps when the question distinguishes the contribution of a single step. Only the teacher gets the completed trajectory during training.
 
 ## Readout, adaptation and selective computation
 
@@ -323,8 +276,7 @@ average when the true value is 35.60%. Confidence that a selected label is
 correct across a task distribution differs from recovering each problem's
 distribution.
 
-**Calibration under shift and after selection.** Cao et al. 2026 (*SearchJev: A
-Fast and Calibrated System-1 Model for Search Agents*) train against soft targets
+**Calibration under shift and after selection.** Cao et al. 2026 (*SearchJev: A Calibrated System-1 Model for Search Agents*) train against soft targets
 with proper-scoring losses; held-out families keep accuracy while calibration
 worsens (Table 5). The v2 one-hot ablation slightly improves mean ID ECE;
 soft targets improve some OOD accuracies but worsen rewriting ECE. Proper-scoring
@@ -400,12 +352,11 @@ Yang et al. (2026), [*What Can't Jev Decide? Probing the Limits of One-Pass Deci
 
 ## Where the evidence conflicts
 
-**Local speed versus system reliability.** Cao et al. 2026 (*SearchJev: A Fast
-and Calibrated System-1 Model for Search Agents*) report that on 100
+**Local speed versus system reliability.** Cao et al. 2026 (*SearchJev: A Calibrated System-1 Model for Search Agents*) report that on 100
 BrowseComp-Plus questions, hybrids with SearchJev-4B reach 54% versus 45% for
 System 2 alone and 46% for a Jev 1.13 hybrid, at far lower active time. The
 SearchJev runs record no explicit short-decision fallback calls, so the gain does
-not isolate the confidence gate, whose threshold is now specified as 0.8
+not isolate the confidence gate, whose threshold is specified as 0.8
 (Table 10). The v2 component ablations attribute the largest observed accuracy
 drops to replacing sufficiency (30 and 10 points at 0.8B/4B); differences from
 replacing post-hoc verification reflect stochastic reruns, not a causal verification
@@ -457,13 +408,15 @@ denominators and the conflicts that limit them.
 
 | Benchmark or index | Scope and denominator | Conflict or limitation |
 |---|---|---|
+| Decision 1.0 common benchmark | 3,766 decisions, 54 slices, five general family members | Developer comparison with post-hoc panel weights. The workflow specialist has a separate test. |
+| Actor, Judge, or Teacher? | Six actors and judges on ALFWorld, one teacher tested on ALFWorld and WebShop | Acting, hindsight judgment and policy success use different information. The reported GRPO baseline comes from GiGPO. |
 | JevBench public subset | 231 items, 2–6 options (mean 3.6), per Zhang et al. 2026 (*AnyJev Technical Report*) | One system's Capability has a bootstrap SD of about 3 points (Geuter et al. 2026, *Releasing the Inner Jev: A Simple Recipe for Open Decision Models*); widely used for development and checkpoint selection |
 | JevBench leaderboard | Hidden set; Jeff measured on 1,500 items, each system on its own draw (Geuter et al.) | Scores yes/no answers with 0.2 < P(yes) < 0.8 as wrong abstentions; Jeff's submission moved such answers out of the band. Papers attribute maintenance inconsistently |
 | Decision Index | Community leaderboard: 70 open models plus Jev, 120,340 frozen requests from 38 benchmarks, native prompts (Rafe and Das 2026, *Benchmarking System One decision models against trained classifiers and language models for automated decision gates*) | Public part guided StartLux development (Zhuang et al. 2026, *StartLux-Decision: AutoThink Decision Models with Reinforcement Learning for Calibrated Deliberative Decisions*) and is cited in provider cards; no per-item answers released |
 | DecisionPivot | 13 generated families × 600 items, mostly contrast pairs; 34,104-item reused-task track (Zhuang et al.) | Introduced by the StartLux authors; independent of their development choices, not of their team |
 | OpenDecisions | 2,352 questions, eleven families, 23 languages, built to mirror JevBench composition (Geuter et al.) | Authors' own validation set; includes synthetic and model-labelled items; Capability is a composite |
 | JEVal | 11,257 bilingual instances from 36 datasets (Duan et al. 2026, *General Decision Models: Benchmarking and Insights Beyond Jev*) | Authors' own benchmark, on which their model leads |
-| SearchDecision-Bench | Search routing, relevance, sufficiency, navigation and verification (Cao et al. 2026, *SearchJev: A Fast and Calibrated System-1 Model for Search Agents*) | Authors' own, task-specific; end-to-end test is one run on 100 questions |
+| SearchDecision-Bench | Search routing, relevance, sufficiency, navigation and verification (Cao et al. 2026, *SearchJev: A Calibrated System-1 Model for Search Agents*) | Authors' own, task-specific; end-to-end test is one run on 100 questions |
 | TypedBench | Seven rule-based generators, nine suites; null-ECE reference and cost matrices (Sharma et al. 2026, *TypedBench: A Benchmark for Calibration, Framing Sensitivity, and Cost in System One Decision Models*) | Evaluates others' models; templated inputs trade naturalness for derivable labels |
 | System1-Arena | 92,125 questions, 105 tasks, 268 sources; 138 environments, 127 in the headline loop table; 30 models (Chen et al. 2026, *System1-Arena: Which Decisions Can Be Left to System 1?*) | Evaluates others' models; one draw per request, inherited label noise, changing hosted APIs |
 | MMDM | 5,448 questions and 28 models. Best hard multi-select accuracy is 36.81% versus 76.00% on hard single-select (Shen et al. 2026, [*MMDM: Measuring Massive Multitask Decision Making*](SUMMARIES.md#mmdm-measuring-massive-multitask-decision-making)) | Static text tasks and different question mixes across tracks. Hard accuracy includes failures, while probability metrics use valid native outputs. |
@@ -503,7 +456,7 @@ the evidence and its limits.
 | No labels, evidence in the input, bounded options, high volume or tight latency | Decision model | Duan et al. 2026 (*General Decision Models: Benchmarking and Insights Beyond Jev*): decision models lead on long-context and document tasks. Chen et al. 2026 (*System1-Arena: Which Decisions Can Be Left to System 1?*): best System-1 models match fast closed LLMs on static accuracy with better Brier scores at about one-quarter of the latency. Zhang et al. 2026 (*Typed Decision Models on Tabular Data*): comparable accuracy at lower cost |
 | Answer must be derived: computation, code, expert knowledge, forecasting | Reasoning LLM, or a decision model with gated reasoning | Li et al. 2026 (*JEV-as-a-Judge: Accept When Confident, Escalate When Unsure*): Jev trails GPT-6 by 7–28 points on derived verdicts. Duan et al.: 3–6 points behind in medicine, finance and law. Chen et al.: reasoning LLM most accurate at about 70× a fast LLM's cost. Zhuang et al. 2026 (*StartLux-Decision: AutoThink Decision Models with Reinforcement Learning for Calibrated Deliberative Decisions*) and Li and Wagle 2026 (*LLM-as-Jev: LLMs Are Already Jev-Style Decision Models -- When and How to Fine-Tune Them*): reasoning lifts decision accuracy substantially |
 | Mixed easy and hard traffic | Confidence cascade with a threshold frozen on separate data | Li et al.: frozen and prospective cascades match or beat the fallback at lower cost. Rafe and Das: an intent-trained first stage escalating to Gemma-4-31B matches Gemma at about Jev's price. Zhu et al. 2026 (*Intern-Decision: Efficient Multimodal Decision Making with Autoregressive Masked Language Modeling*): one handoff point is two items worse than the large model but faster. Sharma et al.: uncertain answers can be spread across nearly all requests, so per-answer savings may not become per-request savings |
-| Multi-step or closed-loop control | Planner LLM; decision model only for bounded sub-judgments | Duan et al.: τ-bench success falls from 77.6% to 66.1% with Jev choosing actions. Chen et al.: small System-1 models rarely succeed in closed loops (at most 3.1%). Cao et al. 2026 (*SearchJev: A Fast and Calibrated System-1 Model for Search Agents*): gains come from a hybrid that keeps a larger planner |
+| Multi-step or closed-loop control | Planner LLM; decision model only for bounded sub-judgments | Duan et al.: τ-bench success falls from 77.6% to 66.1% with Jev choosing actions. Chen et al.: small System-1 models rarely succeed in closed loops (at most 3.1%). Cao et al. 2026 (*SearchJev: A Calibrated System-1 Model for Search Agents*): gains come from a hybrid that keeps a larger planner |
 | An open LLM is already deployed, or weights must be controlled | Frozen restricted readout first, then anchored LoRA on represented families | Li and Wagle; Geuter et al. 2026 (*Releasing the Inner Jev: A Simple Recipe for Open Decision Models*); Zhang et al. 2026 (*AnyJev Technical Report*). Check transfer outside trained families and general-behavior drift |
 | Probabilities feed expected values, costs or combined beliefs | Validate the full distribution before use, whatever the model | Duan et al.: distorted analytic distributions. Li, He and Li 2026 (*Beyond Calibration: Do a Typed-Decision Model's Probabilities Obey the Probability Axioms?*): incoherence across question forms. Sharma et al.: acting on probabilities can double cost |
 | Out-of-scope inputs are likely | Explicit out-of-scope option plus separately validated rejection | Rafe and Das: an explicit option cuts accepted out-of-scope inputs from 0.310 to 0.195. Sharma et al.: Jev abstains on only about half of out-of-scope items |
@@ -543,8 +496,7 @@ records the specifics.
 ## Open questions
 
 - **Transfer.** How far do calibration, thresholds and routing transfer across
-  changed tasks, contexts and fallback models? Cao et al. 2026 (*SearchJev: A
-  Fast and Calibrated System-1 Model for Search Agents*), Li et al. 2026
+  changed tasks, contexts and fallback models? Cao et al. 2026 (*SearchJev: A Calibrated System-1 Model for Search Agents*), Li et al. 2026
   (*JEV-as-a-Judge: Accept When Confident, Escalate When Unsure*) and Zhuang et
   al. 2026 (*StartLux-Decision: AutoThink Decision Models with Reinforcement
   Learning for Calibrated Deliberative Decisions*) all show degradation under
@@ -560,7 +512,7 @@ records the specifics.
   pass without inheriting teacher weaknesses (Duan et al. 2026, *General Decision
   Models: Benchmarking and Insights Beyond Jev*)?
 - **Closed loops.** What makes strong step-level decisions produce closed-loop
-  success (Chen et al. 2026, *System1-Arena: Which Decisions Can Be Left to
+  success, and which errors can a hindsight teacher correct during training (Haochen Liu et al. 2026, [*Actor, Judge, or Teacher?*](SUMMARIES.md#actor-judge-or-teacher-understanding-decision-models-in-long-horizon-agents), and Chen et al. 2026, *System1-Arena: Which Decisions Can Be Left to
   System 1?*)?
 - **Fair comparison.** Matched supervision and compute between decision models,
   prompted LLMs and trained classifiers; independent benchmarks not used for

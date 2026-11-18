@@ -51,6 +51,13 @@ REPOSITORIES: dict[str, dict] = {
     "Kev.txt": {"url": "https://github.com/jaredpalmer/kev", "identity": "https://github.com/jaredpalmer/kev/blob/main/docs/model-cards/kev-27b.md", "exclude": ["runs/*", "experiments/*", "data/*.json", "data/*.jsonl", "data/*.csv", "data/*.parquet"]},
     "VLLMDecision2.txt": {"url": "https://huggingface.co/vllm-sr/Decision-2.0-Vega-27B", "identity": "https://huggingface.co/vllm-sr/Decision-2.0-Vega-27B"},
     "System1Arena.txt": {"url": "https://github.com/TianyuCodings/S1-Arena", "identity": "https://arxiv.org/abs/2610.21244", "exclude": ["data/*", "datasets/*", "docs/site/*", "results/*", "runs/*"]},
+    "DecisionAgents.txt": {
+        "url": "https://github.com/ZJU-REAL/decision-agents",
+        "identity": "https://arxiv.org/abs/2611.17167",
+        "include": ["decision_model/*.py", "scripts/*.py", "scripts/*.sh", "README.md", "pyproject.toml"],
+        "exclude": [".playwright-cli/*", "pages/*", "agent_system/environments/env_package/*"],
+    },
+    "Decision1.txt": {"url": "https://huggingface.co/llm-semantic-router/Decision-1.0-Lux-9B", "identity": "https://arxiv.org/abs/2611.18629", "include": ["*.py", "config.json", "README.md", "LICENSE*"]},
     "MMDM.txt": {"url": "https://github.com/mmdm-benchmark/mmdm", "identity": "https://arxiv.org/abs/2611.14309", "exclude": ["data/*", "datasets/*", "results/*", "runs/*", "outputs/*"]},
     "Jeff.txt": {"url": "https://github.com/j-geuter/Jeff", "identity": "https://arxiv.org/abs/2610.17205"},
     "JevOut.txt": {"url": "https://github.com/xzx34/JevOut", "identity": "https://arxiv.org/html/2609.30243v1"},
