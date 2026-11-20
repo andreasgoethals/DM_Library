@@ -36,6 +36,18 @@
       "previous_sha256": "4c6042bd7a17e505e80698d5d31bb3167fb2bcc17faa4bb4ecb9ff643a62c174",
       "retrieved": "2026-11-18",
       "zotero_attachment": "7D4I3SZ7"
+    },
+    {
+      "arxiv": "2610.17205",
+      "version": 2,
+      "filed_version_date": "2026-11-19",
+      "source_url": "https://arxiv.org/pdf/2610.17205v2",
+      "path": "papers/2026/11_Geuter_et_al._Releasing_the_Inner_Jev_A_Simple_Recipe_for_Open_Decision_Models.pdf",
+      "sha256": "3b5ea63ab1c914a201f92111210e27dfbf9745ea4ceed25b15ef4ca776d68504",
+      "previous_path": "papers/2026/10_Geuter_et_al._Releasing_the_Inner_Jev_A_Simple_Recipe_for_Open_Decision_Models.pdf",
+      "previous_sha256": "29d0ec68f72620c0b27da61f5a5d2bd21f9f2d870fdddc2601e20531073e952f",
+      "retrieved": "2026-11-20",
+      "zotero_attachment": "MDGV39HQ contains v1. Filed v2 from arXiv and preserved the Zotero attachment."
     }
   ]
 }

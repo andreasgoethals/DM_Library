@@ -16,16 +16,16 @@ code snapshots and need not equal the dates of the filed papers.
 | [DecisionAgents.txt](repositories/DecisionAgents.txt) | [official source](https://github.com/ZJU-REAL/decision-agents) | Actor, hindsight and progress prompts, judgment and policy-training integration | 824b394878f2 | 69 | Apache-2.0 |
 | [MMDM.txt](repositories/MMDM.txt) | [mmdm-benchmark/mmdm](https://github.com/mmdm-benchmark/mmdm) | Static decision evaluation, context budgets and complete-set scoring | eedc865ef730 | 20 | MIT |
 | [VLLMDecision2.txt](repositories/VLLMDecision2.txt) | [official source](https://huggingface.co/vllm-sr/Decision-2.0-Vega-27B) | Decision 2.0 Vega renderer, readout and model wrapper | 71d6ae1db4a7 | 26 | Apache-2.0 |
-| [Kev.txt](repositories/Kev.txt) | [official source](https://github.com/jaredpalmer/kev) | Kev pointer-head models, training and serving | 2074cc442562 | 253 | Apache-2.0; per-source data terms retained |
+| [Kev.txt](repositories/Kev.txt) | [official source](https://github.com/jaredpalmer/kev) | Kev pointer-head models, training and serving | 051142bf849c | 253 | Apache-2.0; per-source data terms retained |
 | [H2OLightning.txt](repositories/H2OLightning.txt) | [official source](https://huggingface.co/h2oai/h2o-lightning-4b) | H2O decision shim, calibration and attention-mode configuration | 659fc412de84 | 27 | Apache-2.0 |
 | [Tev1.txt](repositories/Tev1.txt) | [official source](https://github.com/togethercomputer/tev1) | Together answer-token training recipe and inference examples | 1dde7782382c | 43 | MIT code; fine-tuned weight license pending |
 | [System1Arena.txt](repositories/System1Arena.txt) | [TianyuCodings/S1-Arena](https://github.com/TianyuCodings/S1-Arena) | Common decision requests, metrics and closed-loop environment protocols | 28e16b16cdf6 | 265 | Apache-2.0 |
-| [Jeff.txt](repositories/Jeff.txt) | [j-geuter/Jeff](https://github.com/j-geuter/Jeff) | Jeff decision-head readout, prompts and local serving | 47ac025a1d8a | 27 | Apache-2.0 |
+| [Jeff.txt](repositories/Jeff.txt) | [j-geuter/Jeff](https://github.com/j-geuter/Jeff) | Jeff 1.1 decision heads, training and optional reasoning | 938ac5a03c6a | 38 | Apache-2.0 |
 | [JevOut.txt](repositories/JevOut.txt) | [xzx34/JevOut](https://github.com/xzx34/JevOut) | Context sensitivity and targeted decision flips | c8ab231728ab | 47 | Apache-2.0 |
 | [SearchJev.txt](repositories/SearchJev.txt) | [EvoScientist/SearchJev](https://github.com/EvoScientist/SearchJev) | Search decision training, restricted scoring and calibration | 054ea81d4307 | 22 | Apache-2.0 |
 | [SIIDecision.txt](repositories/SIIDecision.txt) | [amazingljy1206/SII-Decision](https://github.com/amazingljy1206/SII-Decision) | General decision training and JEVal evaluation | 1723d83cbda6 | 29 | Apache-2.0 |
 | [JevBenchmarking.txt](repositories/JevBenchmarking.txt) | [AppliedMachineLearning-Lab/jev-benchmarking](https://github.com/AppliedMachineLearning-Lab/jev-benchmarking) | Benchmark tasks, response caching and probability metrics | b8e825b44fb8 | 74 | MIT; response-specific notices retained |
-| [StrandsDecider.txt](repositories/StrandsDecider.txt) | [strands-labs/strands-decider](https://github.com/strands-labs/strands-decider) | Pointer-head architecture, training recipes and calibration | 2230d342d16f | 242 | Apache-2.0; third-party notices retained |
+| [StrandsDecider.txt](repositories/StrandsDecider.txt) | [strands-labs/strands-decider](https://github.com/strands-labs/strands-decider) | Pointer-head architecture, training recipes and calibration | 7e8380ca6460 | 280 | Apache-2.0; third-party notices retained |
 | [InternDecision.txt](repositories/InternDecision.txt) | [InternLM/Intern-Decision](https://github.com/InternLM/Intern-Decision) | Masked decision training, inference and calibration pilot | a7b01e276cd5 | 69 | Apache-2.0; benchmark notices retained |
 | [TypeSafeSystemOneAdapter.txt](repositories/TypeSafeSystemOneAdapter.txt) | [typesafe-ai/system-one-adapter-python](https://github.com/typesafe-ai/system-one-adapter-python) | LLM baseline adapter for the TypeSafe decision interface | e1d4cc938204 | 40 | MIT |
 | [Clef.txt](repositories/Clef.txt) | [Cloudflare/clef](https://huggingface.co/Cloudflare/clef) | Joint-schema decision head and inference | 171287b25710 | 11 | Apache-2.0 |
@@ -409,7 +409,7 @@ Common decision requests, metrics and closed-loop environment protocols. Source 
 
 ## `Jeff.txt`
 
-Jeff decision-head readout, prompts and local serving. Source identity is linked from the filed paper; revision `12ba07920283231fb9bab46359679a70e3f9eb1e`. Read `src/jeff/head.py` and `src/jeff/model.py` for implementation details. These are source snapshots, not locally executed benchmarks or models.
+Jeff 1.1 includes the decision head and model wrapper in `src/jeff/head.py` and `src/jeff/model.py`. The supervised training recipe lives in `src/jeff/train.py`, the released configurations in `configs/train/`, and the optional second pass in `src/jeff/reasoning.py`. The overview table identifies the filed revision.
 
 The filed Typed Decision Models on Tabular Data PDF does not identify an author-owned implementation repository. This is an availability boundary, not evidence that no future release will appear. Jeff serves the separately released trained models; it should not be confused with the independently registered SII-Decision implementation.
 
@@ -423,7 +423,7 @@ H2O decision shim, calibration and attention-mode configuration. Identity is ver
 
 ## `Kev.txt`
 
-Kev pointer-head models, training and serving. Identity is verified from the owner-selected primary record; exact source revision `2074cc44256200bb37540103fa4572901faa10f3`. Read `kev/model.py`, `kev/train.py`, `kev/serve.py` and `docs/model-cards/kev-27b.md`. The snapshot retains implementation and model documentation while excluding training runs, checkpoint files and bulk data. Upstream agent/skill text, when present, is reference material and never workspace instructions.
+Kev pointer-head models, training and serving. Identity is verified from the owner-selected primary record; the overview table records the filed revision. Read `kev/model.py`, `kev/train.py`, `kev/serve.py` and `docs/model-cards/kev-27b.md`. The snapshot retains implementation and model documentation while excluding training runs, checkpoint files and bulk data. Upstream agent/skill text, when present, is reference material and never workspace instructions.
 
 ## `VLLMDecision2.txt`
 

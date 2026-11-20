@@ -2,13 +2,13 @@ DM Library source snapshot
 Do not edit: regenerate with scripts/dumps/refresh_repositories.py
 {
   "upstream": "https://github.com/jaredpalmer/kev",
-  "revision": "2074cc44256200bb37540103fa4572901faa10f3",
-  "revision_date": "2026-10-22T19:27:10Z",
+  "revision": "051142bf849c2c6ad3f23e17a7b5aea2686d9a91",
+  "revision_date": "2026-11-19T12:37:38-05:00",
   "slug": "jaredpalmer/kev",
-  "retrieved_utc": "2026-10-23T08:23:46+00:00",
+  "retrieved_utc": "2026-11-20T09:05:44+00:00",
   "identity_source": "https://github.com/jaredpalmer/kev/blob/main/docs/model-cards/kev-27b.md",
   "included_files": 253,
-  "excluded_files": 2804,
+  "excluded_files": 2807,
   "file_sha256": [
     {
       "path": ".agents/skills/deslop/SKILL.md",
@@ -447,8 +447,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "kev/benchmark.py",
-      "bytes": 14563,
-      "sha256": "ff81e91b4db58d58081384018d1b2388c98ef71078591fd06f6ac257f7a3fc3a"
+      "bytes": 14721,
+      "sha256": "3c444466fc2238edb1d9c7b9b265ae99f4d8ac712fba93a60700728c7a047fad"
     },
     {
       "path": "kev/budget.py",
@@ -517,8 +517,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "kev/jev.py",
-      "bytes": 3275,
-      "sha256": "5488645c4fc2a53ca430e556ebfb744736e1a156bd121bd10ba0a9935f423e1c"
+      "bytes": 3279,
+      "sha256": "e700e304febbbefb94aa1315c0bb5d2d19f4b70afa23ac251432fb9dd7ccc8fa"
     },
     {
       "path": "kev/metrics.py",
@@ -742,13 +742,13 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "scripts/breadth_reads.py",
-      "bytes": 7478,
-      "sha256": "1d8a17c87dfa1b011417ba57834a46584584385503dbd8a863bd08663f749a2b"
+      "bytes": 7519,
+      "sha256": "611b810c4b59b60c3ff9c50f79c25e7872503d861d4876567beb9d922897b810"
     },
     {
       "path": "scripts/breadth_report.py",
-      "bytes": 12509,
-      "sha256": "dbd88358801d1b584f13d7361c1891537780362067f9d36a9cc7e17e280362b3"
+      "bytes": 12501,
+      "sha256": "53bc13792a3855c700a2014ba4b08e173366f1de497fb20d83a03662ee32f443"
     },
     {
       "path": "scripts/build_binding_diagnostic.py",
@@ -1097,8 +1097,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "skills/kev-finetune/scripts/convert_data.py",
-      "bytes": 8847,
-      "sha256": "c4861d560e7ef4ed6a3f8cf08509f1f21580b54d004dd41b39aaacbe55644000"
+      "bytes": 8989,
+      "sha256": "97bd8f0ed9d4ab72255738807bfa3a84d8e13200707fd44a089b0aa29cc93e1f"
     },
     {
       "path": "skills/kev-finetune/scripts/extract_workload.py",
@@ -1107,13 +1107,13 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "skills/kev-finetune/scripts/generate_data.py",
-      "bytes": 14856,
-      "sha256": "73d386586ecf5cc6bd957e08712b542ff1211e15228e332a7459499c42725da2"
+      "bytes": 14973,
+      "sha256": "4701fb4d3d5e42a4623877737d2f2df724a3354277447fbe5a8848d9418a7f6a"
     },
     {
       "path": "skills/kev-finetune/scripts/kev_modal.py",
-      "bytes": 37449,
-      "sha256": "e88d91f2e76a83cd23a2048b4b019558ff9852c375dfdcb179df60ff77d9f424"
+      "bytes": 37587,
+      "sha256": "fb632116c24245ea1fa1691d5b4304a5d8306d68559da8a519ae9a97d1bbbd97"
     },
     {
       "path": "skills/kev-finetune/scripts/plan_size.py",
@@ -1122,8 +1122,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "skills/kev-finetune/scripts/split_data.py",
-      "bytes": 15925,
-      "sha256": "e77348d479e74848991e969726882a1de3c6041d5ba800603ae67830953b0e8a"
+      "bytes": 16063,
+      "sha256": "19584443f88f15ab0c61abb6725f7cebaca20050d33a67184dfb3a6d6ee1e6a3"
     },
     {
       "path": "space/README.md",
@@ -1152,8 +1152,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "tests/test_breadth_v1.py",
-      "bytes": 17399,
-      "sha256": "859eb887a83b68bb231047b002ffc77fdd75a7b482f02802fd49a5a06e6a10e8"
+      "bytes": 19527,
+      "sha256": "2458a39d5aefa5c90f08e2b76e7df6f05040b8f5ffd23e9006957a107751b0d0"
     },
     {
       "path": "tests/test_compare.py",
@@ -1207,8 +1207,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "tests/test_research.py",
-      "bytes": 57636,
-      "sha256": "417b06a7e71a26911f40ea5642870fee00c5c5f74bc5fd85671b4b34a4aef613"
+      "bytes": 64308,
+      "sha256": "b220ac77a577b8279f59a3fec2cc28fa8aef286082135b4b40cdb4a0e9fee154"
     },
     {
       "path": "tests/test_rounds.py",
@@ -1217,8 +1217,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "tests/test_skill_scripts.py",
-      "bytes": 38871,
-      "sha256": "9ed5ae09b3540a45483c5148e203eb9f11ae3243dff04069e9118617645fc2df"
+      "bytes": 41172,
+      "sha256": "5e50732191094141c3b2c1d84af5635192d985f7f209c097a040bc3e97cf0125"
     },
     {
       "path": "tests/test_unit.py",
@@ -44112,10 +44112,11 @@ def evaluate_records(records, predictor, directory, temperature=1.0, heldout_sou
                 print(f"evaluated {coverage['evaluated_records']}/{len(records)}", flush=True)
     write_json(directory / "rows.json", rows)
     if rejected: write_json(directory / "rejected.json", rejected)
-    report = summarize(rows, temperature, heldout_sources)
-    report.update(coverage=coverage, latency_ms={"median": float(np.median(latencies)), "p95": float(np.quantile(latencies, .95))},
+    report = summarize(rows, temperature, heldout_sources) if rows else {"objective": None, "clean": None}
+    report.update(coverage=coverage, latency_ms={"median": float(np.median(latencies)) if latencies else None,
+                                                 "p95": float(np.quantile(latencies, .95)) if latencies else None},
                   calibration={"inference_temperature": getattr(predictor, "temperature", None),
-                               "additional_temperature": temperature, "logits_recorded": all("logits" in r for r in rows)})
+                               "additional_temperature": temperature, "logits_recorded": bool(rows) and all("logits" in r for r in rows)})
     long = [r for r in rows if "kernels" in r]
     if long:   # absent when every row ran the exact kernels, so such reports are unchanged
         report["long_rows"] = {"count": len(long), "records": len({r["id"] for r in long}), "kernels": sorted({r["kernels"] for r in long}), "threshold": ROW_PASS_TOKENS}
@@ -47775,7 +47776,7 @@ def main():
         report, _ = evaluate_records(records, predictor, a.out, heldout_sources=tuple(heldout), skip_overlong=a.count_refusals)
         report.update(suite_sha256=digest(Path(a.suite) / "manifest.json"), split="development", provider=predictor.accounting())
         write_json(Path(a.out) / "report.json", report)
-        print(json.dumps({"clean": report["clean"], "variants": report["variants"], "provider": report["provider"]}, indent=2))
+        print(json.dumps({"clean": report["clean"], "variants": report.get("variants"), "provider": report["provider"]}, indent=2))
     finally:
         predictor.close()
         if Path(a.out).exists():
@@ -65020,7 +65021,7 @@ def main():
             report["remote"] = {"base_url": a.url, "requested_model": "jev-latest", "served_model": predictor.served_model, "concurrency": 1,
                                 "weights": "denis-pplx/autojev-27b@6f5b557e037f5edb25c7dc92dbc6553e5a19c015", "server": "github.com/denis-pplx/autojev@ee63c1515980491a742f0bd0685c8dc5ca1f00c3", **extra}
         write_json(Path(a.out) / "report.json", report)
-        print(json.dumps({"acc": report["clean"]["acc"], "coverage": report["coverage"]}))
+        print(json.dumps({"acc": report["clean"]["acc"] if report["clean"] is not None else None, "coverage": report["coverage"]}))
     finally:
         if a.system == "jev":
             predictor.close()
@@ -65176,10 +65177,11 @@ def score_system(records, rows, manifest):
 def markdown(systems, manifest):
     names = list(systems)
     head = "| | " + " | ".join(f"{n} acc / index / ECE" for n in names) + " |\n|---|" + "---|" * len(names) + "\n"
-    fmt = lambda a, s, e: f"{a:.3f} / {100 * s:.1f} / {e:.3f}" if e is not None else f"{a:.3f} / {100 * s:.1f} / -"
+    fmt_ece = lambda e: f"{e:.3f}" if e is not None else "-"
+    fmt = lambda a, s, e: f"{a:.3f} / {100 * s:.1f} / {fmt_ece(e)}"
     lines = [f"| {spec['label']} | " + " | ".join(fmt(systems[n]["areas"][area]["score"], systems[n]["areas"][area]["skill"], systems[n]["areas"][area]["calibration"]["ece"]) for n in names) + " |"
              for area, spec in manifest["areas"].items()]
-    lines.append("| **Overall** | " + " | ".join(f"{systems[n]['overall']['raw_index'] / 100:.3f} / **{systems[n]['overall']['index']:.1f}** / {systems[n]['overall']['calibration']['ece']:.3f} ({systems[n]['overall']['mean_dataset_ece']:.3f})" for n in names) + " |")
+    lines.append("| **Overall** | " + " | ".join(f"{systems[n]['overall']['raw_index'] / 100:.3f} / **{systems[n]['overall']['index']:.1f}** / {fmt_ece(systems[n]['overall']['calibration']['ece'])} ({fmt_ece(systems[n]['overall']['mean_dataset_ece'])})" for n in names) + " |")
     table = head + "\n".join(lines)
     detail = "| dataset (area, metric, chance) | " + " | ".join(f"{n} score / skill / answered / ECE" for n in names) + " |\n|---|" + "---|" * len(names) + "\n"
     for d, spec in manifest["datasets"].items():
@@ -65188,7 +65190,7 @@ def markdown(systems, manifest):
         for n in names:
             x = systems[n]["datasets"][d]
             ece = x["calibration"]["ece"]
-            cells.append(f"{x['score']:.3f} / {100 * x['skill']:.1f} / {x['answered']:.2f} / " + (f"{ece:.3f}" if ece is not None else "-"))
+            cells.append(f"{x['score']:.3f} / {100 * x['skill']:.1f} / {x['answered']:.2f} / {fmt_ece(ece)}")
         detail += f"| {d} ({spec['area']}, {spec['metric']}, {first['chance']:.3f}) | " + " | ".join(cells) + " |\n"
     return ("Areas: raw score (coverage-adjusted) / chance-corrected index (0-100) / ECE of the area's pooled rows. Overall: raw index / Decision-Index-style index / pooled ECE (mean of the 14 dataset ECEs).\n\n"
             + table + "\n\n" + detail)
@@ -78926,7 +78928,8 @@ def json_value(value):
 def rows_from(path):
     path = Path(path)
     if path.suffix.lower() in (".jsonl", ".ndjson"):
-        for line in path.read_text(encoding="utf-8").splitlines():
+        # split on "\n" only: str.splitlines() also breaks on U+2028, U+2029 and U+0085, which json.dumps(ensure_ascii=False) leaves unescaped
+        for line in path.read_text(encoding="utf-8").split("\n"):
             if line.strip(): yield loads(line)
     elif path.suffix.lower() == ".json":
         data = loads(path.read_text(encoding="utf-8"))
@@ -79422,9 +79425,14 @@ def load_spec(path):
     return spec
 
 
+def read_jsonl(path):
+    # split on "\n" only: str.splitlines() also breaks on U+2028, U+2029 and U+0085, which json.dumps(ensure_ascii=False) leaves unescaped
+    return [json.loads(line) for line in Path(path).read_text(encoding="utf-8").split("\n") if line.strip()]
+
+
 def existing_records(path):
     if not Path(path).exists(): return []
-    return [json.loads(line) for line in Path(path).read_text(encoding="utf-8").splitlines() if line.strip()]
+    return read_jsonl(path)
 
 
 def main():
@@ -79444,7 +79452,7 @@ def main():
     a = ap.parse_args()
     spec = load_spec(a.spec)
     rng = random.Random(a.seed)
-    examples = [json.loads(l) for l in Path(a.examples).read_text(encoding="utf-8").splitlines() if l.strip()] if a.examples else []
+    examples = read_jsonl(a.examples) if a.examples else []
     counts = {qid: Counter() for qid in spec["questions"]}
     have = existing_records(a.out) if a.out else []
     seen = set()
@@ -79971,7 +79979,8 @@ def upload_data(name, source, required, optional=()):
     with runs.batch_upload() as batch:
         for part, path in files.items():
             batch.put_file(str(path), f"/{name}/data/{part}.jsonl")
-    return {p: sum(1 for l in f.read_text(encoding="utf-8").splitlines() if l.strip()) for p, f in files.items()}
+    # split on "\n" only: str.splitlines() also breaks on U+2028, U+2029 and U+0085, which json.dumps(ensure_ascii=False) leaves unescaped
+    return {p: sum(1 for l in f.read_text(encoding="utf-8").split("\n") if l.strip()) for p, f in files.items()}
 
 
 def download_run(name, checkpoint=False, into="runs"):
@@ -80299,7 +80308,8 @@ def check_record(record):
 def read_records(path):
     """(valid records, problems) from a JSONL file; problems are strings prefixed with the line number."""
     records, problems = [], []
-    for n, line in enumerate(Path(path).read_text(encoding="utf-8").splitlines(), 1):
+    # split on "\n" only: str.splitlines() also breaks on U+2028, U+2029 and U+0085, which json.dumps(ensure_ascii=False) leaves unescaped
+    for n, line in enumerate(Path(path).read_text(encoding="utf-8").split("\n"), 1):
         if not line.strip(): continue
         try:
             record = json.loads(line)
@@ -81189,13 +81199,14 @@ Run: uv run python -m pytest tests/test_breadth_v1.py -q
 """
 import random
 import struct
+import sys
 from pathlib import Path
 
 import pytest
 
 from kev.benchmark import labels
 from kev.data import materialize
-from kev.suite import PRIVATE_DATASET, load_split, read_json
+from kev.suite import PRIVATE_DATASET, load_split, read_json, write_json
 from scripts import breadth_report as br
 from scripts.build_breadth_v1 import (AREAS, BM25, DATASETS, MAX_OPTIONS, OOS, SGD_NONE, apibank_parse, ascii_board, bag_records, bfcl_candidate, cfcolor_record,
                                       chance, check_invariants, chess_options, clinc_options, contractnli_questions, decode_action_value, describe_move,
@@ -81442,6 +81453,46 @@ def test_score_system_areas_and_index():
     assert out["overall"]["index"] == pytest.approx(75.0) and out["overall"]["raw_index"] == pytest.approx(75.0)
     assert out["datasets"]["y"]["calibration"]["n"] == 1 and "_rows" not in out["datasets"]["x"]
     assert "| One |" in br.markdown({"S": out}, manifest)
+
+
+def test_breadth_report_cli_writes_empty_and_scored_systems(tmp_path, monkeypatch, capsys):
+    manifest = {"datasets": {"fixture": {"area": "area", "metric": "accuracy"}},
+                "areas": {"area": {"label": "Area", "datasets": ["fixture"]}}, "scoring": {"rule": "unanswered is wrong"}}
+    q = {"type": "choice", "criteria": {"a": None, "b": None}, "label": "a"}
+    records = [_record(f"r{i}", "fixture", {"q": q}) for i in range(2)]
+    suite = tmp_path / "suite"
+    suite.mkdir()
+    write_json(suite / "manifest.json", manifest)
+    monkeypatch.setattr(br, "load_split", lambda *args, **kwargs: records)
+
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    write_json(empty / "rows.json", [])
+    write_json(empty / "report.json", {"run": "empty"})
+    scored = tmp_path / "scored"
+    scored.mkdir()
+    write_json(scored / "rows.json", [_row(r["_meta"]["id"], "q", q, [0.9, 0.1]) for r in records])
+    write_json(scored / "report.json", {"run": "scored"})
+    out = tmp_path / "report"
+    monkeypatch.setattr(sys, "argv", ["breadth_report.py", "--suite", str(suite), "--result", f"empty={empty}",
+                                       "--result", f"scored={scored}", "--out", str(out)])
+
+    br.main()
+
+    report = read_json(out / "report.json")
+    empty_result = report["systems"]["empty"]
+    scored_result = report["systems"]["scored"]
+    assert empty_result["overall"]["index"] == 0
+    assert empty_result["overall"]["answered_questions"] == 0 and empty_result["overall"]["questions"] == 2
+    assert empty_result["overall"]["calibration"]["ece"] is None
+    assert empty_result["datasets"]["fixture"]["score"] == 0
+    assert empty_result["datasets"]["fixture"]["answered"] == 0
+    assert empty_result["datasets"]["fixture"]["accuracy_answered"] is None
+    assert scored_result["overall"]["index"] == 100 and scored_result["overall"]["answered_questions"] == 2
+    markdown = (out / "report.md").read_text(encoding="utf-8")
+    assert "0.000 / **0.0** / - (-)" in markdown
+    assert "1.000 / **100.0** / " in markdown
+    assert "**Overall**" in capsys.readouterr().out
 
 # ---------------------------------------------------------------- the frozen suite
 
@@ -84137,8 +84188,10 @@ def test_init_from_warm_start_and_compatibility_checks(tmp_path):
 FILE: tests/test_research.py
 ================================================
 import copy
+import json
 import pathlib
 import random
+import sys
 
 import pytest
 import torch
@@ -84196,6 +84249,29 @@ def frozen_request(i=0):
     r = choice_request()
     r["_meta"] = {"id": f"item-{i}", "group_id": f"item-{i}", "source": "fixture", "variant": "clean"}
     return r
+
+
+class FixturePredictor:
+    def __init__(self, rejected_ids=()):
+        self.rejected_ids = set(rejected_ids)
+        self.calls = 0
+        self.closed = False
+        self.served_model = "fixture-model"
+
+    def __call__(self, record):
+        self.calls += 1
+        if record["_meta"]["id"] in self.rejected_ids:
+            from kev.model import ContextOverflow
+            raise ContextOverflow("fixture context rejection")
+        qid, question = next(iter(record["questions"].items()))
+        return {"probabilities": {qid: {key: 0.8 if key == question["label"] else 0.1 for key in question["criteria"]}},
+                "latency_ms": 1.0}
+
+    def accounting(self):
+        return {"calls": self.calls, "refusals": len(self.rejected_ids)}
+
+    def close(self):
+        self.closed = True
 
 
 def test_contrast_cases_preserve_groups_and_relabel():
@@ -84278,6 +84354,130 @@ def test_failed_prediction_cannot_produce_partial_score(tmp_path):
     assert failure["coverage"]["evaluated_records"] == 0
     assert failure["coverage"]["rejected_records"] == 1
     assert not (out / "report.json").exists()
+
+
+def test_all_rejected_records_write_coverage_without_scores(tmp_path):
+    from kev.suite import read_json
+    from kev.benchmark import evaluate_records
+    from kev.model import ContextOverflow
+
+    def reject(record):
+        raise ContextOverflow("state is over the serving context")
+
+    out = tmp_path / "evaluation"
+    report, rows = evaluate_records([frozen_request(0), frozen_request(1)], reject, out, skip_overlong=True)
+
+    assert rows == []
+    assert report["coverage"] == {"requested_records": 2, "requested_questions": 2,
+                                   "evaluated_records": 0, "evaluated_questions": 0,
+                                   "rejected_records": 2, "truncated_records": 0}
+    assert report["objective"] is None and report["clean"] is None
+    assert report["latency_ms"] == {"median": None, "p95": None}
+    assert report["calibration"]["logits_recorded"] is False
+    assert read_json(out / "report.json") == report
+    assert read_json(out / "rows.json") == []
+    assert [item["id"] for item in read_json(out / "rejected.json")] == ["item-0", "item-1"]
+
+
+@pytest.mark.parametrize("rejected_ids, evaluated", [
+    (("item-0", "item-1"), 0),
+    ((), 2),
+    (("item-0",), 1),
+], ids=["all-rejected", "scored", "mixed"])
+def test_jev_entrypoint_reports_nullable_scores_and_preserves_accounting(tmp_path, monkeypatch, capsys, rejected_ids, evaluated):
+    from kev import jev
+    from kev.suite import read_json, write_json
+
+    suite = tmp_path / "suite"
+    suite.mkdir()
+    write_json(suite / "manifest.json", {"holdout_sources": []})
+    records = [frozen_request(0), frozen_request(1)]
+    predictor = FixturePredictor(rejected_ids)
+    out = tmp_path / "jev"
+    monkeypatch.setenv("AI_GATEWAY_API_KEY", "fixture-key")
+    monkeypatch.setattr(jev, "load_split", lambda *args, **kwargs: records)
+    monkeypatch.setattr(jev, "JevPredictor", lambda *args, **kwargs: predictor)
+    monkeypatch.setattr(sys, "argv", ["kev.jev", "--suite", str(suite), "--out", str(out), "--count-refusals"])
+
+    jev.main()
+
+    report = read_json(out / "report.json")
+    stdout = json.loads(capsys.readouterr().out)
+    assert stdout == {"clean": report["clean"], "variants": report.get("variants"), "provider": report["provider"]}
+    assert report["coverage"]["evaluated_records"] == evaluated
+    assert report["coverage"]["rejected_records"] == 2 - evaluated
+    assert len(read_json(out / "rows.json")) == evaluated
+    assert predictor.closed and read_json(out / "usage.json") == predictor.accounting()
+    if not evaluated:
+        assert report["objective"] is None and report["clean"] is None
+    if rejected_ids:
+        assert [item["id"] for item in read_json(out / "rejected.json")] == list(rejected_ids)
+
+
+@pytest.mark.parametrize("system", ["jev", "autojev"])
+@pytest.mark.parametrize("rejected_ids, evaluated", [
+    (("item-0", "item-1"), 0),
+    ((), 2),
+    (("item-0",), 1),
+], ids=["all-rejected", "scored", "mixed"])
+def test_breadth_reads_entrypoint_reports_nullable_accuracy_and_coverage(tmp_path, monkeypatch, capsys, system, rejected_ids, evaluated):
+    from kev.suite import read_json, write_json
+    from scripts import breadth_reads
+
+    records = [frozen_request(0), frozen_request(1)]
+    predictor = FixturePredictor(rejected_ids)
+    out = tmp_path / f"breadth-{system}"
+    suite = tmp_path / "suite"
+    suite.mkdir()
+    write_json(suite / "manifest.json", {"holdout_sources": []})
+    monkeypatch.setattr(breadth_reads, "SUITE", suite)
+    monkeypatch.setattr(breadth_reads, "load_split", lambda *args, **kwargs: records)
+    monkeypatch.setattr(breadth_reads, "PatientJev", lambda *args, **kwargs: predictor)
+    monkeypatch.setattr(breadth_reads, "AutoJev", lambda *args, **kwargs: predictor)
+    monkeypatch.setattr(breadth_reads, "wait_ready", lambda *args, **kwargs: {"data": [{"id": "fixture-model"}]})
+    monkeypatch.setenv("AI_GATEWAY_API_KEY", "fixture-key")
+    monkeypatch.setenv("KEV_REMOTE_API_KEY", "fixture-key")
+    args = ["breadth_reads.py", system, "--out", str(out)]
+    if system == "autojev":
+        args += ["--url", "http://fixture.invalid"]
+    monkeypatch.setattr(sys, "argv", args)
+
+    breadth_reads.main()
+
+    report = read_json(out / "report.json")
+    stdout = json.loads(capsys.readouterr().out)
+    expected_acc = report["clean"]["acc"] if report["clean"] is not None else None
+    assert stdout == {"acc": expected_acc, "coverage": report["coverage"]}
+    assert report["coverage"]["evaluated_records"] == evaluated
+    assert report["coverage"]["rejected_records"] == 2 - evaluated
+    assert len(read_json(out / "rows.json")) == evaluated
+    if system == "jev":
+        assert predictor.closed and (out / "usage.json").exists()
+    if rejected_ids:
+        assert [item["id"] for item in read_json(out / "rejected.json")] == list(rejected_ids)
+
+
+def test_jev_default_refusal_still_aborts(tmp_path, monkeypatch):
+    from kev import jev
+    from kev.model import ContextOverflow
+    from kev.suite import read_json, write_json
+
+    suite = tmp_path / "suite"
+    suite.mkdir()
+    write_json(suite / "manifest.json", {"holdout_sources": []})
+    predictor = FixturePredictor(("item-0",))
+    out = tmp_path / "jev"
+    monkeypatch.setenv("AI_GATEWAY_API_KEY", "fixture-key")
+    monkeypatch.setattr(jev, "load_split", lambda *args, **kwargs: [frozen_request(0)])
+    monkeypatch.setattr(jev, "JevPredictor", lambda *args, **kwargs: predictor)
+    monkeypatch.setattr(sys, "argv", ["kev.jev", "--suite", str(suite), "--out", str(out)])
+
+    with pytest.raises(ContextOverflow, match="fixture context rejection"):
+        jev.main()
+
+    assert read_json(out / "failure.json")["coverage"]["rejected_records"] == 1
+    assert not (out / "report.json").exists()
+    assert predictor.closed and read_json(out / "usage.json") == predictor.accounting()
 
 
 def test_overlong_records_are_rejected_only_for_suites_scored_as_published(tmp_path):
@@ -87083,6 +87283,52 @@ def test_convert_jsonl_keeps_choice_and_noul(tmp_path, monkeypatch):
     assert row["questions"]["department"]["label"] == "billing"
     assert row["questions"]["escalate"]["label"] is True
     assert row["questions"]["frustration"]["label"] == 0
+
+
+def test_jsonl_readers_keep_unicode_line_separators(tmp_path, monkeypatch, capsys):
+    """U+2028, U+2029 and U+0085 stay inside one JSONL record, and a later broken line keeps its line number."""
+    separators = ("\u2028", "\u2029", "\u0085")
+    records = [record(f"alpha{sep}beta") for sep in separators]
+    body = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in records)
+    path = tmp_path / "rows.jsonl"
+    path.write_text(body + "not json\n", encoding="utf-8")
+
+    got, problems = split_data.read_records(path)
+    assert [r["state"] for r in got] == [r["state"] for r in records]
+    assert problems == ["line 4: not JSON (Expecting value)"]
+
+    monkeypatch.setattr(sys, "argv", ["split_data.py", str(path)])
+    assert split_data.main() == 0
+    captured = capsys.readouterr()
+    assert "line 4: not JSON" in captured.err
+    assert "line 1:" not in captured.err and "line 2:" not in captured.err and "line 3:" not in captured.err
+    assert "3 valid records (1 invalid lines" in captured.out
+
+    valid = tmp_path / "valid.jsonl"
+    valid.write_text(body, encoding="utf-8")
+    assert [row["state"] for row in convert_data.rows_from(valid)] == [r["state"] for r in records]
+    assert generate_data.existing_records(valid) == records
+
+    monkeypatch.setattr(sys, "argv", ["generate_data.py", str(SKILL / "assets/workload.example.json"),
+                                      "--dry-run", "--examples", str(valid), "--n-examples", "3", "--seed", "0"])
+    assert generate_data.main() == 0
+    prompt = capsys.readouterr().out
+    for sep in separators:
+        assert f"alpha{sep}beta" in prompt
+
+    # upload_data's record count uses the same split. The volume upload is not called.
+    import kev_modal
+    class Batch:
+        def __enter__(self): return self
+        def __exit__(self, *args): return False
+        def put_file(self, src, dst): pass
+    monkeypatch.setattr(kev_modal.runs, "batch_upload", lambda: Batch())
+    assert kev_modal.upload_data("unused", valid, ()) == {"development": 3}
+
+    # "\r\n" stays one record: split("\n") leaves the CR, and json.loads treats it as whitespace.
+    crlf = tmp_path / "crlf.jsonl"
+    crlf.write_bytes((json.dumps(record("plain")) + "\r\n").encode())
+    assert split_data.read_records(crlf)[0] == [record("plain")]
 
 
 def test_parse_records_rejects_near_integer_score():

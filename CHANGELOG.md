@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-20
+
+- Filed Geuter et al. v2 and updated the Jeff comparison for version 1.1, including DecisionBank, held-out accuracy and the cost of optional reasoning. The selected Zotero attachment still holds v1.
+
+- Refreshed the Jeff, Kev and StrandsDecider source snapshots and updated the repository guide.
+
 ## 2026-11-18
 
 - Refreshed JevBenchmarking, StrandsDecider and InternDecision source snapshots and reconciled the overview with the recorded revisions.

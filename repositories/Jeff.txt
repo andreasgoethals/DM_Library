@@ -2,12 +2,12 @@ DM Library source snapshot
 Do not edit: regenerate with scripts/dumps/refresh_repositories.py
 {
   "upstream": "https://github.com/j-geuter/Jeff",
-  "revision": "47ac025a1d8a011bdb1fb1cbbbf20607884d35ee",
-  "revision_date": "2026-10-25T15:40:51-04:00",
+  "revision": "938ac5a03c6ac43512e61266d9febf691edc17f8",
+  "revision_date": "2026-11-19T07:00:20-05:00",
   "slug": "j-geuter/Jeff",
-  "retrieved_utc": "2026-10-26T10:54:24+00:00",
+  "retrieved_utc": "2026-11-20T09:06:20+00:00",
   "identity_source": "https://arxiv.org/abs/2610.17205",
-  "included_files": 27,
+  "included_files": 38,
   "excluded_files": 2,
   "file_sha256": [
     {
@@ -27,13 +27,33 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "README.md",
-      "bytes": 13791,
-      "sha256": "554ec4861266fae296cc330befa69e1bd3c9e6a35d87fed03c9db6a89eeb443b"
+      "bytes": 16585,
+      "sha256": "73e432f995e938a3172cc2418cb4b36d6ae7b4aac21b8b6902a6e87e5a3f4142"
+    },
+    {
+      "path": "configs/train/Jeff-1.1-Large.json",
+      "bytes": 557,
+      "sha256": "5385970c39f0b915c4fefa836c970c0f4228ec8246dfd8eb0166b11f50790820"
+    },
+    {
+      "path": "configs/train/Jeff-1.1-Medium.json",
+      "bytes": 534,
+      "sha256": "ea72a05af8ceb223bf3e09b8a8317c044edd03aa24c0752a5e30879c6f15f939"
+    },
+    {
+      "path": "configs/train/Jeff-1.1-Qwen-27B.json",
+      "bytes": 580,
+      "sha256": "84a01fa5bab0cffab9c28ad901b6918fdde6b8a5af008dfb5f996923efa82309"
+    },
+    {
+      "path": "configs/train/Jeff-1.1-Qwen-4B.json",
+      "bytes": 577,
+      "sha256": "d0e25e3d1b903948fe13272f4872019fd1dce6f7ccde7695286c21ed2d9d0e54"
     },
     {
       "path": "pyproject.toml",
-      "bytes": 1021,
-      "sha256": "227c3602c25fec5da9a3707bf93c01f7cd46099a3124a375127ce973c7bb9704"
+      "bytes": 1261,
+      "sha256": "daef9af5e5b9b92165adbe3139e495d063c9a356d1e1340f8410aa82221778ef"
     },
     {
       "path": "requirements.txt",
@@ -53,7 +73,7 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     {
       "path": "src/jeff/__init__.py",
       "bytes": 178,
-      "sha256": "10f1d414410dca54de3713231ed5732b374e2700ef6aca58ce7618b6eb4d5d72"
+      "sha256": "32a23efb5fc1294b7426f7df2186265f91d3c53540c8441585699c623479da6e"
     },
     {
       "path": "src/jeff/batching.py",
@@ -64,6 +84,11 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
       "path": "src/jeff/bidir.py",
       "bytes": 5146,
       "sha256": "753508b0240a56f1fa44da43e9184ff3467b56d3dae99fb8cef88219c3143350"
+    },
+    {
+      "path": "src/jeff/export.py",
+      "bytes": 8791,
+      "sha256": "d68ea963508850b8db41c7e88d256b3fb163e2b840c5dff670b7b226b9feb0dd"
     },
     {
       "path": "src/jeff/head.py",
@@ -91,9 +116,34 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
       "sha256": "78a2650e623dea83a5dd94848180720afd7b3f9089881d13170b72141b13b9b4"
     },
     {
+      "path": "src/jeff/released/Jeff-1.1-Large.reasoning.json",
+      "bytes": 7574,
+      "sha256": "4d16a14ca81ce2ce14986fe6348f8364d70020acb2b6e1cc5d01b765b30e0f9b"
+    },
+    {
+      "path": "src/jeff/released/Jeff-1.1-Medium.reasoning.json",
+      "bytes": 7583,
+      "sha256": "071604240f138447fadb4dbf2af7a92c3203382f7753c0b928d4c6e308eee415"
+    },
+    {
+      "path": "src/jeff/released/Jeff-1.1-Qwen-27B.reasoning.json",
+      "bytes": 7549,
+      "sha256": "a5d9022b59c3e5e15d0c896ad0bfb58b3d03b1937b128b37efde697773c2ce1c"
+    },
+    {
+      "path": "src/jeff/released/Jeff-1.1-Qwen-4B.reasoning.json",
+      "bytes": 7558,
+      "sha256": "d2c61858a0f9b21d89a3fce97e3ccec4620386f58147633e764bd7eb4b3b1edc"
+    },
+    {
       "path": "src/jeff/serve.py",
       "bytes": 15321,
       "sha256": "f2f20c4e3b23bee132caa0949d2a242a9d932f7cfc197c734ce1a542661ba8a6"
+    },
+    {
+      "path": "src/jeff/train.py",
+      "bytes": 20477,
+      "sha256": "c6bf0380b48f71bcdd535aedcee69e133999de9621bef6baa074ea90ea6d45a3"
     },
     {
       "path": "src/jeff/typesafe.py",
@@ -141,6 +191,11 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
       "sha256": "852563ebefa32babc819a21e8734a079d8ce42da3d696b3116275713508a9f07"
     },
     {
+      "path": "tests/test_train.py",
+      "bytes": 10159,
+      "sha256": "8a2c58f00c7326b2e748a4ec649a00d1b12610641d4d0405a68d12d93fe1b2e2"
+    },
+    {
       "path": "tests/test_typesafe.py",
       "bytes": 3986,
       "sha256": "0c8eb0001f06aaf109e1b95c80d801e11493b250270b14ed0f245f6e89341b57"
@@ -153,7 +208,7 @@ FILE: README.md
 ================================================
 # Jeff: Jev-style decision models from open LLMs
 
-Serving code for the **Jeff** decision models: a state, a typed question, and its
+Serving and training code for the **Jeff** decision models: a state, a typed question, and its
 options go in, and one forward pass returns a probability for each option. Jeff 1.1 models can also reason before
 answering when they are unsure (off by default, see [Reasoning](#reasoning-jeff-11)).
 
@@ -354,10 +409,49 @@ Yes/no answers: JevBench counts $0.2 < P(\text{yes}) < 0.8$ as wrong, so by defa
 0.199 or 0.801 (whichever edge is nearer, as `"urgent"` above). Start it with `--commit off` (Python: `commit=False`) to get
 the calibrated $P(\text{yes})$ instead.
 
+## Training
+
+We open-source the training code for our Jeff-1.1 models. `jeff.train` trains LoRA adapters on the backbone and the decision head, trained together on
+[DecisionBank-260k](https://huggingface.co/datasets/jgeuter/DecisionBank/viewer/DecisionBank-260k). Each released model is the average of three runs with seeds 1, 2 and 3. `jeff.export` averages the runs and
+writes a model folder that `jeff-serve` reads. `configs/train/` holds the settings of the four released models.
+
+```bash
+pip install ".[train]"
+for seed in 1 2 3; do
+  torchrun --nproc_per_node=4 -m jeff.train --config configs/train/Jeff-1.1-Large.json --seed $seed --out runs/Large-s$seed
+done
+python -m jeff.export --name Jeff-1.1-Large --runs runs/Large-s1 runs/Large-s2 runs/Large-s3 --out models/Jeff-1.1-Large
+jeff-serve models/Jeff-1.1-Large --port 8013
+```
+
+| | Jeff-1.1-Large | Jeff-1.1-Qwen-27B | Jeff-1.1-Medium | Jeff-1.1-Qwen-4B |
+|---|---|---|---|---|
+| Backbone | gemma-4-31B-it | Qwen3.6-27B | gemma-4-12B-it | Qwen3.5-4B |
+| Attention | causal | bidirectional | bidirectional | bidirectional |
+| Steps | 1,500 | 1,500 | 1,500 | 800 |
+| LoRA learning rate | 2e-5 | 2e-5 | 2e-5 | 1e-4 |
+| GPUs (4 per run) | H200 | H200 | H100 | H100 |
+| Time per run | about 8 h | about 4 h | about 3 h | about 35 min |
+
+All models were trained with LoRA of rank 32 (alpha 64) on the attention and MLP projections (and the linear-attention projections of
+the Qwen models), head learning rate 1e-4, AdamW without weight decay, and gradient clipping at 1.0. The learning rate rises
+over 250 steps, stays constant, and decays over the last 100 steps.
+
+- Running the same command again will resume an interrupted training run (saved every 100 steps).
+- For the Qwen models, also install the fast linear-attention kernels (`pip install ".[train,qwen-kernels]"`, plus
+  `causal-conv1d` if it builds on your machine). Our runs used flash-linear-attention 0.5.2 and causal-conv1d 1.7.0;
+  without them, training is much slower (and differs from ours by small numerical differences).
+- Each GPU holds the whole model in bf16, so the 27B and 31B models need GPUs with about 140 GB (H200). The times are
+  from our runs, which also ran a validation every 50 steps.
+- `jeff.export` writes a folder with the same files as a released model, which includes the merged weights, the head, the averaged
+  adapter, and reasoning (see [Reasoning](#reasoning-jeff-11)). We fitted these settings
+  on our own held-out data for the released models. They should fit a retrained model closely, but might to fit exactly (for
+  example, with `--think-share 0.3` the share of questions that reason should be near 0.3).
+
 ## Tests
 
 ```bash
-pip install ".[test]" && pytest                                  # CPU tests, with tiny random models (no download)
+pip install ".[test,train]" && pytest                            # CPU tests, with tiny random models (no download)
 python scripts/smoke_test.py --endpoint http://127.0.0.1:8013   # a running server's answers vs. ours
 ```
 
@@ -368,6 +462,9 @@ This test checks the outputs on three example questions against the probabilitie
 
 The code is Apache-2.0 (`LICENSE`); it contains code derived from SemIf and JevBench (MIT), see `NOTICE`. The model
 weights are CC BY-NC 4.0, as given in the model cards.
+
+## Feedback
+If you have any feedback, or run into any issues with our code, please reach out and/or create an issue!
 
 ## Citation
 
@@ -670,8 +767,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "jeff"
-version = "1.4.0"
-description = "Serving code for Jeff decision models (TypeSafe System One wire format, as used by JevBench)"
+version = "1.5.0"
+description = "Serving and training code for Jeff decision models (TypeSafe System One wire format, as used by JevBench)"
 readme = "README.md"
 license = {text = "Apache-2.0"}
 requires-python = ">=3.10"
@@ -681,6 +778,7 @@ dependencies = ["torch>=2.11", "transformers>=5.17", "safetensors>=0.5", "huggin
 
 [project.optional-dependencies]
 test = ["pytest>=7"]
+train = ["peft==0.21.0"]                             # jeff.train and jeff.export
 vllm = ["vllm==0.30.0"]                              # --reasoning-engine vllm
 qwen-kernels = ["flash-linear-attention==0.5.2"]     # faster linear-attention layers of the Qwen models
 
@@ -689,6 +787,9 @@ jeff-serve = "jeff.serve:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+jeff = ["released/*.json"]                             # reasoning settings of the released models (jeff.export)
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -706,6 +807,161 @@ transformers==5.17.0
 safetensors==0.8.0
 huggingface_hub==1.32.0
 accelerate==1.15.0
+
+
+
+================================================
+FILE: configs/train/Jeff-1.1-Large.json
+================================================
+{
+ "name": "Jeff-1.1-Large",
+ "model": {
+  "source": "google/gemma-4-31B-it",
+  "revision": "842da3794eaa0b77d5f08bae87a17459d91ff475"
+ },
+ "bidirectional": null,
+ "lora": {
+  "r": 32,
+  "alpha": 64,
+  "dropout": 0.0,
+  "target_modules": [
+   "q_proj",
+   "k_proj",
+   "v_proj",
+   "o_proj",
+   "gate_proj",
+   "up_proj",
+   "down_proj"
+  ]
+ },
+ "lr_lora": 2e-05,
+ "lr_head": 0.0001,
+ "batch_tokens": 8192,
+ "grad_accum": 2,
+ "max_tokens": 8192,
+ "max_steps": 1500,
+ "warmup": 250,
+ "decay_start": 1400,
+ "checkpoint_every": 100,
+ "cudnn_attention": true
+}
+
+
+
+================================================
+FILE: configs/train/Jeff-1.1-Medium.json
+================================================
+{
+ "name": "Jeff-1.1-Medium",
+ "model": {
+  "source": "google/gemma-4-12B-it",
+  "revision": "707f0a3b8a3c7ad586ed01e27eafbad8a27dd0f7"
+ },
+ "bidirectional": "full",
+ "lora": {
+  "r": 32,
+  "alpha": 64,
+  "dropout": 0.0,
+  "target_modules": [
+   "q_proj",
+   "k_proj",
+   "v_proj",
+   "o_proj",
+   "gate_proj",
+   "up_proj",
+   "down_proj"
+  ]
+ },
+ "lr_lora": 2e-05,
+ "lr_head": 0.0001,
+ "batch_tokens": 8192,
+ "grad_accum": 2,
+ "max_tokens": 8192,
+ "max_steps": 1500,
+ "warmup": 250,
+ "decay_start": 1400,
+ "checkpoint_every": 100
+}
+
+
+
+================================================
+FILE: configs/train/Jeff-1.1-Qwen-27B.json
+================================================
+{
+ "name": "Jeff-1.1-Qwen-27B",
+ "model": {
+  "source": "Qwen/Qwen3.6-27B",
+  "revision": "6a9e13bd6fc8f0983b9b99948120bc37f49c13e9"
+ },
+ "bidirectional": "full",
+ "lora": {
+  "r": 32,
+  "alpha": 64,
+  "dropout": 0.0,
+  "target_modules": [
+   "q_proj",
+   "k_proj",
+   "v_proj",
+   "o_proj",
+   "in_proj_qkv",
+   "in_proj_z",
+   "out_proj",
+   "gate_proj",
+   "up_proj",
+   "down_proj"
+  ]
+ },
+ "lr_lora": 2e-05,
+ "lr_head": 0.0001,
+ "batch_tokens": 8192,
+ "grad_accum": 2,
+ "max_tokens": 8192,
+ "max_steps": 1500,
+ "warmup": 250,
+ "decay_start": 1400,
+ "checkpoint_every": 100
+}
+
+
+
+================================================
+FILE: configs/train/Jeff-1.1-Qwen-4B.json
+================================================
+{
+ "name": "Jeff-1.1-Qwen-4B",
+ "model": {
+  "source": "Qwen/Qwen3.5-4B",
+  "revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a"
+ },
+ "bidirectional": "full",
+ "lora": {
+  "r": 32,
+  "alpha": 64,
+  "dropout": 0.0,
+  "target_modules": [
+   "q_proj",
+   "k_proj",
+   "v_proj",
+   "o_proj",
+   "in_proj_qkv",
+   "in_proj_z",
+   "out_proj",
+   "gate_proj",
+   "up_proj",
+   "down_proj"
+  ]
+ },
+ "lr_lora": 0.0001,
+ "lr_head": 0.0001,
+ "batch_tokens": 8192,
+ "grad_accum": 2,
+ "max_tokens": 8192,
+ "max_steps": 800,
+ "warmup": 250,
+ "decay_start": 700,
+ "checkpoint_every": 100
+}
 
 
 
@@ -1237,7 +1493,7 @@ FILE: src/jeff/__init__.py
 from .model import JeffModel
 
 __all__ = ["JeffModel"]
-__version__ = "1.4.0"
+__version__ = "1.5.0"
 
 
 
@@ -1604,6 +1860,165 @@ def attention_arg(transformer, input_ids: torch.Tensor, attention: torch.Tensor,
         else:
             raise ValueError(f"unsupported layer type {kind}")
     return out
+
+
+
+================================================
+FILE: src/jeff/export.py
+================================================
+"""Average trained runs (jeff.train) into one model and write it as a model folder that jeff.model serves.
+
+    python -m jeff.export --name Jeff-1.1-Large --runs runs/Large-s1 runs/Large-s2 runs/Large-s3 --out models/Jeff-1.1-Large
+
+Each released Jeff 1.1 model averages three runs (seeds 1, 2 and 3):
+- the adapters become one LoRA adapter of rank 3r and alpha 3 alpha, with the runs' A matrices stacked and their B
+  matrices divided by 3, so it adds exactly the mean of the three runs' weight changes;
+- the head is the mean of the three heads (every tensor, including mu and sigma).
+The adapter is then merged into the backbone's bf16 weights.
+
+The folder has the files of a released model, so `jeff-serve <folder>` and `JeffModel(<folder>)` serve it like one:
+merged weights and tokenizer, the head (head.safetensors, head_config.json), jeff_config.json, serving_rule.json with
+the released model's per-type temperatures and the yes/no commit (SERVING_RULES), and, for the optional reasoning mode,
+the adapter (adapter/: the reasoning is written by the base model, i.e. the merged model without it) and the released
+model's reasoning settings (reasoning.json, from jeff/released/). We fitted the temperatures and the reasoning thresholds
+on our own held-out data. A retrained model is close to the released one, so they should fit it closely, but not exactly: with
+`--think-share 0.3`, for example, the share of questions that reason should be near 0.3.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import shutil
+from pathlib import Path
+
+import torch
+
+from .prompting import MAX_OPTIONS, PROMPT_VERSION
+from .train import load_base
+
+RELEASED = Path(__file__).parent / "released"
+SERVING_RULES = {
+    "Jeff-1.1-Large": {"choice_t": 1.4933825289366305, "noul_t": 1.568051655383462, "score_t": 1.1143850361606575,
+                       "noul_edge": 0.0},
+    "Jeff-1.1-Qwen-27B": {"choice_t": 1.4222690751777431, "noul_t": 1.228609502367125, "score_t": 1.0107800781502563,
+                          "noul_edge": 0.0},
+    "Jeff-1.1-Medium": {"choice_t": 1.4222690751777431, "noul_t": 1.3545419763597555, "score_t": 1.061319082057769,
+                        "noul_edge": 0.0},
+    "Jeff-1.1-Qwen-4B": {"choice_t": 1.2900399774854812, "noul_t": 1.228609502367125, "score_t": 1.1701042879686905,
+                         "noul_edge": 0.0},
+}
+
+
+def average(runs: list[Path]) -> tuple[dict, dict, dict]:
+    """(adapter tensors, adapter config, head tensors) of the averaged model."""
+    from safetensors.torch import load_file
+    n = len(runs)
+    configs = [json.loads((run / "train_config.json").read_text()) for run in runs]
+    if any({k: v for k, v in c.items() if k != "seed"} != {k: v for k, v in configs[0].items() if k != "seed"}
+           for c in configs):
+        raise ValueError("the runs differ in more than the seed")
+    adapters = [load_file(str(run / "adapter" / "adapter_model.safetensors")) for run in runs]
+    tensors = {}
+    for name in adapters[0]:
+        parts = [a[name].float() for a in adapters]
+        if ".lora_A." in name:
+            tensors[name] = torch.cat(parts, dim=0).contiguous()
+        elif ".lora_B." in name:
+            tensors[name] = torch.cat([p / n for p in parts], dim=1).contiguous()
+        else:
+            raise ValueError(f"unexpected adapter tensor {name}")
+    adapter_config = json.loads((runs[0] / "adapter" / "adapter_config.json").read_text())
+    adapter_config.update(r=n * int(adapter_config["r"]), lora_alpha=n * int(adapter_config["lora_alpha"]))
+    heads = [load_file(str(run / "head.safetensors")) for run in runs]
+    head = {k: sum(h[k].float() for h in heads) / n for k in heads[0]}
+    return tensors, adapter_config, head
+
+
+def text_model_keys(out: Path) -> None:
+    """Store Gemma 4 weights under the text model's own names (model.*), so plain transformers loads them.
+
+    The loader reads the text part of the multimodal checkpoint (model.language_model.* -> model.*), and
+    save_pretrained writes it back as model.language_model.*, while config.json describes the text model, which expects
+    model.*. This renames the keys in every shard and in the index, and checks them against the model of config.json."""
+    import transformers
+    from safetensors import safe_open
+    from safetensors.torch import save_file
+    index_path = out / "model.safetensors.index.json"
+    if index_path.exists():
+        index = json.loads(index_path.read_text())
+    else:                                                   # small models: one file, no index
+        with safe_open(str(out / "model.safetensors"), framework="pt") as f:
+            index = {"metadata": {}, "weight_map": {k: "model.safetensors" for k in f.keys()}}
+    rename = lambda k: "model." + k[len("model.language_model."):] if k.startswith("model.language_model.") else k  # noqa: E731
+    for shard in sorted(set(index["weight_map"].values())):
+        path = out / shard
+        with safe_open(str(path), framework="pt") as f:
+            keys = list(f.keys())
+            if all(k == rename(k) for k in keys):
+                continue
+            tensors = {rename(k): f.get_tensor(k) for k in keys}
+            meta = f.metadata() or {"format": "pt"}
+        temporary = path.with_suffix(".tmp")
+        save_file(tensors, str(temporary), metadata=meta)
+        temporary.replace(path)
+    index["weight_map"] = {rename(k): v for k, v in index["weight_map"].items()}
+    if index_path.exists():
+        index_path.write_text(json.dumps(index, indent=2, sort_keys=True) + "\n")
+    config = transformers.AutoConfig.from_pretrained(out, local_files_only=True)
+    with torch.device("meta"):
+        model = transformers.AutoModelForCausalLM.from_config(config)
+    expected = {k for k in model.state_dict() if not (k == "lm_head.weight" and config.tie_word_embeddings)}
+    if expected != set(index["weight_map"]):
+        raise RuntimeError(f"saved weights do not match {config.model_type}: "
+                           f"missing {sorted(expected - set(index['weight_map']))[:5]}, "
+                           f"extra {sorted(set(index['weight_map']) - expected)[:5]}")
+
+
+def export(name: str, runs: list[Path], out: Path, device: str = "cuda") -> Path:
+    """Write the averaged model to out (must be empty or new); returns out."""
+    from peft import PeftModel
+    from safetensors.torch import save_file
+    if name not in SERVING_RULES:
+        raise ValueError(f"name must be one of {sorted(SERVING_RULES)} (it selects the released temperatures)")
+    if out.exists() and any(out.iterdir()):
+        raise FileExistsError(f"{out} is not empty")
+    config = json.loads((runs[0] / "train_config.json").read_text())
+    tensors, adapter_config, head = average(runs)
+    base = config["model"]
+    adapter_config.update(base_model_name_or_path=base["source"], revision=base.get("revision"))
+    (out / "adapter").mkdir(parents=True)
+    save_file(tensors, str(out / "adapter" / "adapter_model.safetensors"))
+    (out / "adapter" / "adapter_config.json").write_text(json.dumps(adapter_config, indent=2) + "\n")
+    model, tokenizer = load_base(base["source"], base.get("revision"), device)
+    model = PeftModel.from_pretrained(model, str(out / "adapter")).merge_and_unload().eval()
+    model.save_pretrained(str(out), max_shard_size="5GB")
+    tokenizer.save_pretrained(str(out))
+    text_model_keys(out)
+    save_file({k: v.contiguous() for k, v in head.items()}, str(out / "head.safetensors"))
+    head_config = json.loads((runs[0] / "head_config.json").read_text())
+    (out / "head_config.json").write_text(json.dumps(head_config, indent=1) + "\n")
+    (out / "serving_rule.json").write_text(json.dumps(SERVING_RULES[name], indent=1) + "\n")
+    shutil.copyfile(RELEASED / f"{name}.reasoning.json", out / "reasoning.json")
+    (out / "jeff_config.json").write_text(json.dumps({
+        "name": name, "version": "1.1", "base_model": base["source"], "base_revision": base.get("revision"),
+        "bidirectional": config.get("bidirectional"), "prompt_version": PROMPT_VERSION,
+        "max_input_tokens": 8192, "max_options": MAX_OPTIONS, "noul_mapping": "tf-true-first", "dtype": "bfloat16",
+    }, indent=1) + "\n")
+    return out
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--name", required=True, choices=sorted(SERVING_RULES))
+    parser.add_argument("--runs", type=Path, nargs="+", required=True, help="run folders of jeff.train (seeds 1-3)")
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--device", default="cuda")
+    args = parser.parse_args()
+    print(export(args.name, args.runs, args.out, args.device))
+
+
+if __name__ == "__main__":
+    main()
 
 
 
@@ -3342,6 +3757,407 @@ if __name__ == "__main__":
 
 
 ================================================
+FILE: src/jeff/train.py
+================================================
+"""Train one Jeff 1.1 run: LoRA adapters on the backbone and the decision head (jeff.head), trained together on
+DecisionBank-260k. The released models average three such runs (seeds 1, 2, 3; see jeff.export).
+
+    torchrun --nproc_per_node=4 -m jeff.train --config configs/train/Jeff-1.1-Large.json --seed 1 --out runs/Large-s1
+
+Every GPU holds a full bf16 copy of the model and reads its own share of the rows (row i goes to GPU i mod #GPUs).
+Gradients are averaged over the GPUs after every step. The full training state (weights, optimizer, data position and
+random states) is saved every `checkpoint_every` steps; started again with the same command and number of GPUs, a run
+continues from its latest saved state. At the end, the run folder holds adapter/ (the LoRA adapter, PEFT format) and the
+decision head (head.safetensors, head_config.json).
+
+Training starts exactly at the backbone's own answer: the LoRA B matrices start at zero, the head's letter rows are the
+LM-head rows of the letters A-P and its correction starts at zero. The loss is the cross-entropy against the row's target
+distribution. Each time a row is used, its options (but not the ordered levels of score questions) are shuffled.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import os
+import random
+import re
+import shutil
+import time
+from pathlib import Path
+
+import torch
+import torch.nn.functional as F
+
+from . import bidir
+from .head import DecisionHead
+from .prompting import LETTERS, MAX_OPTIONS, encode_prompt
+
+DATASET, SUBSET = "jgeuter/DecisionBank", "DecisionBank-260k"
+STATS_ROWS = 2048          # rows for the head's feature statistics (mu, sigma)
+
+
+# ----------------------------------------------------------------------------------------------------------- model
+
+def load_base(source: str, revision: str | None, device: str = "cuda"):
+    """The backbone in bf16, text part only: a Hugging Face repo at a pinned commit, or a local folder."""
+    import transformers
+    local = Path(source).is_dir()
+    if not local and not re.fullmatch(r"[0-9a-f]{40}", revision or ""):
+        raise ValueError("Hugging Face models need a pinned 40-character commit revision")
+    common = {"revision": None if local else revision, "local_files_only": local, "trust_remote_code": False}
+    config = transformers.AutoConfig.from_pretrained(source, **common)
+    tokenizer = transformers.AutoTokenizer.from_pretrained(source, **common)
+    cls = transformers.AutoModelForCausalLM
+    text_only = {"qwen3_5": "Qwen3_5ForCausalLM", "gemma4": "Gemma4ForCausalLM"}
+    if config.model_type in text_only:      # the checkpoints are multimodal: load the language model only
+        cls = getattr(transformers, text_only[config.model_type])
+        config = config.get_text_config()
+        if config.model_type.startswith("gemma4"):
+            # Gemma 4 stores the text model under model.language_model.*; transformers has this rule for Qwen3.5 only
+            from transformers.conversion_mapping import (get_checkpoint_conversion_mapping,
+                                                         register_checkpoint_conversion_mapping)
+            from transformers.core_model_loading import PrefixChange
+            if get_checkpoint_conversion_mapping(config.model_type) is None:
+                register_checkpoint_conversion_mapping(
+                    config.model_type, [PrefixChange(prefix_to_remove="language_model", model_prefix="model")])
+    model, loading = cls.from_pretrained(source, config=config, dtype=torch.bfloat16, device_map={"": str(device)},
+                                         low_cpu_mem_usage=True, output_loading_info=True, **common)
+    if any(loading.get(key) for key in ("missing_keys", "mismatched_keys", "error_msgs")):
+        raise RuntimeError(f"Checkpoint did not load completely: {loading}")
+    return model.eval(), tokenizer
+
+
+def letter_rows(model, tokenizer) -> torch.Tensor:
+    """[16, d] fp32 LM-head rows of the letters A-P; each letter must be one token."""
+    ids = []
+    for letter in LETTERS:
+        encoded = tokenizer.encode(letter, add_special_tokens=False)
+        if len(encoded) != 1 or tokenizer.decode(encoded) != letter:
+            raise ValueError(f"answer letter {letter!r} is not one token")
+        ids.append(encoded[0])
+    return model.get_output_embeddings().weight.detach()[ids].float()
+
+
+def softcap_of(model) -> float | None:
+    """The LM's final-logit soft-capping (Gemma 4: 30.0), or None (Qwen)."""
+    value = getattr(model.config.get_text_config(), "final_logit_softcapping", None)
+    return float(value) if value else None
+
+
+def decoder_of(model):
+    """The decoder stack without the LM head, through the PEFT wrapper."""
+    inner = model.get_base_model() if hasattr(model, "get_base_model") else model
+    return getattr(inner, "model", inner)
+
+
+def last_hidden(decoder, items: list[dict], pad_id: int, device) -> torch.Tensor:
+    """[B, d] fp32 post-final-norm hidden states at each prompt's last token (right padding)."""
+    width = max(len(it["ids"]) for it in items)
+    ids = torch.full((len(items), width), pad_id, dtype=torch.long)
+    attention = torch.zeros((len(items), width), dtype=torch.long)
+    for j, it in enumerate(items):
+        ids[j, : len(it["ids"])] = torch.tensor(it["ids"])
+        attention[j, : len(it["ids"])] = 1
+    ids, attention = ids.to(device), attention.to(device)
+    out = decoder(input_ids=ids, attention_mask=bidir.attention_arg(decoder, ids, attention), use_cache=False)
+    last = torch.tensor([len(it["ids"]) - 1 for it in items], device=device)
+    return out.last_hidden_state[torch.arange(len(items), device=device), last].float()
+
+
+def option_logits(head: DecisionHead, h: torch.Tensor, k: torch.Tensor) -> torch.Tensor:
+    """Head logits with the slots after each row's k options at -inf."""
+    return head(h).masked_fill(torch.arange(head.k_slots, device=h.device)[None, :] >= k[:, None], float("-inf"))
+
+
+def soft_ce(logits: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
+    """Mean over rows of -sum_j t_j log p_j (slots with t_j = 0 are left out, so -inf logits give no NaN)."""
+    log_p = F.log_softmax(logits, dim=-1).masked_fill(target <= 0, 0.0)
+    return -(target * log_p).sum(dim=1).mean()
+
+
+# ------------------------------------------------------------------------------------------------------------ data
+
+def load_rows(source: str | None = None) -> list[dict]:
+    """DecisionBank-260k in its file order: a .jsonl file, a folder of .jsonl shards, or (None) the Hugging Face
+    dataset. JSON states (state_is_json) are parsed back into objects, as the models saw them."""
+    if source is None:
+        from huggingface_hub import snapshot_download
+        source = Path(snapshot_download(DATASET, repo_type="dataset", allow_patterns=f"data/{SUBSET}/*.jsonl")) / "data" / SUBSET
+    path = Path(source)
+    files = sorted(path.glob("*.jsonl")) if path.is_dir() else [path]
+    if not files:
+        raise FileNotFoundError(f"no .jsonl files in {path}")
+    rows = []
+    for file in files:
+        with open(file) as stream:
+            for line in stream:
+                row = json.loads(line)
+                if row.get("state_is_json"):
+                    row["state"] = json.loads(row["state"])
+                rows.append(row)
+    return rows
+
+
+def shuffled(row: dict, rng: random.Random) -> dict:
+    """The row with its options in a random order (label and target follow); score rows keep their level order."""
+    if row["qtype"] == "score":
+        return row
+    order = list(range(len(row["options"])))
+    rng.shuffle(order)
+    out = dict(row, options=[row["options"][i] for i in order], label=order.index(row["label"]))
+    if row.get("target_distribution") is not None:
+        out["target_distribution"] = [row["target_distribution"][i] for i in order]
+    return out
+
+
+def encode(tokenizer, row: dict, max_tokens: int) -> dict | None:
+    """Prompt ids, option count and target (the normalized target distribution, else the label); None for rows
+    longer than max_tokens, which are left out."""
+    try:
+        ids = encode_prompt(tokenizer, row, max_tokens)
+    except ValueError:
+        return None
+    target = torch.zeros(MAX_OPTIONS)
+    dist = row.get("target_distribution")
+    if dist is None:
+        target[row["label"]] = 1.0
+    else:
+        target[: len(dist)] = torch.tensor(dist, dtype=torch.float32) / sum(dist)
+    return {"ids": ids, "k": len(row["options"]), "t": target}
+
+
+def length_batches(items: list[dict], token_budget: int, rng: random.Random, chunk: int = 64) -> list[list[int]]:
+    """Batches of rows of similar length whose padded size stays within token_budget, in random order: rows are
+    shuffled, sorted by length within blocks of chunk * 16, cut into batches, and the batches shuffled."""
+    order = list(range(len(items)))
+    rng.shuffle(order)
+    batches = []
+    for start in range(0, len(order), chunk * 16):
+        batch, width = [], 0
+        for i in sorted(order[start: start + chunk * 16], key=lambda i: len(items[i]["ids"])):
+            n = len(items[i]["ids"])
+            if batch and max(width, n) * (len(batch) + 1) > token_budget:
+                batches.append(batch)
+                batch, width = [], 0
+            batch.append(i)
+            width = max(width, n)
+        if batch:
+            batches.append(batch)
+    rng.shuffle(batches)
+    return batches
+
+
+def lr_scale(step: int, config: dict) -> float:
+    """Warmup-stable-decay: linear warmup, constant, then a cosine decay from decay_start to max_steps."""
+    warmup, start, end = int(config["warmup"]), int(config["decay_start"]), int(config["max_steps"])
+    if not 0 <= warmup <= start < end:
+        raise ValueError("need 0 <= warmup <= decay_start < max_steps")
+    scale = min(1.0, step / max(warmup, 1))
+    if step > start:
+        scale *= 0.5 * (1 + math.cos(math.pi * min(1.0, (step - start) / (end - start))))
+    return max(scale, 1e-3)
+
+
+# ---------------------------------------------------------------------------------------------- saved training state
+
+def trainable(model) -> dict:
+    return {name: p for name, p in model.named_parameters() if p.requires_grad}
+
+
+def atomic_save(value, path: Path) -> None:
+    temporary = path.with_name(f".{path.name}.tmp")
+    torch.save(value, temporary)
+    temporary.replace(path)
+
+
+def latest_state(out: Path, world: int) -> Path | None:
+    done = sorted(marker.parent for marker in (out / "state").glob("step-*/complete.json"))
+    if done and json.loads((done[-1] / "complete.json").read_text())["world"] != world:
+        raise ValueError(f"{done[-1]} was saved with another number of GPUs")
+    return done[-1] if done else None
+
+
+def save_state(out: Path, step: int, model, head, optimizer, config: dict, local: dict, world: int, rank: int,
+               keep: int = 2) -> None:
+    folder = out / "state" / f"step-{step:06d}"
+    folder.mkdir(parents=True, exist_ok=True)
+    atomic_save(local, folder / f"rank-{rank}.pt")
+    if rank == 0:
+        atomic_save({"config": config, "model": trainable(model), "head": head.state_dict(),
+                     "optimizer": optimizer.state_dict()}, folder / "shared.pt")
+    if world > 1:
+        torch.distributed.barrier()
+    if rank == 0:
+        (folder / "complete.json").write_text(json.dumps({"step": step, "world": world}) + "\n")
+        done = sorted(marker.parent for marker in (out / "state").glob("step-*/complete.json"))
+        for old in done[:-keep]:
+            shutil.rmtree(old)
+    if world > 1:
+        torch.distributed.barrier()
+
+
+def load_state(folder: Path, model, head, optimizer, config: dict, rank: int) -> dict:
+    """Restore weights, head and optimizer; returns this GPU's data position and random states."""
+    shared = torch.load(folder / "shared.pt", map_location="cpu", weights_only=False)   # files this code wrote
+    if shared["config"] != config:
+        raise ValueError(f"{folder} was saved with another configuration")
+    with torch.no_grad():
+        for name, p in trainable(model).items():
+            p.copy_(shared["model"][name])
+    head.load_state_dict(shared["head"])
+    optimizer.load_state_dict(shared["optimizer"])
+    return torch.load(folder / f"rank-{rank}.pt", map_location="cpu", weights_only=False)
+
+
+# -------------------------------------------------------------------------------------------------------- training
+
+def train(config: dict, seed: int, out: Path, data: str | None = None) -> Path:
+    from peft import LoraConfig, get_peft_model
+    config = {**config, "seed": seed}
+    world = int(os.environ.get("WORLD_SIZE", "1"))
+    if world > 1 and not torch.distributed.is_initialized():
+        torch.distributed.init_process_group("nccl")
+    rank = torch.distributed.get_rank() if world > 1 else 0
+    device = torch.device(f"cuda:{os.environ.get('LOCAL_RANK', '0')}" if torch.cuda.is_available() else "cpu")
+    if device.type == "cuda":
+        torch.cuda.set_device(device)
+    log = print if rank == 0 else (lambda *a, **k: None)
+    torch.manual_seed(seed)
+    rng = random.Random(seed * 1000 + rank)                # this GPU's option orders and batch order
+    if not config.get("cudnn_attention", False):
+        torch.backends.cuda.enable_cudnn_sdp(False)        # cuDNN attention plans again for every new input shape
+
+    model, tokenizer = load_base(config["model"]["source"], config["model"].get("revision"), device)
+    pad_id = tokenizer.pad_token_id if tokenizer.pad_token_id is not None else tokenizer.eos_token_id
+    rows_w0, softcap = letter_rows(model, tokenizer), softcap_of(model)
+    model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+    model.config.use_cache = False
+    lora = config["lora"]
+    model = get_peft_model(model, LoraConfig(r=lora["r"], lora_alpha=lora["alpha"], lora_dropout=lora["dropout"],
+                                             target_modules=lora["target_modules"], bias="none"))
+    decoder = decoder_of(model)
+    if config.get("bidirectional"):
+        bidir.enable(decoder, config["bidirectional"])
+
+    max_tokens, budget = int(config["max_tokens"]), int(config["batch_tokens"])
+    rows = load_rows(data)
+    head = DecisionHead(decoder.config.hidden_size, MAX_OPTIONS, softcap).to(device)
+    with torch.no_grad():
+        head.base_rows.copy_(rows_w0)
+        head.delta.weight.zero_()
+        head.delta.bias.zero_()
+        sample = [it for it in (encode(tokenizer, r, max_tokens)
+                                for r in random.Random(seed).sample(rows, min(STATS_ROWS, len(rows)))) if it]
+        h = torch.cat([last_hidden(decoder, [sample[i] for i in batch], pad_id, device)
+                       for batch in length_batches(sample, budget, random.Random(0))])
+        head.mu.copy_(h.mean(0))
+        head.sigma.copy_(h.std(0).clamp(min=1e-6))
+    lora_params, head_params = list(trainable(model).values()), list(head.delta.parameters())
+    if world > 1:                                          # every GPU starts from GPU 0's adapter and head
+        for t in [*lora_params, *head_params, head.mu, head.sigma]:
+            torch.distributed.broadcast(t.data, src=0)
+    optimizer = torch.optim.AdamW([{"params": lora_params, "lr": config["lr_lora"], "base_lr": config["lr_lora"]},
+                                   {"params": head_params, "lr": config["lr_head"], "base_lr": config["lr_head"]}],
+                                  weight_decay=0.0)
+    mine = rows[rank::world]
+    log(f"{len(rows):,} rows, {world} GPUs; trainable: LoRA {sum(p.numel() for p in lora_params):,}, "
+        f"head {sum(p.numel() for p in head_params):,}", flush=True)
+
+    def new_epoch() -> list[list[dict]]:                   # fresh option orders, encoded and batched
+        items = [it for it in (encode(tokenizer, shuffled(r, rng), max_tokens) for r in mine) if it]
+        return [[items[i] for i in batch] for batch in length_batches(items, budget, rng)]
+
+    step, batches, cursor, epoch_rng = 0, [], 0, None
+    resume = latest_state(out, world) if rank == 0 else None
+    if world > 1:
+        shared = [resume]
+        torch.distributed.broadcast_object_list(shared, src=0)
+        resume = shared[0]
+    if resume is not None:
+        local = load_state(resume, model, head, optimizer, config, rank)
+        step, cursor, epoch_rng = local["step"], local["cursor"], local["epoch_rng"]
+        if epoch_rng is not None:                          # rebuild the current epoch's batches
+            rng.setstate(epoch_rng)
+            batches = new_epoch()
+        rng.setstate(local["rng"])
+        torch.set_rng_state(local["torch_rng"])
+        if local["cuda_rng"] is not None:
+            torch.cuda.set_rng_state(local["cuda_rng"], device)
+        log(f"resumed at step {step} from {resume}", flush=True)
+    elif rank == 0:
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "train_config.json").write_text(json.dumps(config, indent=1) + "\n")
+
+    model.train()
+    head.train()
+    grad_accum, every = int(config["grad_accum"]), int(config["checkpoint_every"])
+    started, losses = time.time(), []
+    while step < int(config["max_steps"]):
+        optimizer.zero_grad(set_to_none=True)
+        for _ in range(grad_accum):
+            if cursor >= len(batches):                     # next pass over this GPU's rows
+                epoch_rng = rng.getstate()
+                batches, cursor = new_epoch(), 0
+            chunk = batches[cursor]
+            cursor += 1
+            k = torch.tensor([it["k"] for it in chunk], device=device)
+            target = torch.stack([it["t"] for it in chunk]).to(device)
+            loss = soft_ce(option_logits(head, last_hidden(decoder, chunk, pad_id, device), k), target)
+            (loss / grad_accum).backward()
+            losses.append(float(loss.detach()))
+        if world > 1:
+            for p in lora_params + head_params:
+                if p.grad is None:
+                    p.grad = torch.zeros_like(p)
+                torch.distributed.all_reduce(p.grad)
+                p.grad /= world
+        norm = float(torch.nn.utils.clip_grad_norm_(lora_params + head_params, 1.0))
+        if not math.isfinite(norm):
+            raise FloatingPointError(f"non-finite gradient norm at step {step + 1}; the update was not applied")
+        step += 1
+        scale = lr_scale(step, config)
+        for group in optimizer.param_groups:
+            group["lr"] = group["base_lr"] * scale
+        optimizer.step()
+        if step % 10 == 0:
+            log(f"step {step}: loss {sum(losses) / len(losses):.4f} (GPU 0, last 10 steps), lr scale {scale:.3f}, "
+                f"{time.time() - started:.0f} s", flush=True)
+            losses = []
+        if step % every == 0 or step == int(config["max_steps"]):
+            local = {"step": step, "cursor": cursor, "epoch_rng": epoch_rng, "rng": rng.getstate(),
+                     "torch_rng": torch.get_rng_state(),
+                     "cuda_rng": torch.cuda.get_rng_state(device) if device.type == "cuda" else None}
+            save_state(out, step, model, head, optimizer, config, local, world, rank)
+    if rank == 0:
+        from safetensors.torch import save_file
+        model.save_pretrained(str(out / "adapter"))
+        save_file({k: v.detach().cpu().contiguous() for k, v in head.state_dict().items()}, str(out / "head.safetensors"))
+        (out / "head_config.json").write_text(json.dumps({"kind": "residual", "d_model": head.d_model,
+                                                          "k_slots": head.k_slots, "softcap": head.softcap}) + "\n")
+        log(f"done: {out}", flush=True)
+    if world > 1:
+        torch.distributed.barrier()
+        torch.distributed.destroy_process_group()
+    return out
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--config", type=Path, required=True, help="configs/train/<model>.json")
+    parser.add_argument("--seed", type=int, required=True, help="the released models average seeds 1, 2 and 3")
+    parser.add_argument("--out", type=Path, required=True, help="run folder (a saved state there is resumed)")
+    parser.add_argument("--data", help=f"DecisionBank-260k .jsonl file or folder (default: {DATASET} from Hugging Face)")
+    args = parser.parse_args()
+    train(json.loads(args.config.read_text()), args.seed, args.out, args.data)
+
+
+if __name__ == "__main__":
+    main()
+
+
+
+================================================
 FILE: src/jeff/typesafe.py
 ================================================
 """JevBench / TypeSafe wire format <-> decision rows, and the serving rule.
@@ -3457,6 +4273,1406 @@ def apply_rule(qtype: str, probs: dict, rule: dict) -> dict:
         keys = sorted(probs, key=int)
         return dict(zip(keys, score_temperature([probs[k] for k in keys], rule["score_t"])))
     return probs
+
+
+
+================================================
+FILE: src/jeff/released/Jeff-1.1-Large.reasoning.json
+================================================
+{
+ "budget": 512,
+ "opener": "Let me check the deciding facts first.\n",
+ "suffix": "\n\nFinal answer:",
+ "read": "letters",
+ "mix": true,
+ "temperatures": {
+  "choice": 1.0,
+  "noul": 1.1701042879686905,
+  "score": 1.568051655383462
+ },
+ "share": {
+  "choice": 0.0,
+  "noul": 0.2,
+  "score": 0.6
+ },
+ "tau": {
+  "choice": -1.0,
+  "noul": 0.8431574175896009,
+  "score": 0.8810308722726456
+ },
+ "tau_table": {
+  "choice": [
+   -1.0,
+   0.4124109584968056,
+   0.491191229450873,
+   0.5190631262889633,
+   0.5309765893025952,
+   0.5503499266408944,
+   0.5605252015794243,
+   0.5695956460171538,
+   0.5916265354668361,
+   0.6090313418162743,
+   0.6265181356905891,
+   0.6390048208203012,
+   0.6564905740432294,
+   0.6785547108578885,
+   0.6870046128999275,
+   0.7189649179314689,
+   0.7334872569241441,
+   0.7490207221729168,
+   0.7668289303991694,
+   0.7724269473749474,
+   0.7878809591954663,
+   0.798209783509342,
+   0.8100141264990468,
+   0.8145694904461872,
+   0.8227475932449491,
+   0.8390812428875989,
+   0.8415046907322847,
+   0.8508702568991758,
+   0.8662574786620009,
+   0.8742417695425497,
+   0.8834106067548075,
+   0.8866992749525547,
+   0.8927002929938852,
+   0.899639821795656,
+   0.9050284915697663,
+   0.910172416688105,
+   0.9138370361417602,
+   0.9189886624640288,
+   0.9216893673670185,
+   0.9244095159795029,
+   0.9285389588965666,
+   0.9342988438034723,
+   0.9357290857251805,
+   0.9370662045406732,
+   0.9419880156626946,
+   0.9500873839279912,
+   0.955568034432967,
+   0.9581169406992842,
+   0.9616633463449545,
+   0.9639975370215246,
+   0.9646282174957691,
+   0.966832100218055,
+   0.9676926658061019,
+   0.9689616424997652,
+   0.9714228771905611,
+   0.9730607207215914,
+   0.9773343671219332,
+   0.9778107121597677,
+   0.978398187500696,
+   0.9798696751727977,
+   0.9812198530434312,
+   0.9839536854564922,
+   0.9844270784432978,
+   0.9851130214442395,
+   0.9867899917434682,
+   0.9877861384639672,
+   0.9885078450940202,
+   0.9889374360225354,
+   0.9898248520271545,
+   0.9906243879730856,
+   0.9916472297123812,
+   0.9921764314201531,
+   0.9926222184583477,
+   0.993089056807145,
+   0.993531191117639,
+   0.9939740217087912,
+   0.9944310819709165,
+   0.9951080941329506,
+   0.9955291050231003,
+   0.9957687998525474,
+   0.9959481172373211,
+   0.9961831155586907,
+   0.996582065767654,
+   0.9967697075457509,
+   0.9971384148750337,
+   0.997323857072986,
+   0.9975059573652947,
+   0.9976620138700897,
+   0.9978334434741242,
+   0.9979097678098023,
+   0.9979739831474835,
+   0.998043807853588,
+   0.9981518864133061,
+   0.9982682082693447,
+   0.998359137846218,
+   0.9984752258279372,
+   0.9986678620900562,
+   0.9987630201678205,
+   0.9988751240247561,
+   0.9990409170720468,
+   2.0
+  ],
+  "noul": [
+   -1.0,
+   0.5249236564089252,
+   0.5437716579925728,
+   0.5537973639103176,
+   0.5780601792236001,
+   0.5896954777542556,
+   0.6191519851038713,
+   0.6478660176915122,
+   0.6642558800775866,
+   0.6774957416101726,
+   0.6851037832984933,
+   0.7029616746332447,
+   0.7058757397430292,
+   0.7310600933643236,
+   0.7520059906348627,
+   0.7760292147886433,
+   0.7909912590023972,
+   0.8033044984882314,
+   0.8197599327094577,
+   0.8334209831080761,
+   0.8431574175896009,
+   0.8601201584107885,
+   0.8695736916112706,
+   0.8780142514769158,
+   0.8848655291798745,
+   0.892332818299368,
+   0.8952356059505345,
+   0.9039153385253027,
+   0.9076237504206491,
+   0.920660652388124,
+   0.9238548346820833,
+   0.9287863611278091,
+   0.9323599731872296,
+   0.9401355871564099,
+   0.9449076332093288,
+   0.9480769178951328,
+   0.9503276382897533,
+   0.9517191458069039,
+   0.9550008757782136,
+   0.9573268079282411,
+   0.9583323988686321,
+   0.9602978255230701,
+   0.9629380569600036,
+   0.9662225117292476,
+   0.9694090488836229,
+   0.9702414214433918,
+   0.9719480474051443,
+   0.9729321555092657,
+   0.9737922975034868,
+   0.9755064107136658,
+   0.9770287188102094,
+   0.9782084807765499,
+   0.9797049057451503,
+   0.9810458294877337,
+   0.9813826125118433,
+   0.9821956152786462,
+   0.9839807153765068,
+   0.9862669161163132,
+   0.987288319173178,
+   0.9880849603792886,
+   0.9890415770850112,
+   0.9893327115394949,
+   0.9897670295100163,
+   0.9905716463488997,
+   0.9915349393870494,
+   0.9919018730001415,
+   0.9923236400445945,
+   0.9929573910080339,
+   0.9930382749947168,
+   0.9933877765051395,
+   0.9943297861659482,
+   0.9946246561804403,
+   0.9949479230006257,
+   0.9950189576423559,
+   0.9952419273988583,
+   0.9956119270788767,
+   0.9958611029901446,
+   0.9960070357554455,
+   0.9961295517355018,
+   0.9963267932764708,
+   0.9965995361993484,
+   0.9967488226359352,
+   0.9968924555749433,
+   0.9969886351491151,
+   0.9974287083497034,
+   0.9975219164525332,
+   0.9976797242866433,
+   0.9978577272800668,
+   0.9981221853382921,
+   0.9983242877361689,
+   0.9984895098306755,
+   0.9986355711392446,
+   0.9988355351329604,
+   0.998909322880686,
+   0.9990058740920887,
+   0.9990386318980012,
+   0.9990535046179213,
+   0.9992402057724521,
+   0.9993284208578214,
+   0.999436759111206,
+   2.0
+  ],
+  "score": [
+   -1.0,
+   0.27315640077035924,
+   0.3084751985451893,
+   0.32528656769742076,
+   0.337776927747667,
+   0.35289732274845,
+   0.35805510623935455,
+   0.36809158669718234,
+   0.379459025530049,
+   0.39877365168167295,
+   0.4249939103922782,
+   0.43301244431770797,
+   0.4398460250996542,
+   0.4453007508904542,
+   0.46963959512244596,
+   0.477898585516898,
+   0.4827211967943767,
+   0.4881688753398351,
+   0.4932902485067344,
+   0.5098491144456404,
+   0.5180293628622097,
+   0.5320788731541715,
+   0.5446269869442188,
+   0.5486068301394643,
+   0.5595687498494842,
+   0.5640731303957984,
+   0.5676061602194807,
+   0.5748543738487232,
+   0.5872915879490284,
+   0.6117885960603759,
+   0.6168411954533946,
+   0.622371911645936,
+   0.6235644487704868,
+   0.6267356525874813,
+   0.6399775220722326,
+   0.6449532008426929,
+   0.6566780085514644,
+   0.6693652647472106,
+   0.6719363861108246,
+   0.6904519347586552,
+   0.6954551137608675,
+   0.7194906342863797,
+   0.7373681435615748,
+   0.7388364308545534,
+   0.7491411865123815,
+   0.7682737262449625,
+   0.7722228994858881,
+   0.7835553707634579,
+   0.7910251847516284,
+   0.7962476045917914,
+   0.8038021981472017,
+   0.8117506679196612,
+   0.8160156626588903,
+   0.8246295989732396,
+   0.8267105348929362,
+   0.8472777340248748,
+   0.8571868826697023,
+   0.8599784143684408,
+   0.8698211338622343,
+   0.876735170752109,
+   0.8810308722726456,
+   0.8912844138686028,
+   0.8980006458556472,
+   0.9092235803240726,
+   0.9129897203472467,
+   0.9179518786540191,
+   0.9294665474457565,
+   0.9340418205771149,
+   0.940498443853288,
+   0.9426621772269703,
+   0.9462968277285658,
+   0.9505938399150318,
+   0.9589011372285575,
+   0.9630693211740687,
+   0.9643817970085586,
+   0.9659651903914437,
+   0.9698249088047316,
+   0.9742058431061713,
+   0.9773848334498922,
+   0.978888812806093,
+   0.9809825280251856,
+   0.9846221324572788,
+   0.9866903278195067,
+   0.9881763266991883,
+   0.9888589120832915,
+   0.9897174236846963,
+   0.9909417472925505,
+   0.9923694357110913,
+   0.9938320163755371,
+   0.9950096276339571,
+   0.9953564610105483,
+   0.9967019771692982,
+   0.9972341397535905,
+   0.997997500955061,
+   0.9983135566640178,
+   0.9986454206869035,
+   0.9988359043895931,
+   0.9991320811088091,
+   0.9993852206244116,
+   0.9996039143617044,
+   2.0
+  ]
+ },
+ "jevbench_limits": {
+  "max_output_per_decision": 35,
+  "max_share": 0.45,
+  "window": 1000,
+  "warmup": 100,
+  "request_seconds": 30.0
+ },
+ "fitted": {
+  "onepass": "ho-cal NLL, >= 1",
+  "reasoning": "cal NLL on the reasoning questions, >= 1"
+ }
+}
+
+
+
+================================================
+FILE: src/jeff/released/Jeff-1.1-Medium.reasoning.json
+================================================
+{
+ "budget": 512,
+ "opener": "Let me check the deciding facts first.\n",
+ "suffix": "\n\nFinal answer:",
+ "read": "letters",
+ "mix": true,
+ "temperatures": {
+  "choice": 2.8159954848498634,
+  "noul": 4.58695991430148,
+  "score": 2.8159954848498634
+ },
+ "share": {
+  "choice": 0.6,
+  "noul": 0.3,
+  "score": 0.2
+ },
+ "tau": {
+  "choice": 0.9723232367315654,
+  "noul": 0.9080433880630544,
+  "score": 0.487629094306246
+ },
+ "tau_table": {
+  "choice": [
+   -1.0,
+   0.45966500857240816,
+   0.4843718133317507,
+   0.5040199429055887,
+   0.5082876539309024,
+   0.5283194981925934,
+   0.5457411451247037,
+   0.5522457319389867,
+   0.5739538302533621,
+   0.5841820899396121,
+   0.6012597518038137,
+   0.6134727714980804,
+   0.6327722600035984,
+   0.639368171360305,
+   0.6522721892673843,
+   0.6777504282711797,
+   0.685062617654158,
+   0.6935645085232105,
+   0.7125082167190925,
+   0.7407639320443392,
+   0.7580042295135683,
+   0.7683739955608367,
+   0.7789252461198709,
+   0.7850565868414676,
+   0.7926437850085359,
+   0.7985121112544963,
+   0.8045510248095636,
+   0.811462769138033,
+   0.8249556809582916,
+   0.8295497153294064,
+   0.838146601418926,
+   0.8429680906899187,
+   0.8491298547929241,
+   0.8542540835347724,
+   0.8566473602168397,
+   0.8627757277376025,
+   0.8720516827139767,
+   0.8819005774984265,
+   0.8886863571710921,
+   0.8926952403082629,
+   0.8998922050999427,
+   0.9046039690451683,
+   0.9121655860672333,
+   0.9160322908624462,
+   0.924129882408651,
+   0.9290766967336663,
+   0.9342861228724437,
+   0.9397032551758865,
+   0.9431144160220489,
+   0.9485437681356966,
+   0.9524408780659379,
+   0.9533887114377617,
+   0.9552964138611073,
+   0.956452102923051,
+   0.9597240819306495,
+   0.960351159375334,
+   0.9625912480980963,
+   0.964437436432706,
+   0.9662695778556882,
+   0.9713060776270691,
+   0.9723232367315654,
+   0.9742009916453156,
+   0.9783912463357782,
+   0.9791291636737888,
+   0.9803087691775242,
+   0.9811449488151204,
+   0.9825097474122914,
+   0.983397828224064,
+   0.9845385759940151,
+   0.9856273763356609,
+   0.9872197299452867,
+   0.9884876549392514,
+   0.9890746418180818,
+   0.9894809960981672,
+   0.990625699915818,
+   0.991564026012828,
+   0.9920348085786544,
+   0.9924184593058784,
+   0.9928475019522537,
+   0.9933260825989777,
+   0.993576770372214,
+   0.9940918559661874,
+   0.9945737180867344,
+   0.9951962390796204,
+   0.9956260435916292,
+   0.9960905255258147,
+   0.9963665018327997,
+   0.9965122342634055,
+   0.9967675177061,
+   0.9968795306476839,
+   0.9970157682836313,
+   0.9971476256028944,
+   0.9972390066421021,
+   0.9974358355309269,
+   0.9977656004294607,
+   0.997964751811061,
+   0.9982214154997606,
+   0.9984927483616887,
+   0.9987128509906522,
+   0.9989632457246552,
+   2.0
+  ],
+  "noul": [
+   -1.0,
+   0.5407590742821179,
+   0.5569594390965755,
+   0.5735197249284288,
+   0.57891430629036,
+   0.5950545564716017,
+   0.6278621708036183,
+   0.6340141973898152,
+   0.6506752635120799,
+   0.674728272373814,
+   0.680703954390655,
+   0.7013385320632283,
+   0.7189577330028971,
+   0.7440939570472586,
+   0.7549565732477367,
+   0.7705926078453035,
+   0.7822273242181689,
+   0.7963460066800496,
+   0.8133358771275938,
+   0.8148041377322782,
+   0.8267021539964899,
+   0.8427348224375079,
+   0.8509449751159287,
+   0.8619752484907187,
+   0.8687014959553442,
+   0.8855285390432958,
+   0.893606776124997,
+   0.8980239795650427,
+   0.8996257523438059,
+   0.9058989754577628,
+   0.9080433880630544,
+   0.9155986744482015,
+   0.9234985525855619,
+   0.92511515660392,
+   0.9281901542580955,
+   0.9323535080124189,
+   0.937536598839394,
+   0.9407938912000255,
+   0.9444159622026086,
+   0.9489149920021144,
+   0.9524033303597214,
+   0.9534656075421998,
+   0.9555810555843909,
+   0.9584192611939283,
+   0.960840829827664,
+   0.9631483444829063,
+   0.9657762543727452,
+   0.9662881591409335,
+   0.9694718992087417,
+   0.9710004166304572,
+   0.973515880545521,
+   0.9758930821053372,
+   0.9765947569581733,
+   0.9780243402344192,
+   0.9798430952391064,
+   0.9805331784697108,
+   0.981163143950057,
+   0.9821450494176922,
+   0.98375447898632,
+   0.985075516183492,
+   0.9865824736829221,
+   0.9877727273725884,
+   0.989522029374465,
+   0.990677655632325,
+   0.9911182000169108,
+   0.991998263705771,
+   0.9925970648865787,
+   0.992913543211837,
+   0.9934075414251526,
+   0.9938732347511869,
+   0.9939429497853682,
+   0.994305625972676,
+   0.9945950793148628,
+   0.9948783362961846,
+   0.9951154511029626,
+   0.9953971306033506,
+   0.9960026072311974,
+   0.9967124914400313,
+   0.9968810132442562,
+   0.9970110165946481,
+   0.9971497968288876,
+   0.9972369092673058,
+   0.997453557500804,
+   0.9976272599455959,
+   0.9976599514669482,
+   0.997746942054898,
+   0.9979872879639146,
+   0.99815254045768,
+   0.9983503864011979,
+   0.9984413395402701,
+   0.9986192303731487,
+   0.9987623303493993,
+   0.9989247989216488,
+   0.9990309917874882,
+   0.9991116996343079,
+   0.9992741979309437,
+   0.9993337704685532,
+   0.9994456029927069,
+   0.9994929956382077,
+   0.9995353041180215,
+   2.0
+  ],
+  "score": [
+   -1.0,
+   0.276976085253688,
+   0.31209795875343604,
+   0.3311374478749451,
+   0.33835522662890394,
+   0.3524283488671038,
+   0.3584893287491277,
+   0.3618824786470647,
+   0.37091210662328084,
+   0.37920065615418236,
+   0.3948311490118882,
+   0.4019801536386675,
+   0.42323741314571905,
+   0.4285517222164664,
+   0.43192190231733907,
+   0.43730322352018586,
+   0.4443793492746042,
+   0.45007722049993926,
+   0.470259798287449,
+   0.4770969600495091,
+   0.487629094306246,
+   0.49831167047774844,
+   0.5051326200592269,
+   0.5170094979624524,
+   0.5251135594810342,
+   0.532087358143652,
+   0.538216699526834,
+   0.5507929438738776,
+   0.5631124716296342,
+   0.5687763706649298,
+   0.5809420171256677,
+   0.5921652688321096,
+   0.5971461122575691,
+   0.6090009684370443,
+   0.6184464626276315,
+   0.6305330390487593,
+   0.6341450035307941,
+   0.6468201867983779,
+   0.6605012856307755,
+   0.668722335645101,
+   0.6806129614205008,
+   0.6991832602283403,
+   0.7130353005809743,
+   0.7197477909338993,
+   0.726777010797938,
+   0.7308605953164805,
+   0.7508204686539033,
+   0.7608942447738956,
+   0.7663704788312806,
+   0.7795230389967481,
+   0.7933501969634054,
+   0.79593188464429,
+   0.8084514185626034,
+   0.8105423401409109,
+   0.8134366484376364,
+   0.8262030114676804,
+   0.8301434345861304,
+   0.847390592735348,
+   0.8539821913412746,
+   0.8615386959059566,
+   0.873761350035089,
+   0.8803781857552354,
+   0.8817945340442336,
+   0.8925148963585207,
+   0.9001826165659539,
+   0.9069090279998469,
+   0.9153889189013589,
+   0.9201857723740834,
+   0.9273985820826854,
+   0.9327270047442242,
+   0.9433887507950589,
+   0.9467821725479553,
+   0.9515762137284418,
+   0.9520448008157583,
+   0.9538490626838592,
+   0.9589179549593113,
+   0.9622631070871247,
+   0.9668045651733737,
+   0.9702826155792366,
+   0.9712565730565453,
+   0.9735651372149514,
+   0.9766398053187639,
+   0.9810716091123464,
+   0.9835368362480661,
+   0.9857918766408041,
+   0.986676327191493,
+   0.9888118245824467,
+   0.9914857242280951,
+   0.9935654986653081,
+   0.9953854314522018,
+   0.9959394014974304,
+   0.9962711714822599,
+   0.9965899489795059,
+   0.9969345276803315,
+   0.9975994571617085,
+   0.9981181601322252,
+   0.9984762840371051,
+   0.9987001174778983,
+   0.998862658376547,
+   0.999372541955573,
+   2.0
+  ]
+ },
+ "jevbench_limits": {
+  "max_output_per_decision": 224,
+  "max_share": 0.45,
+  "window": 1000,
+  "warmup": 100,
+  "request_seconds": 30.0
+ },
+ "fitted": {
+  "onepass": "ho-cal NLL, >= 1",
+  "reasoning": "ho+cal NLL on the reasoning questions, >= 1"
+ }
+}
+
+
+
+================================================
+FILE: src/jeff/released/Jeff-1.1-Qwen-27B.reasoning.json
+================================================
+{
+ "budget": 512,
+ "opener": "Let me check the deciding facts first.\n",
+ "suffix": "\n\nFinal answer:",
+ "read": "letters",
+ "mix": true,
+ "temperatures": {
+  "choice": 1.0,
+  "noul": 1.0,
+  "score": 1.0
+ },
+ "share": {
+  "choice": 0.0,
+  "noul": 0.1,
+  "score": 0.45
+ },
+ "tau": {
+  "choice": -1.0,
+  "noul": 0.6374217244339776,
+  "score": 0.7623446103761933
+ },
+ "tau_table": {
+  "choice": [
+   -1.0,
+   0.41653904909999817,
+   0.46574165313889965,
+   0.503955220289216,
+   0.5203186089571369,
+   0.5295332802283582,
+   0.5441749817581312,
+   0.5604189961018232,
+   0.5769856298975045,
+   0.5857088887070775,
+   0.6077039081836164,
+   0.628721900343032,
+   0.6377776966350731,
+   0.6531165019792275,
+   0.6609950420438423,
+   0.6909421909331631,
+   0.6977677220485745,
+   0.7104614764356769,
+   0.7278136029430494,
+   0.7415997728910529,
+   0.7584390809615329,
+   0.7666423417299122,
+   0.7793069752207794,
+   0.7892714637194984,
+   0.7930149156627149,
+   0.8011286957284744,
+   0.8082060424578559,
+   0.8151638624777963,
+   0.8223632496734915,
+   0.8430040271562251,
+   0.851910895424057,
+   0.8565355987348682,
+   0.8711617352215693,
+   0.8780750753652175,
+   0.8891915639449849,
+   0.899575806038518,
+   0.9042267358090691,
+   0.9127934485067833,
+   0.9212276935502215,
+   0.9242969438045611,
+   0.9314795894060507,
+   0.9348690057059539,
+   0.9383090297650843,
+   0.9409457623371424,
+   0.9429489708698491,
+   0.9444404112414548,
+   0.9496027274306588,
+   0.9561538139635419,
+   0.9576999954248311,
+   0.9606530516710639,
+   0.9630009141747414,
+   0.9638474147151622,
+   0.9662163936762629,
+   0.9688477390892032,
+   0.9718281911910631,
+   0.9722970253976141,
+   0.9735428063439499,
+   0.9752202980381112,
+   0.9796960597442013,
+   0.9808501513617259,
+   0.9822125229022642,
+   0.9835830835939098,
+   0.9843504577220755,
+   0.9849792897852276,
+   0.9855460463605823,
+   0.9867133171652388,
+   0.9873251738430341,
+   0.9889907554881735,
+   0.9896541864054891,
+   0.9910499729197081,
+   0.9913107685481509,
+   0.9918128529481338,
+   0.9920337064654724,
+   0.9925249850747548,
+   0.9932472618111173,
+   0.9938829712454244,
+   0.9944867499382161,
+   0.995361493781484,
+   0.9957405349244229,
+   0.9961141193771568,
+   0.9963672681983353,
+   0.9966653509102432,
+   0.9971449734389982,
+   0.997339433179825,
+   0.9974412545096636,
+   0.9976244926082104,
+   0.9977917847675767,
+   0.9979286608458641,
+   0.9981232606343512,
+   0.9982115545515687,
+   0.9982728717111531,
+   0.9983588017370743,
+   0.9984237984766612,
+   0.9985200287634167,
+   0.9986286765853145,
+   0.9986734807022394,
+   0.9987591922245687,
+   0.9989929929864992,
+   0.9990311207005632,
+   0.99916112523459,
+   2.0
+  ],
+  "noul": [
+   -1.0,
+   0.5145787582169951,
+   0.5301166374873194,
+   0.5397871451688716,
+   0.5514327330383741,
+   0.5641997551869663,
+   0.5743584287125342,
+   0.6122715287928511,
+   0.6188852222014398,
+   0.6305737800908876,
+   0.6374217244339776,
+   0.6924016616781642,
+   0.7151497688520132,
+   0.7211919881667272,
+   0.7618656048882496,
+   0.7785417543941592,
+   0.785818056077542,
+   0.8053327674651563,
+   0.8193947373870899,
+   0.8331940548693273,
+   0.845225910883031,
+   0.8626257568226858,
+   0.8717741292311674,
+   0.8758879254782179,
+   0.8796761134293868,
+   0.8997645064244102,
+   0.906791264028668,
+   0.9130080811729887,
+   0.9197184503332595,
+   0.9221808627803709,
+   0.9261234091937238,
+   0.9368875258618085,
+   0.938036561554508,
+   0.9408214682882344,
+   0.9439600215074517,
+   0.9481751311411942,
+   0.9527870438840398,
+   0.9566419759670666,
+   0.9592606272221138,
+   0.9617342491132764,
+   0.9642311641920326,
+   0.9650043515161213,
+   0.9662052227569903,
+   0.9678250903318649,
+   0.970792219487678,
+   0.9745164083996958,
+   0.9757449237167048,
+   0.9783639526042583,
+   0.9796793717626936,
+   0.981552381744535,
+   0.9839189676442055,
+   0.9850179821723881,
+   0.9874130102391583,
+   0.9881525328536895,
+   0.9889050027391677,
+   0.9894654893966908,
+   0.9900548418960886,
+   0.9909161043075283,
+   0.9914905417216484,
+   0.9920085047856363,
+   0.9924535402179451,
+   0.9926981742030516,
+   0.9935925543166496,
+   0.9944414952716321,
+   0.9948576720772759,
+   0.9955152320629068,
+   0.9955807662674395,
+   0.9961671571671151,
+   0.9962442262134029,
+   0.9964279849661848,
+   0.9967653167228645,
+   0.9969421076789332,
+   0.9971808757145741,
+   0.9972339440013193,
+   0.9974930339477482,
+   0.9976842670839211,
+   0.9979140283361932,
+   0.9979741748080164,
+   0.9980719181071817,
+   0.9982235226388962,
+   0.9983723989313575,
+   0.9985882108671392,
+   0.9987023864128876,
+   0.9988275714355387,
+   0.9989832118394149,
+   0.9990840513863785,
+   0.9991615762378971,
+   0.9991948098454487,
+   0.9992470456700403,
+   0.999317965128592,
+   0.9993561015068685,
+   0.9993681298349282,
+   0.9994139367881758,
+   0.9994332949817482,
+   0.9994743126248538,
+   0.999510417813331,
+   0.9995836335065278,
+   0.9995993501153561,
+   0.9996495807256002,
+   0.9997029447295731,
+   2.0
+  ],
+  "score": [
+   -1.0,
+   0.24858111585690246,
+   0.31206787515438067,
+   0.3364179414779909,
+   0.3462693029556258,
+   0.35026181653089655,
+   0.36231490751844636,
+   0.3816890577891753,
+   0.4028910082442514,
+   0.4267242107114905,
+   0.434592630080061,
+   0.4390330816851778,
+   0.44433606829976385,
+   0.4526131772149102,
+   0.4635412576348784,
+   0.4706493599465276,
+   0.4782236111611275,
+   0.4818603241286728,
+   0.5007537208407252,
+   0.5043427517359454,
+   0.5079017711399427,
+   0.5117232180065939,
+   0.5225476074517412,
+   0.5257499675301245,
+   0.5319865120142875,
+   0.5359738657547299,
+   0.5545149974475416,
+   0.5642559610963623,
+   0.5718403619426072,
+   0.5878505485494689,
+   0.5970913660381321,
+   0.6064298666791536,
+   0.6243769977318055,
+   0.6298880608673368,
+   0.6428735731014033,
+   0.6581700689077137,
+   0.676211992433749,
+   0.678011933701131,
+   0.6897033634125515,
+   0.7040907143228432,
+   0.7099522648473565,
+   0.7162467043191364,
+   0.7276830509556942,
+   0.7347846836415801,
+   0.7488871349933985,
+   0.7623446103761933,
+   0.7696405060806787,
+   0.787207419801126,
+   0.7980424402980602,
+   0.8067859031069183,
+   0.8118742714889936,
+   0.8274995628052205,
+   0.8360642404420137,
+   0.8395231871575112,
+   0.8515103796940481,
+   0.8618728985083467,
+   0.8732661616261091,
+   0.8853720869459255,
+   0.8907718884496636,
+   0.8953940087867753,
+   0.9015438748662947,
+   0.9058384758171251,
+   0.9087017174057045,
+   0.9119875920452327,
+   0.9159949303191289,
+   0.9252169180319806,
+   0.9317612156431486,
+   0.9337941608639828,
+   0.9397360403637232,
+   0.9451390563252833,
+   0.9514879202592117,
+   0.9533301997757986,
+   0.9563263972095274,
+   0.9595278921448162,
+   0.96158741623863,
+   0.9655954111683892,
+   0.9710287140847654,
+   0.9761431701382471,
+   0.9778087951041716,
+   0.9819205926534846,
+   0.9831193582660719,
+   0.9873675297055294,
+   0.9892824665440995,
+   0.9912844027677016,
+   0.9922227603495498,
+   0.993436483774524,
+   0.9942577033986831,
+   0.9946876997142456,
+   0.9958688845862148,
+   0.9968033643932779,
+   0.997357031872678,
+   0.9980836848427665,
+   0.9982893206756676,
+   0.9985959907973149,
+   0.9989783438257377,
+   0.9991295610163301,
+   0.9993324978239906,
+   0.9995923810009852,
+   0.999742366665991,
+   0.9997864680358043,
+   2.0
+  ]
+ },
+ "jevbench_limits": {
+  "max_output_per_decision": 35,
+  "max_share": 0.45,
+  "window": 1000,
+  "warmup": 100,
+  "request_seconds": 30.0
+ },
+ "fitted": {
+  "onepass": "ho-cal NLL, >= 1",
+  "reasoning": "cal NLL on the reasoning questions, >= 1"
+ }
+}
+
+
+
+================================================
+FILE: src/jeff/released/Jeff-1.1-Qwen-4B.reasoning.json
+================================================
+{
+ "budget": 256,
+ "opener": "Let me check the deciding facts first.\n",
+ "suffix": "\n\nFinal answer:",
+ "read": "letters",
+ "mix": true,
+ "temperatures": {
+  "choice": 1.0,
+  "noul": 1.4933825289366305,
+  "score": 1.0
+ },
+ "share": {
+  "choice": 0.0,
+  "noul": 0.1,
+  "score": 0.6
+ },
+ "tau": {
+  "choice": -1.0,
+  "noul": 0.6801923524626716,
+  "score": 0.778049849050441
+ },
+ "tau_table": {
+  "choice": [
+   -1.0,
+   0.4247736915594354,
+   0.4725684767569047,
+   0.4851096880136187,
+   0.5047766138466873,
+   0.5232531813261598,
+   0.5375984674739097,
+   0.552136368762684,
+   0.5680490295012327,
+   0.5856965401472297,
+   0.6018726995018568,
+   0.6188664774548013,
+   0.6337323095175079,
+   0.6448912995412523,
+   0.6695146125843968,
+   0.6829881709058648,
+   0.693775347129842,
+   0.6966635403733946,
+   0.7103739574422967,
+   0.7172781749128119,
+   0.7280786521817287,
+   0.734610353295956,
+   0.7426209072574267,
+   0.7569471383879419,
+   0.7637176375070256,
+   0.7717339721882374,
+   0.7812126619454793,
+   0.7850703200364206,
+   0.8003494563479243,
+   0.8085581217673448,
+   0.8198258914976818,
+   0.8257342649007251,
+   0.8327706117020763,
+   0.8424788329726094,
+   0.8456813335188987,
+   0.8662655037746191,
+   0.8715943289033341,
+   0.8802760173484627,
+   0.8918497568588436,
+   0.8954714783741151,
+   0.8980881210825868,
+   0.9043007318337992,
+   0.907088328607398,
+   0.9097995488459937,
+   0.9160516065100941,
+   0.922710635241937,
+   0.9274478809795056,
+   0.9303037007197335,
+   0.9330175551032364,
+   0.937423328311201,
+   0.9403533022651089,
+   0.9454836015711442,
+   0.9477093721174168,
+   0.9511558256754908,
+   0.9551048602737215,
+   0.9567039153689673,
+   0.9586310197609987,
+   0.9614738027346087,
+   0.9627788235550474,
+   0.9656356849399421,
+   0.9696716638196423,
+   0.9722601975304002,
+   0.977881570052985,
+   0.9792219513286703,
+   0.9815835383812735,
+   0.982725250780244,
+   0.9837335275756267,
+   0.9845876571344033,
+   0.98518323930386,
+   0.9859270522593956,
+   0.9863578720056626,
+   0.9876908968514915,
+   0.988086181736272,
+   0.9882729782303252,
+   0.9895948123839805,
+   0.9905822637314939,
+   0.9914167906105258,
+   0.9925079558329772,
+   0.9929138565105875,
+   0.9930400272086266,
+   0.9938056296485325,
+   0.9943304679944959,
+   0.9950308055063489,
+   0.9954090975407534,
+   0.9957055049159654,
+   0.9962831361606386,
+   0.9971328645454597,
+   0.9974533686125965,
+   0.9976825690301572,
+   0.9977462352394398,
+   0.9978693332896543,
+   0.9980361602127613,
+   0.9981287850175053,
+   0.9982261929289138,
+   0.9983025752274972,
+   0.9984916936748996,
+   0.9985702199296431,
+   0.9986651626472118,
+   0.9989295380799346,
+   0.9991371160256153,
+   2.0
+  ],
+  "noul": [
+   -1.0,
+   0.5135173366899664,
+   0.5272741970057162,
+   0.5376248212479822,
+   0.5586257581671581,
+   0.5727267957526189,
+   0.5934315046293287,
+   0.6093878430395124,
+   0.6203659990864429,
+   0.6531866510237746,
+   0.6801923524626716,
+   0.6984325240159912,
+   0.7157704751302623,
+   0.7216852395299422,
+   0.7329527966574187,
+   0.7386927059397255,
+   0.7519064217590554,
+   0.7635783135225626,
+   0.7770193032380992,
+   0.7816390263258393,
+   0.8054084474087848,
+   0.8184970115853457,
+   0.8287756981053575,
+   0.8369425595722239,
+   0.8530438122198303,
+   0.8627747035336235,
+   0.8658909643529753,
+   0.8788611789136015,
+   0.8828141588281463,
+   0.8895465919394095,
+   0.894313185414729,
+   0.9052468059765998,
+   0.9076363663983138,
+   0.9092584368107561,
+   0.9107646475229115,
+   0.9180830858110711,
+   0.9289224861470846,
+   0.9310443389148647,
+   0.9356275388351839,
+   0.9395945282312721,
+   0.9455243239411586,
+   0.9477645580040633,
+   0.9509401049729018,
+   0.9529966640152824,
+   0.9585977449256011,
+   0.9609143700166863,
+   0.962828498796823,
+   0.9639547698780658,
+   0.9668736147475314,
+   0.9672228213910792,
+   0.96839048063172,
+   0.9687096299983637,
+   0.9713319700333813,
+   0.9751152413317562,
+   0.9758302740676624,
+   0.9776514840606454,
+   0.9788506275193773,
+   0.9803079741166578,
+   0.9820615795878477,
+   0.9834700622361258,
+   0.9848289763790498,
+   0.9858590327271366,
+   0.9861966465445607,
+   0.9867485406593932,
+   0.9869514692678973,
+   0.988231079676374,
+   0.9896346406301127,
+   0.9901777758702076,
+   0.9906656470102424,
+   0.9913160950117464,
+   0.9914860479139221,
+   0.9918751037990696,
+   0.992133392444777,
+   0.9929889959434499,
+   0.9933625427921379,
+   0.9942334258748922,
+   0.9945099250578004,
+   0.9946195637912941,
+   0.9946501332023328,
+   0.9951534660995736,
+   0.9954773020859891,
+   0.9958922871946629,
+   0.9962149064790539,
+   0.9964911453102151,
+   0.9968200251063076,
+   0.9972819476760837,
+   0.9976798602036183,
+   0.9977727168251393,
+   0.9979021720263074,
+   0.998030399037493,
+   0.9984243643042963,
+   0.9984494124211091,
+   0.9986281240934662,
+   0.9987268902272814,
+   0.9988950883023877,
+   0.9990288867538114,
+   0.9990466928594066,
+   0.9991993409457526,
+   0.9994200992244495,
+   0.9995587098894003,
+   2.0
+  ],
+  "score": [
+   -1.0,
+   0.2278220751166071,
+   0.2541612364476639,
+   0.26931006572972216,
+   0.28946258598646074,
+   0.3021622944002514,
+   0.30471924073485346,
+   0.31164164267615263,
+   0.3231467149685515,
+   0.333011901786571,
+   0.33762261479515315,
+   0.3394487624757037,
+   0.3554248220697931,
+   0.3587315104405746,
+   0.38692049312660054,
+   0.3905446869673311,
+   0.3919467179694777,
+   0.39897041441643366,
+   0.4094270419704848,
+   0.417157444750444,
+   0.42546046762419415,
+   0.4342127445956553,
+   0.4388775692301118,
+   0.4440480019289079,
+   0.44704146765034036,
+   0.4525253934043321,
+   0.4593456935553401,
+   0.46754976843208707,
+   0.4711877944536659,
+   0.4800266822293092,
+   0.4879120984523685,
+   0.4970077012432956,
+   0.5015935823342371,
+   0.5072850156498815,
+   0.5149284379476724,
+   0.5179970291480327,
+   0.537910572698865,
+   0.5447383688001389,
+   0.5549475937164028,
+   0.5679090127107072,
+   0.5769057956045223,
+   0.5848025494944901,
+   0.5928396738913687,
+   0.6005484252265619,
+   0.617677322926429,
+   0.6257599198463912,
+   0.634814115493065,
+   0.6407219615452339,
+   0.6529448458608145,
+   0.6672051500576214,
+   0.682915390142847,
+   0.6963798492934039,
+   0.712701103942047,
+   0.7207942749938593,
+   0.7282548560876625,
+   0.7329809648959854,
+   0.7417002036912888,
+   0.7517834920956387,
+   0.7559839753500858,
+   0.7727973109517777,
+   0.778049849050441,
+   0.7881864761735287,
+   0.7971867478257759,
+   0.817950030160337,
+   0.8219751476505123,
+   0.827727255321707,
+   0.831457648888656,
+   0.8367059904480718,
+   0.8489638115748112,
+   0.850959357429796,
+   0.8676733555958446,
+   0.8725615448472036,
+   0.8765935948518132,
+   0.8833538160231114,
+   0.8909763264088078,
+   0.8965000267897955,
+   0.8989373565680034,
+   0.9083102709892802,
+   0.9118877476372668,
+   0.9147242089494527,
+   0.9245668199848812,
+   0.9283821271117118,
+   0.9392343737247177,
+   0.9426365275651618,
+   0.9470361116843666,
+   0.9509133993987545,
+   0.9603599521482444,
+   0.965830421132786,
+   0.9683973092013999,
+   0.9713136598611456,
+   0.9734485301671423,
+   0.977161113284568,
+   0.9829859239523155,
+   0.9855730932424815,
+   0.9871750214985235,
+   0.9893556040960162,
+   0.9917071830030604,
+   0.9933167626207071,
+   0.9941781193530228,
+   0.995971327255171,
+   2.0
+  ]
+ },
+ "jevbench_limits": {
+  "max_output_per_decision": 143,
+  "max_share": 0.45,
+  "window": 1000,
+  "warmup": 100,
+  "request_seconds": 30.0
+ },
+ "fitted": {
+  "onepass": "ho-cal NLL, >= 1",
+  "reasoning": "cal NLL on the reasoning questions, >= 1"
+ }
+}
 
 
 
@@ -4834,6 +7050,213 @@ def test_invalid_rows_get_422(start):
 def test_forward_pass_failure_gets_500(start):
     status, out = call(start(StandInModel(RuntimeError("CUDA out of memory"))), {"state": "s", "questions": QUESTIONS})
     assert (status, out) == (500, {"error": "RuntimeError: CUDA out of memory"})
+
+
+
+================================================
+FILE: tests/test_train.py
+================================================
+"""Training (jeff.train) and export (jeff.export) on tiny random models (CPU, no downloads)."""
+import json
+import random
+import shutil
+
+import pytest
+import torch
+from safetensors.torch import load_file
+
+pytest.importorskip("peft")                       # pip install ".[train]"
+
+from jeff import export as E
+from jeff import train as T
+from jeff.head import DecisionHead
+from jeff.prompting import encode_prompt
+
+CONFIG = {"name": "tiny", "bidirectional": None,
+          "lora": {"r": 4, "alpha": 8, "dropout": 0.0, "target_modules": ["q_proj", "v_proj", "gate_proj", "down_proj"]},
+          "lr_lora": 1e-3, "lr_head": 1e-3, "batch_tokens": 1500, "grad_accum": 2, "max_tokens": 8192,
+          "max_steps": 4, "warmup": 1, "decay_start": 2, "checkpoint_every": 2}
+
+
+def bank_rows(n: int = 24) -> list[dict]:
+    """Rows in DecisionBank's format: choice / yes-no / score questions, JSON and text states, some without a target."""
+    rng, rows = random.Random(0), []
+    for i in range(n):
+        qtype = ("choice", "noul", "score")[i % 3]
+        k = {"choice": 2 + i % 5, "noul": 2, "score": 5}[qtype]
+        state = {"ticket": i, "text": "x" * rng.randint(5, 120)} if i % 2 else f"note {i}: " + "y" * rng.randint(5, 120)
+        target = None if i % 4 == 0 else [rng.random() + 0.01 for _ in range(k)]
+        rows.append({"id": f"r{i}", "state": json.dumps(state) if i % 2 else state, "state_is_json": bool(i % 2),
+                     "question": f"Question {i}?", "qtype": qtype, "label": i % k, "target_distribution": target,
+                     "options": [{"id": f"o{j}", "description": f"option {j}"} for j in range(k)]})
+    return rows
+
+
+@pytest.fixture
+def bank(tmp_path):
+    folder = tmp_path / "bank"
+    folder.mkdir()
+    rows = bank_rows()
+    for shard in range(2):                       # two shards, read in name order
+        with open(folder / f"train-{shard:05d}-of-00002.jsonl", "w") as f:
+            f.writelines(json.dumps(r) + "\n" for r in rows[shard * 12:(shard + 1) * 12])
+    return folder
+
+
+def test_rows_keep_order_and_parse_json_states(bank):
+    rows = T.load_rows(str(bank))
+    assert [r["id"] for r in rows] == [f"r{i}" for i in range(24)]
+    assert rows[1]["state"] == {"ticket": 1, "text": rows[1]["state"]["text"]} and isinstance(rows[0]["state"], str)
+
+
+def test_shuffled_options_carry_label_and_target():
+    rng = random.Random(1)
+    row = bank_rows()[1]                          # a choice row with a target
+    for _ in range(20):
+        out = T.shuffled(row, rng)
+        assert out["options"][out["label"]] == row["options"][row["label"]]
+        for option, p in zip(out["options"], out["target_distribution"]):
+            assert p == row["target_distribution"][row["options"].index(option)]
+    score = bank_rows()[2]
+    assert T.shuffled(score, rng) is score        # ordered levels stay in order
+
+
+def test_targets(tiny):
+    from transformers import AutoTokenizer
+    tokenizer = AutoTokenizer.from_pretrained(tiny("gemma", reasoning=False)[0])
+    rows = bank_rows()
+    soft = T.encode(tokenizer, rows[1], 8192)
+    dist = torch.tensor(rows[1]["target_distribution"])
+    torch.testing.assert_close(soft["t"][: soft["k"]], dist / dist.sum())
+    assert soft["t"][soft["k"]:].sum() == 0 and soft["ids"] == encode_prompt(tokenizer, rows[1], 8192)
+    hard = T.encode(tokenizer, rows[0], 8192)     # no target: the label
+    assert hard["t"].tolist() == [float(j == rows[0]["label"]) for j in range(16)]
+    assert T.encode(tokenizer, rows[1], 10) is None   # too long: left out
+
+
+def test_length_batches():
+    rng = random.Random(0)
+    items = [{"ids": [0] * rng.randint(1, 300)} for _ in range(500)]
+    batches = T.length_batches(items, 1000, random.Random(3), chunk=4)
+    assert sorted(i for b in batches for i in b) == list(range(500))
+    assert all(len(b) == 1 or max(len(items[i]["ids"]) for i in b) * len(b) <= 1000 for b in batches)
+    assert batches == T.length_batches(items, 1000, random.Random(3), chunk=4)
+
+
+def test_lr_schedule():
+    config = {"warmup": 250, "decay_start": 1400, "max_steps": 1500}
+    assert T.lr_scale(1, config) == pytest.approx(1 / 250)
+    assert T.lr_scale(250, config) == T.lr_scale(1400, config) == 1.0
+    assert T.lr_scale(1450, config) == pytest.approx(0.5)
+    assert T.lr_scale(1500, config) == 1e-3       # floor
+    with pytest.raises(ValueError):
+        T.lr_scale(1, {"warmup": 10, "decay_start": 5, "max_steps": 20})
+
+
+def test_soft_ce_ignores_masked_slots():
+    logits = torch.tensor([[2.0, 0.0, float("-inf")]])
+    target = torch.tensor([[0.25, 0.75, 0.0]])
+    expected = -(0.25 * torch.log_softmax(logits[:, :2], -1)[0, 0] + 0.75 * torch.log_softmax(logits[:, :2], -1)[0, 1])
+    torch.testing.assert_close(T.soft_ce(logits, target), expected)
+
+
+@pytest.mark.parametrize("kind", ["gemma", "qwen"])
+def test_head_starts_at_the_letter_readout(tiny, kind):
+    model, tokenizer = T.load_base(str(tiny(kind, reasoning=False)[0]), None, "cpu")
+    head = DecisionHead(model.config.hidden_size, 16, T.softcap_of(model))
+    with torch.no_grad():
+        head.base_rows.copy_(T.letter_rows(model, tokenizer))
+        head.delta.weight.zero_()
+        head.delta.bias.zero_()
+        item = T.encode(tokenizer, bank_rows()[1], 8192)
+        h = T.last_hidden(T.decoder_of(model), [item], tokenizer.pad_token_id, "cpu")
+        logits = T.option_logits(head, h, torch.tensor([item["k"]]))
+        lm = model(input_ids=torch.tensor([item["ids"]])).logits[0, -1].float()
+    letters = [tokenizer.convert_tokens_to_ids(c) for c in "ABCDEFGHIJKLMNOP"]
+    torch.testing.assert_close(logits[0, : item["k"]], lm[letters][: item["k"]], atol=0.1, rtol=0.02)  # bf16 LM head
+    assert torch.isinf(logits[0, item["k"]:]).all()
+
+
+def run(tiny, bank, out, seed=1, kind="gemma", **changes):
+    folder = tiny(kind, reasoning=False)[0]
+    config = {**CONFIG, "model": {"source": str(folder)}, **changes}
+    return T.train(config, seed, out, str(bank))
+
+
+def weights(out):
+    return {**load_file(str(out / "adapter" / "adapter_model.safetensors")), **load_file(str(out / "head.safetensors"))}
+
+
+def test_resume_continues_exactly(tiny, bank, tmp_path):
+    whole = weights(run(tiny, bank, tmp_path / "whole"))
+    out = run(tiny, bank, tmp_path / "split")
+    assert sorted(p.name for p in (out / "state").iterdir()) == ["step-000002", "step-000004"]   # the last two
+    shutil.rmtree(out / "state" / "step-000004")          # as if stopped after the state of step 2
+    shutil.rmtree(out / "adapter")
+    (out / "head.safetensors").unlink()
+    resumed = weights(run(tiny, bank, out))
+    assert whole.keys() == resumed.keys()
+    assert all(torch.equal(whole[k], resumed[k]) for k in whole)
+    assert whole["delta.weight"].abs().sum() > 0                  # training moved the head
+
+
+def test_resume_refuses_another_config(tiny, bank, tmp_path):
+    run(tiny, bank, tmp_path / "r")
+    with pytest.raises(ValueError, match="another configuration"):
+        run(tiny, bank, tmp_path / "r", lr_head=2e-3)
+
+
+@pytest.mark.parametrize("kind", ["gemma", "qwen"])
+def test_export_averages_runs_and_serves(tiny, bank, tmp_path, kind):
+    from jeff.model import JeffModel
+    runs = [run(tiny, bank, tmp_path / f"s{seed}", seed=seed, kind=kind, max_steps=3,
+                bidirectional="full" if kind == "qwen" else None) for seed in (1, 2, 3)]
+    out = E.export("Jeff-1.1-Large", runs, tmp_path / "model", device="cpu")
+    # the averaged adapter adds the mean of the runs' weight changes
+    adapter = load_file(str(out / "adapter" / "adapter_model.safetensors"))
+    members = [load_file(str(r / "adapter" / "adapter_model.safetensors")) for r in runs]
+    name = next(k for k in adapter if k.endswith("lora_A.weight"))
+    b = name.replace("lora_A", "lora_B")
+    mean = sum(m[b].float() @ m[name].float() for m in members) / 3
+    torch.testing.assert_close(adapter[b] @ adapter[name], mean, atol=1e-6, rtol=1e-5)
+    assert json.loads((out / "adapter" / "adapter_config.json").read_text())["r"] == 12
+    # the head is the mean of the runs' heads
+    head = load_file(str(out / "head.safetensors"))
+    heads = [load_file(str(r / "head.safetensors")) for r in runs]
+    assert all(torch.equal(head[k], sum(h[k] for h in heads) / 3) for k in head)
+    assert json.loads((out / "serving_rule.json").read_text()) == E.SERVING_RULES["Jeff-1.1-Large"]
+    # the folder serves, and its answer is the averaged head on the merged model
+    model = JeffModel(out, device="cpu", commit=False)
+    assert model.decider.bidirectional == ("full" if kind == "qwen" else None)
+    row = {**bank_rows()[3], "state": {"ticket": 3}}
+    probs = model.decider.decide(row)[0]
+    merged, tokenizer = T.load_base(str(out), None, "cpu")
+    decoder = T.decoder_of(merged)
+    if kind == "qwen":
+        from jeff import bidir
+        bidir.enable(decoder, "full")
+    with torch.no_grad():
+        h = T.last_hidden(decoder, [T.encode(tokenizer, row, 8192)], tokenizer.pad_token_id, "cpu")
+        reference = torch.softmax(model.decider.head(h)[0, : len(row["options"])], -1)
+    torch.testing.assert_close(torch.tensor(probs, dtype=torch.float32), reference, atol=1e-4, rtol=1e-3)
+    # reasoning: the released settings, and a question that reasons (share 1: every question)
+    assert (out / "reasoning.json").read_bytes() == (E.RELEASED / "Jeff-1.1-Large.reasoning.json").read_bytes()
+    thinking = JeffModel(out, device="cpu", reasoning=True, think_share=1.0, think_budget=4,
+                         reasoning_engine="transformers")
+    thinking.decider.decide(row)
+    assert thinking.decider.last["thought"] and thinking.decider.last["output_tokens"] > 0
+
+
+def test_released_reasoning_settings_for_every_model():
+    from jeff.reasoning import TYPES
+    for name in E.SERVING_RULES:
+        config = json.loads((E.RELEASED / f"{name}.reasoning.json").read_text())
+        assert all(len(config["tau_table"][q]) == 101 for q in TYPES) and config["budget"] in (256, 512)
+
+
+def test_export_needs_a_released_name(tmp_path):
+    with pytest.raises(ValueError, match="released temperatures"):
+        E.export("Jeff-9", [tmp_path], tmp_path / "out", device="cpu")
 
 
 

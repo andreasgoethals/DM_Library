@@ -1,46 +1,46 @@
 Releasing the Inner Jev: A Simple Recipe for Open Decision Models
-Jonathan Geuter * 1 2 Andrew Cheng * 1 David Alvarez-Melis 1 2
+Jonathan Geuter * 1 2 Andrew Cheng * 1 David Alvarez-Melis 1 2 3
 Abstract
 LLM-based decision-making systems, also called
 System One models, have recently gained popu-
 larity, most notably through Jev (Almeida, 2026).
 Given a typed input state, a question, and a set
-of options, they return a probability for each op-
-tion in a single forward pass, without text gen-
-eration. We show that existing open instruction-
-tuned language models can achieve comparable
-performancewithout any additional training, by
-reading out answers from letters (A, B, C, etc.) in
-the model’s output logits at the last token position.
-Furthermore, we show how a simple supervised
-fine-tuning recipe can improve their performance
-further. We evaluate four open instruction-tuned
-language models: Gemma 4 31B, Gemma 4 12B,
-Qwen3.6-27B, and Qwen3.5-4B. We fine-tune
-each using LoRA and a decision head initialized
-from a slice of the language model head. Further-
-more, we introduceOpenDecisions, a novel 2,352-
-question validation dataset designed to reflect the
-task composition of JevBench (JevBench main-
-tainers, 2026) and which computes a Capability
-score based on accuracy and calibration metrics.
-Without fine-tuning, Gemma 4 31B scores 79.6
-on OpenDecisions, compared to Jev’s 80.1. After
-undergoing our finetuning recipe, it scores 84.4 on
-OpenDecisions and 81.5 on JevBench v1.7, out-
-performing Jev by 4.3 and 4.4 Capability points
-respectively and setting a new state-of-the-art on
-OpenDecisions. On a suite of public decision
-datasets, our models achieve accuracy compara-
-ble to Jev, with lower calibration error. Our results
-show that open language models already possess
-System One capabilities, and with simple fine-
-tuning they outperform Jev on a wide range of
-decision tasks. We release our models, serving
-code, and OpenDecisions.
-/cubesJeff 1.0 models/githubjeff-serve/da◎abaseOpenDecisions
-*Equal contribution 1Harvard University 2Kempner
-Institute. Correspondence to: Jonathan Geuter
+of options, they return a calibrated probability
+for each option in a single forward pass, without
+text generation. We show that open instruction-
+tuned LLMs can achieve performance comparable
+to Jevwithout any additional training, by read-
+ing out answers from letters (A, B, C, etc.) in
+the model’s output logits at the last token posi-
+tion. Next, we propose a simple supervised LoRA
+fine-tuning recipe that can improve their perfor-
+mance further. We evaluate four instruction-tuned
+LLMs: Gemma 4 31B, Gemma 4 12B, Qwen3.6-
+27B, and Qwen3.5-4B. Furthermore, we intro-
+duceOpenDecisions, a novel 2,352-question vali-
+dation dataset designed to reflect the task compo-
+sition of JevBench (JevBench maintainers, 2026)
+and which computes a Capability score based on
+accuracy and calibration. Without fine-tuning,
+Gemma 4 31B scores 79.6 on OpenDecisions,
+compared to Jev’s 80.1. After fine-tuning, it
+scores 89.0, outperforming Jev by 8.9 Capability
+points and on par with the strongest open decision
+model we evaluated. The same recipe improves
+the three other models by 7.8 to 15.7 points. On
+a suite of public decision datasets, our models
+achieve accuracy and calibration comparable to
+Jev. Our results show that open LLMs already
+possess System One capabilities, and with simple
+fine-tuning they outperform Jev on a wide range
+of decision tasks. We release our models, training
+and serving code, OpenDecisions, andDecision-
+Bank, our training dataset consisting of 261,561
+decisions.
+/cubesJeff 1.1 models/githubJeff
+/da◎abaseOpenDecisions/da◎abaseDecisionBank
+*Equal contribution 1Harvard University 2Kempner Institute
+3Microsoft Research. Correspondence to: Jonathan Geuter
 <jonathan.geuter@gmx.de>.
 1. Introduction
 Many applications require choosing among a fixed set of
@@ -78,67 +78,68 @@ tion. Without further fine-tuning, Gemma 4 31B (Gemma
 Team, Google DeepMind, 2026) and Qwen3.6-27B (Qwen
 Team, 2026b) achieve Capability scores of 79.6 and 79.0
 on our validation setOpenDecisionsrespectively, compared
-with 80.1 for Jev. Both models also achieve similar aver-
-age accuracy to Jev across seven publicly available decision
-datasets.
+with 80.1 for Jev. Both models also achieve similar average
+accuracy to Jev across seven public decision datasets.
 Next, we investigate whether supervised fine-tuning can
 improve performance further. We add LoRA adapters to
-the language model and initialize a decision head from the
-open-source model’s slice of the language model head cor-
+the language model and initialize a decision head from
+the open-source model’s slice of the language model head
+corresponding to the answer letter tokens (A, B, C, etc.).
 1
-arXiv:2610.17205v1  [cs.AI]  12 Oct 2026
+arXiv:2610.17205v2  [cs.AI]  19 Nov 2026
 
 Releasing the Inner Jev: A Simple Recipe for Open Decision Models
 Order #4411 was
-charged twice; the cus-
-tomer wants the money
-back.
+charged twice; the
+customer wants the
+money back.
 Which team should handle it?
 A billing B tech C refund
 state, question, options
-+
-+
-+
-+
-+
+layers LoRA
 LLM
 one forward pass
-W + BA
-frozen LoRA
 h
+last hidden
+state
 A +
 B +
 C +
-LM-head rows ∆
-decision head A
 0.81
-B
+A
 0.07
-C
+B
 0.12
-softmax over options
+C
+softmax
+over options
 billing
 p= 0.81
-typed answer
-trained (LoRABA, head correction∆) frozen
+answer
+LM-head rows ∆
+decision head
+frozen trained: LoRA adapters and head correction∆
 Figure 1.A Jev-style decision in one forward pass.The request is rendered as a multiple-choice prompt with lettered options. The LLM
 reads it once; the decision head maps the last hidden state h to one logit per option, starting from the language-model head’s rows for the
 letters, so the untrained model is the zero-shot readout. Training adds LoRA adapters and a learned correction ∆ to the head. A softmax
 over the real options gives the probabilities.
-responding to the answer letter tokens (A, B, C, etc.). Both
-are trained jointly using cross-entropy on questions drawn
-from a pool of 417,825 public and language-model-labeled
-examples. After 400 training steps (about five GPU-hours
-per run), Gemma 4 31B improves from 79.6 to 84.4 Capabil-
-ity, averaged over three runs. This exceeds Jev by 4.3± 2.5
-points and sets a new state-of-the-art on OpenDecisions.
+Both are trained jointly using cross-entropy on Decision-
+Bank, our 261,561 decision question training dataset that we
+built from public datasets as well as synthetically generated
+samples. Our recipe also includes model souping (Worts-
+man et al., 2022) across three training seeds, and bidi-
+rectional attention for most models. With our training
+recipe, Gemma 4 31B improves from 79.6 to 89.0 Capabil-
+ity (Jeff-1.1-Large). This exceeds Jev by 8.9 ± 2.3 points
+and matches the strongest open decision model we evalu-
+ated, StartLux-27B Instant (StartLux Labs, 2026) (88.5).
 These results show that existing language models can match
-and exceed Jev on decision tasks using a short supervised
+and exceed Jev on decision tasks using a simple supervised
 training procedure, without a specialized architecture or
 reinforcement learning.
 Our contributions are:
 • Existing language models are competitive decision
-models.We show that without finetuning, open
+models.We show that without fine-tuning, open
 instruction-tuned language models achieve comparable
 performance to Jev. This holds on both OpenDeci-
 sions and seven publicly available decision datasets
@@ -146,19 +147,21 @@ sions and seven publicly available decision datasets
 • A validation set for decision models.We introduce
 OpenDecisions, a validation dataset for decision mod-
 els containing 2,352 questions across 11 task families,
-three question types, four difficulty levels and 23 lan-
+three question types, four difficulty levels, and 23 lan-
 guages. Its labels are checked programmatically or by
 a panel of three models, and its scores broadly repro-
 duce the rankings of systems on the official JevBench
 leaderboard (Section 3).
-• A simple training recipe for decision models.Our
-short supervised LoRA training procedure improves
-Gemma 4 31B by 4.8 ± 2.0 Capability points on Open-
-Decisions, exceeding Jev and setting a new state-of-
-the-art. Ablations show that adapting the language
-model drives most of this improvement, while training
-the decision head alone provides little to no benefit
-(Sections 4, 5.2 and 5.4).
+• A simple training recipe and training data for de-
+cision models.We introduce DecisionBank, 261,561
+decisions with soft targets, and a simple supervised
+LoRA training procedure. It improves Gemma 4 31B
+by 9.4 ± 2.0 Capability points on OpenDecisions, ex-
+ceeding Jev and matching the strongest open decision
+model, and improves all four models we train. Abla-
+tions show that LoRA drives most of the improvement,
+while training the decision head alone provides little to
+no benefit (Sections 4, 5.2 and 5.4).
 2. Background and related work
 Jev-style decision models.A Jev-style decision consists
 of a state (text or JSON), a question, andK possible options.
@@ -186,6 +189,9 @@ input and candidate labels and scores them in a single pass.
 Open decision models.Several open systems implement
 this format using existing language models. Some re-
 quire no additional training and obtain probabilities di-
+2
+
+Releasing the Inner Jev: A Simple Recipe for Open Decision Models
 rectly from answer-letter logits, including SemIf (SemIf
 contributors, 2026), open-alternative-jev (IkerMoel, 2026),
 Cygnet (blockbrain-ai, 2026) and deck31b (krishna-
@@ -195,17 +201,16 @@ own prompt (Yinsongxu, 2026). Fine-tuned systems
 include Plumb (crh225, 2026), JevK5 (allebee, 2026),
 Hopper (HopitAI, 2026) and reflex (kshetrajna12, 2026)
 (LoRA on Qwen3.5-4B), decider (Marosi, 2026) (full fine-
-2
-
-Releasing the Inner Jev: A Simple Recipe for Open Decision Models
 tuning on about 95 datasets), Winnow-12B (EldanRing,
 2026), Torchcast-decision-12B (torchcast-ai, 2026), Quyet-
-1.0 (Nguyen, 2026) (LoRA on Gemma 4 31B), and several
-fine-tunes of Qwen3.8-27B: Eikos (Vicentino, 2026), Auto-
-Jev (denis-pplx, 2026), Clef (Cloudflare, 2026) and Open-
-Jev (Cai, 2026). Despite the variety of approaches, few
-of these systems report evaluations beyond the JevBench
-leaderboard.
+1.0 (Nguyen, 2026) (LoRA on Gemma 4 31B), and sev-
+eral fine-tunes of Qwen3.8-27B: Eikos (Vicentino, 2026),
+AutoJev (denis-pplx, 2026), Clef (Cloudflare, 2026) and
+Open-Jev (Cai, 2026); newer systems include StartLux-
+Decision (StartLux Labs, 2026), pplx-decider (Perplexity,
+2026), Chon (ninhnv, 2026) and Wald (org2ai, 2026). De-
+spite the variety of approaches, few of these systems report
+evaluations beyond the JevBench leaderboard.
 Concurrent work.Li & Wagle (2026) also study whether
 existing language models can perform Jev-style decisions
 without additional training. Rather than using answer letters,
@@ -237,22 +242,11 @@ In this work, we show that the model output probabilities
 themselves already lead to better calibration than Jev (see
 Section 5). We leave more sophisticated calibration ap-
 proaches for future work.
-3. OpenDecisions: a validation set for Jev-style
-models
-Why a new dataset.Evaluating decision models requires
-(i) enough questions to reliably compare their performance
-and (ii) sufficient coverage of the tasks they are designed
-to solve. Existing public datasets have limitations in both
-respects. JevBench has released only 231 questions, which
-we call JevBench-Open. Other public decision datasets,
-such as those from SemIf and TypeSafe, contain only 100
-to 350 questions as well. Although larger multiple-choice
-benchmarks exist, they primarily test general knowledge
 Table 1.OpenDecisions families and label sources.Program-
-matic items are written and labeled by code; authored items are
-written by an LLM; real requests are user requests from public
-datasets. Calibration: questions with exact answer probabilities.
-Family Code Authored Real Total
+matic items are written and labeled by code; real requests are user
+requests from public datasets. Calibration: questions with exact
+answer probabilities.
+Family Code LLM-written Real Total
 LLM routing 22 391 281 694
 Multilingual 393 29 422
 Fairness pairs 236 236
@@ -265,6 +259,17 @@ Composite rules 106 106
 Calibration, generated 94 94
 Calibration 35 35
 Total 599 1,443 310 2,352
+3. OpenDecisions: a validation set for Jev-style
+models
+Why a new dataset.Evaluating decision models requires
+(i) enough questions to reliably compare their performance
+and (ii) sufficient coverage of the tasks they are designed
+to solve. Existing public datasets have limitations in both
+respects. JevBench has released only 231 questions, which
+we call JevBench-Open. Other public decision datasets,
+such as those from SemIf and TypeSafe, contain only 100
+to 350 questions as well. Although larger multiple-choice
+benchmarks exist, they primarily test general knowledge
 rather than decisions based on supplied information. To
 address these limitations, we introduce OpenDecisions, a
 2,352-question validation set designed to reflect the task
@@ -287,6 +292,9 @@ from fixed briefs and then confirmed by a panel of three
 open models (Qwen3.8-27B, gpt-oss-120b and GLM-4.7-
 Flash; Qwen Team, 2026c; OpenAI, 2025; Z.ai, 2026) that
 answer each item blind, with reasoning. An item was kept
+3
+
+Releasing the Inner Jev: A Simple Recipe for Open Decision Models
 only if all three agreed with the author’s answer, or two of
 three did and their average probability on that answer was at
 least 0.5. 310 are real user requests (Chatbot Arena (Chiang
@@ -298,9 +306,6 @@ Quality checks.Some questions are constructed in pairs,
 such as the same question with its answer options reordered
 or with a detail of the input changed. We remove both
 questions if either fails verification by the three-model panel.
-3
-
-Releasing the Inner Jev: A Simple Recipe for Open Decision Models
 We also compare candidate questions against our training
 data and the publicly released JevBench questions to check
 for overlap, removing 43 samples.
@@ -311,7 +316,7 @@ systems were never used while building OpenDecisions; a
 linear fit on the other ten predicts their leaderboard scores
 with an error of 3.0 points. JevBench-Open and a valida-
 tion set drawn from our training distribution predict the
-leaderboard much worse (Appendix C).
+leaderboard much worse (Appendix D).
 Scoring.We score a system by Capability= (I+C)/2 ,
 adapted from JevBench’s scorer without its abstention band
 for yes/no answers. Intelligence I is chance-corrected accu-
@@ -381,79 +386,125 @@ affine function of h. After training, the LoRA adapter can
 be merged into the pretrained weights, so inference requires
 only one forward pass.
 Calibration.The probabilities produced by language
-models are not always well calibrated (Guo et al., 2017;
-Desai & Durrett, 2020; Tian et al., 2023). In our exper-
-iments, Gemma’s probabilities are particularly overconfi-
-dent. We address this using temperature scaling (Guo et al.,
-2017), which adjusts the predicted probabilities without
-changing the preferred answer. We fit one temperature for
-each question type by minimizing negative log-likelihood
-on 3,884 held-out questions drawn from the training distribu-
-tion. These questions use the same format as OpenDecisions,
-but no OpenDecisions questions are used for calibration. We
-note that this is a very simple calibration strategy, and more
-sophisticated calibration approaches, such as directly incor-
-porating calibration in the training loss, could likely help.
-One challenge is that the calibration data differ from Open-
-Decisions. As a result, the fitted temperatures do not always
-transfer well. For the trained Qwen models, temperatures
-below one sharpen the predictions and reduce performance
-on OpenDecisions. We therefore restrict temperatures to be
-at least one, allowing calibration to reduce confidence but
-not increase it (Appendix G).
+models are not always well calibrated (Guo et al., 2017; De-
+sai & Durrett, 2020; Tian et al., 2023). In our experiments,
+Gemma’s probabilities are particularly overconfident. We
+address this using temperature scaling (Guo et al., 2017),
+which adjusts the predicted probabilities without changing
+the preferred answer. For our released models, we fit one
+temperature for each of the three question types by minimiz-
+ing negative log-likelihood on held-out task families that
+are not in the training data. We keep temperatures at least
+one, so calibration can reduce confidence but not increase
+it. In addition, our serving code moves a yes/no answer
+with 0.2< P(yes)<0.8 to the nearer of 0.199 and 0.801.
 4
 
 Releasing the Inner Jev: A Simple Recipe for Open Decision Models
-Table 2.Training pool(417,825 questions). Soft = the target is
-a distribution (annotator votes or teacher probabilities). Teacher
-labels come from Qwen3.5-122B-A10B and Qwen3.6-27B.
-Part Rows Labels
-decider public mixture (79 tasks) 300,042 dataset (hard)
-Civil Comments 30,000 annotators (soft)
-Measuring Hate Speech 30,000 annotators (soft)
-STS-B 4,760 similarity (soft)
-ChaosNLI 2,886 100 votes (soft)
-synthetic documents (ours) 30,641 teachers (soft)
-decider custom questions 19,496 teachers (soft)
-Total 417,825 117,783 soft
-Training data.We train on a pool of 417,825 questions
-drawn from public datasets and additional questions labeled
-by language models (Table 2). The largest portion consists
-of 300,042 from the public training mixture of decider, cov-
-ering 79 tasks (Marosi, 2026). We also include four public
-datasets with soft targets derived from human annotations:
-Civil Comments (Borkan et al., 2019), Measuring Hate
-Speech (Kennedy et al., 2020), STS-B (Cer et al., 2017),
-and ChaosNLI (Nie et al., 2020).
-The remaining 50,137 questions have soft labels generated
-by two LLM teachers, Qwen3.5-122B-A10B and Qwen3.6-
-27B (averaging two reasoning samples from each model).
-These include 30,641 questions based on synthetic busi-
-ness documents spanning approximately 40 domains, and
-19,496 questions from the decider repository that we rela-
-beled. No OpenDecisions questions are used for training.
-Appendix C.1 examines exact overlap and input-distribution
-differences between the training pool and OpenDecisions.
+Table 2.DecisionBank(261,561 questions), the training data of
+Jeff 1.1. Teacher: Qwen3.8-27B with reasoning, mean of two
+samples.
+Part Rows Target
+decider (79 public tasks,
+custom questions)
+163,732 label and teacher
+(50/50)
+Human votes (4 datasets) 9,168 votes and teacher
+(50/50)
+Written by LLMs 60,219 teacher
+Programmatic 28,442 exact (soft or one-
+hot)
+Total 261,561
+We note that this is a very simple calibration strategy, and
+more sophisticated calibration approaches, such as directly
+incorporating calibration in the training loss, could likely
+help.
+Training data.We train on DecisionBank (Table 2),
+261,561 questions that combine public datasets, questions
+written by a language model, and programmatic questions.
+The largest part, 163,732 questions, comes from decider’s
+public training mixture (79 tasks, at most 2,094 questions
+per task) and its custom questions (Marosi, 2026). We also
+add four public datasets with human vote distribution la-
+bels: Civil Comments (Borkan et al., 2019), Measuring Hate
+Speech (Kennedy et al., 2020), STS-B (Cer et al., 2017), and
+ChaosNLI (Nie et al., 2020). We also found it beneficial to
+mix the labels with soft labels from a teacher model. There-
+fore, we generate soft labels with Qwen3.8-27B (Qwen
+Team, 2026c) as the mean of two answers with reasoning.
+For all public data, the target is the average of the dataset’s
+label (or vote distribution) and the teacher. Furthermore,
+we synthetically generated 60,219 questions with language
+models (Qwen3.8-27B, and Qwen3.6-27B for a small part),
+where a model generates a sample with an intended answer
+without reasoning, and we only keep samples where the
+model would generate the intended answer when using rea-
+soning. The remaining 28,442 questions come from the
+code that generates OpenDecisions’s programmatic ques-
+tions, run with new random seeds. No training question has
+the state of a OpenDecisions question, and we also filtered
+for n-gram overlap (Appendix D.1).
 Training.We fine-tune the models using supervised learn-
 ing, keeping the original language-model weights frozen.
 Specifically, we add rank-32 LoRA adapters (α= 64 , no
 dropout) to all attention and MLP projections, including the
 linear-attention projections in the Qwen models, and train
 them jointly with the decision head. We minimize cross-
-entropy against the target probability distribution when avail-
-able, or the correct answer otherwise. We also shuffle the
-order of the answer options during training.
+entropy against the target probability distribution and also
+shuffle the order of the answer options during training.
 We use AdamW (Loshchilov & Hutter, 2019) with learn-
 ing rates of 2·10 −5 for LoRA and 10−4 for the decision
-head. The learning rate increases during the first 250 steps,
-remains constant until step 300, and then decays to zero
-at step 400. Each step processes 65,536 padded tokens,
-corresponding to approximately 190 questions. Over 400
-steps, a run processes about 76,000 questions, equivalent
-to 18% of the training pool. Training Gemma 4 31B takes
-78 minutes on four H200 GPUs (about five GPU-hours),
-compared with 64 minutes for Qwen3.6-27B, 40 minutes
-for Gemma 4 12B, and 23 minutes for Qwen3.5-4B. We use
+head, and a WSD learning rate scheduler over 1500 steps,
+where each step processes 65,536 padded tokens. Except
+for Gemma 4 31B, we use bidirectional attention, since the
+decision is read at the last prompt position and no text is
+generated. We train three runs per model with different
+seeds and use the model soup across all three. We use no
+reinforcement learning, reward models, or auxiliary losses.
+Further details are provided in Appendix B, including de-
+tails about small adaptations to the training recipe we found
+helpful for the 4B model.
+Reasoning.With Jeff 1.1, we also support reasoning. Op-
+tionally, if the calibrated confidence (i.e., the probability of
+the most likely option) of the one-pass answer is below a
+threshold for its question type, the base model (the back-
+bone without the LoRA adapter) writes a short reasoning
+of at most 512 tokens (256 for Qwen3.5-4B). The decision
+model (with LoRA adapter) then reads the original prompt,
+concatenated with the reasoning and “Final answer:”, and
+its prediction on this updated prompt is averaged with the
+distribution of the first pass (mean of the log-probabilities)
+and calibrated with its own temperature per question type.
+The reasoning path is efficiently implemented with vLLM
+for the base model weights in practice. We note that a fixed
+threshold on the model’s confidence is a primitive rule, that
+is suboptimal particularly for samples where the true dis-
+tribution is meant to be soft; we leave more sophisticated
+reasoning pipelines for future research.
+Changes from Jeff 1.0.Our first suite of models (Jeff 1.0)
+used the same architecture and loss, but a different training
+pool with teacher labels from Qwen3.5-122B-A10B and
+Qwen3.6-27B on a subset of questions, no programmatic
+questions, only 400 training steps, no model souping, causal
+attention for all models, no support for reasoning, and dif-
+ferent calibration temperatures. Appendix C compares the
+two versions in more detail; the ablations in Section 5.4 still
+use the Jeff 1.0 recipe.
+5. Results
+Setup.We evaluate four instruction-tuned open models:
+Gemma 4 31B and 12B (Gemma Team, Google DeepMind,
+2026), Qwen3.6-27B (Qwen Team, 2026b), and Qwen3.5-
+4B (Qwen Team, 2026a). We evaluate each without any ad-
+ditional training (”zero-shot”), as well as after applying our
+training recipe outlined in the previous section. We release
+the four trained models as Jeff-1.1-Large (Gemma 4 31B),
+Jeff-1.1-Qwen-27B, Jeff-1.1-Medium (Gemma 4 12B), and
+Jeff-1.1-Qwen-4B.
+We compare them with Jev, accessed through its API, and
+20 public systems using their authors’ implementations. All
+5
+
+Releasing the Inner Jev: A Simple Recipe for Open Decision Models
 Gemma 4
 31B
 Qwen3.6
@@ -462,59 +513,30 @@ Gemma 4
 12B
 Qwen3.5
 4B
-55
-60
-65
-70
-75
-80
-85
 OpenDecisions Capability
-79.6 84.4
- 79.0 81.2
- 75.4 75.0
- 63.6 66.6
-Eikos-27B (best public system)
+79.6 89.0 79.0 86.8 75.4 85.0 63.6 79.3
+StartLux-27B Instant (best public system)
 Jev
-zero-shot trained (mean of 3 seeds)
-Figure 2.Zero-shot reaches Jev; a short training run goes be-
-yond.OpenDecisions Capability of the four open models without
-training (orange) and after training (blue, mean of three seeds;
-dots: seeds; Section 4). Dashed: Jev. Dotted: the strongest public
-system (Eikos-27B). The two models of about 30B parameters
-reach Jev’s level zero-shot, and training moves Gemma 4 31B
-clearly beyond it.
-the same training procedure for Gemma 4 31B, Qwen3.6-
-27B and Gemma 4 12B. For Qwen3.5-4B, we added three
-changes that empirically helped this model: a LoRA learn-
-ing rate of 10−4; as target, the average of the data target and
-the soft prediction of our trained Gemma 4 31B; and half
-of the training questions shown in the format of the evalua-
-tion questions. We use no reinforcement learning, reward
-models, or auxiliary losses. Further details are provided in
-Appendix B.
-5. Results
-Setup.We evaluate four open models: Gemma 4 31B and
-12B (Gemma Team, Google DeepMind, 2026), Qwen3.6-
-27B (Qwen Team, 2026b), and Qwen3.5-4B (Qwen Team,
-2026a), both before and after fine-tuning (three training
-seeds per model). We compare them with Jev, accessed
-through its API, and 13 public systems using their authors’
-implementations. All systems are evaluated on the same
-questions in OpenDecisions. For each public system, we
-report the better of its original predictions and predictions
-recalibrated using our separate calibration set, based on
-its OpenDecisions score. This favors the competing sys-
-tems. Since we selected our training recipe using OpenDeci-
-sions, we also evaluate on seven held-out decision datasets,
-JevBench-Open (a small 231-sample public dataset released
-by JevBench), and six standard multiple-choice benchmarks.
+zero-shot Jeff 1.1
+Figure 2.LLMs are on par with Jev without any additional
+fine-tuning; after fine-tuning they are significantly stronger
+than Jev.OpenDecisions Capability of the four open models
+without training (orange) and after training (Jeff-1.1). Dashed: Jev.
+Dotted: the strongest public system (StartLux-27B Instant). The
+two largest models reach Jev’s level zero-shot, and training moves
+the three larger models clearly beyond it.
+systems are evaluated on the same questions in OpenDeci-
+sions. For each public system, we report the better of its
+original predictions and predictions recalibrated using our
+separate calibration set, based on its OpenDecisions score.
+This favors the competing systems. Since we selected our
+training recipe using OpenDecisions, we also evaluate on
+seven held-out decision datasets, JevBench-Open (a small
+231-sample public dataset released by JevBench), and six
+standard multiple-choice benchmarks.
 5.1. LLMs as zero-shot decision models
 We find that strong open language models already achieve
 performance comparable to Jev without fine-tuning. On
-5
-
-Releasing the Inner Jev: A Simple Recipe for Open Decision Models
 OpenDecisions, Gemma 4 31B achieves a Capability score
 of 79.6 ( I= 71.9 , C= 87.4 ) and Qwen3.6-27B scores
 79.0, compared with 80.1 for Jev (Figure 2, Table 3). Both
@@ -522,169 +544,182 @@ models also achieve similar average accuracy to Jev across
 seven publicly available decision datasets (Section 5.3).
 Calibration plays an important role in this result. Gemma’s
 raw answer-letter probabilities are overconfident, and tem-
-perature scaling raises its Capability score from 72.9 to
-79.6 without changing its preferred answers. The fitted tem-
-peratures are 6.0 for choice questions and 7.2 for yes/no
-questions (Appendix G). The answer-letter readout also dis-
-cards very little probability mass: Gemma 4 31B assigns
-99.99% of its next-token probability to the available answer
-letters, and every backbone we evaluate assigns over 99.4%
-on average (Appendix H).
+perature scaling alone raises its Capability score from 72.9
+to 79.6. The fitted temperatures are 6.0 for choice questions
+and 7.2 for yes/no questions (Appendix H). The answer-
+letter readout also discards very little probability mass:
+Gemma 4 31B assigns 99.99% of its next-token probabil-
+ity to the available answer letters, and every backbone we
+evaluate assigns over 99.4% on average (Appendix I).
 Performance also depends on the underlying model. The
 smaller Gemma 4 12B and Qwen3.5-4B models score 75.4
 and 63.6 on OpenDecisions, respectively. On the public
 decision datasets, zero-shot accuracy increases rapidly with
 model size up to 4B parameters, and approaches Jev’s level
-between 12B and 31B (Appendix E). The Gemma 4 31B
+between 12B and 31B (Appendix F). The Gemma 4 31B
 base model evaluated using a plain completion prompt
 scores only 64.0, while the instruction-tuned model scores
-78.9 with the same prompt (Appendix H). Instruction tuning
-therefore matters, and our training does not replace it: the
-base model reaches only 70.3 after training with our recipe
-(Section 5.4).
-5.2. A short training run goes beyond Jev
-Our LoRA training raises Gemma 4 31B from 79.6 to 84.4
-Capability on OpenDecisions, a gain of 4.8 ± 2.0. The
-result is the highest OpenDecisions score of all systems
-we evaluated (Table 3), leading Jev by 4.3 ± 2.5, Eikos-
-27B by 1.3 ± 2.0, deck31b by 3.1 ± 1.9, Quyet-1.0-Large
-by 2.5 ± 2.1, and AutoJev-27B by 3.9 ± 2.4. Our trained
-model has the best Calibration of all systems (92.3); Quyet-
-1.0-Large has a slightly higher Intelligence (76.7 vs. 76.4)
-but lower Calibration (86.9).
-The smaller models gain less from training than the 31B:
-With the same recipe, Qwen3.6-27B gains 2.2 ± 2.2 and
-Gemma 4 12B −0.4 ± 1.8. On Qwen3.5-4B the recipe
-does not help (63.0 vs. 63.6 zero-shot); with the three
-changes for this model (Section 4) it gains 3.0 ± 2.6. For
-Gemma 4 12B, longer training does not gain beyond noise
-either: up to 3,000 steps it scores between 75.0 and 76.3,
-against 75.4 zero-shot (Table 9). Training does, however,
-make its temperatures unnecessary: the raw readout (no
-temperature scaling) rises from 65.4 to 74.0 (Appendix G).
-Training raises Intelligence for every model (27B +5.0,
-12B +1.4, 4B +6.8), but it lowers Calibration for these
-three (27B −0.6, 12B −2.2, 4B −0.8), which cancels part
-of the gain. Two reasons may contribute: we chose the
-recipe on the 31B model, and part of the teacher labels
-come from Qwen3.6-27B itself. On the standard multiple-
-choice benchmarks, training does raise the accuracy of every
-model (Section 5.3).
-We release our trained 31B as Jeff-1.0-Large, and the
-other models as Jeff-1.0-Qwen-27B, Jeff-1.0-Medium
-(Gemma 4 12B), and Jeff-1.0-Qwen-4B.
+78.9 with the same prompt (Appendix I). Instruction tun-
+ing cannot be replaced by our recipe either: the base model
+reaches only 70.3 after training with our recipe (Section 5.4).
+5.2. Training goes beyond Jev
+Our training raises Gemma 4 31B from 79.6 to 89.0 Capabil-
+ity on OpenDecisions (Jeff-1.1-Large), a gain of 9.4± 2.0.
+This is the highest OpenDecisions score of all systems we
+evaluated (Table 3). Jeff-1.1-Large leads Jev by 8.9± 2.3,
+and is slightly ahead of StartLux-27B Instant (0.5± 1.6), the
+best open source model on OpenDecisions we evaluated. It
+has the best Calibration of all systems (94.5); StartLux-27B
+Instant has slightly higher Intelligence (85.2 vs. 83.5).
+The same recipe improves every model we trained:
+Qwen3.6-27B by 7.8 ± 2.1, Gemma 4 12B by 9.6 ± 2.2,
+and Qwen3.5-4B by 15.7 ± 2.9. Compared with our first
+release, Jeff 1.1 is 4.1± 1.7 points higher for the 31B model
+and gains the most for the smaller models (Appendix C).
+On the standard multiple-choice benchmarks, training raises
+the accuracy of every model as well (Section 5.3).
+Reasoning when unsure.With reasoning (Section 4),
+Jeff-1.1-Large scores 92.5 on OpenDecisions when 16.5%
+of the questions reason, with 41 output tokens per ques-
+tion on average, and 94.1 when half of the questions reason
+(108 tokens per question), against 89.0 in one forward pass.
+Reasoning raises both Intelligence (83.5 to 89.4 and 93.3)
+and Calibration (94.5 to 95.7 and 94.9). Figure 3 shows
+the Capability-latency pareto frontier defined by our 12B
+model, as well as the 31B with various degrees of reasoning.
+However, lower reasoning thresholds that result in more
+overall reasoning can significantly increase mean latency,
+from 58ms per decision on Jeff-1.1-Large without reasoning
+to around two seconds per decision at the highest level of
+reasoning we tested, which amounts to 50% of questions.
+Appendix J describes further details, including median laten-
+cies, output tokens, and faster serving options for reasoning.
 5.3. Public evaluation sets
-OpenDecisions was built by us and we used it to select
-our training recipe. We also evaluate our models on pub-
-lic datasets to assess whether the improvements generalize
-beyond OpenDecisions.
+OpenDecisions was built by us and we partially used it for
+training hyperparameter selection. We also evaluate our
+models on a suite of public datasets.
 Held-out decision datasets.Table 4 reports accuracy and
 calibration on seven public decision datasets containing
 9,212 questions that were not included in our training data.
-We evaluate both Jev and our models on the same questions
-for comparison. Averaged over the seven sets, the trained
-31B model scores 89.0, the trained 27B model 89.4 and Jev
-88.0; every open model of about 30B parameters, trained
-or not, is at or above Jev. The largest set, 7,800 items from
-the held-out tasks of decider, gives a clear margin over Jev:
-2.2 ± 0.7 for the trained 31B model and 1.6 ± 0.7 for the
-trained 27B model. The trained 31B model is also the best-
-calibrated system on these sets: its mean ECE over the six
-hard-label sets is 0.047, against 0.066 for Jev. Jev is best on
-SemIf’s authored set (97.2), which is public and may have
-been used in its training.
-JevBench-Open.On the 231 items JevBench released
-publicly (Table 3), the trained 31B model answers 92.1%
-correctly and scores 80.1 Capability, against 86.6% and 73.6
-for Jev. Without training, Gemma 4 31B already answers
-91.8%. Among public systems only deck31b is slightly
-higher (93.1%, 80.5). The concurrent work of Li & Wagle
-(2026) reports 81.4% for its training-free and 84.0% for
-its LoRA-trained 4B model. With 231 items, one system’s
-Capability has a bootstrap standard deviation of about 3
-points, so this set separates strong systems only coarsely.
-JevBench leaderboard.The official JevBench leader-
-board (JevBench maintainers, 2026) (v1.7) measured Jeff-
-1.0-Large on a set of 1,500 items. It scores 81.5 Capa-
-bility ( I= 71.9 , C= 91.1 ), second of all listed sys-
-tems and 0.2 points behind Quyet-1.0-Large (81.7); Jev
-scores 77.1 (Appendix D, Table 14). Each system is mea-
-sured on its own draw, so a difference of 0.2 points is
-within noise. The leaderboard counts a yes/no answer with
-0.2< P(yes)<0.8 as an abstention, which is scored as
-wrong; for the submission we therefore moved such answers
-to just outside the nearer edge (0.801 or 0.199).
+The datasets are TREC (Li & Roth, 2002) (question classifi-
+cation), CB (de Marneffe et al., 2019) and W ANLI (Liu et al.,
 6
 
 Releasing the Inner Jev: A Simple Recipe for Open Decision Models
 Table 3.Main results.OpenDecisions Intelligence, Calibration and Capability, and Capability and top-1 accuracy on JevBench-Open (the
-231 items JevBench released publicly). Ours: letter readout with fitted temperatures; trained = mean of three seeds of the recipe (Section 4;
-Qwen3.5-4B with three changes); Jeff-1.0-Large is the trained Gemma 4 31B (we release seed 1). Public systems: as served or with fitted
-temperatures, whichever scores higher on OpenDecisions. Trained:✓fine-tuned, – frozen readout, ? unknown. Bold: best per column.
+231 items JevBench released publicly). Zero-shot and Jeff-1.1: letter readout with temperatures fitted on held-out data. Public systems: as
+served or with fitted temperatures, whichever scores higher on OpenDecisions. Trained: ✓ fine-tuned, – frozen readout, ? unknown. Bold:
+best per column. Public systems: subset of all system we evaluated; Table 20 lists all 21.
 OpenDecisions JevBench-Open
 System Backbone TrainedI CCapabilityCapability Accuracy (%)
 Ours
 Zero-shot Gemma 4 31B – 71.9 87.4 79.6 73.4 91.8
-Jeff-1.0-Large Gemma 4 31B✓76.492.3 84.480.1 92.1
+Jeff-1.1-Large Gemma 4 31B✓83.594.5 89.082.2 93.1
 Zero-shot Qwen3.6-27B – 67.5 90.5 79.0 77.1 88.3
-Trained Qwen3.6-27B✓72.6 89.9 81.2 78.7 88.5
+Jeff-1.1-Qwen-27B Qwen3.6-27B✓81.2 92.5 86.883.690.0
 Zero-shot Gemma 4 12B – 64.0 86.8 75.4 72.0 86.1
-Trained Gemma 4 12B✓65.5 84.6 75.0 77.2 87.6
+Jeff-1.1-Medium Gemma 4 12B✓77.2 92.8 85.0 83.2 88.7
 Zero-shot Qwen3.5-4B – 46.1 81.2 63.6 63.4 80.1
-Trained Qwen3.5-4B✓52.8 80.4 66.6 64.7 79.7
+Jeff-1.1-Qwen-4B Qwen3.5-4B✓68.4 90.2 79.3 72.7 85.7
 Public systems
-Eikos-27B Qwen3.8-27B✓75.7 90.5 83.1 74.7 91.3
-Quyet-1.0-Large Gemma 4 31B✓76.786.9 81.8 78.8 90.9
-deck31b Gemma 4 31B – 73.6 89.0 81.380.5 93.1
-AutoJev-27B Qwen3.8-27B✓70.8 90.2 80.5 77.1 87.4
+StartLux-27B Instant Qwen3.8-27B✓85.291.7 88.5 81.493.9
+pplx-decider-v1.3 Qwen3.8-27B✓79.2 91.1 85.1 78.4 90.9
+StartLux-4B Instant Qwen3.5-4B✓72.8 91.6 82.2 77.4 88.7
+Quyet-1.0-Large Gemma 4 31B✓76.7 86.9 81.8 78.8 90.9
+deck31b Gemma 4 31B – 73.6 89.0 81.3 80.5 93.1
 Jev 1.13.0 (API) closed✓71.9 88.3 80.1 73.6 86.6
-Torchcast-decision-12B Gemma 4 12B ? 68.0 88.9 78.4 75.1 87.9
-Winnow-12B Gemma 4 12B✓65.9 85.7 75.8 71.6 85.3
-Cygnet Gemma 4 12B – 63.8 87.3 75.6 73.8 87.9
-Clef Qwen3.8-27B✓65.4 83.4 74.4 75.1 87.4
-Plumb-4B Qwen3.5-4B✓60.4 85.8 73.1 75.3 89.2
-Open-Jev-27B Qwen3.8-27B✓59.0 83.7 71.3 67.2 85.3
-decider-4b-v2 Qwen3.5-4B✓56.1 85.5 70.8 69.6 83.5
-SemIf Qwen3.5-4B – 46.3 79.0 62.7 62.4 80.1
-Quyet-1.0-Medium Qwen3.5-4B ? 51.0 66.9 58.9 59.4 81.4
-Table 4.Performance on seven held-out public decision datasets.Accuracy (%) for all models evaluated on the same questions.
-TREC (Li & Roth, 2002): question classification; CB (de Marneffe et al., 2019): natural language inference; W ANLI (Liu et al., 2022):
-natural language inference; Auth. and Pert.: SemIf’s authored and perturbation sets (SemIf contributors, 2026); TypeSafe: public decision
-examples, measured by agreement with the most likely reference answer; decider (Marosi, 2026): 29 held-out classification tasks, averaged
-across tasks. Macro: average accuracy across the seven datasets. ECE: mean expected calibration error across the six datasets with hard
-labels (excluding TypeSafe); lower is better. Our models use fitted temperatures; trained results use seed 1. Bold indicates the best result
-in each column.
-System TREC CB W ANLI Auth. Pert. TypeSafe deciderMacroECE
+pplx-decider-flash-v1.3 Qwen3.5-4B✓66.4 81.9 74.1 74.0 84.4
+Torchcast-decision-4B Qwen3.5-4B✓63.7 83.2 73.5 72.4 83.5
+Table 4.Performance on seven held-out public decision datasets.ECE: mean expected calibration error across the six datasets with
+hard labels (excluding TypeSafe); lower is better.
+System TREC CB W ANLI Synth. Pert. TypeSafe deciderAverageECE↓
 Items 500 56 256 144 108 348 7,800 9,212
 Jev 1.13.0 (API) 92.4 82.1 76.6 97.2100.087.0 80.6 88.0 .066
-Gemma 4 31B, zero-shot 92.8 85.778.995.1 97.2 87.5 81.9 88.4 .077
-Jeff-1.0-Large (Gemma 4 31B, trained) 92.8 87.5 78.5 95.8100.085.882.889.0.047
-Qwen3.6-27B, zero-shot 93.0 83.9 77.797.9 100.084.3 81.4 88.3 .052
-Qwen3.6-27B, trained93.487.5 77.0 97.2100.0 88.382.289.4.064
+Gemma 4 31B, zero-shot 92.8 85.7 78.9 95.1 97.287.581.9 88.4 .077
+Jeff-1.1-Large 92.8 78.680.596.5100.087.0 82.3 88.2 .062
+Qwen3.6-27B, zero-shot 93.0 83.9 77.797.9 100.084.3 81.4 88.3.052
+Jeff-1.1-Qwen-27B93.687.580.597.2100.084.682.6 89.4.064
 Gemma 4 12B, zero-shot 92.292.971.5 95.1 99.1 84.9 78.9 87.8 .080
-Gemma 4 12B, trained 91.4 87.5 73.4 93.8100.087.2 79.8 87.6 .070
+Jeff-1.1-Medium 92.6 78.6 76.6 95.8100.080.8 79.5 86.3 .065
 Qwen3.5-4B, zero-shot 87.4 73.2 63.7 80.6 77.8 80.7 74.1 76.8 .094
-Qwen3.5-4B, trained 92.0 83.9 73.4 90.3 94.4 81.8 78.9 85.0 .080
-Knowledge-heavy multiple choice.On six standard
-benchmarks (BoolQ, MMLU, MMLU-Pro, ARC-Challenge,
-WinoGrande, SciQ; Clark et al., 2019; Hendrycks et al.,
-2021a; Wang et al., 2024; Clark et al., 2018; Sakaguchi
-et al., 2020; Welbl et al., 2017) Jev is ahead: 92.9 macro
-accuracy against 88.8 for our trained 31B model, a gap of
-4.0 ± 0.8, mostly on MMLU-Pro, MMLU and WinoGrande
-(Appendix D). These tasks test knowledge more than read-
-ing a given state. Our trained model leads the strongest
-public systems (Quyet-1.0-Large 88.3, deck31b 88.1), and
-training raises accuracy for all four of our models and halves
-the 31B model’s calibration error (ECE 0.111 to 0.051).
+Jeff-1.1-Qwen-4B 90.6 82.1 77.0 92.4 98.1 75.1 79.6 85.0 .071
+2022) (natural language inference), SemIf’s synthetic and
+perturbation sets (SemIf contributors, 2026) (Synth. and Pert.
+in Table 4), TypeSafe’s public decision examples, scored
+by agreement with the most likely reference answer, and
+29 held-out classification tasks of decider (Marosi, 2026),
+averaged across tasks (Appendix E). Averaged over the
+seven sets, Jeff-1.1-Large scores 88.2, Jeff-1.1-Qwen-27B
+89.4 and Jev 88.0; every open model of about 30B param-
+eters, trained or not, is at or above Jev. On the largest set,
+7,800 items from the held-out tasks of decider, our models
+are clearly ahead of Jev: 1.7 ± 0.7 for Jeff-1.1-Large and
+2.0 ± 0.7 for Jeff-1.1-Qwen-27B. Calibration is similar: the
+mean ECE over the six hard-label sets is 0.062 for Jeff-1.1-
+Large and 0.066 for Jev. Jev is best on SemIf’s synthetic set
+(97.2, tied with Jeff-1.1-Qwen-27B), which is public and
+may have been used in its training.
+JevBench-Open.On the 231 items JevBench released
+publicly (Table 3), Jeff-1.1-Large answers 93.1% correctly
+and scores 82.2 Capability, against 86.6% and 73.6 for Jev.
+Without training, Gemma 4 31B already answers 91.8% cor-
+rectly. Among public systems, StartLux-27B Instant scores
+93.9% / 81.4 Capability and deck31b 93.1% / 80.5. The
+concurrent work of Li & Wagle (2026) reports 81.4% for
+its training-free and 84.0% for its LoRA-trained 4B model.
+With 231 items, one system’s Capability has a bootstrap
+standard deviation of about 3 points, so this set does not
+faithfully separate strong models.
+JevBench leaderboard.On the official JevBench leader-
+board (JevBench maintainers, 2026) (v1.8.10, November
+2026), Jeff-1.1-Medium (81.9 Capability) is the best open
+model with at most 12B parameters, and Jeff-1.1-Qwen-4B
 7
 
 Releasing the Inner Jev: A Simple Recipe for Open Decision Models
-Table 5.What matters(Gemma 4 31B, OpenDecisions Capability;
-400 steps and seed 1 unless noted; 800, 1,500 and 3,000 steps:
-mean of seeds 2 and 3). ∆: difference to the recipe’s three-seed
-mean (84.4), ± 1.96 standard errors (question sampling and seed
-variation). Pretrained head: trained first on frozen features.
+0.1 10.02 0.03 0.05 0.2 0.3 0.5 2 3 5
+mean latency per decision (s, one H200; log scale)
+75
+80
+85
+90
+95
+OpenDecisions Capability
+Jeff-27B
+Jeff-L
+Jeff-27B
+Jeff-M
+Jeff-4B
+Jeff-4B
+StartLux-27B AT
+StartLux-27B
+Chon-12BStartLux-4B AT
+basal
+pplx-27B
+StartLux-4B Quyet-L
+Jev (API)
+Chon-12B (no think)
+pplx-flash-4B
+Model family
+Jeff 1.1
+StartLux
+other systems
+Jev
+Reasoning
+never
+on some questions
+not disclosed (Jev)
+Lines
+Pareto frontier
+Jeff-L: 0–50% of questions reason
+Jeff-M: 0–39% of questions reason
+Figure 3.OpenDecisions Capability against mean latency. One H200 GPU per system. Lines: Jeff-1.1-Large and Jeff-1.1-Medium
+with a growing share of questions that reason.
+Table 5.What matters(Jeff 1.0 recipe, Gemma 4 31B, OpenDeci-
+sions Capability; 400 steps and seed 1 unless noted).∆: difference
+to the recipe’s three-seed mean (84.4), ± 1.96 standard errors
+(question sampling and seed variation). Pretrained head: trained
+first on frozen features.
 Variant Capability∆
 Recipe (mean of 3 seeds) 84.4
 No training (zero-shot) 79.6−4.8±2.0
@@ -703,23 +738,76 @@ Rank 128 84.9+0.6±2.2
 Training data
 Public data only (no teacher labels) 82.5−1.9±2.2
 Hard labels instead of soft targets 84.1−0.2±2.1
-Training length (with decay)
-800 steps 84.7+0.4±1.7
-1,200 steps 83.9−0.4±2.2
-1,500 steps 83.6−0.8±1.8
-2,300 steps 82.9−1.4±2.2
-3,000 steps 83.3−1.1±1.9
-3,900 steps 82.6−1.8±2.3
+(77.3) is tied for the best open model with at most 4B pa-
+rameters with Torchcast Decision 4B (77.5). Jeff-1.1-Large
+scores 85.9, which places it fourth among the ranked open
+models.1 Jev scores 77.1 (Appendix E, Table 14), so even
+1The leaderboard has evaluated Jeff-1.1-Large, but not yet offi-
+cially ranked it. Our JevBench submissions include reasoning on a
+our 4B matches Jev, while our larger models outperform it.
+Each system is measured on its own draw of items.
+Knowledge-heavy multiple choice.On six standard
+benchmarks (BoolQ, MMLU, MMLU-Pro, ARC-Challenge,
+WinoGrande, SciQ; Clark et al., 2019; Hendrycks et al.,
+2021a; Wang et al., 2024; Clark et al., 2018; Sakaguchi et al.,
+2020; Welbl et al., 2017) Jev is ahead: 92.9 average accuracy
+against 89.5 for Jeff-1.1-Large, a gap of 3.3 ± 0.8, mostly
+on MMLU-Pro, MMLU and WinoGrande (Appendix E).
+These tasks test general knowledge more than reading and
+reasoning about a given state. Jeff-1.1-Large and Jeff-1.1-
+Qwen-27B (89.5 and 89.6) lead the strongest public systems
+(Quyet-1.0-Large 88.3, deck31b 88.1), and training raises
+accuracy for all four of our models and lowers the 31B
+model’s calibration error by 3x (ECE 0.110 to 0.035).
 5.4. Ablations
 We examine which parts of the training recipe improve per-
 formance and which can be simplified. Table 5 varies one
-component of the Gemma 4 31B recipe at a time, using its
-three-seed mean of 84.4 Capability as the reference. Most
-variants use a single run with seed 1; the training-length
-experiments also include seeds 2 and 3. Reported intervals
+component of the Gemma 4 31B recipe of Jeff 1.0 at a time,
+using its three-seed mean of 84.4 Capability as the reference.
+All variants use a single run with seed 1. Reported intervals
 account for question sampling and estimated training-seed
 variability, so small differences should be interpreted cau-
-tiously.
+small number of samples. Run the same way on OpenDecisions,
+they score 90.3 (Jeff-1.1-Large), 87.1 (Jeff-1.1-Medium) and 81.2
+(Jeff-1.1-Qwen-4B), against 89.0, 85.0 and 79.3 in one forward
+pass.
+8
+
+Releasing the Inner Jev: A Simple Recipe for Open Decision Models
+0 400 800 1500 2400 3000
+training steps
+80
+82
+84
+86
+88
+90
+OpenDecisions
+(a) Capability
+single seeds
+mean of seeds
+soup
+0 400 800 1500 2400 3000
+training steps
+70
+75
+80
+85
+90
+95
+(b) Intelligence, Calibration
+Intelligence
+Calibration
+Figure 4.Training length for Gemma 4 31B (Jeff 1.1 recipe).
+(a) OpenDecisions Capability: mean of three seeds (line), single
+seeds (dots), and the soup of the three seeds (squares; at 1,500
+steps: Jeff-1.1-Large). (b) Intelligence and Calibration, mean of
+three seeds. Step 0 (open circles): the zero-shot model. Every
+checkpoint ends with a 100-step learning-rate decay and gets its
+own temperatures, fitted as for the released models. Each step
+processes 65,536 padded tokens. Other models: Appendix B.
+tiously. We study training length and attention with the
+Jeff 1.1 recipe instead (Figure 4 and Appendix B).
 LoRA drives the improvement.Training only a decision
 head on frozen model representations gives 78.9 Capability,
 no improvement over the calibrated zero-shot score of 79.6.
@@ -731,25 +819,6 @@ with no clear additional gain from training the head.
 Preserving the original head initialization.We also test
 whether training the head before LoRA training provides a
 better starting point. We first train a head on frozen repre-
-400 800 1500 3000
-training steps
-76
-78
-80
-82
-84
-86
-OpenDecisions Capability
-single seeds
-mean of seeds
-zero-shot
-Figure 3.Training length for Gemma 4 31B.Capability on
-OpenDecisions (Table 9): mean over seeds (line) and single seeds
-(dots). At 400 steps: the three seeds of Table 3; at 800 to 3,000
-steps: seeds 2 and 3, each after a final learning-rate decay branched
-from one longer run per seed. Each step processes 65,536 padded
-tokens. Dashed: calibrated zero-shot baseline. Smaller-model
-results appear in Figure 4 (Appendix B).
 sentations, then use it to initialize LoRA fine-tuning, either
 updating the head jointly or keeping it fixed. These variants
 score 1.9–2.8 points below the reference. Starting directly
@@ -762,13 +831,23 @@ instruction-tuned starting checkpoint. Applied to pretrained-
 only Gemma 4 31B, the recipe reaches 70.3 Capability: 14.1
 points below the instruction-tuned model after fine-tuning,
 and 9.3 points below that model before fine-tuning (see
-Appendix H for more details).
-Longer training offers no consistent benefit.All three
-Gemma 4 31B seeds achieve their highest observed scores
-at 400 or 800 steps and score lower at later checkpoints
-(Figure 3 and Table 5). The decline is mainly in Calibration.
-The smaller models show a similar pattern under their tested
-recipes (Figure 4).
+Appendix I for more details).
+Training helps up to about 1,500 steps.With the Jeff 1.1
+recipe, Gemma 4 31B increases up to 1,500 training steps,
+and then decreases again (Figure 4). Intelligence keeps
+rising until 2,400 steps (78.3 after 400 steps, 83.1 after
+2,400), while Calibration is highest at 1,500 steps and then
+falls (94.2 to 91.8 after 3,000 steps). Qwen3.6-27B and
+Gemma 4 12B also gain from 800 to 1,500 steps (+1.7 ± 1.0
+and +1.8 ± 1.3), and Gemma 4 12B loses again at 2,300
+steps. Qwen3.5-4B scores the same after 800 and 1,500
+steps, so we train the released version for 800 (Appendix B).
+Bidirectional attention makes little difference.Surpris-
+ingly, we found bidirectional helps little, and even slightly
+hurts the 31B model (Capability drops by −0.2 ± 1.1 at
+1,500 steps, average over three seeds). Our released 31B
+uses causal attention, while we use bidirectional attention
+for the other three.
 Stable across LoRA ranks.LoRA ranks 16, 32, 64, and
 128 give almost identical Capability scores, indicating that a
 smaller LoRA rank could potentially make training cheaper
@@ -779,13 +858,10 @@ ing the approximately 50,000 questions labeled by language
 models gives 82.5, a decrease of 1.9 ± 2.2 points. Replac-
 ing soft targets with hard labels (via argmax) produces no
 measurable change in Capability.
-8
-
-Releasing the Inner Jev: A Simple Recipe for Open Decision Models
 Alternative encodings and training objectives.We also
 test an option encoding designed to make predictions inde-
 pendent of option order, along with alternative losses for the
-decision head (Appendix F). The order-invariant encoding
+decision head (Appendix G). The order-invariant encoding
 provides no clear benefit on Qwen3.5-4B. When training
 a head on frozen representations, none of the tested losses
 clearly improves calibration after temperature scaling. An
@@ -794,37 +870,55 @@ ward for correct, incorrect, and abstained answers, improves
 accuracy by 0.9 ± 0.9 percentage points over cross-entropy.
 Combined with LoRA on Gemma 4 31B, the expected-
 utility objective stays within the range of the recipe’s three
-seeds (Appendix F).
+seeds (Appendix G).
 6. Discussion and limitations
-Building on existing capabilities.Our results show that
-open-weight language models already achieve performance
-comparable to Jevwithout any additional trainingand with-
-out the need for specialized architectures or calibrated re-
-inforcement learning. We show that temperature scaling
-further improves the calibration of these models. These
-findings reveal the latent capabilities of open-source LLMs
-for probabilistic classification.
+LLMs are already decision models.Our results show
+that open-weight language models already achieve perfor-
+mance comparable to Jevwithout any additional training
+and without the need for specialized architectures or cali-
+brated reinforcement learning. We show that temperature
+scaling further improves the calibration of these models.
+These findings reveal the latent capabilities of open-source
+LLMs for probabilistic classification.
 Simple LoRA fine-tuning goes beyond Jev.We show
-that simple LoRA fine-tuning can improve the model’s deci-
-sion capabilities even further. Our ablations suggest that the
-main benefit comes from LoRA itself rather than learning
-a new decision head. We show LoRA fine-tuning with the
-original head fixed performs comparably to joint training.
-This suggests that the simple answer-letter readout is al-
-ready effective, and that improving the representations it
-reads is more important in our setting. LoRA with a fixed
-readout therefore provides a useful baseline for testing more
-specialized decision-model designs.
-Data quality and limitations.We open-source Open-
-Decisions, a validation dataset for decision models. Al-
-though OpenDecisions follows JevBench’s published task
-composition, it may not represent all real-world applica-
-tions. The dataset is 78% English, and many questions
-were generated by language models rather than written by
-real users. Qwen3.6-27B provides part of the training su-
-pervision, while the related Qwen3.8-27B participates in
-evaluation labeling, which may introduce bias. Finally, our
-implementation supports at most 16 answer options.
+that simple LoRA fine-tuning can improve the model’s de-
+9
+
+Releasing the Inner Jev: A Simple Recipe for Open Decision Models
+cision capabilities even further. On both OpenDecisions
+and the public JevBench leaderboard, our 4B model already
+roughly matches Jev, while our larger models exceed it. Our
+ablations suggest that the main benefit comes from LoRA
+itself rather than learning a new decision head. We show
+that LoRA fine-tuning with the original head fixed performs
+comparably to joint training. This suggests that the simple
+answer-letter readout is already effective, and that improv-
+ing the representations it reads is more important in our
+setting. Jeff 1.1 differs from Jeff 1.0 mainly in its training
+data and length, and gains the most for the smaller models,
+which suggests that the training data matters more than the
+details of the method, and better training data could be the
+important knob for training better open decision models in
+the future.
+Data.We open-source OpenDecisions, a validation
+dataset for decision models, and DecisionBank, our full
+training dataset. While we aimed for diversity across tasks,
+difficulty, and languages in OpenDecisions, we note it may
+not represent all real-world applications accurately. The
+dataset is 78% English, and many questions were generated
+by language models rather than written by real users. We
+also note that we selected some of our training recipe set-
+tings, such as training length, on OpenDecisions. We did
+not use JevBench-Open, the JevBench leaderboard, or the
+public decision and knowledge benchmarks to select the
+training recipes. Furthermore, we note that Qwen3.8-27B is
+our teacher model and also one of the three panel models
+that checked the labels of OpenDecisions’ generated and
+real samples. Finally, our decision head has 16 answer slots,
+compared to Jev’s 256 options. Our serving code answers
+questions with up to 256 options in groups of at most 16 and
+a final round between the group winners (up to 17 forward
+passes); we have not evaluated this mode systematically.
 Future work.Although our findings reveal the latent ca-
 pabilities of open-source models for probabilistic classifi-
 cation, this does not establish that reinforcement learning
@@ -873,9 +967,6 @@ co/ZefanCai/Open-Jev-27B-v1.1, 2026.
 Cer, D., Diab, M., Agirre, E., Lopez-Gazpio, I., and Spe-
 cia, L. SemEval-2017 task 1: Semantic textual similar-
 ity multilingual and crosslingual focused evaluation. In
-9
-
-Releasing the Inner Jev: A Simple Recipe for Open Decision Models
 Proceedings of the 11th International Workshop on Se-
 mantic Evaluation (SemEval-2017), 2017. URL https:
 //aclanthology.org/S17-2001/.
@@ -891,6 +982,9 @@ M., and Toutanova, K. BoolQ: Exploring the surprising
 difficulty of natural yes/no questions. InProceedings of
 NAACL-HLT, 2019. URL https://aclanthology
 .org/N19-1300/.
+10
+
+Releasing the Inner Jev: A Simple Recipe for Open Decision Models
 Clark, P., Cowhey, I., Etzioni, O., Khot, T., Sabharwal, A.,
 Schoenick, C., and Tafjord, O. Think you have solved
 question answering? try ARC, the AI2 reasoning chal-
@@ -972,9 +1066,6 @@ tuning for text classification. InProceedings of the
 56th Annual Meeting of the Association for Computa-
 tional Linguistics (Volume 1: Long Papers), pp. 328–339.
 Association for Computational Linguistics, 2018. doi:
-10
-
-Releasing the Inner Jev: A Simple Recipe for Open Decision Models
 10.18653/v1/P18-1031. URL https://aclantho
 logy.org/P18-1031/.
 IkerMoel. open-alternative-jev. https://github.com
@@ -988,6 +1079,9 @@ October 10, 2026.
 Kadavath, S. et al. Language models (mostly) know what
 they know.arXiv preprint arXiv:2207.05221, 2022. URL
 https://arxiv.org/abs/2207.05221.
+11
+
+Releasing the Inner Jev: A Simple Recipe for Open Decision Models
 Karandikar, A., Cain, N., Tran, D., Lakshminarayanan, B.,
 Shlens, J., Mozer, M. C., and Roelofs, B. Soft calibration
 objectives for neural networks. InAdvances in Neural
@@ -1054,14 +1148,21 @@ data? InProceedings of the 2020 Conference on Empiri-
 cal Methods in Natural Language Processing (EMNLP),
 2020. URL https://aclanthology.org/2020.
 emnlp-main.734/.
+ninhnv. Chon-1.0-12B. https://huggingface.co
+/ninhnv/chon-1.0-12b, 2026.
 OpenAI. gpt-oss-120b & gpt-oss-20b model card.arXiv
 preprint arXiv:2508.10925, 2025. URL https://ar
 xiv.org/abs/2508.10925.
+org2ai. Wald-4B. https://huggingface.co/org
+2ai/Wald-4B, 2026.
 Pakdaman Naeini, M., Cooper, G. F., and Hauskrecht, M.
 Obtaining well calibrated probabilities using Bayesian
 binning. InAAAI Conference on Artificial Intelligence,
 2015. URL https://ojs.aaai.org/index.p
 hp/AAAI/article/view/9602.
+Perplexity. pplx-decider-v1.3. https://huggingfac
+e.co/perplexity-ai/pplx-decider-v1.3 ,
+2026.
 Pezeshkpour, P. and Hruschka, E. Large language mod-
 els sensitivity to the order of options in multiple-choice
 questions.arXiv preprint arXiv:2308.11483, 2023. URL
@@ -1070,15 +1171,15 @@ Qwen Team. Qwen3.5-4B model card. https://hugg
 ingface.co/Qwen/Qwen3.5-4B, 2026a.
 Qwen Team. Qwen3.6-27B model card. https://hugg
 ingface.co/Qwen/Qwen3.6-27B, 2026b.
-11
-
-Releasing the Inner Jev: A Simple Recipe for Open Decision Models
 Qwen Team. Qwen3.8-27B model card. https://hugg
 ingface.co/Qwen/Qwen3.8-27B, 2026c.
 Radford, A., Narasimhan, K., Salimans, T., and Sutskever,
 I. Improving language understanding by generative pre-
 training. OpenAI technical report, 2018. URL https:
 //cdn.openai.com/research-covers/lang
+12
+
+Releasing the Inner Jev: A Simple Recipe for Open Decision Models
 uage-unsupervised/language_understan
 ding_paper.pdf.
 Robinson, J. and Wingate, D. Leveraging large language
@@ -1103,6 +1204,9 @@ SemIf contributors. SemIf: zero-shot decision scoring with
 letter-token logits. https://github.com/TheoL
 eeCJ/SemIf-OpenJev, 2026. MIT license; accessed
 October 2026.
+StartLux Labs. StartLux-Decision. https://github.c
+om/StartLuxLabs/StartLux-Decision, 2026.
+arXiv:2610.17309.
 Stepanov, I., Shtopko, M., V odianytskyi, D., Lukashov, O.,
 Yavorskyi, A., and Yaroshenko, M. GLiClass: Generalist
 lightweight model for sequence classification tasks.arXiv
@@ -1135,6 +1239,14 @@ Welbl, J., Liu, N. F., and Gardner, M. Crowdsourcing
 multiple choice science questions. InProceedings of the
 3rd Workshop on Noisy User-generated Text, 2017. URL
 https://aclanthology.org/W17-4413/.
+Wortsman, M., Ilharco, G., Gadre, S. Y ., Roelofs, R.,
+Gontijo-Lopes, R., Morcos, A. S., Namkoong, H.,
+Farhadi, A., Carmon, Y ., Kornblith, S., and Schmidt, L.
+Model soups: Averaging weights of multiple fine-tuned
+models improves accuracy without increasing inference
+time. InInternational Conference on Machine Learning
+(ICML), 2022. URL https://proceedings.mlr.
+press/v162/wortsman22a.html.
 Yin, W., Hay, J., and Roth, D. Benchmarking zero-shot
 text classification: Datasets, evaluation and entailment
 approach. InProceedings of the 2019 Conference on
@@ -1157,13 +1269,12 @@ Large language models are not robust multiple choice
 selectors. InInternational Conference on Learning Rep-
 resentations (ICLR), 2024. URL https://openre
 view.net/forum?id=shr9PXz7T0.
-12
+13
 
 Releasing the Inner Jev: A Simple Recipe for Open Decision Models
 A. Request format
-A request has a state (text or a JSON object) and one or more named questions in TypeSafe’s format, as JevBench sends
-them. The example below has one question of each type (line breaks added for display). Each question is answered in its
-own forward pass.
+A request has a state (text or a JSON object) and one or more named questions in TypeSafe’s format. The example below
+has one question of each type. Each question is answered in its own forward pass.
 {"state": "Order #4411 was charged twice. The second charge is still pending, and the customer asks
 for the money back.",
 "questions": {
@@ -1177,13 +1288,14 @@ for the money back.",
 "urgency": {"type": "score", "instructions": "How urgent is this ticket?",
 "criteria": ["Not urgent: can wait a week.", "Normal: handle within two days.",
 "Urgent: handle today.", "Critical: handle now."]}}}
-System message.The same for every question and every model (the prompt of SemIf (SemIf contributors, 2026)):
+System message.We adopt the system prompt of SemIf (SemIf contributors, 2026):
 Apply the supplied criterion to the supplied evidence. Choose exactly one listed option. Respond with only
 its uppercase letter, with no explanation or reasoning.
 User message.One JSON object: the state ( evidence), the question’s instructions (criterion) and the options,
 labeled A, B, C, and so on, each described as “<id>: <text> ”. Achoice questionlists its options in the order of the
 request. Ayes/no questionbecomes two options, true and false. Ascore questionlists its levels from lowest to highest,
-with ids 0, 1, 2, and so on. The three user messages of the example (line breaks added for display; each message is one line):
+with ids 0, 1, 2, and so on. The three user messages of the example above (line breaks added for display; each message is
+one line):
 choice
 {"evidence": "Order #4411 was charged twice. The second charge is still pending, and the customer asks for
 the money back.", "criterion": "Which team should handle this ticket?", "options": [{"letter": "A",
@@ -1200,9 +1312,9 @@ the money back.", "criterion": "How urgent is this ticket?", "options": [{"lette
 "0: Not urgent: can wait a week."}, {"letter": "B", "description": "1: Normal: handle within two days."},
 {"letter": "C", "description": "2: Urgent: handle today."}, {"letter": "D", "description":
 "3: Critical: handle now."}]}
-Complete model input.The two messages are rendered with the model’s own chat template, with thinking disabled: the
-template opens the model’s turn and closes an empty thinking block, so the next token is the answer. For Gemma 4 the
-choice question becomes this string of 145 tokens (the user message as above):
+Complete model input.The system and user message are rendered with the model’s chat template, with thinking disabled:
+the template opens the model’s turn and closes an empty thinking block, so the next token is the answer. For Gemma 4, the
+choice question becomes this string of 145 tokens (user message as above, shortened for brevity here):
 Gemma 4
 <bos><|turn>system
 Apply the supplied criterion to the supplied evidence. Choose exactly one listed option. Respond with only
@@ -1213,10 +1325,10 @@ its uppercase letter, with no explanation or reasoning.<turn|>
 <|turn>model
 <|channel>thought
 <channel|>
-For the Qwen models (149 tokens; the string ends with two line breaks after</think>):
-13
+14
 
 Releasing the Inner Jev: A Simple Recipe for Open Decision Models
+For the Qwen models, the input looks as follows:
 Qwen3.6 and Qwen3.5
 <|im_start|>system
 Apply the supplied criterion to the supplied evidence. Choose exactly one listed option. Respond with only
@@ -1264,39 +1376,41 @@ training format (one epoch)
 evaluation format
 "options": [{"letter": "A", "description": "true: entailment: Text 1 logically guarantees Text 2 ..."},
 {"letter": "B", "description": "false: not entailment: Text 1 does not support Text 2 ..."}]
-14
+15
 
 Releasing the Inner Jev: A Simple Recipe for Open Decision Models
-Table 7.Training settings of the recipe. Qwen3.5-4B differs in three settings (last row).
+Table 7.Training settings of Jeff 1.1.
 Setting Value
 LoRA rank 32,α= 64, dropout 0; q/k/v/o, gate/up/down projections (Qwen: also in proj qkv, in proj z, out proj)
 Head decision head (Eq. 2), 16 slots, initialized from the language-model head, trained jointly
-Optimizer AdamW, LR2·10 −5 (LoRA),10 −4 (head), weight decay 0
-Schedule 250 warmup steps, constant to step 300, cosine decay to 0 at step 400 (WSD)
-Batch 65,536 padded tokens per step: 4 GPUs×8,192 tokens×2 accumulation steps
-Inputs at most 8,192 tokens (longer rows skipped); options shuffled; bf16; gradient checkpointing
-Loss cross-entropy against soft targets where available, else the label; score questions included
-Checkpoint the final step (no early stopping)
-Calibration per-type temperatures fitted by NLL on our validation set (3,884 rows)
-Seeds 1, 2, 3 for every model
-Hardware 4×H200 or H100; 400 steps take 78 min (31B), 64 min (27B), about 40 min (12B), 23 min (4B)
-Qwen3.5-4B LoRA LR10 −4; distillation from the trained 31B model; half of the questions in evaluation format
+Optimizer AdamW, LR2·10 −5 (LoRA),10 −4 (head); Qwen3.5-4B:10 −4 for both; weight decay 0
+Schedule WSD schedule with 250 warmup steps, and decay over the last 100 steps; 1,500 steps total (Qwen3.5-4B: 800)
+Batch 65,536 padded tokens per step
+Inputs at most 8,192 tokens; options shuffled; bf16
+Attention bidirectional over the prompt, except Gemma 4 31B (causal)
+Loss cross-entropy against the soft target
+Runs three seeds per model; the released model is the model soup (average) of their weights
+Calibration per-type temperatures (at least 1) fitted by NLL on held-out task families; yes/no rule (Section 4)
 B. Training details
-WSD branches.For the longer runs (Figures 3 and 4, Table 5) we train one run at a constant learning rate and branch a
-100- to 400-step cosine decay off saved states at steps 300, 1,000, 2,000 and 3,500 (31B, seed 1). For seeds 2 and 3 of the
-31B model and for the smaller models we branch 100-step decays at steps 300, 700 and 1,400, and the run itself decays
-from step 2,900 to 3,000 (Qwen3.6-27B and seed 1 of Gemma 4 12B: from 1,400 to 1,500). A branch starts from the full
-saved training state (weights, optimizer and data position), so it shares the main run’s first steps exactly. The 400-step recipe
-is the branch at step 300; a unit test checks that a branch equals a direct run with the same schedule.
-Qwen3.5-4B.The 31B recipe does not improve Qwen3.5-4B (Table 9). We tried four single changes at 400 steps (two
-seeds each) and combined three of them: (i) a LoRA learning rate of 10−4 instead of 2·10 −5 (63.4 alone, against 63.0 for
-the recipe); (ii) distillation: each target is the average of the pool’s target and the prediction of our trained Gemma 4 31B
-(seed 1, with its fitted temperatures; 65.1 alone); (iii) a fixed half of the training questions is shown in the format of the
-evaluation questions: options in a fixed order instead of shuffled, and yes/no questions with the options true and false, in this
-order (63.8 alone). The fourth change, averaging each target with the zero-shot prediction, scored 64.0 and was not used.
-Together, the three changes give 66.6. We chose them on OpenDecisions, so this number is optimistic in the same way as
-the 31B number.
-400 800 1500 3000
+The Jeff 1.0 recipe.The ablations of Section 5.4 use the recipe of our 1.0 suite of models: the same LoRA and head on a
+pool of 417,825 questions (Appendix C), 400 steps (250 warmup steps, constant to step 300, cosine decay to step 400), three
+runs reported as their mean, and causal attention.
+Training length.Figures 4 and 5 use the Jeff 1.1 recipe. Every checkpoint ends with a 100-step learning-rate decay;
+for example, the 400-step runs decay from the step-300 checkpoint. Every evaluated checkpoint gets its own per-type
+temperatures, fitted on the held-out data of the released models in the same way.
+0 400 800 1500 2300
+training steps
+78
+80
+82
+84
+86
+88
+OpenDecisions Capability
+(a) Qwen3.6-27B
+mean of seeds
+soup
+0 400 800 1500 2300
 training steps
 74
 76
@@ -1304,65 +1418,64 @@ training steps
 80
 82
 84
-OpenDecisions Capability
-(a) Qwen3.6-27B
-recipe
-zero-shot
-400 800 1500 3000
-training steps
-70
-72
-74
-76
-78
-80
+86
 (b) Gemma 4 12B
-recipe
-zero-shot
-400 800 1500 3000
+mean of seeds
+soup
+0 400 800 1500 2300
 training steps
-58
 60
-62
-64
-66
-68
+65
+70
+75
+80
 (c) Qwen3.5-4B
-4B changes
-31B recipe
-zero-shot
-Figure 4.Training length for the smaller models.OpenDecisions Capability against training steps (65,536 tokens each), for checkpoints
-with a learning-rate decay at the end; each point is the mean of three seeds (Table 9; Gemma 4 12B at 3,000 steps: seeds 2 and 3). (a)
-Qwen3.6-27B, recipe. (b) Gemma 4 12B, recipe. (c) Qwen3.5-4B: with the three changes for this model (Section 4) and with the 31B
-recipe. Dashed: zero-shot.
-C. OpenDecisions details
+mean of seeds
+soup
+Figure 5.Training length for the 27B, 12B, and 4B models (Jeff 1.1 recipe).OpenDecisions Capability, mean of three seeds and the
+soup of the three seeds. Released models are soups at 1,500 steps for the 27B and 12B, and at 800 steps for the 4B model. Step 0 (open
+circles) is the zero-shot model.
+C. Jeff 1.0 and Jeff 1.1
+Our first release, Jeff 1.0, used the same architecture, loss, and LoRA settings as Jeff 1.1. It differs in five ways: the training
+data (the pool of Table 9, with teacher labels from Qwen3.5-122B-A10B and Qwen3.6-27B, instead of DecisionBank), 400
+instead of 1,500 training steps (as more steps were not beneficial on the previous training pool), no model souping, causal
+attention for every model, and temperatures fitted on held-out questions from the training pool. For Qwen3.5-4B, Jeff 1.0
+also used a LoRA learning rate of 10−4, distillation from the trained 31B model, and half of the training questions in the
+evaluation format. Table 8 compares the 1.0 and 1.1 model suites on OpenDecisions and JevBench-Open. Jeff 1.1 is better
+for every model, by between 4.1 points for the 31B and 12.6 points for the 4B model.
+D. OpenDecisions details
 Agreement with the public leaderboard.We ran 17 public systems, including the Jev API, as their authors serve them
 and compared their scores, under the leaderboard’s own scorer, with their official v1.6.1 Capability (Table 11). For the 10
 systems with official Capability of at least 55 that were also used while building OpenDecisions, OpenDecisions ranks
-them in nearly the official order (Spearman 0.98). Four systems were never used while building the set (Eikos-27B, Clef,
-15
+16
 
 Releasing the Inner Jev: A Simple Recipe for Open Decision Models
-Table 8.Per-seed OpenDecisions Capabilityof the trained models in Table 3.
-Model Steps Zero-shot Seed 1 Seed 2 Seed 3 Mean
-Gemma 4 31B 400 79.6 85.3 84.0 83.8 84.4
-Qwen3.6-27B 400 79.0 81.8 81.7 80.2 81.2
-Gemma 4 12B 400 75.4 75.6 74.6 74.8 75.0
-Qwen3.5-4B (4B changes) 400 63.6 68.0 66.4 65.5 66.6
-Table 9.Training length(OpenDecisions Capability, decayed checkpoints, mean of three seeds; Gemma 4 31B at 800 to 3,000 steps and
-Gemma 4 12B at 3,000 steps: seeds 2 and 3; the numbers of Figures 3 and 4).
-Model and variant 400 800 1,500 3,000
-Gemma 4 31B 84.4 84.7 83.6 83.3
-Qwen3.6-27B 81.2 80.9 80.3 –
-Gemma 4 12B 75.0 76.3 75.5 76.2
-Qwen3.5-4B, 4B changes 66.6 65.5 65.4 63.9
-Qwen3.5-4B, 31B recipe 63.0 64.0 63.5 62.2
+Table 8.Comparison of Jeff 1.0 and Jeff 1.1on OpenDecisions (Intelligence, Calibration, and Capability), the difference in Capability
+(±1.96 SE, question bootstrap), and JevBench-Open Capability.
+OpenDecisionsI/C/ Capability∆Capability JevBench-Open
+Model Jeff 1.0 Jeff 1.1 Jeff 1.0 Jeff 1.1
+Large (Gemma 4 31B) 76.8 / 92.9 / 84.9 83.5 / 94.5 / 89.0+4.1±1.7 81.0 82.2
+Qwen-27B (Qwen3.6-27B) 73.8 / 89.0 / 81.4 81.2 / 92.5 / 86.8+5.4±2.1 81.3 83.6
+Medium (Gemma 4 12B) 65.2 / 83.9 / 74.5 77.2 / 92.8 / 85.0+10.4±2.6 78.4 83.2
+Qwen-4B (Qwen3.5-4B) 54.1 / 79.2 / 66.7 68.4 / 90.2 / 79.3+12.6±2.8 63.7 72.7
+Table 9.Training pool of Jeff 1.0(417,825 questions). Soft = the target is a distribution (annotator votes or teacher probabilities). Teacher
+labels come from Qwen3.5-122B-A10B and Qwen3.6-27B.
+Part Rows Labels
+decider public mixture (79 tasks) 300,042 dataset (hard)
+Civil Comments 30,000 annotators (soft)
+Measuring Hate Speech 30,000 annotators (soft)
+STS-B 4,760 similarity (soft)
+ChaosNLI 2,886 100 votes (soft)
+synthetic documents 30,641 teachers (soft)
+decider custom questions 19,496 teachers (soft)
+Total 417,825 117,783 soft
 Table 10.OpenDecisions composition by question type and tier (target in brackets: the composition of the public JevBench v1.6 split
 times 8).
 Type Easy Standard Judge Hard Total
 Choice 261 (264) 136 (136) 255 (256) 526 (544) 1,178 (1,200)
 Yes/no 110 (112) 144 (144) 158 (160) 174 (184) 586 (600)
 Score 72 (72) 127 (128) 168 (168) 221 (232) 588 (600)
+them in nearly the official order (Spearman 0.98). Four systems were never used while building the set (Eikos-27B, Clef,
 AutoJev-27B and Open-Jev-27B; official Capability 68.0 to 77.2). A line fitted on the 10 old systems predicts their official
 scores with a root mean square error of 3.0 points (95% interval 2.2 to 3.9) and a mean error of +0.5; 78% of new-old pairs
 come out in the official order. Over all 14 systems the Spearman correlation is 0.90. JevBench-Open predicts worse (error
@@ -1380,118 +1493,131 @@ Training-distribution validation set 3,884 0.45 [0.31, 0.53] 0.67 10.9
 Adding 4 systems not used to build OpenDecisions
 OpenDecisions, new systems only 2,352 0.80 0.83 4.1
 OpenDecisions, all 14 systems 2,352 0.90 [0.88, 0.95] 0.87 2.7
-Results per family.The families of OpenDecisions separate systems in different ways (Table 12). The trained 31B model
-is best or close to best on most families; Quyet-1.0-Large leads on fairness pairs and composite rules, Eikos-27B on use
-cases and perturbation pairs, and Jev on counting traps and calibration items. Every system gets the negation pairs right.
-C.1. Training–evaluation overlap and distribution differences
-We compare OpenDecisions with the 417,825 questions in our training pool. This analysis uses an earlier draw of
-OpenDecisions with 2,389 questions, which contains all 2,352 final questions. We examine whether evaluation questions
-appear in the training data and how similar the two datasets are. The comparisons use the stored questions, supporting
-context, and answer options, rather than the exact prompts seen by the model.
-16
+Results per family.The families of OpenDecisions separate systems in different ways (Table 12). StartLux-27B Instant is
+best on six of the eleven families, and Jeff-1.1-Large or Jeff-1.1-Qwen-27B on counting traps, composite rules, the generated
+calibration items, and option order (tied with StartLux-27B Instant). Jev leads on the calibration items, and every system
+gets the negation pairs right.
+17
 
 Releasing the Inner Jev: A Simple Recipe for Open Decision Models
-Table 12.Competence by item family on OpenDecisions(chance-corrected accuracy; same items for all systems; ours with temperatures,
-trained = mean of three seeds; public systems as in Table 3).
-Family Gemma 4 31B Qwen3.6-27B Gemma 4 12B Eikos-27B Quyet-L deck31b Jev Torchcast
-trained zero-shot trained zero-shot
-LLM routing 78.3 76.1 75.0 72.9 76.6 77.7 76.579.374.3
-Multilingual80.876.8 75.0 66.4 78.4 76.6 78.0 67.5 69.2
-Fairness pairs 78.8 75.4 72.4 61.8 80.586.676.9 72.0 69.7
-Use cases 73.4 68.6 65.8 50.774.471.6 68.1 54.4 59.4
-Counting traps 56.7 53.4 48.0 41.7 44.8 57.4 56.860.441.3
-Negation pairs 100 100 100 100 100 100 100 100 98.9
-Option order87.285.5 83.8 81.3 86.5 84.4 85.5 85.5 84.4
-Perturbation pairs 67.4 55.5 66.3 58.075.368.0 63.1 68.3 63.6
-Composite rules 80.3 79.3 77.8 61.9 76.185.677.1 76.0 67.8
-Calibration (generated) 82.9 65.7 83.6 70.085.983.1 74.9 77.3 75.8
-Calibration 84.5 57.8 87.6 59.4 84.9 83.0 73.294.169.6
-Exact overlap.We check for exact matches between training and evaluation using the complete question inputs, question
-text alone, and supporting context alone. We repeat these checks after standardizing whitespace and Unicode. We find no
-exact matches in any of the 2,389 evaluation questions. This rules out direct reuse of identical inputs under these checks, but
-does not rule out paraphrased questions or shared underlying skills.
+Table 12.Competence by item family on OpenDecisions(chance-corrected accuracy; same items for all systems; zero-shot with
+temperatures; public systems as in Table 3).
+Family Jeff-1.1- Gemma 4 31B Jeff-1.1- Qwen3.6-27B StartLux-27B pplx-decider- Quyet-L deck31b Jev
+Large zero-shot Qwen-27B zero-shot Instant v1.3
+LLM routing 82.0 76.1 81.9 76.684.680.7 77.7 76.5 79.3
+Multilingual 84.0 76.8 79.5 72.187.979.4 76.6 78.0 67.5
+Fairness pairs 84.0 75.4 79.3 60.194.285.5 86.6 76.9 72.0
+Use cases 81.3 68.6 74.2 59.184.175.2 71.6 68.1 54.4
+Counting traps76.153.4 73.2 34.5 65.2 59.7 57.4 56.8 60.4
+Negation pairs 100 100 100 100 100 100 100 100 100
+Option order 89.6 85.590.784.490.789.6 84.4 85.5 85.5
+Perturbation pairs 74.5 55.5 75.6 58.487.979.3 68.0 63.1 68.3
+Composite rules 96.7 79.399.264.4 85.1 92.9 85.6 77.1 76.0
+Calibration (generated)91.765.7 91.5 72.8 87.4 81.1 83.1 74.9 77.3
+Calibration 84.6 57.8 80.7 63.3 84.0 81.5 83.0 73.294.1
+D.1. Training–evaluation overlap and distribution differences
+DecisionBank.We filtered DecisionBank against the evaluation sets when we built it: no question has the same state (the
+sample’s context, compare Appendix A) as an OpenDecisions or JevBench-Open item, and we removed teacher-written
+questions that share at least two word 8-grams with an evaluation item. The 28,442 programmatic questions come from
+the same generator code as the 599 programmatic OpenDecisions items, with new random seeds. Trained without them
+(three runs of 1,500 steps and their average; temperatures fitted on held-out training questions), Gemma 4 31B Capability on
+OpenDecisions drops by 1.8. The rest of this section compares OpenDecisions with DecisionBank.
+We compare OpenDecisions with the 261,561 questions of DecisionBank. This analysis uses an earlier draw of OpenDeci-
+sions with 2,389 questions, which contains all 2,352 final questions. We examine whether evaluation questions appear in
+the training data and how similar the two datasets are. The comparisons use the stored questions, supporting context, and
+answer options, rather than the exact prompts seen by the model.
+Exact overlap.We check for exact matches between training and evaluation using the complete question inputs and the
+supporting context (state) alone. We repeat these checks after standardizing whitespace and Unicode. We find no exact
+matches in any of the 2,389 evaluation questions. This rules out direct reuse of identical inputs under these checks, but does
+not rule out paraphrased questions or shared underlying skills.
 Similarity to training data.We also measure how closely evaluation questions resemble training questions. We hold
-out 2,389 training questions (H) and use the remaining 415,436 (R) as a reference set. Using TF–IDF features and cosine
-similarity, we find the closest question in R for each question in H and OpenDecisions. For this comparison, we remove
-generic prompt wording and shorten the 37 longest evaluation contexts; the exact-match checks above use the full text.
-The median similarity is 0.156 for OpenDecisions, compared with 0.763 for held-out training questions (Table 13). Part of
+out 2,389 training questions (H) and use the remaining 259,172 (R) as a reference set. Using TF–IDF features and cosine
+similarity, we find the closest question in R for each question in H and OpenDecisions. For this comparison, we cut every
+input to 8,000 characters, which shortens the 37 longest evaluation contexts; the exact-match checks above use the full text.
+The median similarity is 0.240 for OpenDecisions, compared with 0.555 for held-out training questions (Table 13). Part of
 the training similarity comes from repeated supporting contexts. After excluding training questions whose context appears
-exactly in R, the median falls to 0.509, still substantially above that of OpenDecisions. The difference also persists when
+exactly in R, the median falls to 0.440, still substantially above that of OpenDecisions. The difference also persists when
 comparisons are restricted to the same question type.
 Table 13.Median nearest-neighbor TF–IDF cosine similarity to the same training reference set R. The last row excludes training questions
 with an identical supporting context inR.
 Query set Questions Median similarity
-OpenDecisions 2,389 0.156
-Held-out training (H) 2,389 0.763
-Hwithout shared contexts 1,110 0.509
+OpenDecisions 2,389 0.240
+Held-out training (H) 2,389 0.555
+Hwithout shared contexts 1,962 0.440
 Distinguishing the datasets.As a separate check, we train a logistic-regression classifier using TF–IDF features to
 predict whether a question comes from training or evaluation. We use 2,389 questions from each dataset, grouped five-fold
-cross-validation, and three random seeds. Related examples are kept in the same fold to reduce leakage, and features
-are fitted only on the training folds. The classifier achieves 98.82% balanced accuracy, with a standard deviation of 0.10
-percentage points across seeds, after removing the identified presentation wrappers. This shows that the datasets differ in
-observable input text, although differences in wording, formatting, and task composition may contribute to the result.
-Interpretation.We find no exact matches between OpenDecisions and our training pool, and the two datasets differ
-substantially in their input distributions. However, this does not mean that the evaluation questions require new skills or
-are necessarily harder. These differences also do not explain why models perform better or worse. We cannot rule out
-paraphrased overlap or overlap with the backbones’ pretraining data. Our analysis covers the configured training pool rather
-than the exact examples used in each training run. Finally, because OpenDecisions was used to select the training recipe, it
-is a development set rather than an independent test set.
-17
-
-Releasing the Inner Jev: A Simple Recipe for Open Decision Models
-Table 14.Official JevBench leaderboard(JevBench maintainers, 2026): the systems with the highest Capability, as published in October
-2026 (revision v1.6.7). Each system is measured on its own draw of 1,500 items (300 public, 1,200 sealed); draw: the revision in which
-the system was measured. Jev is listed as a reference and not ranked.
-System Backbone DrawI CCapability
-Quyet-1.0-Large Gemma 4 31B v1.6.073.490.081.7
-Jeff-1.0-Large (ours) Gemma 4 31B v1.6.2 71.991.181.5
-decisio v0.8.0 Gemma 4 31B v1.6.1 70.4 88.7 79.6
-deck31b Gemma 4 31B v1.6.0 73.0 82.2 77.6
-Jev 1.13.0 (API) closed v1.6.1 63.6 90.6 77.1
-D. Public evaluation sets
-Held-out decision datasets.TREC (500 items), CB (56) and W ANLI (256, SemIf’s sample) are public classification and
-inference sets; SemIf’s fixtures (authored, 144 items; perturbations, 108) are public decision items with paired variants;
-TypeSafe’s example set (348 items) has reference answers written by strong LLMs, so we report agreement with the most
-likely reference answer; decider’s 29 held-out tasks (7,800 items) are built from public datasets that decider keeps out of its
-training mixture. A 13-word n-gram check against every row of our training pool finds no overlap for the first six sets and 71
-of 7,800 decider items sharing template phrases, which we keep. Inputs up to 16,384 tokens are read. Our own synthetic
-held-out sets are not in Table 4: on 468 questions with exact answer probabilities, Jev scores 88.0, the zero-shot 31B model
-49.6 and the trained one 87.2 (Qwen3.6-27B: 91.0 and 98.1); on 3,529 questions about held-out document domains, Jev
-87.3, trained 31B 88.9 and trained 27B 90.1.
-Knowledge-heavy multiple choice.We draw seeded samples of the sizes used by Li & Wagle (2026): BoolQ (500),
-MMLU (1,200), MMLU-Pro (800, 10 options), ARC-Challenge (600), WinoGrande (500) and SciQ (400), from splits we
-did not train on. Our training pool contains the training splits of BoolQ, ARC, MMLU (auxiliary train) and WinoGrande, so
-for our trained models these are seen tasks with unseen items; MMLU-Pro and SciQ are not. A 13-gram check drops 110
-items (92 BoolQ passages reappear in BoolQ’s training split with other questions).
-Table 15.Knowledge-heavy multiple-choice benchmarks: accuracy (%) on our seeded samples without overlapping items. Macro:
-mean of six tasks. ECE: 15 bins, raw probabilities, mean over tasks. For reference, Li & Wagle (2026) report macro accuracies on their
-own samples of 78.6 (4B, training-free), 78.9 (4B, LoRA), 82.2 (Winnow-12B), 75.4 (SemIf) and 91.5 (GPT-5.6 Sol, text output).
-System BoolQ MMLU MMLU-Pro ARC-C WinoGr. SciQ Macro ECE
-Jev 1.13.0 (API)92.6 91.8 84.0 97.8 92.298.792.9.032
-Quyet-1.0-Large 92.2 85.3 65.9 97.5 90.099.088.3 .035
-deck31b 92.4 85.8 68.8 97.2 86.0 98.7 88.1 .077
-decider-4b-v2 91.7 75.0 52.3 92.7 83.0 98.2 82.1 .038
-Torchcast-decision-12B 90.0 79.0 52.8 94.3 75.8 98.0 81.6 .049
-Winnow-12B 89.0 77.3 54.0 94.7 74.5 98.0 81.3 .084
-Plumb-4B 88.0 73.5 53.4 92.5 67.9 98.0 78.9 .073
-SemIf 86.3 69.2 40.5 89.3 59.9 98.0 73.9 .084
-Gemma 4 31B, zero-shot 92.4 85.9 70.3 96.8 85.0 98.7 88.2 .111
-Jeff-1.0-Large (Gemma 4 31B, trained) 92.2 86.9 71.5 97.2 86.6 98.7 88.8 .051
-Qwen3.6-27B, zero-shot 91.7 84.8 62.8 96.5 84.6 98.5 86.5 .055
-Qwen3.6-27B, trained 90.9 86.9 70.6 97.2 87.0 98.7 88.5 .027
-Gemma 4 12B, zero-shot 88.5 75.3 54.8 93.5 69.1 98.5 80.0 .167
-Gemma 4 12B, trained 90.0 77.2 54.5 94.7 72.3 98.5 81.2 .064
-Qwen3.5-4B, zero-shot 89.0 69.8 41.3 90.3 63.3 98.0 75.3 .079
-Qwen3.5-4B, trained 90.4 73.6 51.0 93.0 72.7 98.5 79.9 .042
-E. Zero-shot accuracy and model size
-Figure 5 shows the zero-shot letter readout of eight Qwen models and two Gemma models on the seven held-out decision
-sets of Table 4, scored in the same way (macro accuracy on the same 9,212 items). Temperatures do not change which
-option is most likely, so nothing is fitted here. Accuracy rises steeply up to 4B parameters and then levels off: Qwen3.5
-scores 48.9 at 0.8B, 57.6 at 2B, 76.8 at 4B, 82.2 at 9B and 86.5 at 27B. From about 12B on, the model family matters as
 18
 
 Releasing the Inner Jev: A Simple Recipe for Open Decision Models
+cross-validation, and three random seeds. Related examples are kept in the same fold to reduce leakage, and features
+are fitted only on the training folds. The classifier achieves 90.82% balanced accuracy, with a standard deviation of 0.11
+percentage points across seeds. This shows that the datasets differ in observable input text, although differences in wording,
+formatting, and task composition may contribute to the result.
+Interpretation.We find no exact matches between OpenDecisions and our training pool, and the two datasets differ
+substantially in their input distributions. However, this does not mean that the evaluation questions require new skills or
+are necessarily harder. These differences also do not explain why models perform better or worse. We cannot rule out
+paraphrased overlap or overlap with the backbones’ pretraining data. Our analysis covers the exact training data of the
+Jeff 1.1 models.
+E. Public evaluation sets
+Table 14.Official JevBench leaderboard(JevBench maintainers, 2026): the open systems with the highest Capability, the best open
+systems with at most 12B and at most 4B parameters, and our models, as published in November 2026 (revision v1.8.10). Each system is
+measured on its own draw of items. ∗Evaluated by the leaderboard, not yet officially ranked. Jev is listed as a reference.
+SystemI CCapability
+Torchcast-decision-31B 85.5 93.4 89.5
+MetaDecision-31B-rain 85.0 91.5 88.3
+Karpo-decision-31B 80.2 94.1 87.2
+Jeff-1.1-Large (ours)∗ 81.6 90.1 85.9
+Mammoth-1 76.2 94.3 85.2
+Jeff-1.1-Medium (ours) 74.5 89.3 81.9
+Torchcast Decision 4B (v1.3) 67.1 87.8 77.5
+Arcbright Elf 1 12B (r2) 63.9 91.1 77.5
+Jeff-1.1-Qwen-4B (ours) 65.3 89.2 77.3
+Jev 1.13.0 (API) 63.6 90.6 77.1
+Overlap with our training data.We drop an evaluation item when it shares a 13-word sequence with our training data
+(DecisionBank), unless the shared text is only template wording that a task repeats across its items. This rule applies to the
+decision sets and to the knowledge benchmarks below.
+Held-out decision datasets.TREC (500 items), CB (56) and W ANLI (256, SemIf’s sample) are public classification and
+inference sets; SemIf’s two test sets (LLM-generated, 144 items; perturbations, 108) are public decision items with paired
+variants; TypeSafe’s example set (348 items) has reference answers written by strong LLMs, so we report agreement with
+the most likely reference answer; decider’s 29 held-out tasks (7,800 items) are built from public datasets that decider keeps
+out of its training mix. The first six sets share no 13-word sequence with our training data, and the 52 decider items that do
+(71 against the Jeff 1.0 pool) share only template wording, so we keep them. Inputs up to 16,384 tokens are read in full
+by our evaluation code, which runs the models directly. Our serving code reads at most 8,192 tokens and shortens longer
+inputs; this concerns 212 of the 9,212 items (125 TypeSafe and 87 decider items).
+Knowledge-heavy multiple choice.We draw seeded samples of the sizes used by Li & Wagle (2026): BoolQ (500),
+MMLU (1,200), MMLU-Pro (800, 10 options), ARC-Challenge (600), WinoGrande (500) and SciQ (400), from splits we
+did not train on. Our training pool contains the training splits of BoolQ, ARC, MMLU (auxiliary train) and WinoGrande,
+so for our trained models these are seen tasks with unseen items; MMLU-Pro and SciQ are not. We drop 85 items due to
+overlaps with our training data, as described above.
+F. Zero-shot accuracy and model size
+Figure 6 shows the zero-shot letter readout of eight Qwen models and two Gemma models on the seven held-out decision
+sets of Table 4, scored in the same way (average accuracy on the same 9,212 items). Temperatures do not change which
+option is most likely, so nothing is fitted here. Accuracy rises steeply up to 4B parameters and then levels off: Qwen3.5
+scores 48.9 at 0.8B, 57.6 at 2B, 76.8 at 4B, 82.2 at 9B and 86.5 at 27B. From about 12B on, the model family matters as
 much as the size. Gemma 4 12B (87.8) is above Qwen3.5-27B (86.5), and Gemma 4 31B (88.4), Qwen3.6-27B (88.3) and
+19
+
+Releasing the Inner Jev: A Simple Recipe for Open Decision Models
+Table 15.Knowledge-heavy multiple-choice benchmarks: accuracy (%) on our random samples (fixed seed) of each benchmark.
+ECE with 15 bins. Mean over tasks. For reference, Li & Wagle (2026) report average accuracies on their own samples of 78.6 (4B,
+training-free), 78.9 (4B, LoRA), 82.2 (Winnow-12B), 75.4 (SemIf), and 91.5 (GPT-5.6 Sol, text output).
+System BoolQ MMLU MMLU-Pro ARC-C WinoGr. SciQ Average ECE
+Jev 1.13.0 (API)92.6 91.8 84.0 97.8 92.298.792.9.032
+Quyet-1.0-Large 92.1 85.3 65.9 97.5 90.099.088.3 .035
+deck31b 92.3 85.8 68.8 97.2 86.0 98.7 88.1 .077
+decider-4b-v2 91.4 75.0 52.3 92.7 82.8 98.2 82.1 .038
+Torchcast-decision-12B 89.6 79.0 52.8 94.3 75.8 98.0 81.6 .050
+Winnow-12B 88.9 77.3 54.0 94.7 74.6 98.0 81.2 .084
+Plumb-4B 87.9 73.5 53.4 92.5 68.0 98.0 78.9 .073
+SemIf 86.5 69.2 40.5 89.3 60.0 98.0 73.9 .083
+Gemma 4 31B, zero-shot92.685.9 70.3 96.8 85.0 98.7 88.2 .110
+Jeff-1.1-Large 92.3 87.9 73.2 97.5 87.6 98.7 89.5 .035
+Qwen3.6-27B, zero-shot 91.6 84.8 62.8 96.5 84.6 98.5 86.5 .054
+Jeff-1.1-Qwen-27B 91.4 88.4 71.5 97.2 90.2 98.7 89.6 .033
+Gemma 4 12B, zero-shot 88.4 75.3 54.8 93.5 69.2 98.5 79.9 .167
+Jeff-1.1-Medium 90.3 79.9 62.8 96.2 81.0 98.5 84.8 .041
+Qwen3.5-4B, zero-shot 89.1 69.8 41.3 90.3 63.4 98.0 75.3 .079
+Jeff-1.1-Qwen-4B 89.3 78.1 56.6 95.2 77.8 98.7 82.6 .039
 Jev (88.0) are within half a point of each other. The two mixture-of-experts models, with 35B parameters of which 3B are
 active per token, score 86.9 (Qwen3.5) and 86.7 (Qwen3.6), close to the dense 27B model at a fraction of its compute per
 token. For the Qwen models other than Qwen3.6-27B and Qwen3.5-4B we use earlier zero-shot runs with the same prompt
@@ -1515,13 +1641,16 @@ Gemma 4
 Qwen3.6-27B
 Qwen3.5/3.6-35B-A3B
 (MoE, 3B active)
-Figure 5.Zero-shot accuracy against model size: macro accuracy (%) over the seven held-out decision sets of Table 4, letter readout, no
-training. Mixture-of-experts models are placed at their 3B active parameters. Dashed: Jev.
-F. Order-invariant encoding and calibration losses
-Before we settled on the recipe, we tested two other ideas on Qwen3.5-4B. Both studies use the same training pool (Table 2)
+Figure 6.Zero-shot accuracy against model size: average accuracy (%) over the seven held-out decision sets of Table 4, letter readout,
+no training. Mixture-of-experts models are placed at their 3B active parameters. Dashed: Jev.
+G. Order-invariant encoding and calibration losses
+Before we settled on the recipe, we tested two other ideas on Qwen3.5-4B. Both studies use the same training pool (Table 9)
 but an earlier training setup, so the numbers are not directly comparable to the main text. We rescore all runs on the seven
 held-out decision sets of Table 4 (Table 16). Intervals include seed variation as in the main text: within each study we pool
 the seed variance of the variants that have several seeds, and a single run counts it fully.
+20
+
+Releasing the Inner Jev: A Simple Recipe for Open Decision Models
 Order-invariant encoding.With the letter readout, the answer can depend on the order of the options. After LoRA
 training, the 4B model still changes its answer on about 6% of choice and yes/no questions when the option order is reversed.
 We therefore built an encoding that is order-invariant by construction. The state and question are encoded once. Each option
@@ -1545,10 +1674,7 @@ Calibration losses.We trained a head on the frozen 4B model with different losse
 hidden state h, initialized with the letter rows W0 (Eq. (1)) and trained on cached hidden states (AdamW, learning rate
 10−3, batch 8,192, at most 3,000 steps, early stopping on the validation loss). Let p be the predicted distribution over the
 K options and y the correct option. Besides cross-entropy −logp y, we tried the Brier scoreP
-j(pj −⊮[j=y]) 2 (Brier,
-19
-
-Releasing the Inner Jev: A Simple Recipe for Open Decision Models
+j(pj −1[j=y]) 2 (Brier,
 1950); focal loss −(1−p y)γ logp y with γ= 2 (Mukhoti et al., 2020); cross-entropy plus λ times a differentiable ECE with
 soft bin memberships (Karandikar et al., 2021) or plus λ times MMCE, a kernel measure of calibration error (Kumar et al.,
 2018); cross-entropy against a target that mixes the label with the zero-shot distribution, with weight α on the label; and an
@@ -1577,36 +1703,15 @@ in accuracy (88.3), with or without the expected-utility objective. All of these
 recipe raises the 4B model to 85.0 on these sets (Table 4). Combined with LoRA on Gemma 4 31B (400 steps, seed 1), the
 expected-utility objective mixed with cross-entropy scores 83.7 (r= 1 ) and 84.8 (r= 3 ) on OpenDecisions, within the
 range of the recipe’s three seeds (83.8 to 85.3), and 81.2 without cross-entropy. It is not needed to reach and exceed Jev.
-G. Calibration
-Table 17 compares Capability scores before and after temperature scaling, while Table 18 reports the fitted temperatures
-for each question type. The largest improvements occur for the zero-shot Gemma models, whose raw probabilities are
-overconfident. Temperature scaling improves Capability by 6.7 points for Gemma 4 31B and 10.0 points for Gemma 4 12B.
-After fine-tuning, the fitted temperatures are much closer to one, and the improvements are smaller.
-For the trained Qwen models, many fitted temperatures are below one, which makes their predictions more confident. Using
-these temperatures directly reduces Capability from 81.2 to 81.0 for Qwen3.6-27B and from 66.6 to 64.6 for Qwen3.5-4B.
-This illustrates that temperatures fitted on our separate calibration set do not always transfer well to OpenDecisions. We
-therefore set any fitted temperature below one to one, preventing calibration from sharpening predictions. This restriction
-does not affect the Gemma models and is also applied to the public systems.
-Public systems.We apply the same calibration procedure to all competing systems, fitting a separate temperature for each
-question type using their predictions on our held-out calibration set. As with our models, we restrict temperatures to be at
-least one. For each system, we report whichever achieves higher Capability on OpenDecisions: its original predictions or its
-temperature-scaled predictions (Table 19). Temperature scaling substantially improves several systems, including deck31b
-(+3.2), SemIf (+3.7), Winnow-12B (+3.8), and Torchcast-decision-12B (+2.8). However, it reduces Jev’s Capability from
-80.1 to 78.8, so we report Jev without additional calibration. Six other systems have all fitted temperatures below one and
-are therefore unchanged by our restriction.
-Where the temperatures act.Table 20 breaks the effect down for Gemma 4 31B. Temperatures never change the most
-likely option, so choice and yes/no competence stay the same, and they raise calibration for every question type, most for
-the zero-shot readout (choice: 58.6 to 84.0). On score questions they also lower competence, because the scorer measures it
-with the expected level of the predicted distribution, which a temperature above 1 pulls toward the middle (zero-shot: 64.5
-to 54.1). Across subsets, the zero-shot readout gains most on authored items (+6.6) and real requests (+6.7), and loses on the
-negation pairs (100 to 94.3) and on the 35 items with exact answer probabilities. After training, the changes per subset are
-small, except on these 35 items.
-20
+H. Calibration
+This appendix concerns temperatures fitted on held-out questions from the training data, as used for the zero-shot and trained
+models. This section mostly considers the Jeff-1.0 recipe; Table 17 lists the temperatures for the Jeff-1.1 models.
+21
 
 Releasing the Inner Jev: A Simple Recipe for Open Decision Models
-Table 16.Order-invariant encoding and calibration losses, rescored on the seven held-out decision sets of Table 4. Acc.: macro
-accuracy (%). ∆: paired difference to the first row of the block. ECE: mean over the six hard-label sets, raw and with one temperature
-fitted on the run’s own validation predictions (+T). Rows with several seeds show the seed mean.
+Table 16.Order-invariant encoding and calibration losses, rescored on the seven held-out decision sets of Table 4. Acc.: average
+accuracy (%). ∆: difference to the first row of the block. ECE: mean over the six hard-label sets, raw and with one temperature fitted on
+the run’s own validation predictions (+T). Rows with several seeds show the seed mean.
 Variant Seeds Acc.∆ECE ECE +T
 Qwen3.5-4B, option encoding (LoRA and head, 600 steps)
 Letters, given order 2 85.4±2.6 – .100 .096
@@ -1636,15 +1741,39 @@ Zero-shot (no training) 1 88.3±1.8 – .065 .089
 Decision head, cross-entropy 1 87.7±1.8−0.6±0.9 .079 .081
 Decision head, mixed target,α= 0.51 88.1±1.8−0.2±0.7 .056 .071
 Linear head, expected utility,r= 31 88.2±1.8−0.2±0.9 .058 .063
-Table 17.Raw readout vs. fitted temperatures(OpenDecisions Capability; trained = mean of three seeds; temperatures never below 1).
+Table 18 compares Capability scores before and after temperature scaling, while Table 19 reports the fitted temperatures
+for each question type. The largest improvements occur for the zero-shot Gemma models, whose raw probabilities are
+overconfident. Temperature scaling improves Capability by 6.7 points for Gemma 4 31B and 10.0 points for Gemma 4 12B.
+After fine-tuning, the fitted temperatures are much closer to one, and the improvements are smaller.
+For the trained Qwen models, many fitted temperatures are below one, which makes their predictions more confident. Using
+these temperatures directly reduces Capability from 81.2 to 81.0 for Qwen3.6-27B and from 66.6 to 64.6 for Qwen3.5-4B.
+This illustrates that temperatures fitted on our separate calibration set do not always transfer well to OpenDecisions. We
+therefore set any fitted temperature below one to one, preventing calibration from sharpening predictions. This restriction
+does not affect the Gemma models and is also applied to the public systems.
+Table 17.Temperatures of the released Jeff 1.1 models, one per question type, fitted on held-out task families.
+Model Choice Yes/no Score
+Jeff-1.1-Large 1.49 1.57 1.11
+Jeff-1.1-Qwen-27B 1.42 1.23 1.01
+Jeff-1.1-Medium 1.42 1.35 1.06
+Jeff-1.1-Qwen-4B 1.29 1.23 1.17
+Public systems.We apply the same calibration procedure to all competing systems, fitting a separate temperature for each
+question type using their predictions on our held-out calibration set. As with our models, we restrict temperatures to be at
+least one. For each system, we report whichever achieves higher Capability on OpenDecisions: its original predictions or its
+temperature-scaled predictions (Table 20). Temperature scaling substantially improves several systems, including deck31b
+(+3.2), SemIf (+3.7), Winnow-12B (+3.8), and Torchcast-decision-12B (+2.8). However, it reduces Jev’s Capability from
+22
+
+Releasing the Inner Jev: A Simple Recipe for Open Decision Models
+Table 18.Raw readout vs. fitted temperatures(OpenDecisions Capability; trained = mean of three seeds of the Jeff 1.0 recipe;
+temperatures never below 1).
 Zero-shot Trained
 Model Raw Temperatures Raw Temperatures
 Gemma 4 31B 72.9 79.6 81.9 84.4
 Qwen3.6-27B 78.2 79.0 81.2 81.2
 Gemma 4 12B 65.4 75.4 74.0 75.0
 Qwen3.5-4B 59.0 63.6 66.6 66.6
-Table 18.Fitted temperaturesper question type, fitted by NLL on our validation set (3,884 questions). Trained: mean of the three seeds
-of the models in Table 3,±1.96 standard errors. Italic: below 1; temperatures below 1 are set to 1 when serving (we never sharpen).
+Table 19.Fitted temperaturesper question type, fitted by NLL on our validation set (3,884 questions). Trained: mean of the three seeds
+of the Jeff 1.0 recipe,±1.96 standard errors. Italic: below 1; temperatures below 1 are set to 1 when serving (we never sharpen).
 Model Version Choice Yes/no Score
 Gemma 4 31B zero-shot 5.96 7.24 7.24
 trained 1.47±0.09 1.31±0.07 1.25±0.07
@@ -1654,27 +1783,43 @@ Gemma 4 12B zero-shot 3.84 4.67 5.68
 trained 1.19±0.07 1.06±0.07 1.10±0.04
 Qwen3.5-4B zero-shot 1.38 1.31 1.38
 trained0.86±0.030.79±0.070.76±0.02
-21
-
-Releasing the Inner Jev: A Simple Recipe for Open Decision Models
-Table 19.Public systems with and without fitted temperatures(OpenDecisions Capability). Table 3 uses the higher of the two. Fitted
+80.1 to 78.8, so we report Jev without additional calibration. Six other systems have all fitted temperatures below one and
+are therefore unchanged by our restriction.
+Table 20.Public systems with and without fitted temperatures(OpenDecisions Capability). Table 3 uses the higher of the two. Fitted
 temperatures before the rule; gray: below 1, so set to 1.
 System As served With temperatures Fitted temperatures (choice / yes-no / score)
+StartLux-27B Instant 88.5 88.5 0.79 / 0.42 / 0.75
+pplx-decider-v1.3 85.0 85.1 0.94 / 1.06 / 1.06
 Eikos-27B 83.1 83.1 0.61 / 0.69 / 0.79
+StartLux-4B Instant 82.2 82.2 0.77 / 0.56 / 0.73
 Quyet-1.0-Large 81.8 81.7 0.94 / 0.82 / 1.06
 deck31b 78.1 81.3 1.68 / 2.59 / 2.37
 AutoJev-27B 80.5 80.5 0.82 / 0.77 / 0.94
+Chon-1.0-12B (no thinking) 80.1 80.2 1.58 / 1.63 / 2.11
 Jev 1.13.0 (API) 80.1 78.8 1.73 / 0.69 / 2.37
 Torchcast-decision-12B 75.6 78.4 1.12 / 4.22 / 1.41
 Winnow-12B 72.0 75.8 1.50 / 1.58 / 1.94
 Cygnet 75.3 75.6 1.09 / 1.19 / 1.50
 Clef 74.1 74.4 0.87 / 1.15 / 1.12
+pplx-decider-flash-v1.3 73.7 74.1 1.03 / 1.12 / 1.03
+Wald-4B 74.0 74.0 0.61 / 0.79 / 0.53
+Torchcast-decision-4B 73.5 73.5 0.84 / 0.97 / 0.89
 Plumb-4B 73.1 73.1 0.84 / 0.87 / 0.94
 Open-Jev-27B 71.3 71.3 0.33 / 0.79 / 0.37
 decider-4b-v2 70.8 70.8 0.97 / 0.97 / 0.77
 SemIf 58.9 62.7 1.30 / 1.30 / 1.41
 Quyet-1.0-Medium 58.9 58.8 0.97 / 0.92 / 0.87
-Table 20.Gemma 4 31B with and without fitted temperatures, by question type and subset(OpenDecisions; raw / with temperatures;
+Where the temperatures act.Table 21 breaks the effect down for Gemma 4 31B. Temperatures never change the most
+likely option, so choice and yes/no competence stay the same, and they raise calibration for every question type, most for
+the zero-shot readout (choice: 58.6 to 84.0). On score questions they also lower competence, because the scorer measures
+it with the expected level of the predicted distribution, which a temperature above 1 pulls toward the middle (zero-shot:
+64.5 to 54.1). Across subsets, the zero-shot readout gains most on synthetic (+6.6) and real items (+6.7), and loses on the
+23
+
+Releasing the Inner Jev: A Simple Recipe for Open Decision Models
+negation pairs (100 to 94.3) and on the 35 items with exact answer probabilities. After training, the changes per subset are
+small, except on these 35 items.
+Table 21.Gemma 4 31B with and without fitted temperatures, by question type and subset(OpenDecisions; raw / with temperatures;
 trained = mean of three seeds). Subsets: Capability of their items under the same scorer.
 Items Zero-shot Trained
 Competence
@@ -1687,7 +1832,7 @@ Yes/no 586 79.7 / 90.5 89.6 / 91.9
 Score 588 72.9 / 87.6 89.9 / 92.4
 Capability by label source
 Code 599 71.8 / 73.9 81.4 / 81.3
-Authored 1,443 72.3 / 78.9 80.5 / 83.1
+LLM-written 1,443 72.3 / 78.9 80.5 / 83.1
 Real requests 310 71.9 / 78.6 77.9 / 77.0
 Capability by family
 LLM routing 694 76.3 / 81.9 82.7 / 83.6
@@ -1702,16 +1847,13 @@ Composite rules 106 73.2 / 83.4 83.5 / 83.0
 Calibration (generated) 94 72.9 / 69.6 84.7 / 82.1
 Calibration 35 76.3 / 52.5 84.4 / 78.1
 All 2,352 72.9 / 79.6 81.9 / 84.4
-22
-
-Releasing the Inner Jev: A Simple Recipe for Open Decision Models
-H. Readout checks
+I. Answer readout ablations
 Probability outside the options.The letter readout renormalizes the next-token probabilities of the K option letters
 (Eq. 1) and ignores all other tokens. For every zero-shot backbone the ignored mass is small: at most 0.7% on average on
-every set (Table 21). The most likely token is an option letter for almost every item. The exceptions are “Neither” for 9
+every set (Table 22). The most likely token is an option letter for almost every item. The exceptions are “Neither” for 9
 items of OpenDecisions (Gemma 4 12B), and “NONE” or “None” for 7 questions of our validation set whose options do not
 fit the state (Gemma 4 31B).
-Table 21.Next-token probability outside the option letters, zero-shot (full vocabulary softmax at the answer position, including
+Table 22.Next-token probability outside the option letters, zero-shot (full vocabulary softmax at the answer position, including
 Gemma’s soft-capping).
 OpenDecisions JevBench-Open Our validation set
 Backbone Mean outside 99th percentile Top token not an option Mean outside Mean outside
@@ -1720,19 +1862,21 @@ Qwen3.6-27B 0.37% 4.9% 0 0.13% 0.67%
 Gemma 4 12B 0.52% 6.1% 9<0.01% 0.28%
 Qwen3.5-4B 0.09% 1.5% 0 0.05% 0.05%
 Backbones without instruction tuning.We also read out the pretrained versions of three backbones (google/gemma-4-
-31B, google/gemma-4-12B, Qwen/Qwen3.5-4B-Base; Table 22). Our prompt does not work for them: it uses the chat and
+31B, google/gemma-4-12B, Qwen/Qwen3.5-4B-Base; Table 23). Our prompt does not work for them: it uses the chat and
 thinking markers of the instruction-tuned models, which the pretrained models never saw. The pretrained Gemma 4 31B
 puts 99.9% of its next-token probability on tokens that continue them (“scratch”, “thought”, “thinking”, “system”) and
 scores 37.2. We therefore also use a plain completion prompt, as is standard for pretrained models: the same system text
+24
+
+Releasing the Inner Jev: A Simple Recipe for Open Decision Models
 and JSON message as plain text, followed by “Answer:”, reading the tokens “ A”, “ B”, and so on. With this prompt,
 instruction tuning adds 14.9 points for Gemma 4 31B, 15.9 for Gemma 4 12B and 4.1 for Qwen3.5-4B. The plain prompt
 suits the instruction-tuned 12B and 4B models less well than our prompt (61.2 against 75.4, and 61.5 against 63.6), so the
 gap between a pretrained model and our zero-shot readout is larger still. Training the pretrained 31B model with our recipe
 (and our prompt) gives 70.3, below the instruction-tuned model without training (79.6).
-Table 22.Backbones with and without instruction tuning, zero-shot letter readout with fitted temperatures (never below 1). Chat: our
-prompt (Appendix A). Plain: the same text without chat markers, followed by “Answer:”. Option mass: mean next-token probability on
-the option letters, on OpenDecisions. + recipe: trained with our recipe (400 steps, seed 1; the decision head reads out only the option
-letters).
+Table 23.Backbones with and without instruction tuning, zero-shot letter readout with fitted temperatures. Chat: our prompt
+(Appendix A). Plain: the same text without chat markers, followed by “Answer:”. Option mass: mean next-token probability on the option
+letters, on OpenDecisions. + recipe: trained with the Jeff 1.0 recipe (400 steps, seed 1; the decision head reads out only the option letters).
 OpenDecisions JevBench-Open
 Backbone Version Prompt Option massI CCapability Accuracy (%)
 Gemma 4 31B instruction-tuned chat 99.99% 71.9 87.4 79.6 91.8
@@ -1746,4 +1890,151 @@ pretrained plain 66.1% 14.0 76.7 45.3 58.0
 Qwen3.5-4B instruction-tuned chat 99.9% 46.1 81.2 63.6 80.1
 instruction-tuned plain 30.1% 40.5 82.6 61.5 72.7
 pretrained plain 55.6% 38.6 76.3 57.5 71.0
-23
+Instruction tuning and confidence.In Table 24, we show that with the same plain prompt, the instruction-tuned Gemma
+models are overconfident, while the pretrained ones are not. The mean confidence in the chosen answer exceeds accuracy
+on OpenDecisions by 15 and 23 points on the instruction-tuned models, and the fitted temperatures are 2.7 to 6.0. The
+confidence-accuracy gaps for pretrained Gemma models are within 2 points and need temperatures between 0.6 and 1.25.
+Interestingly, Qwen3.5-4B shows the opposite pattern with this prompt.
+Table 24.Confidence of instruction-tuned and pretrained backbones(zero-shot letter readout, plain prompt). Gap: mean confidence in
+the chosen answer minus accuracy on OpenDecisions (without temperatures). Temperatures per question type fitted on held-out data
+(before the rule that keeps them at least one).
+Backbone Version Gap Choice Yes/no Score
+Gemma 4 31B instruction-tuned+14.7 4.24 5.68 5.96
+pretrained−1.6 0.81 0.60 0.81
+Gemma 4 12B instruction-tuned+23.4 2.73 3.32 3.84
+pretrained+1.3 0.63 1.25 0.98
+Qwen3.5-4B instruction-tuned+0.8 0.85 0.66 0.77
+pretrained+10.2 1.13 1.13 0.98
+J. Latency
+Setup.Every system is served on one NVIDIA H200 GPU with its authors’ serving code and recommended settings
+(StartLux AutoThink with gate 0.9, as in its published results), and called through JevBench’s harness with one question
+per request and one request at a time. Latency is the client-side time per decision on 500 OpenDecisions items (a random
+sample, seed 0; the first 10 requests are left out as warm-up). Capability is measured on all 2,352 OpenDecisions items with
+our metric, and in the column Cap. (JB) of Table 26 also with JevBench’s (yes/no answers with0.2< P(yes)<0.8 count
+as wrong). Jev is called through its API, so its latency includes the network round trip.
+Our serving code for our models has the following options for inference optimization: --compile (the decision forward
+pass compiled with torch.compile), --reasoning-engine vllm (the base model that writes the reasoning runs
+in vLLM on the same GPU; the decision passes stay in jeff-serve) and, for the Qwen models, the flash-linear-attention
+kernels. Table 25 compares them with the default serving and with --fast-reasoning (the base model as a second
+25
+
+Releasing the Inner Jev: A Simple Recipe for Open Decision Models
+copy of the weights in transformers, with a static, compiled KV cache): the one-pass latency drops by 30–40% and the time
+per reasoning token by a factor of 3.5 (31B) to 9 (4B), at the same Capability within 0.5 points. In Figures 3 and 7, triangles
+mark systems that reason on some questions, and the lines show Jeff-1.1-Large and Jeff-1.1-Medium with a growing share
+of questions that reason, up to around 50% and 39%, respectively.
+0 10 30 100 300
+mean output tokens per decision (linear up to 10, then log scale)
+75
+80
+85
+90
+95
+OpenDecisions Capability
+Jeff-27B
+Jeff-L
+Jeff-27B
+Jeff-M
+Jeff-4B
+Jeff-4B
+StartLux-27B AT
+StartLux-27B
+Chon-12B
+StartLux-4B AT
+basalpplx-27B
+StartLux-4B
+Quyet-L
+Jev (API)
+Chon-12B (no think)
+pplx-flash-4B
+Model family
+Jeff 1.1
+StartLux
+other systems
+Jev
+Reasoning
+never
+on some questions
+not disclosed (Jev)
+Lines
+Pareto frontier
+Jeff-L: 0–50% of questions reason
+Jeff-M: 0–39% of questions reason
+Figure 7.OpenDecisions Capability against mean output tokens per decision. The axis is linear up to 10 tokens and logarithmic above,
+so that the one-pass systems (0 tokens) are on the plot. Lines: Jeff-1.1-Large and Jeff-1.1-Medium with a growing share of questions that
+reason. Jev displayed with the length of its API response (no reasoning).
+4B 12B 27B 31B
+parameters
+65
+70
+75
+80
+85
+90
+OpenDecisions Capability
+80.8
+87.2
+89.4
+91.9
+79.2
+85.0
+86.5
+88.7
+66.7
+74.5
+81.4
+84.9
+Jeff 1.1 with reasoning
+Jeff 1.1, one pass
+Jeff 1.0, one pass
+Figure 8.Jeff 1.0 and Jeff 1.1 against model size, with Jeff 1.1 reasoning when unsure(OpenDecisions, our metric). The reasoning
+line costs about the same for every model: 33 to 42 output tokens per question on average (31B 35, 27B 33, 12B 38, 4B 42), with 10 to
+20% of the questions reasoning (15.5, 9.7, 11.2 and 20.0%). The 31B, 27B and 4B use their released settings with the JevBench limits.
+The 12B’s released setting costs about 100 tokens per question, so it uses its released shares scaled to a quarter; that run was chosen by its
+token count, not by its score.
+26
+
+Releasing the Inner Jev: A Simple Recipe for Open Decision Models
+Table 25.Default vs fast servingof Jeff 1.1 (one H200): median latency per decision (ms) and OpenDecisions Capability in one pass
+(std: default; fast: --compile), and time per generated reasoning token (ms) and Capability with reasoning under the JevBench limits,
+the reasoning written by transformers (std: default; fast:--fast-reasoning) or by vLLM (--reasoning-engine vllm).
+One pass With reasoning (JevBench limits)
+p50 (ms) Cap. ms/token Cap.
+Model std fast std fast std fast vLLM std fast vLLM
+Jeff-1.1-Large 61 44 89.0 88.7 69 31 20 92.3 92.2 91.9
+Jeff-1.1-Qwen-27B 93 57 86.8 86.5 73 24 15 89.5 89.2 89.4
+Jeff-1.1-Medium 35 21 85.0 85.0 54 17 9 87.2 87.0 86.7
+Jeff-1.1-Qwen-4B 48 30 79.3 79.2 36 8 4 81.0 81.0 80.8
+Table 26.Latency and Capabilityon OpenDecisions (Cap.: our metric; Cap. (JB): JevBench’s metric; latency on one H200 per decision;
+out tok: mean output tokens per decision; Jeff 1.1 with --compile and the vLLM reasoning engine). “+R” marks reasoning when
+unsure, with the JevBench limits. Jev displayed with the length of its API response (no reasoning).
+System Params Reas. Cap. Cap. (JB) p50 (s) mean (s) p90 (s) out tok
+Jeff-1.1-Large +R 31B✓91.9 91.9 0.051 0.74 2.56 35
+StartLux-27B AutoThink 27B✓89.6 86.7 0.066 1.22 3.45 72
+Jeff-1.1-Qwen-27B +R 27B✓89.4 89.4 0.057 0.53 0.13 30
+Jeff-1.1-Large 31B 88.7 88.7 0.044 0.06 0.11 0
+StartLux-27B Instant 27B 88.5 83.1 0.040 0.05 0.08 0
+Jeff-1.1-Medium +R 12B✓86.7 86.7 0.031 1.12 4.01 116
+Chon-1.0-12B 12B✓86.6 86.6 0.078 3.75 19.84 95
+Jeff-1.1-Qwen-27B 27B 86.5 86.5 0.057 0.06 0.08 0
+StartLux-4B AutoThink 4B✓86.4 83.6 1.219 2.01 5.27 519
+basal-omni-1.0-ultra 31B 85.9 83.3 0.070 0.09 0.17 0
+pplx-decider-v1.3 27B 85.0 81.5 0.064 0.07 0.10 0
+Jeff-1.1-Medium 12B 85.0 85.0 0.021 0.03 0.04 0
+Jeff-1.0-Large 31B 84.9 84.9 0.060 0.07 0.12 0
+vLLM-SR d3 27B 84.5 80.5 0.064 0.07 0.10 0
+Eikos-27B 27B 83.1 78.2 0.044 0.06 0.10 0
+StartLux-4B Instant 4B 82.2 75.6 0.024 0.03 0.03 0
+Quyet-1.0-Large 31B 81.9 77.9 0.135 0.13 0.23 0
+Jeff-1.0-Qwen-27B 27B 81.4 81.4 0.094 0.11 0.17 0
+Jeff-1.1-Qwen-4B +R 4B✓80.8 80.8 0.029 0.18 0.92 42
+Jev 1.13.0 (API) ? 80.1 73.8 0.189 0.20 0.23 40
+Chon-1.0-12B (no thinking) 12B 80.1 80.1 0.049 0.05 0.06 0
+Jeff-1.1-Qwen-4B 4B 79.2 79.2 0.030 0.03 0.03 0
+Jeff-1.0-Medium 12B 74.5 74.5 0.035 0.04 0.06 0
+Wald-4B v2 4B 74.0 74.0 0.027 0.03 0.05 0
+pplx-decider-flash-v1.3 4B 73.7 69.9 0.033 0.03 0.03 0
+Torchcast-decision-4B 4B 73.5 73.5 0.013 0.01 0.02 0
+Jeff-1.0-Qwen-4B 4B 66.7 66.7 0.049 0.05 0.07 0
+Quyet-1.0-Medium 4B 58.8 54.8 0.140 0.16 0.27 0
+27

@@ -394,33 +394,6 @@
       "filed_date": "2026-10",
       "sha256": "67cb431e70d170cd59675b48bfb26b282b8c8b164ea36accaba3372be78a65db"
     },
-    "papers/2026/10_Geuter_et_al._Releasing_the_Inner_Jev_A_Simple_Recipe_for_Open_Decision_Models.pdf": {
-      "title": "Releasing the Inner Jev: A Simple Recipe for Open Decision Models",
-      "authors": [
-        "Jonathan Geuter",
-        "Andrew Cheng",
-        "David Alvarez-Melis"
-      ],
-      "arxiv": "2610.17205",
-      "surnames": [
-        "Geuter",
-        "Cheng",
-        "Alvarez-Melis"
-      ],
-      "zotero_item_key": "RVF2HJBX",
-      "citation_key": "2026.GEUTER.releasinginnerjevsimplerecipeopendecisionmodels",
-      "publication_date": "2026-10-12",
-      "venue": "",
-      "doi": "10.48550/arXiv.2610.17205",
-      "abstract": "LLM-based decision-making systems, also called System One models, have recently gained popularity, most notably through Jev (Almeida, 2026). Given a typed input state, a question, and a set of options, they return a probability for each option in a single forward pass, without text generation. We show that existing open instruction-tuned language models can achieve comparable performance \\textit{without any additional training}, by reading out answers from letters (A, B, C, etc.) in the model's output logits at the last token position. Furthermore, we show how a simple supervised fine-tuning recipe can improve their performance further. We evaluate four open instruction-tuned language models: Gemma 4 31B, Gemma 4 12B, Qwen3.6-27B, and Qwen3.5-4B. We fine-tune each using LoRA and a decision head initialized from a slice of the language model head. Furthermore, we introduce OpenDecisions, a novel 2,352-question validation dataset designed to reflect the task composition of JevBench (JevBench main- tainers, 2026) and which computes a Capability score based on accuracy and calibration metrics. Without fine-tuning, Gemma 4 31B scores 79.6 on OpenDecisions, compared to Jev's 80.1. After undergoing our fine-tuning recipe, it scores 84.4 on OpenDecisions and 81.5 on JevBench v1.7, outperforming Jev by 4.3 and 4.4 Capability points respectively and setting a new state-of-the-art on OpenDecisions. On a suite of public decision datasets, our models achieve accuracy comparable to Jev, with lower calibration error. Our results show that open language models already possess System One capabilities, and with simple fine-tuning they outperform Jev on a wide range of decision tasks. We release our models, serving code, and OpenDecisions.",
-      "url": "https://arxiv.org/abs/2610.17205",
-      "item_type": "preprint",
-      "date_source": "PDF arXiv banner",
-      "arxiv_version": 1,
-      "overrides": {},
-      "filed_date": "2026-10",
-      "sha256": "29d0ec68f72620c0b27da61f5a5d2bd21f9f2d870fdddc2601e20531073e952f"
-    },
     "papers/2026/10_Zhang_et_al._Typed_Decision_Models_on_Tabular_Data.pdf": {
       "title": "Typed Decision Models on Tabular Data",
       "authors": [
@@ -756,6 +729,43 @@
       ],
       "filed_version_reviewed_on": "2026-11-18",
       "filed_version_note": "Filed from Zotero attachment 7D4I3SZ7."
+    },
+    "papers/2026/11_Geuter_et_al._Releasing_the_Inner_Jev_A_Simple_Recipe_for_Open_Decision_Models.pdf": {
+      "title": "Releasing the Inner Jev: A Simple Recipe for Open Decision Models",
+      "authors": [
+        "Jonathan Geuter",
+        "Andrew Cheng",
+        "David Alvarez-Melis"
+      ],
+      "arxiv": "2610.17205",
+      "surnames": [
+        "Geuter",
+        "Cheng",
+        "Alvarez-Melis"
+      ],
+      "zotero_item_key": "RVF2HJBX",
+      "citation_key": "2026.GEUTER.releasinginnerjevsimplerecipeopendecisionmodels",
+      "publication_date": "2026-10-12",
+      "venue": "",
+      "doi": "10.48550/arXiv.2610.17205",
+      "abstract": "LLM-based decision-making systems, also called System One models, have recently gained popularity, most notably through Jev (Almeida, 2026). Given a typed input state, a question, and a set of options, they return a probability for each option in a single forward pass, without text generation. We show that existing open instruction-tuned language models can achieve comparable performance \\textit{without any additional training}, by reading out answers from letters (A, B, C, etc.) in the model's output logits at the last token position. Furthermore, we show how a simple supervised fine-tuning recipe can improve their performance further. We evaluate four open instruction-tuned language models: Gemma 4 31B, Gemma 4 12B, Qwen3.6-27B, and Qwen3.5-4B. We fine-tune each using LoRA and a decision head initialized from a slice of the language model head. Furthermore, we introduce OpenDecisions, a novel 2,352-question validation dataset designed to reflect the task composition of JevBench (JevBench main- tainers, 2026) and which computes a Capability score based on accuracy and calibration metrics. Without fine-tuning, Gemma 4 31B scores 79.6 on OpenDecisions, compared to Jev's 80.1. After undergoing our fine-tuning recipe, it scores 84.4 on OpenDecisions and 81.5 on JevBench v1.7, outperforming Jev by 4.3 and 4.4 Capability points respectively and setting a new state-of-the-art on OpenDecisions. On a suite of public decision datasets, our models achieve accuracy comparable to Jev, with lower calibration error. Our results show that open language models already possess System One capabilities, and with simple fine-tuning they outperform Jev on a wide range of decision tasks. We release our models, serving code, and OpenDecisions.",
+      "url": "https://arxiv.org/abs/2610.17205",
+      "item_type": "preprint",
+      "date_source": "PDF arXiv banner",
+      "arxiv_version": 2,
+      "overrides": {},
+      "filed_date": "2026-11",
+      "sha256": "3b5ea63ab1c914a201f92111210e27dfbf9745ea4ceed25b15ef4ca776d68504",
+      "filed_version_date": "2026-11-19",
+      "filed_version_source": "https://arxiv.org/pdf/2610.17205v2",
+      "filed_version_title": "Releasing the Inner Jev: A Simple Recipe for Open Decision Models",
+      "filed_version_authors": [
+        "Jonathan Geuter",
+        "Andrew Cheng",
+        "David Alvarez-Melis"
+      ],
+      "filed_version_reviewed_on": "2026-11-20",
+      "filed_version_note": "Filed from arXiv v2. Zotero attachment MDGV39HQ holds v1."
     }
   }
 }
