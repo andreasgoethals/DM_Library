@@ -1,0 +1,1270 @@
+Small Heads, Strong Decisions: A Controlled Study of
+Typed-Decision Models
+Ritvik Rastogi
+rastogiritvik99@gmail.com
+Elvis Saravia
+DAIR.AI
+elvissaravia@dair.ai
+Abstract
+In September 2026, TypeSafe announced Jev as the first model in itsSystem Onecategory:
+unstructured state goes in, and typed, calibrated decisions that software can use directly come
+out. Jev’s architecture and training data are unpublished, but many open typed-decision models
+have followed, including Nimble, the Decision 1.0–3.0 family and Clef. They answer structured
+questions about a piece of text, such as a yes/no check, a choice among labelled options or a
+graded score, by reading the text with a language model and scoring the options with a small
+readout. Each pairs a different readout with a different backbone, training mix and recipe, so it is
+unclear which design choices matter. We re-implement five readouts and train all of them under
+one protocol: the same backbone, the same 15 public English training sources, the same recipe
+with a per-head learning-rate sweep, and the same seed. Our experiments demonstrate three
+things. First, the complexity of the head does not affect accuracy: on Qwen3-0.6B every readout
+reaches 81.3–82.0% in-domain accuracy, and a 0.5M-parametercosine head, which scores each
+option by its cosine similarity to the question, matches the 27M-parameter joint schema head
+adapted from Clef in-domain at half its inference time. Second, reading all of a text’s questions
+from one prompt matches one prompt per question in accuracy, with 1.6 times faster inference
+and 2.5 times faster training on one H100, though under causal attention its answers remain
+sensitive to question order. Third, the backbone’s size matters more than either choice: moving
+from Qwen3-0.6B to Qwen3-4B adds 4 points in-domain and 11 points on held-out sources, while
+the base, instruct and thinking checkpoints of the same model tie. Checkpoints trained further
+for embedding or reranking bring no gain. A 27B model built on these findings with a larger
+training mix reaches 90.0% accuracy on DecideBench, 75.7% on the JevBench hard tier, 65.39
+on the Decision Index and 81.5 on coherence JevBench. We recommend spending effort on the
+backbone and keeping the head minimal.
+1 Introduction
+Many systems built around large language models need fast, structured judgements about text
+rather than free-form generation: does the answer follow the policy, is the question answerable from
+the passage, how helpful is the response on a 1–5 scale.Typed-decision modelsserve this need. They
+read a piece of text (thestate) together with one or more typed questions, each with a closed set of
+options, and return a probability distribution over each question’s options without generating any
+text. TypeSafe announced Jev in September 2026 as the first model in itsSystem Onecategory [1].
+Questions come in three types [38]: anoulasks a yes/no question, achoicepicks one option from a
+list, and ascorerates the state on a rubric.
+Jev’s architecture, weights and training data are unpublished; it is available only through an API.
+Many open Jev-like models have followed; one public leaderboard lists about 150 [29]. We focus on
+those whose architectures are documented [5, 8, 26]. They differ along two axes. Theprompt regime:
+1
+arXiv:2611.15592v5  [cs.AI]  1 Dec 2026
+
+Nimble and Decision 1.0–3.0 build one prompt per question, while Clef encodes the state and all its
+questions in one prompt. Thereadout: anLM letter readoutthat uses the LM-head rows of the
+answer letters (Nimble), alearned letter readoutthat learns a copy of those rows (Decision 3.0), a
+bilinear-MLP headover option endpoints (Decision 1.0/2.0), or a 27M-parameterjoint schema head
+(Clef). Each release also uses its own backbone, training data and recipe, so published numbers do
+not show which design choice matters.
+In a controlled comparison, we re-implement the four published readouts, verify our implemen-
+tations against the original code, and add a minimal one, thecosine head: the cosine similarity
+between the pooled question and each pooled option, scaled by a learned temperature. All five
+train on the same backbone, the same 15 public English sources and the same recipe, with each
+head’s learning rate chosen by the same sweep. We evaluate on the 15 training sources and on five
+held-out sources, with paired, row-clustered statistics and a one-point non-inferiority margin. We
+then fix the head and vary the backbone: scale (Qwen3 0.6B to 14B, three Gemma 4 and three
+Ministral 3 models), base vs. post-trained checkpoints, instruct vs. thinking post-training, and
+checkpoints trained further for embedding and reranking. Finally, we apply the recommendations
+at 27B, with a full fine-tune and a larger training mix, and evaluate the resulting model on four
+public typed-decision benchmarks.
+Our contributions are:
+1. A taxonomy of open typed-decision architectures by prompt regime and readout (section 2,
+table 1);
+2. A controlled comparison of their readouts and prompt regimes under one backbone, data mix
+and recipe (section 5);
+3. The cosine head, a minimal readout that matches the largest head at 2% of its parameters
+(section 3.3);
+4. A backbone study across scale, base vs. post-trained checkpoints, instruct vs. thinking variants,
+and retrieval-tuned checkpoints (section 6);
+5. decide-anything-27b, a model that applies the recommendations at 27B, evaluated on De-
+cideBench, JevBench, the Decision Index and coherence JevBench (section 7).
+Our main findings are:
+• The complexity of the head does not affect accuracy.On Qwen3-0.6B, every readout
+reaches 81.3–82.0% in-domain accuracy, and the 0.5M-parameter cosine head matches the
+27M-parameter joint schema head in-domain at half its inference time (sections 5.1 and 5.2).
+• One prompt per row is enough.Reading all of a row’s questions from one prompt matches
+one prompt per question in accuracy, with 1.6 times faster inference and 2.5 times faster
+training on one H100 (sections 5.1 and 5.2).
+• The backbone dominates.Moving from Qwen3-0.6B to Qwen3-4B adds 4 points in-domain
+and 11 points on held-out sources, while the base, instruct and thinking checkpoints of the same
+model tie. Checkpoints trained further for embedding or reranking bring no gain in-domain
+and trail by up to 2.1 points held-out (section 6).
+• The recipe holds up at 27B.A 27B model with a cosine head reaches 90.0% accuracy
+on DecideBench, 75.7% on the JevBench hard tier, 65.39 on the Decision Index and 81.5 on
+coherence JevBench (section 7).
+The code will be open sourced athttps://github.com/Ritvik19/DecideAnything.
+2
+
+2 Related Work
+We cover Jev, TypeSafe’s closedSystem Onemodel, the open typed-decision models whose archi-
+tectures are documented, and the work on decoder representations and similarity-based scoring
+that their readouts build on. We characterise each model by two design choices: itsprompt regime,
+meaning whether the backbone encodes one question per forward pass or all of a state’s questions
+jointly, and itsreadout, the function that maps the backbone’s final hidden states to one logit per
+option. Table 1 places the models along these two axes. The figures in this section draw each
+readout on its original prompt, and each caption states what our implementation changes. For the
+controlled head comparison, we implement the three readouts whose released architectures score
+only one question per prompt (Nimble, Decision 1.0/2.0 and Decision 3.0) to the shared joint-prompt
+template of section 3.2, and report their costs in their native per-question regime; Clef and our
+cosine head use one joint prompt per row.
+Model Prompt regime Readout New params Attention
+Jev [1] closed; architecture not published
+Nimble [5] one per question LM letter readout 0 causal
+Decision 1.0/2.0 [26, 40] one per question bilinear-MLP head 1.05M causal
+Decision 3.0 [39] one per question learned letter readout 0.26M mixed †
+Clef [8] all questions jointly joint schema head 27.3M causal
+Ours all questions jointly cosine head 0.53M causal
+†Bidirectional in its full-attention layers; not ported: our learned letter readout keeps causal attention.
+Table 1: Typed-decision architectures. “New params” counts the readout’s new parameters in our
+port at hidden sizeH=1024(Qwen3-0.6B), excluding LoRA adapters.
+2.1 Jev
+TypeSafe announced Jev on 15 September 2026 as the firstSystem Onemodel. An input is a pair
+(s,Q )of a state s, given as text or JSON, and a set of typed questionsQ ={q1,...,qQ}. Each
+question has one of three types [38]. Anoulis a yes/no question, answered withp(yes)∈[0, 1]. A
+choicehas a closed option set and is answered with a distribution over it. Ascorehas an ordered
+rubric and is answered with a distribution over its levels. Both multi-option types also return a
+scalar confidence summarising that distribution. The documentation says each question is evaluated
+“in parallel and in isolation against the same state” [38], so the output forqj depends only on(s,qj);
+it does not say whether the questions share a forward pass.
+2.2 One question per prompt
+Most open designs build a separate prompt for every question: the state, one question and its
+options. The state is therefore re-encoded once per question. A causal backbone can share the
+state’s key–value cache across a state’s questions at inference, but training still pays for every copy.
+Nimble.Nimble [ 5] adds no layers. Each question becomes one field of a JSON schema whose
+options are labelled with single-token answer codes (A, B, C, ...); a chat prompt holds the state and
+the full schema and ends by naming the requested field. The readout is anLM letter readout: the
+language model’s own next-token logits at the code tokens, so the classifier is the pretrained LM-head
+3
+
+system state questionj A: opt. 1 B: opt. 2 C: opt. 3 assistant ...</think>
+final hidden states of questionj’s own chat prompt; the head reads the last one
+hj
+state at the last prompt token,
+where the next token would be the code
+rk: one row per answer codek(A,B, ...)
+Nimble:the LM head’s own row for codek, frozen (0 parameters)
+Decision 3.0:a learned255×Hmatrix, initialised from those rows
+zjk =r⊤
+k hj fork <O j
+softmax over the codes of questionj
+Figure 1: The LM letter readout of Nimble and the learned letter readout of Decision 3.0. Each
+question gets its own chat prompt, with its options labelled by single-token answer codes, ending
+right after the assistant’s empty thinking block. Optionk scores the dot product between the hidden
+state at the last token and codek’s row. With Nimble’s frozen LM-head rows, this is exactly the
+language model’s next-token logit for the code, restricted to the question’s codes; Decision 3.0 learns
+the rows instead, starting from the same values. Nimble’s prompt also lists the other fields in its
+schema and names the requested one. In our implementation, a row’s questions share the joint
+prompt, and each field ends withANSWER:, read at its colon.
+rows of those codes, and only the LoRA adapters are trained (fig. 1). The loss is cross-entropy over
+the code logits alone, with hard labels and option order shuffled per row. The trainer allows up to
+26 options per field, and serving allows up to 255. The released model has 9B parameters and ships
+with a fitted temperature.
+Decision 1.0 and 2.0.The Decision models from the vLLM Semantic Router project [26] write
+each question as a plain-text prompt (context, task type, question, then the options in delimited
+blocks) ending inDecision:. The head readsK+1hidden states: the last token of each of the
+K option blocks, and the final: as a query. Abilinear-MLP headscores option i as a scaled dot
+product between projections of its endpoint and of the query, plus a small MLP correction on their
+sum (fig. 2):zi = (Wkci)⊤(Wqq)/
+√
+d +w⊤GELU(Acci +Aqq+b). No term compares two options
+directly; options interact only through the causal backbone, which also makes the scores depend on
+option order. Decision 1.0’s causal models and all of Decision 2.0 share this function, on Qwen3.5
+backbones from 0.8B to 9B, plus a Qwen3-0.6B-Base model (2.0 Kai) and a 27B model (2.0 Vega).
+Decision 1.0 also includes encoder models, which we do not study. The Decision 1.0 report lists its
+public training sources [26, §4], which our mix follows (section 4).
+Decision 3.0.Decision 3.0 [ 39] keeps the Qwen3.5 backbones but changes everything above
+them. The prompt lists the options under answer codes, as in Nimble, and alearned letter readout
+multiplies the last prompt token’s hidden state by a learned[255,H ]matrix initialised from the
+code tokens’ LM-head rows (fig. 1). The full-attention layers are made bidirectional, while the
+linear-attention (Gated DeltaNet) layers stay causal. Bidirectional attention lets the state’s tokens
+see the question that follows them, but it rules out sharing a key–value cache across questions. No
+4
+
+Context:state type questionj option 1 option 2 option 3 ...Decision:
+final hidden states of questionj’s own prompt; the head readsK+1of them
+ci = LNc(hei), one per option
+state at the closing>of the option block
+qj = LNq(hrj)
+state at the final:ofDecision:
+si = (Wkci)⊤(Wqqj)/
+√
+d
+scaled dot product, as in attention
+ri =w⊤GELU(Acci +b+A qqj)
+learned correction;wstarts near 0
+zi =s i +ri
+softmax over the options of questionj
+Figure 2: The bilinear-MLP head of Decision 1.0/2.0. Each question gets its own plain-text prompt:
+the state, the question type, the question, one block per option, and an instruction ending in
+Decision:. The head reads one hidden state per option (the endpointei, the closing> of its block)
+and one per question (the queryrj, the final colon), layer-normalises each, and adds a scaled dot
+product to a small MLP correction;d=256, giving 1.05M parameters atH=1024. No term compares
+two options, so options interact only through the causal backbone. In our implementation, a row’s
+questions share the joint prompt: the endpoint is the last token of each option’s JSON and the
+query is the field’sEND FIELDline.
+training data is published.
+2.3 Multiple questions per prompt
+Clef.Cloudflare’s Clef [8] puts the state, every question and every option into one prompt, so a
+single forward pass answers all of a state’s questions. Itsjoint schema headpools each question span
+and each option span from the final hidden states. Each option then cross-attends to a projected
+copy of the token states to gather evidence, and each question is summarised into a field vector
+that four Transformer decoder layers refine, with self-attention across the state’s questions and
+cross-attention back to the tokens. An option’s logit combines a lexical prior (the cosine between
+the option’s averaged LM-head rows and the question vector plus the final-token state) with a gated
+joint score: a cosine plus an MLP over the decoded field and the routed option. The head has
+27.3M parameters atH=1024and 32M at H=2560(fig. 3). The head is open source (Apache-2.0)
+and implemented, with a training and calibration recipe, in Unsloth, an open-source framework
+for fine-tuning language models [18]. Clef’s training data is private. Our joint schema head follows
+that implementation, with the same prompt format and module names, so its weights load into the
+reference head.
+2.4 Decoder language models as encoders
+In a causal model only the last token has seen the whole input, which favours last-token pooling,
+while averaging over a span spreads the read across tokens that each saw only a prefix. SGPT [28]
+uses position-weighted mean pooling for decoder embeddings; LLM2Vec [3] enables bidirectional
+5
+
+prefix state questionj opt. 1 opt. 2 opt. 3 more fields... last
+final hidden states of one forward pass, normalised:˜X= LayerNorm(X)
+M=W m ˜X
+memory: every token
+uj
+mean, question span
+cp
+mean, option span
+ℓp
+mean of the option’s
+LM-head rows (frozen)
+g
+last token
+op =W ccp +Wℓℓp +Wq′uj(p)
+2×evidence routing: each option cross-attends toM, then an MLP
+options never attend to each other
+fj =W quj + LN
+(∑
+p∈jsoftmaxp(o⊤
+p Wquj/
+√
+W)o p
+)
++Wgg+t τj
+one field per question: its text, a summary of its options, the whole record, and its type
+4×decoder layer: self-attention across fields, cross-attention toM, MLP
+questions inform each other here
+zp =s ℓcos
+(
+ℓp,u j +g
+)
+  
+lexical prior
++σ(γ)
+[
+sf cos(fj, ˆop) + MLP
+(
+fj, ˆop,fj⊙ˆop,|fj−ˆop|
+)
+  
+joint score
+]
+softmax over the options of questionj
+Figure 3: Clef’s joint schema head. From the normalised hidden states it builds a token memoryM
+and pooled question, option, lexical and last-token vectors. Each option gathers evidence from the
+memory; each question becomes a field vector, and four decoder layers refine the fields jointly. An
+option’s logit adds a lexical prior to a gated joint score that compares its question’s field with the
+option (ˆop = LN(op)). The width isW= 512, with 8 attention heads andsℓ,sf,γlearned scalars,
+giving 27.3M parameters atH=1024.
+attention and adapts the model so that mean pooling works well; NV-Embed [24] removes the
+causal mask during contrastive training and pools with a learned latent-attention layer. Qwen3
+Embedding [49] keeps causal attention, takes the last token’s state as the embedding and trains
+with cosine similarity. Our cosine head makes the same three choices, and section 6.4 tests the
+Qwen3 Embedding checkpoints as backbones. The existing decision models already split along this
+line: Decision 1.0/2.0 read the last token of each option block, Nimble and Decision 3.0 read the last
+prompt token, and Clef mean-pools spans. Our pooling ablation (section 6.1) crosses the two choices
+for question and option spans with causal and bidirectional attention under the same adaptation
+recipe.
+2.5 Scoring options by similarity
+Scoring a label by its similarity to the input, rather than with a fixed output layer, is well established.
+Zero-shot text classification can be posed as entailment between the input and a natural-language
+statement of each label [45], and label embeddings can be learned jointly with word embeddings [41].
+6
+
+Multiple-choice heads on pretrained encoders score each (context, option) pair with a shared linear
+layer [11]. CLIP [33] scores image–text pairs by cosine similarity scaled by a learned temperature
+capped at 100, the same form as our head’s final step. The cosine head applies this idea to typed
+decisions inside one shared forward pass: the question and its options are encoded together with the
+state, then compared by cosine.
+3 Method
+3.1 Problem formulation
+A training row consists of a states (the text being judged) and questionsq1,...,qQ. Questionqj
+carriesinstructionsandasetof Oj options, andthegoldlabelisadistributiony j∈∆ Oj−1. Adecision
+model outputs logitszj∈ROj for each question, and its prediction isp(·|qj) = softmax(zj/Tj),
+whereT j is a temperature fitted after training (section 3.5). The predicted option isarg maxkzjk.
+3.2 The joint prompt
+We use Clef’s prompt format [8], as implemented in Unsloth [18], so the cosine head and the
+joint schema head see identical tokens and differ only in the head. Figure 4 shows one row. The
+prompt is a chat in the backbone’s template. A fixed system instruction comes first, then a user turn
+that holds the state followed by a schema with one field per question. A field gives the question’s id,
+type and instruction text, then lists its options, each rendered as compact JSON with a description
+and an option id. The assistant turn holds an empty thinking block and the prefilled wordsJOINT
+SCHEMA DECISIONS:.
+Each question type maps to a fixed list of options. A noul has two options,truethenfalse, with
+default descriptions unless the source supplies its own. A choice lists its options sorted by id. A
+score lists its rubric levels in order, with ids0,...,Oj−1. The same order indexes the logits and the
+targets.
+As the state comes first, every question and option token attends to the whole state. Each
+option token also sees its own question and every earlier field, so questions can inform each other
+through the backbone even though the head scores them independently. When a row exceeds the
+maximum length, we cut only the end of the state and always keep the schema whole.
+One forward pass of the backbone gives final hidden statesX∈RL×Hfor the whole row, and
+the head reads every question’s answer from them.
+The one-prompt-per-question models use the same format with a single field per prompt.
+3.3 The cosine head
+The head turns the hidden states into one logit per option with two projections, three RMS norms [47]
+and one scalar (fig. 5):
+˜X= RMSNorm h(X),(1)
+uj = ˜xbj,v p = ˜xep,(2)
+ˆqj = RMSNormq(Wquj), ˆop = RMSNormo(Wovp),(3)
+zp = min(eθ,100)·1
+W ˆq⊤
+j(p)ˆop.(4)
+Here j(p)is the question that owns optionp,W q, Wo∈RW×Hhave no bias,W= 256(varied in
+section 6.2),bj is the last token of questionj’s span, andep is the last token of optionp’s JSON. In a
+7
+
+<|im_start|>system
+Read the complete state and schema. Decide every field jointly. Each answer must be exactly one of
+that field's allowed options.<|im_end|>
+<|im_start|>user
+STATE:
+The backpack looks great, but one strap ripped after a week of normal use. For $80 I expected
+much better stitching. I'd like a refund.
+SCHEMA FIELDS:
+FIELD 1
+ID: topic
+TYPE: choice
+INSTRUCTION: What is the review mainly about?
+ALLOWED OPTIONS:
+OPTION 1: {"description":"how support staff treated the customer","option_id":"customer_service"}
+OPTION 2: {"description":"shipping speed, lost or damaged parcels","option_id":"delivery"}
+OPTION 3: {"description":"cost and value for money","option_id":"price"}
+OPTION 4: {"description":"defects, durability, materials, how well it works","option_id":"product_quality"}
+END FIELD
+FIELD 2
+ID: sentiment
+TYPE: score
+INSTRUCTION: How positive is the review overall?
+ALLOWED OPTIONS:
+OPTION 1: {"description":"very negative","option_id":"0"}
+[options 2--4 elided]
+OPTION 5: {"description":"very positive","option_id":"4"}
+END FIELD
+FIELD 3
+ID: wants_refund
+TYPE: noul
+INSTRUCTION: Does the reviewer ask for a refund?
+ALLOWED OPTIONS:
+OPTION 1: {"description":"The proposition is true or the answer is yes.","option_id":"true"}
+OPTION 2: {"description":"The proposition is false or the answer is no.","option_id":"false"}
+END FIELD
+<|im_end|>
+<|im_start|>assistant
+<think>
+</think>
+JOINT SCHEMA DECISIONS:
+Figure 4: The joint prompt for one row with three questions, one of each type. The cosine head reads
+the state , each question span (theinstruction text) and each option span (theoption’s JSON).
+Line breaks inside the system prompt and the state are added for layout, and the middle options of
+the score question are elided.
+8
+
+prefix state questionj opt. 1 opt. 2 opt. 3 more fields...
+final hidden states of one forward pass, normalised:˜X= RMSNorm h(X)
+uj
+the question span’s last token (or its mean)
+vp, one per option
+the option span’s last token (or its mean)
+ˆqj = RMSNormq(Wquj) ˆop = RMSNormo(Wovp)
+zp =s·1
+W ˆq⊤
+j(p)ˆop,s= min(e θ,100)
+a scaled cosine while the RMS gains are 1
+softmax over the options of questionj
+Figure 5: The cosine head. One forward pass encodes the state and every question. For each
+question, the head pools the question span and each of its option spans, projects both into a shared
+W-dimensional space, and scores each option by its scaled cosine with its own question. Options
+are never compared with another question, and the head has no per-type parameters.
+causal backbonebj has read the question and the state, andep has read the whole option, its question
+and the state. Causal attention and last-token pooling are the default. The ablation in section 6.1
+crosses attention direction (causal or bidirectional) with all four combinations of last-token and
+span-mean pooling for the question and options. Span-mean pooling readsmeant∈S(·)˜xt over a
+span’s token positionsS(·).
+An RMS norm rescales aW-dimensional vector to norm
+√
+W before applying its learned per-
+dimension gain. While the gains are 1,1
+W ˆq⊤ˆo is therefore exactly the cosine of the two projected
+vectors; once the gains move, it becomes a cosine with learned per-dimension weights. Normalising
+after the projections means that neither vector’s length, which would otherwise grow with the
+backbone’s activations or with span length, can act as a hidden temperature. Confidence is set by
+one learned scales= min(e θ,100), initialised to 10 and capped at 100, as in CLIP [33].
+Each option is compared only with its own question, so the head never mixes information across
+questions; any interaction between them happens inside the backbone. Unused option slots are filled
+with−104 when a batch’s questions are stacked into one matrix, so they receive no probability.
+Size.The head has2 HW +H + 2W + 1parameters: 525,825 at H=1024(Qwen3-0.6B), almost
+all of them inWq andW o, against 27.3M for the joint schema head on the same backbone. The
+projections use PyTorch’s default initialisation and the RMS gains start at 1, so the untrained head
+already outputs a scaled cosine of the pooled backbone states.
+3.4 Training objective and optimisation
+The loss and the split into LoRA and head learning rates follow Unsloth’s implementation for
+Clef [18].
+9
+
+Loss.Every model is trained with the same objective: a soft cross-entropy between each question’s
+gold distribution and its predicted distribution, averaged over the questions in a batch,
+L=−1
+N
+N∑
+j=1
+Oj∑
+k=1
+yjk log softmax(zj)k,(5)
+where N counts questions, not rows. Averaging over questions gives every question the same weight,
+so a row with five questions counts five times as much as a row with one. Option slots beyond a
+question’sOj are set to−104 before the softmax, so they get no probability and no gradient. We
+add no label smoothing, Brier term or ordinal term for score questions.
+Trained parameters.The backbone’s weights stay frozen. We train LoRA adapters [19] (rank
+32, α=64, no dropout) on every attention and MLP projection of every layer, together with all of
+the head’s parameters. Gradient checkpointing keeps activation memory low, the backbone runs
+under bf16 autocast, and the head computes in fp32.
+Optimiser.We use AdamW (β= (0.9, 0.999), ϵ= 10−8) with two learning rates:2×10−4for
+the LoRA adapters, and a separate rate for each head, chosen by a small sweep on validation rows
+(section 4.2). The learning rate warms up linearly over the first 5% of steps and then follows a
+cosine decay to zero, and gradients are clipped to a global norm of 1.
+Sampling.Each epoch draws up to 10,000 rows per source. Where a source has more, the second
+epoch draws rows the first did not use, so the large pools are not memorised. The epoch’s rows
+from all sources are shuffled together. Rows vary widely in length (a CLINC150 row, with 151
+options, runs to about 2,300 tokens), so padding a random batch to its longest row wastes most of
+the compute. We therefore sort each step’s rows by length, split them into micro-batches of four,
+and backpropagate each micro-batch’s loss weighted by its share of the step’s questions. SinceL is
+a mean over questions, a step whoseN questions fall into micro-batchesc with Nc questions and
+mean lossesLc has
+L=
+∑
+c
+Nc
+N Lc,(6)
+so the accumulated gradient equals the full batch’s gradient exactly (up to floating-point summation
+order), at a fraction of the padding.
+Divergence check.Every 50 steps from step 600, training stops if the loss is not finite or if the
+mean loss over the last 200 steps exceeds 1.5 times the best 200-step mean so far. A stopped run is
+repeated with a lower LoRA learning rate (section 6.5).
+3.5 Calibration
+A model trained with cross-entropy can rank the options well and still state the wrong confidence;
+decision models in particular are used by thresholding probabilities, so we calibrate every model
+after training with temperature scaling [17].
+Before training, we set aside every fifth row of each source’s validation split as calibration data.
+For sources without a validation split, we first hold out whole training rows, 10% of the source’s
+questions and at most 400, and take every fifth of those. Calibration rows are never trained on and
+never used in the reported results.
+10
+
+After training, we run the model once over the pooled calibration rows of all sources and fit two
+levels of temperature on the frozen logits. A head temperatureThead minimises the cross-entropy
+against the gold distributions:
+Thead = arg min
+T
+−1
+M
+M∑
+j=1
+y⊤
+j log softmax(zj/T),(7)
+where M counts calibration questions. We fit against the soft gold distributions as they are, so
+a source whose annotators disagree does not push the temperature toward over-confidence. We
+optimise logT with L-BFGS and a strong-Wolfe line search, and clampThead to[0 .05, 20]. Then,
+for each question type with at least ten calibration questions, a relative temperatureTτis fitted the
+same way on the logits already divided byThead, and clamped to[0.5, 5]. A question of typeτis
+predicted as softmax(zj/(TheadTτ)). This adds four scalars per model and leaves every predicted
+option unchanged. The two-level scheme and its clamps follow Unsloth’s calibration recipe for
+Clef [18], which fits against one-hot labels instead.
+The type-level temperatures correct confidence that is off in the same direction for every source
+of a type. They cannot correct a source that is over-confident while another of the same type is
+under-confident, because both share one temperature. We report ECE after calibration alongside
+accuracy, which calibration leaves unchanged, both averaged over sources (section 4).
+4 Experimental Setup
+4.1 Data
+Training rows Evaluation
+Source Pool Per epoch Distinct Split Questions
+BoolQ 9,427 9,427 9,427 val. 2,616
+SST-5 8,544 8,544 8,544 test 2,210
+Emotion 16,000 10,000 16,000 test 2,000
+SNLI 549,367 10,000 20,000 test 9,824
+MNLI 392,702 10,000 20,000 test 9,832
+MASSIVE 11,514 10,000 11,514 test 5,948
+Banking77 10,003 9,600 9,603 test 3,080
+CLINC150 15,250 10,000 15,250 test 5,500
+TyDi QA 8,806 8,806 8,806 val. 952
+Cosmos QA 25,262 10,000 20,000 val. 2,388
+SQuAD 2.0 130,319 10,000 20,000 val. 9,498
+HelpSteer2 20,324 10,000 20,000 val. 4,150
+OASST1 23,499 10,000 20,000 val. 12,525
+typed-decisions 1,200 1,120 1,120 test 2,000
+procedural 360,000 10,000 20,000 test 57,016
+Total 137,497 220,264 129,539
+Table 2: The 15 training sources. “Pool” is the number of training rows available, “per epoch” how
+many each epoch draws (at most 10,000), and “distinct” how many different rows the two epochs
+use. Evaluation is on the test split where one exists, otherwise on the validation rows not used for
+calibration.
+11
+
+We train every model on the same mixture of 15 public English sources (table 2), converted into
+the row format of section 3. These are BoolQ [9], SST-5 [36], Emotion [35], SNLI [6], MNLI [43],
+MASSIVE (English; scenario and intent) [14], Banking77 [7], CLINC150 [23], TyDi QA (English,
+as passage-level answerability) [10], Cosmos QA [20], SQuAD 2.0 (answerability) [34], HelpSteer2
+(five rubric scores) [42], OASST1 (English, 13 questions per message) [22], typed-decisions [27] and
+procedural-typed-decisions [37]. Together they cover all three question types, between 2 and 151
+options per question, and between one and 13 questions per row. They follow the public training
+sources named by the Decision 1.0 report [26], and add the two typed-decision sets, which have
+several questions per row. procedural-typed-decisions is an independent rule-generated set, not the
+Decision 1.0 procedural curriculum, which is unpublished.
+Held-out sources.Five further sources are never trained on: AG News and DBpedia-14 [48] (topic
+classification with 4 and 14 options), QASC [21] (eight-option science questions, with both supporting
+facts given), Belebele (English) [2] (four-option reading comprehension) and Kev transfer [31], the
+1,046 transfer questions used by the Decision 1.0 report. Kev transfer is that report’s exact question
+set. The others are the full public evaluation splits, not the report’s samples, so our numbers are
+not comparable with the report’s. We call accuracy on these five sourcesheld-outor out-of-domain
+(OOD), and accuracy on the evaluation splits of the 15 training sourcesin-domain.
+4.2 Models
+The main comparison (table 3) trains five readouts on Qwen3-0.6B [44]: the cosine head, which
+pools the question and each option at their last token, the joint schema head (from Clef), the
+bilinear-MLP head (from Decision 1.0/2.0), the learned letter readout (from Decision 3.0) and the
+LM letter readout (from Nimble).
+For the controlled head comparison, all five readouts use one shared joint-prompt template
+(section 3.2): one forward pass per row, with each head reading the positions it needs (figs. 1
+to 3). The bilinear-MLP and letter readout architectures score only one question per prompt. The
+letter readouts also use their required answer-code labels and read positions (Appendix A). The
+implementations let us compare the readouts on a shared row-level prompt, but they do not make
+the released architectures support joint prompts. In the cost comparison we charge those three
+designs in their native one-question-per-prompt regime (section 5.2). A sixth model, the cosine
+head with one prompt per question, compares the two prompt regimes with the readout fixed
+(section 5.1). We check our implementations against the original code (section D). The controlled
+head comparison keeps causal attention for every readout, including the learned letter readout.
+Separately, we ablate causal versus bidirectional attention in the cosine head (section 6.1); this does
+not reproduce Decision 3.0’s complete training procedure.
+Head learning rates.Each head with parameters gets the same small learning-rate sweep on
+a subset (2,000 rows per source, one epoch, Qwen3-0.6B), and we keep the rate with the lowest
+calibrated NLL on the pooled validation (calibration) rows (table 14).
+The chosen rates are10−3for the cosine head,3×10−4for the joint schema head,3×10−3for
+the bilinear-MLP head and10−4for the learned letter readout; the LM letter readout has no head
+parameters.
+Among the four causal pooling configurations (mean/mean, mean/last, last/mean and last/last
+for question/options), the same validation NLL chose the last token for both spans, which is the
+cosine head’s default. Section 6.1 tests all four pooling combinations under both attention directions.
+12
+
+Backbones.We use Qwen3 as the main backbone family because it lets us vary one property of
+the backbone at a time. Its dense models from 0.6B to 14B share a tokenizer, chat template and
+pretraining recipe, and each size is released both as a base checkpoint and post-trained. At 4B,
+separate Instruct and Thinking checkpoints (2507) sit beside the hybrid-thinking one, and Qwen3-
+Embedding and Qwen3-Reranker are trained further from the 0.6B, 4B and 8B checkpoints [49]. The
+three post-training comparisons (base vs. post-trained, instruct vs. thinking, general vs. retrieval-
+tuned) therefore each change only how far, and toward what, the same pretrained model was trained
+further. In the controlled study we do not use the Qwen3.5 backbones of the Decision models,
+which interleave full-attention layers with linear-attention (Gated DeltaNet) layers. Qwen3 uses
+full attention in every layer, so the attention stack is standard and every layer can be switched to
+bidirectional attention (section 6.1). The 27B model of section 7 is built on such a hybrid backbone.
+Three Gemma 4 [15] and three Ministral 3 [25] models test whether the scaling results hold in other
+families, each with its own pretraining data, tokenizer and architecture.
+4.3 Training
+Every run uses the recipe of sections 3.4 and 3.5: bf16 without quantisation, LoRA rank 32 with
+α=64, 32 rows per step in micro-batches of four, a maximum length of 8,192 tokens, and up to
+10,000 rows per source per epoch. Backbones up to 4B train for two epochs (8,594 steps). Backbones
+of 8B and above (Qwen3-8B, Qwen3-14B, Gemma 4 12B, Ministral 3 8B and 14B, and the two 8B
+retrieval-tuned checkpoints) train for one (4,297 steps) to fit the compute budget, and a one-epoch
+Qwen3-4B run bridges the two protocols (table 8).
+The pilot experiments found that a third epoch raised in-domain accuracy by about half a point
+but cost 0.7 to 2.0 points on the held-out sources for every head, so we stop at two. Each run uses
+one NVIDIA H100 80GB GPU.
+4.4 Evaluation
+We report accuracy (the argmax against the gold argmax), expected calibration error (ECE; 15
+equal-width bins over the top-1 confidence) and NLL against the gold distribution, after calibration
+unless stated. Each source is weighted equally: in-domain and held-out numbers are unweighted
+means over sources.
+Statistics.Two runs are compared on the same questions. For the difference of the dataset-
+averaged accuracy, a 95% interval comes from 2,000 bootstrap resamples that draw whole rows within
+each source, so that a row’s questions stay together. Per source, we give an exact McNemar test on
+the questions that one run gets right and the other wrong, uncorrected for multiplicity. We call two
+models tied when the interval of their difference lies within±1point, the non-inferiority margin
+we fixed before the main runs, and we read smaller gaps as ties even when they are statistically
+detectable.
+5 Results
+5.1 A small head on one prompt is enough
+Table 3 compares the five readouts on the joint prompt, plus the cosine head with one prompt per
+question.
+13
+
+In-domain Held-out ECE
+Readout Params Acc.∆Acc.∆ID OOD
+Cosine 0.53M 82.0ref.78.0ref.0.033 0.060
+Joint schema 27.3M 81.9−0.10[−0.33, +0.13]76.1−1.91[−2.65,−1.13]0.034 0.077
+Bilinear-MLP 1.05M 82.0 +0.00[−0.23, +0.24]76.5−1.46[−2.27,−0.66]0.034 0.070
+Learned letter 0.26M 81.3−0.61[−0.85,−0.35]76.4−1.60[−2.49,−0.71]0.033 0.057
+LM letter 0 81.6−0.31[−0.55,−0.07]79.4 +1.41[+0.54, +2.25]0.033 0.063
+Cosine, per question 0.53M 81.9−0.08[−0.33, +0.18]77.4−0.55[−1.35, +0.32]0.034 0.058
+Table 3: Every readout on Qwen3-0.6B. The cosine head pools both the question and each option
+by their last token (other poolings: table 6). Accuracy (%) is the unweighted mean over the 15
+in-domain sources and over the 5 held-out sources.∆is the paired difference from the cosine head
+on the same questions, with a 95% bootstrap interval that resamples whole rows (test-set noise
+only, not seed noise). ECE is after calibration, averaged over sources. All rows use the joint prompt
+except the last, which gives every question its own prompt with the same cosine head and pooling.
+Head size.The cosine head has 52 times fewer parameters than the joint schema head and
+matches it in-domain (−0.10 points). Held-out, the joint schema head differs by−1.91 points,
+mostly on AG News and DBpedia.
+The other readouts.All five readouts lie between 81.3% and 82.0% in-domain. Held-out, the
+LM letter readout leads the cosine head by +1.41 points, all from Belebele (+9.8), which section 5.3
+traces to the language model’s pre-training prior over answer codes.
+5.2 Cost
+In-domain Training Inference
+Readout Design Prompt Params acc. (%) (GPU-h) (ms/row)
+Cosine ours joint 0.53M 82.0 6.9 6.4
+Joint schema Clef joint 27.3M 81.9 8.7 13.6
+Bilinear-MLP Decision 1.0/2.0 per question 1.05M 82.0 17.4 9.9
+Learned letter Decision 3.0 per question 0.26M 81.3 17.6 9.4
+LM letter Nimble per question 0 81.6 17.8 9.4
+Table 4: Accuracy and cost of the five readouts on Qwen3-0.6B. Each readout’s cost is charged in
+its design’s prompt regime: one joint prompt per row, or one sequence per question. Training is
+the GPU-hours of one run (8,594 steps of 32 rows) on one idle H100, from the median step time.
+Inference is the average time per row (one text with all its questions, 2.5 on average) with the GPU
+kept full by length-sorted batches of up to 32k tokens.
+Table 4 charges each readout in its own design’s prompt regime: one joint prompt per row for
+the cosine head and the joint schema head, one sequence per question for the bilinear-MLP head
+and the two letter readouts. At the same accuracy, the cosine head is the cheapest to train and to
+run: 6.9 GPU-hours per run and 6.4ms per row, against 17.4–17.8 GPU-hours and 9.4–9.9ms for
+the three designs that give every question its own sequence, and 8.7 GPU-hours and 13.6ms for the
+joint schema head (figs. 6 and 7).
+14
+
+6 8 10 12 14 16 18
+81
+81.5
+82 Cosine
+Joint schema
+Bilinear-MLP
+Learned letter
+LM letter
+training time (GPU-hours per run)
+in-domain accuracy (%)
+Figure 6: In-domain accuracy against training time on Qwen3-0.6B (table 4). Filled: one joint
+prompt per row; hollow: one sequence per question, as in the readout’s original design. Bars are the
+95% paired bootstrap interval of table 3 against the cosine head, drawn around each readout’s own
+accuracy.
+6 7 8 9 10 11 12 13 14
+81
+81.5
+82 Cosine
+Joint schema
+Bilinear-MLP
+Learned letter
+LM letter
+inference time (ms per row)
+in-domain accuracy (%)
+Figure 7: In-domain accuracy against inference time per row on Qwen3-0.6B (table 4). Filled:
+one joint prompt per row; hollow: one sequence per question, as in the readout’s original design.
+Bars are the 95% paired bootstrap interval of table 3 against the cosine head, drawn around each
+readout’s own accuracy.
+5.3 Where the readouts do differ: the language-model prior
+The LM letter readout’s held-out lead comes entirely from Belebele, the one held-out source with
+options labelled A to D: +9.8 points over the cosine head (McNemarp=2e−10). On no other
+held-out source is it significantly ahead.
+Swapping its codes at evaluation changes its Belebele accuracy from 76.1% (uppercase letters) to
+72.3% (number words), 67.4% (lowercase letters) and 59.3% (symbols), against 66.3% for the cosine
+head (table 5). The LM letter readout trained with lowercase codes reaches 69.2% on Belebele,
+against 76.1% with uppercase ones, at the same in-domain accuracy (−0.02 points). Relabelling
+Belebele’s options from letters to digits changes no readout by more than 0.7 points.
+15
+
+Readout Codes at evaluation Belebele Kev MMLU
+Cosine – 66.3 38.8
+LM letter uppercase letters (A,B, ...) 76.1 48.8
+LM letter number words 72.3 47.5
+LM letter lowercase letters (a,b, ...) 67.4 40.0
+LM letter symbols 59.3 32.5
+LM letter, trained lowercase lowercase letters 69.2 41.2
+Table 5: The LM letter readout’s held-out advantage depends on its answer codes. Accuracy (%)
+of the Qwen3-0.6B checkpoints, all trained with uppercase codes, when the codes are swapped at
+evaluation only. Belebele has 900 questions; Kev’s MMLU subset has 80. The last row is a separate
+model trained with lowercase codes, scored by the main evaluation (where the uppercase-trained
+model scores 76.1). Paired against the cosine head on Belebele: uppercasep=2×10−10, number
+wordsp=1.3×10−5, lowercasep=0.28, symbolsp=3×10−4(worse).
+In-domain Held-out
+Question / option Causal Bidir.∆Causal Bidir.∆
+last / last82.077.1−4.978.066.2−11.8
+mean / last 81.7 77.2−4.576.771.3−5.4
+mean / mean 81.878.3−3.576.8 70.7−6.1
+last / mean 81.8 75.8−6.076.2 64.4−11.8
+Table 6: Pooling and attention direction in the Qwen3-0.6B cosine head. Accuracy (%), averaged
+equally over the 15 in-domain or five held-out sources;∆is bidirectional minus causal, in percentage
+points. Bold marks the highest value in each accuracy column. All models use rank-32 LoRA for
+two epochs. Differences are computed from the displayed means.
+6 Ablations
+6.1 Pooling and attention direction
+We compare question and option pooling (last token or span mean) under causal and bidirectional
+attention in the Qwen3-0.6B cosine head, using the same rank-32 LoRA and two-epoch training
+recipe (table 6).
+Causal accuracy spans 0.3 percentage points in-domain and 1.8 points held-out across the four
+pooling combinations. Last/last pooling has the highest accuracy on both averages, and we keep
+it as the default. The small in-domain differences do not establish statistical equivalence between
+poolings.
+Bidirectional attention reduces accuracy for every pooling combination, by 3.5–6.0 points in-
+domain and 5.4–11.8 points held-out. Mean question pooling raises bidirectional held-out accuracy
+over last-token question pooling by 5.1 points with last-token option pooling and 6.2 points with
+mean option pooling, while changing option pooling moves it by only 0.6–1.8 points. No pooling
+closes the gap to causal attention under this adaptation recipe, and the best pooling depends on
+attention direction: last/last under causal attention, mean question pooling under bidirectional
+attention.
+The losses are large on passage comprehension and rule-based tasks (section E); on Belebele,
+bidirectional accuracy falls by 13.9–25.1 points across matched poolings. This is consistent with the
+16
+
+backbone struggling to adapt its contextual representations once the attention direction changes,
+but the experiments do not isolate the cause or test whether more adaptation capacity or longer
+training would recover the deficit.
+Bidirectional models also have higher held-out ECE (0.074–0.110 versus 0.060–0.071 for causal
+attention). Per-source results and further calibration details are in section E.
+6.2 Projection width
+In-domain Held-out
+WParams Acc. ECE Acc. ECE
+64 0.13M 81.8 0.032 76.8 0.066
+128 0.26M 81.9 0.033 77.3 0.060
+256 0.53M 82.0 0.033 78.0 0.060
+512 1.05M 82.0 0.033 78.1 0.059
+Table 7: Projection width W of the Qwen3-0.6B cosine head (last/last pooling, two epochs).
+Accuracy (%) and ECE are averaged over the 15 in-domain or five held-out sources.
+We vary the cosine head’s projection widthW (section 3.3) over 64, 128, 256 and 512 on
+Qwen3-0.6B, with last/last pooling and the two-epoch recipe (table 7). This takes the head from
+0.13M to 1.05M parameters.
+In-domain accuracy spans 0.2 points across the four widths, while held-out accuracy spans 1.3
+points, rising from 76.8% atW= 64to 78.1% at W= 512. We keepW= 256as the default: it is
+within 0.1 points ofW= 512held-out at half the parameters. Broken down by questions per row or
+by number of options, in-domain accuracy varies by at most 1.3 points across widths in any bucket,
+with no width best throughout (section F).
+6.3 Scaling the backbone
+From Qwen3-0.6B to Qwen3-4B, the cosine head rises from 82.0% to 85.9% in-domain and from
+78.0% to 88.9% held-out (table 8). With one epoch, Qwen3-8B and Qwen3-14B reach 85.8% and
+86.6% in-domain, and 89.8% and 90.8% held-out. On Qwen3-4B, one epoch instead of two costs
+−0.66 points in-domain and−1.68 held-out. On Qwen3 and Gemma 4, the joint schema head and
+the cosine head stay within 0.2 points in-domain at every size. Held-out, they differ by under two
+points, with no consistent sign. Gemma 4google/gemma-4-E2B-it reaches 85.0% in-domain and
+85.6% held-out, google/gemma-4-E4B-it reaches 86.4% and 88.1%, andgoogle/gemma-4-12B-it
+(one epoch, LoRA learning rate3×10−5) reaches 85.0% and 90.5% [15, 16].
+Ministral 3 shows the same pattern [25]. From 3B to 14B, the cosine head goes from 86.1%
+to 86.8% in-domain but from 86.7% to 89.1% held-out. The joint schema head stays within 0.6
+points of the cosine head at every size, and the two tie everywhere except held-out at 3B, where
+the interval reaches−1.12 points and the comparison is inconclusive. At 8B, the in-domain gap of
+−0.47 points is the only one whose interval excludes zero, but that run used a lower learning rate
+after diverging at10−4(section 6.5), so the gap cannot be attributed to the head alone.
+6.4 Post-training and retrieval tuning
+Each comparison in this subsection asks whether training the same pretrained model further helps
+the decision head, which reads hidden states and never generates text. The three comparisons go
+17
+
+In-domain Held-out
+Backbone Ep. Cosine Joint schema∆Cosine Joint schema∆
+Qwen3-0.6B 2 82.0 81.9−0.10 78.0 76.1−1.91
+Qwen3-1.7B 2 84.3 84.5 +0.14 83.1 82.3−0.80
+Qwen3-4B 2 85.9 85.9 ‡+0.05 88.9 89.3 ‡+0.43
+Qwen3-4B 1 85.2 – – 87.2 – –
+Qwen3-8B 1 85.8 ‡ 85.9 +0.07 89.8 ‡ 89.0−0.80
+Qwen3-14B 1 86.6 86.4 ‡−0.17 90.8 91.4 ‡+0.59
+Gemma 4 E2B 2 85.0 – – 85.6 – –
+Gemma 4 E4B 2 86.4 86.3−0.06 88.1 88.0−0.08
+Gemma 4 12B 1 85.0 § – – 90.5 § – –
+Ministral 3 3B 2 86.1 85.9−0.16 86.7 86.1−0.54
+Ministral 3 8B 1 86.4 85.9 §−0.47 87.6 87.8 §+0.26
+Ministral 3 14B 1 86.8 86.7−0.05 89.1 89.0−0.08
+Table 8: Scaling the backbone. Accuracy (%) of the cosine head and the joint schema head;∆is
+joint schema minus cosine, paired on the same questions. The cosine head pools each option and
+question at its last token. Backbones of 8B and above, and the bridge row for Qwen3-4B, train
+for one epoch instead of two. The LoRA learning rate is2×10−4for Qwen3 and Gemma 4, and
+10−4for Ministral 3, chosen by its own sweep (table 15).‡LoRA learning rate10−4and§3×10−5
+instead, after that rate diverged (section 6.5).
+In-domain Held-out
+Backbone Post-trained Base∆Post-trained Base∆
+Qwen3-0.6B 82.0 81.7−0.23 78.0 77.7−0.29
+Qwen3-1.7B 84.3 84.3−0.03 83.1 82.7−0.36
+Qwen3-4B 85.9 85.9 ‡+0.05 88.9 89.2 ‡+0.35
+Qwen3-8B 85.8 ‡ 85.9 +0.09 89.8 ‡ 88.5−1.33
+Qwen3-14B 86.6 86.4−0.18 90.8 90.9 +0.10
+Table 9: Base versus post-trained Qwen3 backbones, cosine head. “Post-trained” is the released
+hybrid-thinking checkpoint;∆is base minus post-trained, paired. 8B and 14B train for one epoch.
+‡LoRA learning rate10−4(section 6.5).
+from general post-training, to the style of that post-training, to further training for retrieval, a task
+close to ours (section 4.2).
+Base vs. post-trained.The base checkpoint has not seen the chat template of our prompt
+(section 3.2), so post-training could help through familiarity with the prompt format alone. At
+every size from 0.6B to 14B, the base and post-trained checkpoints are within 0.25 points in-domain
+(table 9). Held-out, they are within one point except at 8B, where the base model is−1.33 points
+behind, mostly on Belebele (−2.7) and Kev (−3.8). The two 8B runs also use different LoRA
+learning rates.
+Instruct vs. thinking.This comparison asks whether post-training for reasoning leaves hidden
+states that serve decisions better, even though the head generates no reasoning. 4B is the only
+dense Qwen3 size with separate 2507 Instruct and Thinking checkpoints. The 2507 checkpoints
+18
+
+In-domain Held-out
+Backbone Acc.∆Acc.∆
+Qwen3-4B (hybrid thinking) 85.9ref.88.9ref.
+Qwen3-4B-Instruct-2507 85.9 +0.06[−0.16, +0.27]89.4 +0.53[−0.03, +1.06]
+Qwen3-4B-Thinking-2507 85.9 +0.05[−0.17, +0.27]89.0 +0.09[−0.61, +0.69]
+Qwen3-4B-Base‡ 85.9 +0.05[−0.17, +0.27]89.2 +0.35[−0.23, +0.94]
+Table 10: Four post-training variants of the same 4B architecture, cosine head, two epochs.∆is the
+paired difference from the hybrid-thinking checkpoint, with a 95% row-bootstrap interval.‡LoRA
+learning rate10−4(section 6.5).
+were also trained further than the hybrid one, so they differ from it in more than the style of
+post-training. Qwen3-4B-Instruct-2507, Qwen3-4B-Thinking-2507 and the hybrid Qwen3-4B all
+reach 85.9% in-domain (table 10). Held-out, Instruct and Thinking differ from the hybrid by +0.53
+and +0.09 points.
+In-domain Held-out
+Size Qwen3 Embedding Reranker Qwen3 Embedding Reranker
+0.6B 82.0 81.7 81.6 78.0 77.4 75.9
+4B 85.9 85.9 85.7 88.9 86.9 87.6
+8B‡ 85.8 85.7 85.7 89.8 89.2 88.7
+Table 11: Retrieval-tuned Qwen3 checkpoints as backbones. Accuracy (%) of the cosine head
+(last-token question and option pooling), averaged equally over the 15 in-domain or five held-out
+sources. Qwen3 is the general hybrid-thinking checkpoint of table 8; Embedding and Reranker are
+Qwen3-Embedding and Qwen3-Reranker [49] of the same size. 0.6B and 4B train for two epochs,
+8B for one.‡LoRA learning rate10−4, as for Qwen3-8B (section 6.5).
+Retrieval-tuned checkpoints.Qwen3-Embedding and Qwen3-Reranker [49] are Qwen3 check-
+points trained further for retrieval. The embedding model compares last-token states by cosine
+similarity, as the cosine head does (section 3.3), and the reranker answers a yes/no relevance question,
+as a noul does. Neither improves on the general checkpoint (table 11). In-domain, both stay within
+0.4 points of it at every size. Held-out, neither is ahead at any size. The largest loss is at 4B, where
+Embedding and Reranker reach 86.9% and 87.6% held-out, below all four general 4B checkpoints
+(table 10), mostly on Belebele and Kev (section G). At 8B, most of the gap is on Kev, where the
+general checkpoint may simply score high: the base checkpoint and the joint schema head on the
+same backbone score lower there. Neither retrieval checkpoint is consistently ahead of the other.
+We use last-token pooling for the question and options, the most accurate pooling we tried on these
+checkpoints. Dinzinger et al.[12] find the mirror image: fine-tuning Qwen backbones for typed
+decisions does not make them better rerankers than reranker fine-tuning does, which wins by 5–29
+nDCG@10 points up to 9B and ties at 27B.
+6.5 Training stability
+The default LoRA learning rate of2×10−4diverged on four larger runs: Qwen3-4B and Qwen3-14B
+with the joint schema head, and Qwen3-8B and Qwen3-4B-Base with the cosine head. Qwen3-4B-
+19
+
+Base finished at 63.5% in-domain and 36.1% held-out. Each spike came at or soon after the end of
+warm-up. At10−4, all four trained normally. Gemma 4 12B collapsed after warm-up at10−4and
+trained normally at3×10−5. At the rate chosen by the Ministral 3 sweep,10−4, five of the six
+Ministral 3 runs trained normally. The 8B joint schema run hit a NaN loss at step 1,643 of 4,297,
+long after warm-up and with no rise in loss before it, and trained normally at3×10−5.
+The tables mark every run with a lowered rate.
+7 Scaling Up
+The controlled study holds the data and recipe fixed and stops at 14B. To see how far its recom-
+mendations carry outside that setting, we built one model that follows them at 27B with a much
+larger training mix, and evaluated it on four public typed-decision benchmarks.
+Model.decide-anything-27b keeps what the study recommends: a cosine head withW= 256on a
+post-trained backbone, all of a text’s questions read from one prompt, and one temperature per
+question type fitted on data it never trained on (section 3.5). The backbone is Qwen3.8-27B [32],
+which interleaves 48 Gated DeltaNet layers with 16 full-attention layers. Training runs in two stages
+over 1.54M questions. The first stage covers 1.18M questions from public datasets and procedural
+and rule-based generators; the second, 0.36M questions. The second stage runs with three seeds,
+and the released model is the uniform average of their weights.
+Benchmarks.DecideBench v2 [ 46] has 450 items in 225 contrast pairs from nine decision families,
+each shown with one example per option; pair accuracy counts a pair only when both of its items
+are right. JevBench by Benchmark Heaven [4] scores accuracy, calibration, latency and cost over
+four tiers, partly on held-out items. We ran the 231 public items of v1.2 and compare on the one
+tier that every system on the board answered in full, the 111 public hard items. The Decision
+Index [29, 30] combines 37 benchmarks in five areas into one chance-corrected index; its public 0.3
+suite has 140,620 requests. The live board now ranks by a Full score that adds private tests, so
+we report only this public index. Coherence JevBench [13] does not score accuracy: it edits each
+request in ways that should leave the answer unchanged, or change it in a known way, and checks
+that it does, over 240 cases.
+Benchmark Metric Ours Jev Clef pplx-decider
+DecideBench v2 Accuracy 90.0 88.0 85.3 92.2
+Pair accuracy 81.8 76.4 72.4 86.2
+JevBench (BH) Hard-tier accuracy 75.7 73.0 – –
+Decision Index 0.3
+Index (all 37) 65.39 57.96 61.71 62.25
+13 with train split† 68.1 53.3 57.3 56.5
+24 without 59.9 55.8 60.2 61.3
+Table 12: decide-anything-27b on three public typed-decision benchmarks. BH: Benchmark Heaven.
+Baselines are the versions each board lists: Jev 1.14 (DecideBench) and 1.13 (JevBench), Clef 27B,
+and pplx-decider 27B v1.2 (DecideBench) and v1.1 (Decision Index).†Mean over the 13 Decision
+Index benchmarks whose training splits are in our stage-2 data (section H); the other 24 are scored
+separately below. Whether the baselines trained on any of these benchmarks is not known.
+20
+
+Results.On DecideBench, the model reaches 90.0% accuracy (95% interval 86.9–92.9), sixth of 31
+entries and second of 22 self-hosted ones (table 12). The one self-hosted model ahead, pplx-decider
+27B at 92.2%, lies inside that interval; Clef 27B reaches 85.3% and Jev 1.14 88.0%. On the JevBench
+hard tier it scores 75.7% with an ECE of 0.080, tied fifth of 53 with reflex-27b. The four systems
+ahead all generate text before answering: two frontier language models at 96.4% and two decision
+models in thinking mode at 76.6%. It answers all 72 standard and 48 easy public items correctly.
+On the Decision Index it scores 65.39, first of the 11 entrants on the kit’s 0.3 board. Stage 2 includes
+the training splits of 13 of its 37 benchmarks (section H): on those it scores 68.1, and on the other
+24 59.9, 4th of the 11. The model scores 81.5 (95% interval 80.2–82.6) on coherence JevBench,
+but its sub-scores are uneven. It is near ceiling on logical (96.6) and duplicate (97.1) consistency,
+scores 88.0 on repeat, 77.1 on solo, 70.3 on batch and 66.6 on marginal consistency, and only 25.8
+on question order. The order test checks that reordering a request’s questions leaves each answer
+unchanged. One prompt per question passes it by construction, since each question sees only the
+state. In the joint prompt under causal attention, each question also sees every question listed
+before it, and training with shuffled question order did not remove this dependence.
+8 Conclusion
+We compared the readouts of the open typed-decision models under one backbone, one data mix and
+one recipe, and then varied the backbone with the head held fixed. A more complex head does not
+buy accuracy: all five readouts lie between 81.3% and 82.0% in-domain, and the 0.5M-parameter
+cosine head matches the 27M-parameter joint schema head in-domain at half its inference time. One
+prompt per row matches one prompt per question in accuracy at a fraction of the cost: inference
+is 1.6 times faster and training 2.5 times faster. Under causal attention, however, its answers
+remain sensitive to question order, scoring only 25.8 on the order test of coherence JevBench
+(section 7). The backbone matters most: from Qwen3-0.6B to Qwen3-4B, accuracy rises by four
+points in-domain and eleven held-out, while base, instruct and thinking checkpoints of the same
+model tie. Checkpoints trained further for retrieval add nothing in-domain and trail by up to 2.1
+points held-out. This holds even for Qwen3-Embedding, which is trained with the cosine similarity
+our head computes. A 27B model built this way, with a larger training mix, ranks among the
+strongest self-hosted typed-decision models on DecideBench, JevBench and the Decision Index. For
+practitioners, this means choosing the backbone carefully, encoding all of a text’s questions in one
+prompt, and keeping the head minimal.
+9 Future Work
+Section 7 scales the backbone and the data together, to 27B and 1.54M questions. Other open
+questions are how the findings carry over to multimodal inputs, and whether more adaptation
+capacity or a different training schedule can recover the accuracy lost under bidirectional attention
+with our current recipe (section 6.1). The joint prompt matches one prompt per question in accuracy,
+but its answers depend on question order (section 7), and shuffling the order in training does not
+remove this. A block-isolated attention mask, in which each question attends to the state but not to
+its sibling questions, would keep the single forward pass over the state while removing the interaction
+between questions, and so separate the two effects of the joint prompt regime (section 5.1).
+21
+
+References
+[1] Diogo Almeida. Introducing system one models & Jev. TypeSafe AI blog,https://typesafe.
+ai/blog/introducing-system-one-models-and-jev, September 2026. 15 September 2026
+(the page metadata says 15 October; the post itself says 15 September).
+[2] Lucas Bandarkar et al. The Belebele benchmark: a parallel reading comprehension dataset in
+122 language variants. InProceedings of ACL, 2024.
+[3] Parishad BehnamGhader, Vaibhav Adlakha, Marius Mosbach, Dzmitry Bahdanau, Nicolas
+Chapados, and Siva Reddy. LLM2Vec: Large language models are secretly powerful text
+encoders. InConference on Language Modeling, 2024.
+[4] Benchmark Heaven. JevBench: Benchmark for AI decision models.https://benchmarkheaven.
+com/jev-models; code https://github.com/fstandhartinger/jevbench, 2026. v1.2 public
+items and per-task results at commit 609a664.
+[5] Bespoke Labs, Shreyas Pimpalgaonkar, Pratik Dalal, and Maheswaran Sathiamoorthy. Nimble.
+https://github.com/bespokelabsai/nimble, September 2026. Code at commit 981e11e.
+Model: Bespoke-Nimble-9B,LoRAadapteronQwen3.5-9B,Apache-2.0, https://huggingface.
+co/bespokelabs/Bespoke-Nimble-9B. Accessed 21 October 2026.
+[6] Samuel R. Bowman, Gabor Angeli, Christopher Potts, and Christopher D. Manning. A large
+annotated corpus for learning natural language inference. InProceedings of EMNLP, 2015.
+[7] Iñigo Casanueva, Tadas Temčinas, Daniela Gerz, Matthew Henderson, and Ivan Vulić. Efficient
+intent detection with dual sentence encoders. InProceedings of the 2nd Workshop on Natural
+Language Processing for Conversational AI, 2020.
+[8] Michelle Chen, Alex Reneau, and Kevin Flansburg. Introducing Clef: our open-source
+decision models, and new RL fine-tuning platform. Cloudflare blog, https://blog.
+cloudflare.com/clef-decision-models/, October 2026. 1 October 2026. Models:https:
+//huggingface.co/Cloudflare/clef (Apache-2.0). Head code vendored in Unsloth as un-
+sloth/_vendor/clef/joint_schema_model.py.
+[9] Christopher Clark, Kenton Lee, Ming-Wei Chang, Tom Kwiatkowski, Michael Collins, and
+Kristina Toutanova. BoolQ: Exploring the surprising difficulty of natural yes/no questions. In
+Proceedings of NAACL-HLT, 2019.
+[10] Jonathan H. Clark, Eunsol Choi, Michael Collins, Dan Garrette, Tom Kwiatkowski, Vitaly
+Nikolaev, and Jennimaria Palomaki. TyDi QA: A benchmark for information-seeking question
+answering in typologically diverse languages.Transactions of the Association for Computational
+Linguistics, 2020.
+[11] Jacob Devlin, Ming-Wei Chang, Kenton Lee, and Kristina Toutanova. BERT: Pre-training of
+deep bidirectional transformers for language understanding. InProceedings of NAACL-HLT,
+2019.
+[12] Michael Dinzinger, Kanishka Ghosh Dastidar, and Michael Granitzer. System One models are
+not better rerankers.arXiv preprint arXiv:2610.32318, 2026.
+22
+
+[13] Chen Feng. JevBench: Metamorphic coherence testing for typed probabilistic decision models.
+https://github.com/JevBench/jevbench, 2026. Version 0.1.0 (PyPIjevbench), jevbench-
+240 suite.
+[14] Jack FitzGerald et al. MASSIVE: A 1M-example multilingual natural language understanding
+dataset with 51 typologically-diverse languages. InProceedings of ACL, 2023.
+[15] Gemma Team. Gemma 4 model card. Google AI for Developers,https://ai.google.dev/
+gemma/docs/core/model_card_4, 2026.
+[16] Gemma Team. Gemma 4 technical report.arXiv preprint arXiv:2607.02770, 2026.
+[17] Chuan Guo, Geoff Pleiss, Yu Sun, and Kilian Q. Weinberger. On calibration of modern neural
+networks. InInternational Conference on Machine Learning, 2017.
+[18] Daniel Han, Michael Han, and Unsloth team. Unsloth. https://github.com/unslothai/
+unsloth, 2023.
+[19] Edward J. Hu, Yelong Shen, Phillip Wallis, Zeyuan Allen-Zhu, Yuanzhi Li, Shean Wang,
+Lu Wang, and Weizhu Chen. LoRA: Low-rank adaptation of large language models. In
+International Conference on Learning Representations, 2022.
+[20] Lifu Huang, Ronan Le Bras, Chandra Bhagavatula, and Yejin Choi. Cosmos QA: Machine
+reading comprehension with contextual commonsense reasoning. InProceedings of EMNLP-
+IJCNLP, 2019.
+[21] Tushar Khot, Peter Clark, Michal Guerquin, Peter Jansen, and Ashish Sabharwal. QASC: A
+dataset for question answering via sentence composition. InProceedings of AAAI, 2020.
+[22] Andreas Köpf et al. OpenAssistant conversations – democratizing large language model
+alignment. InAdvances in Neural Information Processing Systems, Datasets and Benchmarks
+Track, 2023.
+[23] Stefan Larson et al. An evaluation dataset for intent classification and out-of-scope prediction.
+InProceedings of EMNLP-IJCNLP, 2019.
+[24] Chankyu Lee, Rajarshi Roy, Mengyao Xu, Jonathan Raiman, Mohammad Shoeybi, Bryan
+Catanzaro, and Wei Ping. NV-Embed: Improved techniques for training LLMs as generalist
+embedding models. InInternational Conference on Learning Representations, 2025.
+[25] Alexander H. Liu et al. Ministral 3.arXiv preprint arXiv:2601.08584, 2026.
+[26] Xunzhuo Liu, Haichen Zhang, Mahdi Ghodsi, Andy Luo, Adam Kovacs, Huamin Chen, Xue Liu,
+and Bowei He. Decision 1.0: Towards open decision foundation models. vLLM Semantic Router
+technical report, https://vllm-sr.ai/decision-paper.pdf, September 2026. Accessed 21
+October 2026.
+[27] LocalLLaMA. typed-decisions. https://huggingface.co/datasets/LocalLLaMA/
+typed-decisions, 2026. Revision 6a7927fa3c8ac114e29f5300eacb86f6f37a6447.
+[28] Niklas Muennighoff. SGPT: GPT sentence embeddings for semantic search.arXiv preprint
+arXiv:2202.08904, 2022.
+23
+
+[29] multimodalart. Jev decision index. https://huggingface.co/spaces/multimodalart/
+jev-decision-index, 2026. Version 0.3.2; accessed 23 October 2026.
+[30] multimodalart. Decision index reproduction kit. https://github.com/parthspatel/
+jev-decision-index, 2026. Commit 25c6ec7; public 0.3 suite and the board fixture
+tests/fixtures/board-0.3.json.
+[31] Jared Palmer. Kev transfer benchmark. https://github.com/jaredpalmer/kev/tree/
+85ccf56a0afb952323c621055b02876e8498d60c, 2026. Evaluated transfer-v9 test split at com-
+mit 85ccf56a0afb952323c621055b02876e8498d60c.
+[32] Qwen Team. Qwen3.8-27B. Hugging Face model card,https://huggingface.co/Qwen/Qwen3.
+8-27B, 2026. Revision 1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0, Apache-2.0.
+[33] Alec Radford, Jong Wook Kim, Chris Hallacy, Aditya Ramesh, Gabriel Goh, Sandhini Agar-
+wal, Girish Sastry, Amanda Askell, Pamela Mishkin, Jack Clark, Gretchen Krueger, and
+Ilya Sutskever. Learning transferable visual models from natural language supervision. In
+International Conference on Machine Learning, 2021.
+[34] Pranav Rajpurkar, Robin Jia, and Percy Liang. Know what you don’t know: Unanswerable
+questions for SQuAD. InProceedings of ACL, 2018.
+[35] Elvis Saravia, Hsien-Chi Toby Liu, Yen-Hao Huang, Junlin Wu, and Yi-Shin Chen. CARER:
+Contextualized affect representations for emotion recognition. InProceedings of EMNLP, 2018.
+[36] Richard Socher, Alex Perelygin, Jean Wu, Jason Chuang, Christopher D. Manning, Andrew Ng,
+and Christopher Potts. Recursive deep models for semantic compositionality over a sentiment
+treebank. InProceedings of EMNLP, 2013.
+[37] tasksource. procedural-typed-decisions. https://huggingface.co/datasets/tasksource/
+procedural-typed-decisions, 2026. Revision e4b21b7.
+[38] TypeSafe AI. TypeSafe documentation: Introduction. https://docs.typesafe.ai/
+introduction, 2026. Question types are defined under /primitives/noul, /primitives/choice
+and /primitives/score. Accessed 16 October 2026.
+[39] vLLM Semantic Router Team. d3: A multimodal foundation decision model. Hugging Face
+model card, https://huggingface.co/vllm-sr/d3, October 2026. Apache-2.0. Decision
+3.0 collection: https://huggingface.co/collections/vllm-sr/decision-30. Accessed 21
+October 2026.
+[40] vLLM Semantic Router Team. Decision 2.0: Towards open foundation decision models. Hug-
+ging Face collection,https://huggingface.co/collections/vllm-sr/decision-20, Octo-
+ber2026. Modelsvllm-sr/Decision-2.0-{Vega-27B,Lux-9B,Nox-4B,Sol-2B,Eos-0.8B,Kai-0.6B}.
+Accessed 21 October 2026.
+[41] Guoyin Wang, Chunyuan Li, Wenlin Wang, Yizhe Zhang, Dinghan Shen, Xinyuan Zhang,
+Ricardo Henao, and Lawrence Carin. Joint embedding of words and labels for text classification.
+InProceedings of ACL, 2018.
+[42] Zhilin Wang et al. HelpSteer2: Open-source dataset for training top-performing reward models.
+InAdvances in Neural Information Processing Systems, Datasets and Benchmarks Track, 2024.
+24
+
+[43] Adina Williams, Nikita Nangia, and Samuel Bowman. A broad-coverage challenge corpus for
+sentence understanding through inference. InProceedings of NAACL-HLT, 2018.
+[44] An Yang et al. Qwen3 technical report.arXiv preprint arXiv:2505.09388, 2025.
+[45] Wenpeng Yin, Jamaal Hay, and Dan Roth. Benchmarking zero-shot text classification: Datasets,
+evaluation and entailment approach. InProceedings of EMNLP-IJCNLP, 2019.
+[46] Cho Yin Yong. DecideBench: Accuracy, cost and latency of decision models.https://github.
+com/choyiny/decidebench, 2026. Version 1.1.0. v2 split and results at commit 7c91e07 (10
+November 2026).
+[47] Biao Zhang and Rico Sennrich. Root mean square layer normalization. InAdvances in Neural
+Information Processing Systems, 2019.
+[48] Xiang Zhang, Junbo Zhao, and Yann LeCun. Character-level convolutional networks for text
+classification. InAdvances in Neural Information Processing Systems, 2015.
+[49] Yanzhao Zhang, Mingxin Li, Dingkun Long, Xin Zhang, Huan Lin, Baosong Yang, Pengjun
+Xie, An Yang, Dayiheng Liu, Junyang Lin, Fei Huang, and Jingren Zhou. Qwen3 Embed-
+ding: Advancing text embedding and reranking through foundation models.arXiv preprint
+arXiv:2506.05176, 2025.
+A Prompt variants
+All models use the joint prompt of fig. 4, with two variants. For the two letter readouts, each option
+line reads OPTION A: , OPTION B: , ... instead of OPTION 1: , using the first 255 answer codes that
+are single tokens in the backbone’s vocabulary, and each field ends with anANSWER: line whose
+colon is the read position. For the one-prompt-per-question models, each prompt holds the state
+and a single field; a row’s prompts stay together for calibration.
+B Hyperparameters
+Table 13 lists the training settings shared by every run. Table 14 gives the head learning-rate sweep
+of section 4.2, and table 15 the LoRA learning-rate sweep for the Ministral 3 backbones.
+25
+
+Setting Value
+Precision bf16, no quantisation
+LoRA rank 32,α=64, dropout 0, all attention and MLP projections
+LoRA learning rate2×10−4;10−4for Ministral 3 (table 15);10−4or3×10−5where marked (section 6.5)
+Head learning rate cosine10 −3, joint schema3×10−4, bilinear-MLP3×10−3, learned letter10−4
+Optimiser AdamW,β= (0.9,0.999),ϵ= 10 −8, weight decay 0.01 (0 on norms and biases)
+Schedule linear warm-up over 5% of steps, then cosine decay to 0
+Gradient clipping global norm 1.0
+Batch 32 rows per step (77 questions on average), in length-sorted micro-batches of 4
+Rows up to 10,000 per source per epoch, fresh rows each epoch where available
+Epochs 2 (8,594 steps); 1 (4,297 steps) for backbones of 8B and above
+Maximum length 8,192 tokens
+Calibration every 5th validation row; head and per-type temperatures, soft targets
+Seed 1
+Hardware one NVIDIA H100 80GB per run
+Table 13: Training settings shared by every run, and the per-head learning rates.
+Head Learning rate (validation NLL)
+Cosine 3e-4 (0.669),1e-3(0.660), 3e-3 (0.662)
+Joint schema 3e-5 (0.668), 1e-4 (0.671),3e-4(0.659), 1e-3 (0.664)
+Bilinear-MLP 3e-4 (0.668), 1e-3 (0.668),3e-3(0.667)
+Learned letter 3e-6 (0.719), 1e-5 (0.721), 3e-5 (0.710),1e-4(0.709)
+Table 14: Head learning-rate sweep: calibrated NLL on the pooled validation (calibration) rows, on
+a cheap protocol (2,000 rows per source, one epoch, Qwen3-0.6B). Bold marks the chosen rate. The
+LM letter readout has no head parameters and is not swept.
+Backbone Head LoRA learning rate (validation NLL)
+Ministral 3 3B Cosine 3e-5 (0.510),1e-4(0.477), 2e-4 (0.499)
+Joint schema 3e-5 (0.516),1e-4(0.481), 2e-4 (0.502)
+Ministral 3 8B Cosine 3e-5 (0.461),1e-4(0.436), 2e-4 (0.454)
+Joint schema 3e-5 (0.465),1e-4(0.441), 2e-4 (0.462)
+Ministral 3 14B Cosine 3e-5 (0.445),1e-4(0.418), 2e-4 (0.426)
+Joint schema 3e-5 (0.455),1e-4(0.424), 2e-4 (0.430)
+Table 15: LoRA learning-rate sweep for Ministral 3: calibrated NLL on the pooled validation
+(calibration) rows, on the protocol of table 14 (2,000 rows per source, one epoch), with each head at
+the learning rate chosen there. Bold marks the chosen rate. The 8B joint schema run diverged at
+the chosen rate and was retrained at3×10−5(section 6.5).
+26
+
+C Per-source results
+Tables 16 and 17 give in-domain and held-out accuracy per source for every readout on Qwen3-0.6B.
+Source Questions Cosine Joint schema Bilin.-MLP Learned let. LM let. Cos. per-q.
+BoolQ 2,61684.884.5 84.1 84.4 84.1 84.7
+SST-5 2,210 56.4 55.9 56.2 55.356.656.1
+Emotion 2,000 92.5 93.0 92.8 92.893.592.9
+SNLI 9,824 87.487.787.7 87.7 87.2 87.8
+MNLI 9,832 84.0 84.184.283.7 83.4 83.9
+MASSIVE 5,948 91.191.391.391.391.0 90.7
+Banking77 3,080 92.893.293.0 93.1 93.2 92.7
+CLINC150 5,50092.792.392.791.9 91.3 92.4
+TyDi QA 952 91.4 91.0 91.1 91.091.791.2
+Cosmos QA 2,388 74.274.974.0 72.9 74.0 73.4
+SQuAD 2.0 9,49884.483.7 84.4 83.6 83.9 84.9
+HelpSteer2 4,15060.459.7 60.1 59.9 60.1 59.3
+OASST1 12,525 78.8 78.879.078.9 78.8 79.0
+typed-decisions 2,000 76.3 76.176.676.0 76.6 76.2
+procedural 57,016 81.9 81.782.377.9 79.3 82.9
+Mean 82.0 81.9 82.0 81.3 81.6 81.9
+Table 16: In-domain accuracy (%) by source on Qwen3-0.6B. “Questions” counts each source’s final
+evaluation questions (its test split, or the validation rows not used for calibration). Bold marks the
+best joint-prompt readout.
+Readout AG News DBpedia QASC Belebele Kev Mean
+questions7,600 70,000 926 900 1,046
+Cosine82.1 96.9 88.466.3 56.1 78.0
+Joint schema 77.9 95.1 86.0 66.0 55.4 76.1
+Bilinear-MLP 80.6 95.4 86.6 65.3 54.6 76.5
+Learned letter 77.4 94.6 85.6 68.1 56.2 76.4
+LM letter 79.8 95.8 87.576.1 57.779.4
+Cosine, per question 78.3 93.8 86.1 68.2 60.7 77.4
+Table 17: Held-out accuracy (%) by source on Qwen3-0.6B. Bold marks the best joint-prompt
+readout. The second row gives each source’s number of questions.
+D Verification of our implementations
+Our bilinear-MLP head keeps the original module names and equation, and loads the state dict of the
+original Decision 2.0 head strictly, with zero difference in its outputs. Separately, our from-scratch
+reproductions use the bilinear-MLP head for Decision 1.0/2.0 and the learned-letter readout for
+Decision 3.0. They reproduce the outputs of three released checkpoints (Decision-2.0-Kai-0.6B,
+Decision-1.0-Eos-0.8B and d3-edge) on about 920 questions each: identical token ids, argmax answers
+and answer fields, with logits equal to within2.3×10−5. The LM letter readout’s logits equal the
+27
+
+language model’s own next-token logits at the code tokens exactly, as in Nimble, and the learned
+letter readout starts from those same rows. Our joint schema head keeps the module names of Clef’s
+reference head, so the reference head’s weights load into it.
+E Pooling and attention: detailed results
+Table 18 reports each held-out source for the pooling–attention comparison in section 6.1. Table 19
+gives accuracy ranges on selected in-domain sources. On Belebele, bidirectional attention loses
+13.9–25.1 points at matched pooling settings. This task-level pattern does not separate passage
+length from task type or reasoning demands.
+After calibration, in-domain ECE ranges from 0.026 to 0.029 for the four bidirectional con-
+figurations, compared with 0.033–0.034 for the four causal configurations. Held-out ECE instead
+worsens under bidirectional attention (table 18), so the lower in-domain ECE does not transfer to
+the held-out sources.
+Pooling Attention AG News DBpedia QASC Belebele Kev Mean ECE
+last / last causal 82.1 96.9 88.4 66.3 56.1 78.0 0.060
+mean / last causal 80.5 94.9 87.4 65.7 55.4 76.7 0.071
+mean / mean causal 79.6 95.5 85.3 67.3 56.3 76.8 0.068
+last / mean causal 80.8 94.6 84.7 66.2 54.8 76.2 0.070
+last / last bidir. 75.1 84.6 81.7 41.2 48.4 66.2 0.107
+mean / last bidir. 80.2 90.9 84.8 51.8 48.9 71.3 0.074
+mean / mean bidir. 79.0 88.0 83.2 51.2 52.0 70.7 0.084
+last / mean bidir. 71.1 86.9 76.1 42.6 45.5 64.4 0.110
+Table 18: Held-out accuracy (%) and mean ECE after calibration for the pooling–attention ablation.
+Pooling is question / option; means weight sources equally. Per-source accuracies are rounded to
+one decimal. Calibration leaves the predicted option and hence accuracy unchanged.
+Source Causal Bidirectional
+procedural-typed-decisions 81.5–81.9 49.7–60.2
+typed-decisions 74.9–77.2 61.5–68.7
+Cosmos QA 73.5–74.2 61.6–66.9
+SQuAD 2.0 84.4–84.9 75.5–79.4
+BoolQ 83.5–84.8 80.1–82.5
+MNLI 84.0–84.3 80.3–82.9
+Table 19: Selected in-domain sources with substantial bidirectional accuracy reductions. Ranges are
+observed accuracy (%), not confidence intervals.
+F Projection width by row and question shape
+Table 20 breaks down the projection-width sweep of section 6.2 by the number of questions in a
+row and the number of answer options. In-domain, the spread across the four widths is at most 1.3
+points in every bucket, and the best width changes from bucket to bucket. Held-out, the largest
+spread is on questions with 9–20 options (93.3–96.9%), which are almost all DBpedia-14, so it
+28
+
+reflects one source rather than the number of options. The 2- and 3-option held-out buckets hold
+466 and 120 Kev transfer questions, too few to separate the widths.
+W
+Questions 64 128 256 512
+In-domain, by questions per row
+1 50,006 85.4 85.4 85.2 85.3
+2 8,166 89.9 90.1 90.4 90.4
+3 30,336 84.2 83.8 84.9 84.1
+4–5 21,038 74.0 74.7 73.5 74.5
+6+ 19,993 76.4 76.8 76.6 76.8
+In-domain, by answer options
+2 39,694 88.2 87.9 88.3 88.2
+3 27,753 85.0 84.7 85.2 84.6
+4 7,128 81.0 81.3 81.9 80.8
+5–8 25,780 71.3 71.6 71.3 71.9
+9–20 16,764 74.2 75.0 73.7 74.7
+21+ 12,420 90.7 90.8 90.7 90.9
+Held-out, by answer options
+2 466 62.9 66.7 62.7 64.4
+3 120 45.0 35.8 40.5 46.3
+4 8,670 80.4 81.7 81.4 81.0
+5–8 1,034 85.2 84.5 84.1 86.0
+9–20 70,182 93.4 93.3 96.9 95.6
+Table 20: Accuracy (%) of the projection-width sweep (table 7) by number of questions in the
+row and by number of answer options. Unlike the other tables, accuracy is pooled over questions
+rather than averaged over sources, so large sources dominate each bucket. The held-out buckets are
+close to single sources: the 2- and 3-option buckets are all Kev transfer, and 70,000 of the 70,182
+questions with 9–20 options are DBpedia-14.
+G Retrieval-tuned checkpoints: per-source results
+Table 21 gives held-out accuracy per source for the retrieval-tuned checkpoints of section 6.4 and
+the general Qwen3 checkpoints of the same size.
+29
+
+Size Backbone AG News DBpedia QASC Belebele Kev Mean
+0.6B Qwen3 82.1 96.9 88.4 66.3 56.1 78.0
+Embedding 83.5 95.8 91.3 61.6 54.9 77.4
+Reranker 79.8 93.5 83.6 66.1 56.4 75.9
+4B Qwen3 86.6 98.5 96.1 90.8 72.5 88.9
+Embedding 83.5 97.8 96.2 87.3 69.7 86.9
+Reranker 86.0 98.0 94.6 88.0 71.2 87.6
+8B‡ Qwen3 86.8 98.6 97.0 88.6 78.1 89.8
+Embedding 86.8 98.5 96.9 89.2 74.8 89.2
+Reranker 86.6 98.2 96.3 87.7 74.7 88.7
+Table 21: Held-out accuracy (%) by source for the retrieval-tuned checkpoints of table 11, cosine
+head with last-token question and option pooling. Qwen3 is the general hybrid-thinking checkpoint.
+‡One epoch, LoRA learning rate10−4.
+H decide-anything-27b: training settings
+Table 22 lists how the model of section 7 was trained. The learning rate was chosen by a sweep over
+{1, 2, 4, 5, 8}×10−6on a 78k-question subset of stage 1: rates from2to5×10−6tied on calibrated
+loss, and4×10−6was best on held-out sets and calibration error.
+Setting Value
+Backbone Qwen3.8-27B [32], 64 layers (48 Gated DeltaNet, 16 full attention), hidden
+size 5,120
+Trained parameters every decoder layer and the final norm (24.36B); embeddings frozen
+Head cosine,W=256, last token pooling of question and option
+Stage 1 1,179,792 questions in 810,811 rows (431.6M tokens); 1 epoch, 4,606 steps
+of 176 rows; learning rate4×10−6, constant after 400 warm-up steps
+Stage 2 358,755 questions in 218,332 rows (130M tokens); continues from stage 1
+with its optimiser state; 1,364 steps of 160 rows; learning rate4×10−6
+decaying to 0 on a 1−sqrt curve; seeds 1–3
+Benchmark train splits stage 2 includes the training splits of 13 of the 37 Decision Index 0.3
+benchmarks
+Averaging uniform average of the three stage-2 models, head included
+Head learning rate10 −4
+Optimiser AdamW,β= (0.9, 0.999), ϵ= 10−8, weight decay 0.01 (0 on norms, biases
+and the scale), fp32 master weights, bf16 compute
+Gradient clipping global norm 1.0
+Augmentation JSON states re-rendered with probability 0.3; question order shuffled
+Maximum length questions over 8,192 tokens dropped
+Calibration one temperature per question type, fitted on 10,501 held-out questions:
+1.068 (yes/no), 1.041 (choice), 1.015 (score)
+Hardware 8 NVIDIA H100 80GB, FSDP2; 22 hours end to end
+Table 22: Training settings for decide-anything-27b.
+30

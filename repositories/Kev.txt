@@ -2,13 +2,13 @@ DM Library source snapshot
 Do not edit: regenerate with scripts/dumps/refresh_repositories.py
 {
   "upstream": "https://github.com/jaredpalmer/kev",
-  "revision": "051142bf849c2c6ad3f23e17a7b5aea2686d9a91",
-  "revision_date": "2026-11-19T12:37:38-05:00",
+  "revision": "3293aa87b21a121ea36939f684e740e9d1de9cc6",
+  "revision_date": "2026-12-13T14:03:43Z",
   "slug": "jaredpalmer/kev",
-  "retrieved_utc": "2026-11-20T09:05:44+00:00",
+  "retrieved_utc": "2026-12-14T15:15:07+00:00",
   "identity_source": "https://github.com/jaredpalmer/kev/blob/main/docs/model-cards/kev-27b.md",
-  "included_files": 253,
-  "excluded_files": 2807,
+  "included_files": 254,
+  "excluded_files": 2808,
   "file_sha256": [
     {
       "path": ".agents/skills/deslop/SKILL.md",
@@ -57,13 +57,13 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": ".github/workflows/ci.yml",
-      "bytes": 1106,
-      "sha256": "df1343d2213bfba0a56d86db2f740ce35e10dbf29cc7ee349a7a43ad10ef41f9"
+      "bytes": 1128,
+      "sha256": "971dbbe8a038f9649de47c030afc009b079a9f1e564c0f25a8985e6256a2522e"
     },
     {
       "path": "AGENTS.md",
-      "bytes": 72307,
-      "sha256": "40c99786d43f6b3168914e573b475ed9f62d467d2b0735a3ce7029db4eb23912"
+      "bytes": 73006,
+      "sha256": "38e89617151acdfb8d7c557b09aa674906d30375eb45740fcc1361fbf1871224"
     },
     {
       "path": "LICENSE",
@@ -77,8 +77,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "README.md",
-      "bytes": 46445,
-      "sha256": "0b68530a29d58de5792574ba8cb4afd735d6c98c96de99f30d2de53cf84fbfd4"
+      "bytes": 46600,
+      "sha256": "c1a871b1745f46b977cb50bda6a35d1d108260c32edf577b76fdbe231f209d08"
     },
     {
       "path": "docs/autoresearch.md",
@@ -437,8 +437,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "kev/api.py",
-      "bytes": 7526,
-      "sha256": "a6f53af5354f8ea17915abc78360fdf291a5108ce39a53a2d9135d48c603ae58"
+      "bytes": 10346,
+      "sha256": "2261186f0600aa1ff1425c6b7c2a305922e77c14e7d3021e62aaaba4bd5ead06"
     },
     {
       "path": "kev/autoresearch.py",
@@ -467,8 +467,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "kev/compare.py",
-      "bytes": 3316,
-      "sha256": "04aab69063ed9846de95df4285ee7a55934519cd13bcb70571ef5ba11c9dfd3f"
+      "bytes": 3300,
+      "sha256": "007d6b52d5e7f6f1aac473f44432876287f11caa963410221935d6936ea374f9"
     },
     {
       "path": "kev/composition.py",
@@ -522,8 +522,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "kev/metrics.py",
-      "bytes": 24401,
-      "sha256": "167a586334cfcced4adcc197758535c3bcda832b855c151095ef2d1968cf8983"
+      "bytes": 24576,
+      "sha256": "113bc96b7f33cc42bc8198a196d95a7fe54b312ac55d80be764d09cd64a40d87"
     },
     {
       "path": "kev/mirror.py",
@@ -562,8 +562,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "kev/serve.py",
-      "bytes": 24089,
-      "sha256": "dd996a996215cae4c2d1780d3fb4f0fda35bc127004b782731103d05ffb2d2e9"
+      "bytes": 24285,
+      "sha256": "0e63ae29293018df7af0e82026f8ce3fb7d03333a7f467bc98e6aeef183eba97"
     },
     {
       "path": "kev/shared_prefix.py",
@@ -582,8 +582,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "kev/train.py",
-      "bytes": 53761,
-      "sha256": "73b76371a002d04c98b3ff80f493615f9518990ba2d39cfdb55c3095d6a17731"
+      "bytes": 54051,
+      "sha256": "252cf3146878ffe8ee6cbd25c842e4c6c95424e8c57a2754f8fe967799dea1f7"
     },
     {
       "path": "kev/transfer_v9.py",
@@ -622,8 +622,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "playground/package.json",
-      "bytes": 805,
-      "sha256": "c827290080bec15ae81acc33c0ddcbbe1e76882403687d1285fe01e43baec34e"
+      "bytes": 878,
+      "sha256": "92678ef4cb29e8be6fe7d3b1d5e845a17b01e91e310bb8eb75f0f13322a87145"
     },
     {
       "path": "playground/src/app/chess/page.tsx",
@@ -662,8 +662,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "playground/src/components/playground.tsx",
-      "bytes": 14607,
-      "sha256": "a33b71f1a834d07444ea0c89f89009f15670082887ddd51480366676808afcfc"
+      "bytes": 13947,
+      "sha256": "db6a062150d19c1d6396d2602268fbd76a04d274b84f22bbe31582ef25982f5f"
     },
     {
       "path": "playground/src/components/ui/badge.tsx",
@@ -717,8 +717,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "playground/src/lib/kev.ts",
-      "bytes": 6983,
-      "sha256": "49ff16e29b459970b7af56c82a99d8f6e01631ddd7cd0b8c4efefcec5707101f"
+      "bytes": 8010,
+      "sha256": "ed5016bca2074ee9b6337d9584c1a4518f2b2d373d1a1116520b06c07405ba50"
     },
     {
       "path": "playground/src/lib/utils.ts",
@@ -757,13 +757,13 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "scripts/build_breadth_v1.py",
-      "bytes": 68237,
-      "sha256": "b8035437cebce2796aecce6b688c2d9d27202ff3795db3bd0dc93cadfe04dbfa"
+      "bytes": 68234,
+      "sha256": "d526fcddbe9bf3f85474fdac2dcd413f45d5264deb4e4e34b1431d4a6203a6d8"
     },
     {
       "path": "scripts/build_devtools_v1.py",
-      "bytes": 54001,
-      "sha256": "69559b1bb3115aa037d31bc8b8cf5bec2026473b2d8f7bb7d963c30674da3748"
+      "bytes": 54961,
+      "sha256": "c42c0204a94d3a50fbd9e1f6a7e2f4a595585a93186e58dd5319a07d772a89b9"
     },
     {
       "path": "scripts/build_documents_v1.py",
@@ -1058,7 +1058,7 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     {
       "path": "skills/kev-deploy/scripts/kev_serve.py",
       "bytes": 8605,
-      "sha256": "65ac20e8e898b35ac4b069bf725724b8f10d54d3e1108dcbebac8975b3a39c62"
+      "sha256": "766c9687b359e3175973aa5b675190cd0ca5e583f716ea2ee0b13f47cdbf25e3"
     },
     {
       "path": "skills/kev-finetune/README.md",
@@ -1113,7 +1113,7 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     {
       "path": "skills/kev-finetune/scripts/kev_modal.py",
       "bytes": 37587,
-      "sha256": "fb632116c24245ea1fa1691d5b4304a5d8306d68559da8a519ae9a97d1bbbd97"
+      "sha256": "650ea07706a6ec3953ad665f7494b6f4f888ba0f05c484ed03d41ee7181835b4"
     },
     {
       "path": "skills/kev-finetune/scripts/plan_size.py",
@@ -1132,8 +1132,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "space/app.py",
-      "bytes": 18948,
-      "sha256": "0328bd9b081e737a0639c56a5d1587d90cebb1010e4a4900de9a97e53879160a"
+      "bytes": 18977,
+      "sha256": "65d17ff647758cd272e52b386cd6586a3227bb96e266596454004e82d8071d67"
     },
     {
       "path": "space/presets.py",
@@ -1147,8 +1147,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "tests/test_api.py",
-      "bytes": 11817,
-      "sha256": "4b604485e8d011f11edd2ec8141985953a319fe473de21d007cf9b19be376228"
+      "bytes": 12231,
+      "sha256": "248991e960d5ff9ce69cc0121b7a44da2432f04f4492fe0bafbf39868f217153"
     },
     {
       "path": "tests/test_breadth_v1.py",
@@ -1157,8 +1157,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "tests/test_compare.py",
-      "bytes": 1892,
-      "sha256": "337c1d21fc1bce9f7ecf7adff5fce2763d23e844a40db38f238aa7dc833ec4c9"
+      "bytes": 3512,
+      "sha256": "8ef6c28d87d9512cedf3bc4df342b5a144889bb43f5b6fe9b2f8d01abc0c4144"
     },
     {
       "path": "tests/test_conventions.py",
@@ -1172,8 +1172,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "tests/test_devtools_v1.py",
-      "bytes": 12853,
-      "sha256": "a6222b1b118430b6f8749c469759d38f2ea60bdb465b7f03814d9e373ab0111b"
+      "bytes": 15676,
+      "sha256": "8a15d34249ba70c14f41ca62c70a19544357b364792bf3a8a2125d63f4c7a620"
     },
     {
       "path": "tests/test_documents_tools.py",
@@ -1221,9 +1221,14 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
       "sha256": "5e50732191094141c3b2c1d84af5635192d985f7f209c097a040bc3e97cf0125"
     },
     {
+      "path": "tests/test_train_scheduler.py",
+      "bytes": 3726,
+      "sha256": "f599444d165ec7fe54c96a093e5cbd83ae5fe4f84f3adbf837fb95986bfbf8ac"
+    },
+    {
       "path": "tests/test_unit.py",
-      "bytes": 194999,
-      "sha256": "517a53e4ef76382a7e82f9f81b2802cf745a9a016554b36cf4766e4bcd97f2ea"
+      "bytes": 200606,
+      "sha256": "d5443a5a8ae75ab1da87199b94b70148a53e83bca956908d110b0732aef1cc30"
     },
     {
       "path": "tools/review/README.md",
@@ -1272,8 +1277,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "uv.lock",
-      "bytes": 335387,
-      "sha256": "a9922dbb89acdef78299fd2b4a8c3f7f0fa1b2bc08b55595b6926fa785a9c466"
+      "bytes": 335689,
+      "sha256": "d95e36728d8084165e4b4732fde14f4b66d75910b5f57a208fb1f2f687a3e069"
     }
   ]
 }
@@ -1566,7 +1571,7 @@ There's a [chess demo](http://localhost:3001/chess), too. The board is the input
 
 For Choice with `K > 1` options, confidence is `(p_max − 1/K) / (1 − 1/K)`. A single option has confidence 1. Score confidence is `max(0, 1 − E|level − mode| / D)`: `mode` is the most likely level and `D` is the mean distance of a uniform distribution over the levels from its middle (2/3 for three levels), so all probability on one level gives 1 and a uniform or wider spread gives 0. Both formulas are the ones in TypeSafe's reference adapter ([`system-one-adapter`](https://github.com/typesafe-ai/system-one-adapter-python) 0.2.1). Neither field is a measured accuracy rate.
 
-Objects and arrays are converted to labeled text. Delimiter-like strings in user input are escaped before tokenization. Invalid requests return `422`, and so does a state longer than 65,536 tokens: the server never drops part of a document silently, and the error gives the state's token count and the limit. `usage.output_tokens` counts tokens in the serialized answers, not generated tokens.
+Objects and arrays are converted to labeled text. Delimiter-like strings in user input are escaped before tokenization. Invalid requests return `422`, and so does a state longer than 65,536 tokens: the server never drops part of a document silently, and the error gives the state's token count and the limit. A state, instruction or option description nested more than 32 levels deep is refused the same way. `usage.output_tokens` counts tokens in the serialized answers, not generated tokens.
 
 | Method | Path | Purpose |
 |---|---|---|
@@ -1579,7 +1584,7 @@ A request may carry any number of questions. The server runs them a token budget
 | Variable | Effect |
 |---|---|
 | `KEV_TEMPERATURE=1.0` | Return raw probabilities instead of the calibrated ones |
-| `KEV_DATE_FACTS=1` | Append the number of days between any two dates in the state (see [Benchmarks](#benchmarks)) |
+| `KEV_DATE_FACTS=1` | Append the number of days between any two dates in the state (see [Benchmarks](#benchmarks)); a state with more than 128 different dates gets a 422 |
 | `KEV_TRUNCATE_STATES=1` | Read the first 65,536 tokens of a longer state instead of refusing it; every response then has `truncated` and `usage.state_tokens` / `state_tokens_used` |
 | `KEV_DTYPE=fp32` | Serve the exact fp32 path the evaluations use (bf16 is the default on GPUs) |
 | `KEV_API_KEY` | Require a bearer key |
@@ -1988,7 +1993,9 @@ Title Case sections, API tables, Authors + License); model cards are formal.
   non-unique `id` field, so `codereviewer/cls-test/13657` names two development records and `codereviewer/cls-test/19245` two test records
   (paired comparisons drop both; 66 more ids repeat inside train or across train and an eval partition, so check train/eval overlap by `text_sha256`),
   and its CodeReviewer `text_sha256` hashes the hunk without `lines_before_hunk`. Without `--reproduce-v1` the builder makes line-based unique ids, keys the
-  whole state and admits commitpackft records after their message question is added; see its docstring), and the real-document suites
+  whole state and admits commitpackft records after their message question is added; see its docstring; the devtools-v1 and breadth-v1 builders download only into a `--raw` directory you own that no one else can write (`build_devtools_v1.private_dir`),
+  each file through an `mkstemp` file moved into place),
+  and the real-document suites
   `evals/documents-v1` (CFPB complaint narratives, product + issue Choice questions; its 23 MB train partition, Kev-4B's round-8 delta data, is not in git; `load_split` fetches it from the kev-suites mirror (since 2026-09-30))
   and `evals/documents-v2` (held-out test only, private mirror, manifest only): `scripts/build_documents_v{1,2}.py` -> `label_documents_v1.py`
   (AI Gateway teachers/judges, spend ledger) -> `freeze_documents_v1.py` (no flag: report + adjudication queue; `--combine`, `--spot-check`, `--freeze ... --min-agreement 47`);
@@ -2108,6 +2115,9 @@ Title Case sections, API tables, Authors + License); model cards are formal.
     `usage.state_tokens` / `state_tokens_used` (the SDK ignores the extra fields); a default server's body is unchanged. `/v1/models` reports `max_state_tokens` and
     `truncate_states`. No per-request switch: TypeSafe's own endpoint would ignore it. Benchmarks never truncate (`LocalPredictor` encodes strictly within the suite's context);
     `--remote` turns an endpoint's 400/413/422 into `ContextOverflow` at once (rejected under `skip_overlong`, else a clean stop), retries only 408/429/5xx and connection errors.
+    Before admission, kev.serve (`prepare`) and the Space also run `kev.api.prepare_request`: a state, instruction or criterion nested more than `MAX_DEPTH` = 32
+    levels deep is a 422 (`gr.Error` in the Space; render pads every line by its depth and recurses once per level), and with date facts on so is a state with more
+    than `MAX_DATES` = 128 distinct dates, whose 8,128+ pairwise sentences are past the state limit anyway. Benchmarks and builders call `with_date_facts` unbounded.
   - CUDA: bf16, fused kernels and CUDA graphs by default (`LoadOptions.fused` / `LoadOptions.cuda_graphs`, `KEV_FUSED=0` / `KEV_CUDA_GRAPHS=0` to decline; fused only when fla 0.5.2 is installed, `checkpoint.fused_available`, not in the serve extra). A server pass was
     kernel-launch bound (~60 ms on an H100 at any length). `kev/fused_qwen35.py` rewrites the merged Qwen3.5 layers with fla Triton kernels
     (it needs fla 0.5.2 exactly, pinned in the images, and refuses others: it patches fla's NB-keyed kernel launches; a pass continuing a
@@ -7027,7 +7037,7 @@ FILE: skills-lock.json
 FILE: uv.lock
 ================================================
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.12, <3.14"
 resolution-markers = [
     "sys_platform == 'win32'",
@@ -7064,7 +7074,7 @@ wheels = [
 
 [[package]]
 name = "aiohttp"
-version = "3.14.3"
+version = "3.14.4"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohappyeyeballs" },
@@ -7076,49 +7086,50 @@ dependencies = [
     { name = "typing-extensions", marker = "python_full_version < '3.13'" },
     { name = "yarl" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/58/d9/22ce5786ac0c1653ae8b6c23bded02c1686d11f0dbb45b31ce128e0df985/aiohttp-3.14.3.tar.gz", hash = "sha256:9491196535a88924a60afd5b5f434b5b203b6cc616250878dbdb223a8f7844bc", size = 7971213, upload-time = "2026-07-23T01:57:27.037Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/93/2f/6a91adaa2dc26877d6ed2f54c0370c8910f019db7d77c5c6a194611e93ea/aiohttp-3.14.4.tar.gz", hash = "sha256:831fc5bd39ec2517851e348f613ddb5447a47cf4b71cb09845af7ad7ed45d8f9", size = 8077839, upload-time = "2026-10-05T17:43:48.309Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/18/d4/eb96299230e20acf2efae207cb8d69051f1f68e357e5ea5e479bf6fb097a/aiohttp-3.14.3-cp312-cp312-macosx_10_13_universal2.whl", hash = "sha256:39aded8c7f3b935b54aab1d8d73c70ec0ee2d3ec3b943e0e86611bc150ba47f5", size = 754690, upload-time = "2026-07-23T01:53:47.332Z" },
-    { url = "https://files.pythonhosted.org/packages/88/11/e7a70a209eb9a067c0d3212b518a0134e3484f5178c7533878b6b514d469/aiohttp-3.14.3-cp312-cp312-macosx_10_13_x86_64.whl", hash = "sha256:5bcb6ff3fdab1258a192679ff1a05d44f59626430aa05cd1a9d2447423599228", size = 509484, upload-time = "2026-07-23T01:53:51.159Z" },
-    { url = "https://files.pythonhosted.org/packages/30/07/4bbc222cc8dbe31d4c3e8a5baad2286e4d42026ac0c570027b89afce6344/aiohttp-3.14.3-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:617105e2c3018ee38d0c8ce5ee3c84f621a6d8b9f723202aacaff28449ca91ee", size = 511949, upload-time = "2026-07-23T01:53:55.083Z" },
-    { url = "https://files.pythonhosted.org/packages/54/b9/42e74c46b7b7c794b995bbc1f573fb48950c38b19d8600c62a6804ee2d67/aiohttp-3.14.3-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:f631fe87a6f30df5fbe6d79640b25e4cffb38c31c7fb6f10871517b84b0f8c1a", size = 1765282, upload-time = "2026-07-23T01:53:59.662Z" },
-    { url = "https://files.pythonhosted.org/packages/6b/ed/62bc4d74363ad346d518e0720363a949f63e2e23439a79eb5813d4d29bb3/aiohttp-3.14.3-cp312-cp312-manylinux2014_armv7l.manylinux_2_17_armv7l.manylinux_2_31_armv7l.whl", hash = "sha256:a94dbaae5ae27bd849c93570669bff91e0510f33a80805738e3de72a7be0447b", size = 1741511, upload-time = "2026-07-23T01:54:04.063Z" },
-    { url = "https://files.pythonhosted.org/packages/d0/9f/181e8a8bc79e47d13c7fc4540bd7a3b729d9505609c61f392a8dd2fbfe55/aiohttp-3.14.3-cp312-cp312-manylinux2014_ppc64le.manylinux_2_17_ppc64le.manylinux_2_28_ppc64le.whl", hash = "sha256:8f2f1c4c032c7cedd7d8da6f54c97b70266c6570c3108d3fdffee7188bb70529", size = 1810680, upload-time = "2026-07-23T01:54:09.882Z" },
-    { url = "https://files.pythonhosted.org/packages/5c/9a/dec94d6ad694552fe3424e3f1928d7a606a5d9d9433a04e7ecdd9d38ae7f/aiohttp-3.14.3-cp312-cp312-manylinux2014_s390x.manylinux_2_17_s390x.manylinux_2_28_s390x.whl", hash = "sha256:ea05e1f97ceea523942d9b2a7d7c0359d781d683d6b043f5943a602b14da4787", size = 1905646, upload-time = "2026-07-23T01:54:13.475Z" },
-    { url = "https://files.pythonhosted.org/packages/52/b7/7cd31f29d6055bd711ae6e669367fba6f5ae9de463910a793e30556a8db7/aiohttp-3.14.3-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:543906c127fb1d929b95076db19b83fa2d46751006ff1e23b093aa5ac4d8db42", size = 1792122, upload-time = "2026-07-23T01:54:15.752Z" },
-    { url = "https://files.pythonhosted.org/packages/66/73/10b1ef93afa61f4963c746257b70ced619cf31a4798671de5fdb2608501d/aiohttp-3.14.3-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl", hash = "sha256:0a5ff2dfbb9ce645fa5b8ef3e02c6c0b9cc3f6030ff863d0c51fffc50cb5541b", size = 1591127, upload-time = "2026-07-23T01:54:19.489Z" },
-    { url = "https://files.pythonhosted.org/packages/49/ed/3b203fa6de1b338c14acdc06bf6ca9b043b7944f005966958c2ced932cde/aiohttp-3.14.3-cp312-cp312-musllinux_1_2_aarch64.whl", hash = "sha256:041badb8f84396357c4d3ad26de6afd7a32b112f43d3c63045c0c8278cfd2043", size = 1725210, upload-time = "2026-07-23T01:54:24.129Z" },
-    { url = "https://files.pythonhosted.org/packages/28/b7/1c2aab8c706436dcc28598452488ac9cd7c409da815237c28c27d58993e6/aiohttp-3.14.3-cp312-cp312-musllinux_1_2_armv7l.whl", hash = "sha256:530125ee1163c4219af35dc3aa1206e541e7b31b6efc1a3f93b70a136f65d427", size = 1764848, upload-time = "2026-07-23T01:54:27.973Z" },
-    { url = "https://files.pythonhosted.org/packages/54/50/94c28f08b131c4bf10984ea2c7a536c9920608bb2d6e7f95642c30cc87b7/aiohttp-3.14.3-cp312-cp312-musllinux_1_2_ppc64le.whl", hash = "sha256:c8653fd547c93a61aadc612007790f5555cdd18946fa48cf45e26d8ea4ea473d", size = 1777102, upload-time = "2026-07-23T01:54:31.775Z" },
-    { url = "https://files.pythonhosted.org/packages/13/d4/e7d09ba7d345fb2d74440fd2fa033c5e079fac05552927705986f41a364f/aiohttp-3.14.3-cp312-cp312-musllinux_1_2_riscv64.whl", hash = "sha256:89176250f686cb9853c0fb7ead90e639e915b84a6f43eedc2a4e7ec21f1037f0", size = 1580205, upload-time = "2026-07-23T01:54:34.518Z" },
-    { url = "https://files.pythonhosted.org/packages/a3/84/072a91d68e1e1eb587985b54baab94221277f877e8ef274fc213a0ceae28/aiohttp-3.14.3-cp312-cp312-musllinux_1_2_s390x.whl", hash = "sha256:3a26434dafe408229ff3403458ca58de24fb51936504decac49ce6755f77e59d", size = 1797219, upload-time = "2026-07-23T01:54:36.995Z" },
-    { url = "https://files.pythonhosted.org/packages/e0/eb/aad34e897e668424d6e995da5dff8a4a09af93363d3392488772957a63aa/aiohttp-3.14.3-cp312-cp312-musllinux_1_2_x86_64.whl", hash = "sha256:d1558173930a5a8d3069cee5c92fc91c87c4dbcb099debbb3622053717145a19", size = 1768629, upload-time = "2026-07-23T01:54:40.103Z" },
-    { url = "https://files.pythonhosted.org/packages/b6/2b/6bb88ddba0fecd9122aa3ebcad25996cf6c083a4a7040dbb3a4f97972af6/aiohttp-3.14.3-cp312-cp312-win32.whl", hash = "sha256:16100ad3ab8d649fdfbee87602d9d2dcdca9df0b9eda8a1b5fdc0d41f96da559", size = 451481, upload-time = "2026-07-23T01:54:42.547Z" },
-    { url = "https://files.pythonhosted.org/packages/76/9b/f2f8f108da17ecef2cc3efc424e8b7ad3782b1a8360f7b8eae8ced84f6ea/aiohttp-3.14.3-cp312-cp312-win_amd64.whl", hash = "sha256:33a2d7c28d33797a2e99923dffa63f83d908a19b6bf26cfe80fa790aa5e1a75a", size = 476845, upload-time = "2026-07-23T01:54:44.853Z" },
-    { url = "https://files.pythonhosted.org/packages/3e/44/28dac80a8941b604f4da10ce21097614ca1bf905ce93dca28d8d7de9c1e7/aiohttp-3.14.3-cp312-cp312-win_arm64.whl", hash = "sha256:362a3fd481769cac1a824514bcd86fda51c65e8fe6e051099e008fddde6db17c", size = 448050, upload-time = "2026-07-23T01:54:47.087Z" },
-    { url = "https://files.pythonhosted.org/packages/57/be/5afd201cc0ab139029aadb75392efe85a293403d9dd3a3226161c21ce00c/aiohttp-3.14.3-cp313-cp313-android_21_arm64_v8a.whl", hash = "sha256:2e9878ae68e4a5f1c0abe4dd497dbc3d51946f5837b56759e2a02e78fa90ef86", size = 506269, upload-time = "2026-07-23T01:54:49.075Z" },
-    { url = "https://files.pythonhosted.org/packages/22/09/dec8189d62b45ade009f6792a2264b942a90cb88aeaf181239933cd72c3c/aiohttp-3.14.3-cp313-cp313-android_21_x86_64.whl", hash = "sha256:f3d2669fe7dec7fc359ecdb5984b29b50d85d5d00f8c1cb61de4f4a24ee42627", size = 515166, upload-time = "2026-07-23T01:54:51.894Z" },
-    { url = "https://files.pythonhosted.org/packages/28/24/2854869d29ed8a8b19d74f9ec6629515f7e04d02dd329d9d179201e58e47/aiohttp-3.14.3-cp313-cp313-ios_13_0_arm64_iphoneos.whl", hash = "sha256:cc7cb243a68167172f48c1fd43cee91ec4b1d40cefd190edd43369d1a6bc9c82", size = 486263, upload-time = "2026-07-23T01:54:54.223Z" },
-    { url = "https://files.pythonhosted.org/packages/d4/dd/57187c8be2a35aea65eaee3bd2c3dcbbcf0204f5106c89637e3610380cd1/aiohttp-3.14.3-cp313-cp313-ios_13_0_arm64_iphonesimulator.whl", hash = "sha256:78253b573e6ffab5028924fc98bc281aae05445969982a10864bc360dea2016c", size = 492299, upload-time = "2026-07-23T01:54:56.236Z" },
-    { url = "https://files.pythonhosted.org/packages/b9/11/06ae6ed8f0d414edf4068861e233d8fe23ee699bfd4b3ceb8663db948a62/aiohttp-3.14.3-cp313-cp313-ios_13_0_x86_64_iphonesimulator.whl", hash = "sha256:7041d52c3a7fa20c9e8c182b534704abb19502c8bdcbde7ab23bfda6f642394f", size = 502235, upload-time = "2026-07-23T01:54:58.377Z" },
-    { url = "https://files.pythonhosted.org/packages/7e/a3/559639c34a345d2cf7c52dff6838119f2eaf29eb508227b5b83f573af813/aiohttp-3.14.3-cp313-cp313-macosx_10_13_universal2.whl", hash = "sha256:ac74facc01463f138b0da5580329cfcc82818dea5656e83ddcd11268fc12ff80", size = 750883, upload-time = "2026-07-23T01:55:00.65Z" },
-    { url = "https://files.pythonhosted.org/packages/91/cd/41e131f13afd1e7b0172a9d9eda085ef90eb8439f41f0d279db81ed3ae60/aiohttp-3.14.3-cp313-cp313-macosx_10_13_x86_64.whl", hash = "sha256:d6218d92e450824e9b4881f44e8c09f1853b490f9a64130801024a4793b1b3b0", size = 508473, upload-time = "2026-07-23T01:55:02.945Z" },
-    { url = "https://files.pythonhosted.org/packages/bc/6b/e7f13410d391c6e55b4c007a8de024355389d7d459e3d64c42b2d33617e5/aiohttp-3.14.3-cp313-cp313-macosx_11_0_arm64.whl", hash = "sha256:11fb37ef075669eee52ab1928fbf6e1741fada40409fa309ebde9607a962aebf", size = 509190, upload-time = "2026-07-23T01:55:05.173Z" },
-    { url = "https://files.pythonhosted.org/packages/97/21/6464573e53d69672cc1eada3e5c5cb2d2efa82701e8305a0f2047a576967/aiohttp-3.14.3-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:55bdcc472aafe2de4a253045cc128007a64f1e0264fb675791e132ea5edaa3bd", size = 1761478, upload-time = "2026-07-23T01:55:07.383Z" },
-    { url = "https://files.pythonhosted.org/packages/1a/81/d217043a4c17fbce360905e3b2bdd20139ebc9a2de836d035d179c4da006/aiohttp-3.14.3-cp313-cp313-manylinux2014_armv7l.manylinux_2_17_armv7l.manylinux_2_31_armv7l.whl", hash = "sha256:c39846c3aad97a8530c89d7a3869a8f8e9e3762c6ac0504481e5c80948f7e807", size = 1735092, upload-time = "2026-07-23T01:55:09.803Z" },
-    { url = "https://files.pythonhosted.org/packages/a1/66/e13a02d0eeb1a9a502402a977abb4e4abff9fe4051c26f80558c57a7c975/aiohttp-3.14.3-cp313-cp313-manylinux2014_ppc64le.manylinux_2_17_ppc64le.manylinux_2_28_ppc64le.whl", hash = "sha256:5895ef58c4620afe02fa16044f023dc4dafec08158f9d08874a46a7dbc0341b8", size = 1800546, upload-time = "2026-07-23T01:55:12.012Z" },
-    { url = "https://files.pythonhosted.org/packages/26/5e/57d42fca1d18cb5acc1cad945d017fabc5d6ae71d8a08ad66be8dc3ee544/aiohttp-3.14.3-cp313-cp313-manylinux2014_s390x.manylinux_2_17_s390x.manylinux_2_28_s390x.whl", hash = "sha256:fa9467a8113aa69d3d7c55a70ef0b7c636010a40993f3df9d9d0d73b3eb7ef24", size = 1895250, upload-time = "2026-07-23T01:55:14.357Z" },
-    { url = "https://files.pythonhosted.org/packages/ca/1c/7da8d08e74d56f00070822f9638ff3f1c563f8ad87d1efa996c87bfc8644/aiohttp-3.14.3-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:d7d2deec16eeedf55f2c7cf75b521ea3856a5177e123844f8fd0f114ce252cb5", size = 1789289, upload-time = "2026-07-23T01:55:16.668Z" },
-    { url = "https://files.pythonhosted.org/packages/cd/0f/cf16bcf56896981c1a0319f5d5db9337994b5165730c48a8fa07e9b34be6/aiohttp-3.14.3-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl", hash = "sha256:dd54d0e8717de95939766febac482ac0474d8ac3b048115f9f2b1d23a16e7db4", size = 1586706, upload-time = "2026-07-23T01:55:18.913Z" },
-    { url = "https://files.pythonhosted.org/packages/fe/6f/76eac12a7f2480e1e304f842efdb07db33256b0d9165b866b6ef0806c202/aiohttp-3.14.3-cp313-cp313-musllinux_1_2_aarch64.whl", hash = "sha256:df82f3787c940c94986b34222d59c9e38843fba85139f36e85255a82ad5355a9", size = 1724652, upload-time = "2026-07-23T01:55:21.296Z" },
-    { url = "https://files.pythonhosted.org/packages/39/b6/19c8c592baeeb94b75f966547d40c02ac7590902306ec5863d5c027cf506/aiohttp-3.14.3-cp313-cp313-musllinux_1_2_armv7l.whl", hash = "sha256:42a67efc36300d052fb4508a53e8b6901b9284b599ae63945c377569c5fcc1e1", size = 1756239, upload-time = "2026-07-23T01:55:23.705Z" },
-    { url = "https://files.pythonhosted.org/packages/dc/c9/4e9383150296f97f873b680c4de8fb2cd88608fb9f48c79edcb111611abc/aiohttp-3.14.3-cp313-cp313-musllinux_1_2_ppc64le.whl", hash = "sha256:7a75aa63cbf9b21cfaf60dc2657e19df2c2867d91707d653fee171ffeedd1371", size = 1769161, upload-time = "2026-07-23T01:55:26.082Z" },
-    { url = "https://files.pythonhosted.org/packages/aa/1e/147bdc6cc5de5f3ab011be8bf5d6e786633249f22c20bae06f85e45f5387/aiohttp-3.14.3-cp313-cp313-musllinux_1_2_riscv64.whl", hash = "sha256:e92eb8acc45eb6a9f4935071a77edf5b85cc6f8dfad5cd99e97653c26593cdde", size = 1578759, upload-time = "2026-07-23T01:55:28.846Z" },
-    { url = "https://files.pythonhosted.org/packages/fd/31/78388a9d6040ece2e11df62ea229a822cf5e52d238374b220ae9975b2623/aiohttp-3.14.3-cp313-cp313-musllinux_1_2_s390x.whl", hash = "sha256:b014a6ed7cf912e787149fdc529166d3ceabac23f26efeea3158c9aba2354e7e", size = 1792025, upload-time = "2026-07-23T01:55:31.457Z" },
-    { url = "https://files.pythonhosted.org/packages/03/51/a3d29fdf2c25d796746af8ad6fe56a45d6256c38b0a8a2ed752e1160b3a2/aiohttp-3.14.3-cp313-cp313-musllinux_1_2_x86_64.whl", hash = "sha256:3d4f72af88ac2474bb5bca640030320e3d38a0163a1d7533500e87be458eef71", size = 1768477, upload-time = "2026-07-23T01:55:33.87Z" },
-    { url = "https://files.pythonhosted.org/packages/29/a6/442e18b5afeade534d877a2dc3c3e392aff8d49787890b0cf84790410267/aiohttp-3.14.3-cp313-cp313-win32.whl", hash = "sha256:5f08ec777f35ee70720233b8b9811d3bb5d728137f30ac91b7457709c3261ac0", size = 451069, upload-time = "2026-07-23T01:55:36.121Z" },
-    { url = "https://files.pythonhosted.org/packages/9d/69/3d876ac02659f271cf7f6769f14a8e3de5b6e888ed8b5a7e998086a4cec8/aiohttp-3.14.3-cp313-cp313-win_amd64.whl", hash = "sha256:dff9461ec275f22135650d5ba4b4931a11f3958df7dfbb8db630000d4dee0883", size = 476518, upload-time = "2026-07-23T01:55:38.303Z" },
-    { url = "https://files.pythonhosted.org/packages/b2/0e/50d6e6471cd31edce8b282bdec59375a3a69124d8a989a0b1313355cae52/aiohttp-3.14.3-cp313-cp313-win_arm64.whl", hash = "sha256:ddcac3c6b382e81f1dd0499199d4136b877beb4cb5ef770bbbfba56c4b8f55d2", size = 447676, upload-time = "2026-07-23T01:55:40.451Z" },
+    { url = "https://files.pythonhosted.org/packages/22/02/db5935d45347fa8ede56b777930740fb0e72bbb4473ddb6ff8541f6f2afa/aiohttp-3.14.4-cp312-cp312-macosx_10_13_universal2.whl", hash = "sha256:55b0b335982b0db7117dff7f6a8e3aad43c4105f9e392ca04f9fc8d958a95cce", size = 817689, upload-time = "2026-10-05T17:38:50.69Z" },
+    { url = "https://files.pythonhosted.org/packages/e6/56/f00aa46127e6342f019d567853eeeb932e04fb9b9424b5fb981ad68f4178/aiohttp-3.14.4-cp312-cp312-macosx_10_13_x86_64.whl", hash = "sha256:2d0d8e435582b0d53009dac99e26a3d2be932ed7c9dbfcfc70f3fce1cf943bd5", size = 549599, upload-time = "2026-10-05T17:38:52.525Z" },
+    { url = "https://files.pythonhosted.org/packages/3f/bc/825c09b09962253a2103e4a88c04374ee939c0c8ea31c270daa0308efb07/aiohttp-3.14.4-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:bf734016932d68e1324cfb638cac7a0866a83933a33badf15e836a7e24efb8c0", size = 548132, upload-time = "2026-10-05T17:38:54.629Z" },
+    { url = "https://files.pythonhosted.org/packages/40/80/8a1bc8036540fe7cb38219cc5c0aa67d32e9068165725e8199ea8200b08b/aiohttp-3.14.4-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:322e3d741b3133bcbb981a41d4f9b8ac3545c18de49c662c2b1f4e1c770b98ad", size = 1898485, upload-time = "2026-10-05T17:38:56.439Z" },
+    { url = "https://files.pythonhosted.org/packages/3c/fe/65b464d8520ace0d65b4ca69bc9abe175f842c8ce8d1522d363d9669903f/aiohttp-3.14.4-cp312-cp312-manylinux2014_armv7l.manylinux_2_17_armv7l.manylinux_2_31_armv7l.whl", hash = "sha256:15a3bb5f90a4e515071f3617a45dfe26560beb834a6b6e108cdf4bc9e9719ec3", size = 1875334, upload-time = "2026-10-05T17:38:58.536Z" },
+    { url = "https://files.pythonhosted.org/packages/be/51/9c583be502720e927560a8414f4dfb7c7de41945e1a30ccf7003b93c6f85/aiohttp-3.14.4-cp312-cp312-manylinux2014_ppc64le.manylinux_2_17_ppc64le.manylinux_2_28_ppc64le.whl", hash = "sha256:6c044e52df1a466af82cad3518c92ea80cc4ddcfea86966ff083bb34bab29bf4", size = 1937772, upload-time = "2026-10-05T17:39:00.376Z" },
+    { url = "https://files.pythonhosted.org/packages/a2/3d/b56512df7ea9cbb5f59099a6b375088dd578356a5a3fb27198ab82e19832/aiohttp-3.14.4-cp312-cp312-manylinux2014_s390x.manylinux_2_17_s390x.manylinux_2_28_s390x.whl", hash = "sha256:d613d7d51bf06fe9a5e3aab86ce06d835bb0ceb1a31ea9e8766df4a403ae62a6", size = 2066220, upload-time = "2026-10-05T17:39:02.54Z" },
+    { url = "https://files.pythonhosted.org/packages/11/6c/a7a42701d9ea319140a3d44a24ec72a00b0b46d1b899b26d8a705e65bdd8/aiohttp-3.14.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:c5e93ab6e6330dce40f5b43996f1fc5f2543296d263a5e4b59ff09e73870b7d8", size = 1922895, upload-time = "2026-10-05T17:39:04.638Z" },
+    { url = "https://files.pythonhosted.org/packages/77/04/f8337bd824ca3fe3968d34dc5037ace1c4872551c4621f8266239311d301/aiohttp-3.14.4-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl", hash = "sha256:20134dc8e68c67e7478124d516449428684c0545b2d3faa575691c8bcbd56678", size = 1712589, upload-time = "2026-10-05T17:39:06.671Z" },
+    { url = "https://files.pythonhosted.org/packages/fe/a6/d20e2c940b592d7c4a21690889dbff64fe0ca3facd9190696368694e1488/aiohttp-3.14.4-cp312-cp312-musllinux_1_2_aarch64.whl", hash = "sha256:f0daef5ef012369dddc391c61f604111424aa9a96313a69fb899018b09d1b01e", size = 1862251, upload-time = "2026-10-05T17:39:08.523Z" },
+    { url = "https://files.pythonhosted.org/packages/f5/e4/d50edd5ae5d024b380a8e892e333840bb22967a9eb9c8492108a403f678a/aiohttp-3.14.4-cp312-cp312-musllinux_1_2_armv7l.whl", hash = "sha256:19290a108de0718b73bc69b86e788975c6a59855c671ebe2a98a07a6f968328f", size = 1895155, upload-time = "2026-10-05T17:39:10.305Z" },
+    { url = "https://files.pythonhosted.org/packages/c3/d3/f36f2931f807ccf8437ec15e8f8bfaa4748d4792639401cc767a866abaa0/aiohttp-3.14.4-cp312-cp312-musllinux_1_2_ppc64le.whl", hash = "sha256:1494877625baeffab669f4a25a09ec4eea721b49e35363081a2a8e4231fe141f", size = 1906623, upload-time = "2026-10-05T17:39:12.411Z" },
+    { url = "https://files.pythonhosted.org/packages/5d/0a/94821b711493142bf5e11c27b0d7502776778f7792c77ecc6647357d20c1/aiohttp-3.14.4-cp312-cp312-musllinux_1_2_riscv64.whl", hash = "sha256:a779ce4bf099ce4ad2cdfed62f1ca536d435f53237c54ff40172fddada24d1b5", size = 1698932, upload-time = "2026-10-05T17:39:14.446Z" },
+    { url = "https://files.pythonhosted.org/packages/d9/76/3d5a0d28362f0053c1c457024749911932481e8fd105fddf8305b1f93c81/aiohttp-3.14.4-cp312-cp312-musllinux_1_2_s390x.whl", hash = "sha256:0b4cec9fca876e2d4f4c6cb32b177390132d04618867689f43fefabf3f5c3980", size = 1934528, upload-time = "2026-10-05T17:39:16.354Z" },
+    { url = "https://files.pythonhosted.org/packages/a7/51/9784a21dc05d2e0f6acaf864f16db53dab0fbd7b0753cef168601eacb012/aiohttp-3.14.4-cp312-cp312-musllinux_1_2_x86_64.whl", hash = "sha256:217707313e23aedde9bea67cf8365c7b138b549ae179121ef3f476cf67e3173a", size = 1901984, upload-time = "2026-10-05T17:39:18.299Z" },
+    { url = "https://files.pythonhosted.org/packages/44/4f/f98c88703e6d620243aa08473a946ca4e3756b6288690e38f0d9f9c1d007/aiohttp-3.14.4-cp312-cp312-win32.whl", hash = "sha256:18a9fb9a3f6e6e63f4d27f9adeef313a2d3c69a84d31170a844623824e722534", size = 480278, upload-time = "2026-10-05T17:39:20.206Z" },
+    { url = "https://files.pythonhosted.org/packages/b7/bc/8555013f84b53e4fdde423131b641af50e822c6d7d9118b24c52b31f6900/aiohttp-3.14.4-cp312-cp312-win_amd64.whl", hash = "sha256:69dcb02d33dfe415d5ee342cc63b7d320efcaf4b761701c7bd7bfb91c715481a", size = 506317, upload-time = "2026-10-05T17:39:22.706Z" },
+    { url = "https://files.pythonhosted.org/packages/21/3f/ca5bad7bfdaa7ddca053a044a1c7c0d4f3ad9d1f12f96dcab10bfb9c50e7/aiohttp-3.14.4-cp312-cp312-win_arm64.whl", hash = "sha256:d36b0263e7c2fbf1750b9f35d4e7e48b0442d8c45e4a89e3e74168821fb014bb", size = 487683, upload-time = "2026-10-05T17:39:24.482Z" },
+    { url = "https://files.pythonhosted.org/packages/23/ec/7fee140da700ec3f5aa5e0fd2319f67be5e86de197e2384d27e5e6209e0e/aiohttp-3.14.4-cp313-cp313-android_24_arm64_v8a.whl", hash = "sha256:264b5a7568306590c44ae4a0237ad1715e35d447ea44ebf324e4c8fd9f78f67a", size = 539114, upload-time = "2026-10-05T17:39:26.322Z" },
+    { url = "https://files.pythonhosted.org/packages/4e/04/930c01ce9e186e787046433d7dc5b45b188885f8406c14b58435b4431974/aiohttp-3.14.4-cp313-cp313-android_24_x86_64.whl", hash = "sha256:17e5d7c7775d8dd8e894c7ef6ebfa26509de36868a9a6c7c4fcfaf6a1bf43d60", size = 553514, upload-time = "2026-10-05T17:39:28.104Z" },
+    { url = "https://files.pythonhosted.org/packages/2c/d7/983e3cea81c07e95f35d34da4d1e182b5c05489c49b7560b198a83f0da79/aiohttp-3.14.4-cp313-cp313-ios_13_0_arm64_iphoneos.whl", hash = "sha256:e91dc8fe9cbd052d16f7f1267e285cf8bbac4d2194bd5741f05ef201c77ed09e", size = 521381, upload-time = "2026-10-05T17:39:30.419Z" },
+    { url = "https://files.pythonhosted.org/packages/0e/2d/80baed11659093883f51245755105557d3253e45bd0b693d70df0059d68b/aiohttp-3.14.4-cp313-cp313-ios_13_0_arm64_iphonesimulator.whl", hash = "sha256:8df6157d31703972aec9e3b93963f039ff06318301e30b007c3e941ff8a7ac42", size = 528347, upload-time = "2026-10-05T17:39:32.344Z" },
+    { url = "https://files.pythonhosted.org/packages/c8/18/bfda255c311096c08dab26dc65f3d219f090df37dc5f5f6345f8c3aefc1f/aiohttp-3.14.4-cp313-cp313-ios_13_0_x86_64_iphonesimulator.whl", hash = "sha256:220912b351549dc736c59d104dc443fa615753102bb778a4e98f86e4d94bff6a", size = 539914, upload-time = "2026-10-05T17:39:34.265Z" },
+    { url = "https://files.pythonhosted.org/packages/51/fc/3b6ca6117c0c42481d719411fff7b5d3970ebd906543d3dc1ba40fe2462f/aiohttp-3.14.4-cp313-cp313-macosx_10_13_universal2.whl", hash = "sha256:2efa42b39bb3f524d5eca3760639b584afdd1143a6b047fda29910ffb75e4993", size = 813997, upload-time = "2026-10-05T17:39:36.061Z" },
+    { url = "https://files.pythonhosted.org/packages/b5/f6/86e3e02a9712aadc1ae0a1076bb2d1adf3d9addfe5542a28190c8f9b6d9b/aiohttp-3.14.4-cp313-cp313-macosx_10_13_x86_64.whl", hash = "sha256:7e7356059c8262d2c1fd95242e2b7b70fbc6eee3135bf470049cbec3e968b5b0", size = 548058, upload-time = "2026-10-05T17:39:38.109Z" },
+    { url = "https://files.pythonhosted.org/packages/85/7e/6b9c2e271419d40ca76589613b3c7ab185fd3050a407bd2565b6aa46f695/aiohttp-3.14.4-cp313-cp313-macosx_11_0_arm64.whl", hash = "sha256:fac247d0cc956d732df1211ac2d8a9999ec8dc1a92a90401de9d52e4ead546f7", size = 545933, upload-time = "2026-10-05T17:39:40.193Z" },
+    { url = "https://files.pythonhosted.org/packages/14/fc/33d6e24a5f8ac32423230088c415e2a1c6efee23d902b62f20506631e40b/aiohttp-3.14.4-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:6e2eb0f8b03b4f2bd154ed8cf7c1a119a1ad04808c258bf58f90138c83b8c6d5", size = 1888265, upload-time = "2026-10-05T17:39:42.182Z" },
+    { url = "https://files.pythonhosted.org/packages/8d/e8/2eca1d468d83a514621d1280f9992d08649191db2028c9236b4edfa7c723/aiohttp-3.14.4-cp313-cp313-manylinux2014_armv7l.manylinux_2_17_armv7l.manylinux_2_31_armv7l.whl", hash = "sha256:7fbe827d27e0e369fd7bb88ceeaa5b46ea006e73e015b9dd77e3723a53162293", size = 1872300, upload-time = "2026-10-05T17:39:44.195Z" },
+    { url = "https://files.pythonhosted.org/packages/d6/f6/5872983de71b0214acdfb86822f5cca295b39be4832ec589fa224aee0f6c/aiohttp-3.14.4-cp313-cp313-manylinux2014_ppc64le.manylinux_2_17_ppc64le.manylinux_2_28_ppc64le.whl", hash = "sha256:a70387146d03af9f047c629b71aa27d9594b3b31ec4c9c91e1a73d0d8bf38e0e", size = 1926213, upload-time = "2026-10-05T17:39:46.199Z" },
+    { url = "https://files.pythonhosted.org/packages/ee/65/ebfefa11a546c33c717af63c67868408ecf0b33b23a9d75669af95485407/aiohttp-3.14.4-cp313-cp313-manylinux2014_s390x.manylinux_2_17_s390x.manylinux_2_28_s390x.whl", hash = "sha256:0d0934926fc65744e2fdd44ce68b2d79d5ee608a1e23f0596b35dd696519bb7c", size = 2056609, upload-time = "2026-10-05T17:39:48.221Z" },
+    { url = "https://files.pythonhosted.org/packages/69/c0/70667e82ec041f4122a17afce711bbcf94a71bec5888b69a49aed8817be2/aiohttp-3.14.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:ff4b366510c733974adb7a4102c094e4a6308e6f369315a4cf14d2d0a619cf82", size = 1914740, upload-time = "2026-10-05T17:39:50.304Z" },
+    { url = "https://files.pythonhosted.org/packages/bf/86/559e9dfea676206b20737d7ccb5b3716bff5e58d2a8d53682e5301724cd1/aiohttp-3.14.4-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl", hash = "sha256:85fac7c99e0ac3dcbd6ae1c33774e0603bfc732ddb967a6fce4a731103c1888e", size = 1703390, upload-time = "2026-10-05T17:39:52.385Z" },
+    { url = "https://files.pythonhosted.org/packages/fc/91/c98897d4cf23e120b2f3980042835cb34c86bbe3c653f3eaacf4bf986349/aiohttp-3.14.4-cp313-cp313-musllinux_1_2_aarch64.whl", hash = "sha256:ef1e9c3b4a2300023a5dc865889ce532cfaf6798ba4ef78fbbefe738a9d23efa", size = 1852642, upload-time = "2026-10-05T17:39:54.391Z" },
+    { url = "https://files.pythonhosted.org/packages/14/13/0258f352cb2c236f358a5b57d138e15fa2566e17accc0758d968dbf2ceb6/aiohttp-3.14.4-cp313-cp313-musllinux_1_2_armv7l.whl", hash = "sha256:97e65916588be0f952b3307aaa8460c0771fa98dbea2dd27dabc9f5d84d53c3b", size = 1890616, upload-time = "2026-10-05T17:39:56.466Z" },
+    { url = "https://files.pythonhosted.org/packages/64/3c/f43e294ce1a06d1234a97bd862c1aa31acfa1a0eea3786c22fd0dc1ea731/aiohttp-3.14.4-cp313-cp313-musllinux_1_2_ppc64le.whl", hash = "sha256:840775cb39a9424f9edf142133a1192263ac5bd79117ad2a16602cef6a0c1e9d", size = 1896638, upload-time = "2026-10-05T17:39:58.585Z" },
+    { url = "https://files.pythonhosted.org/packages/9f/f7/ce1e3a85b73d05037d729d3d32da7d6959b9e433435e9abd46c2fb38410f/aiohttp-3.14.4-cp313-cp313-musllinux_1_2_riscv64.whl", hash = "sha256:54f9256430ca040d58affbd551513de13a5cff7d065204fc52b9a1b0af09a049", size = 1693003, upload-time = "2026-10-05T17:40:00.698Z" },
+    { url = "https://files.pythonhosted.org/packages/1d/72/45eb900d6a9ee046728f5589f3d07f5d78f049b5fb84f48881fa4174d5df/aiohttp-3.14.4-cp313-cp313-musllinux_1_2_s390x.whl", hash = "sha256:6112d5931bf12c776188cab81b82bbb17d86e2e1381f2ade6edc43e6b240f0cb", size = 1927730, upload-time = "2026-10-05T17:40:02.943Z" },
+    { url = "https://files.pythonhosted.org/packages/b2/43/a83ff79dc8375953a1f00b808a21c82590f4e68304fecccdcc42a25fb7d8/aiohttp-3.14.4-cp313-cp313-musllinux_1_2_x86_64.whl", hash = "sha256:facc6df39047c4732cbd885bb62e40df20885fcd709fc399e11f81b45ce0fff9", size = 1891177, upload-time = "2026-10-05T17:40:04.989Z" },
+    { url = "https://files.pythonhosted.org/packages/5c/ba/fbdc41608d4e2fb6084d960a41b392fa82beb5b126c2466de549b5c67fc8/aiohttp-3.14.4-cp313-cp313-win32.whl", hash = "sha256:7968634fa3a967a2bc0b9aeba1d5a1955501dcd7d0de44b96f7ebfb662797735", size = 479943, upload-time = "2026-10-05T17:40:07.402Z" },
+    { url = "https://files.pythonhosted.org/packages/35/51/d75629750e705832fd5cd52516a82943ed58b6e09c30e14830f5d87452fa/aiohttp-3.14.4-cp313-cp313-win_amd64.whl", hash = "sha256:c0a894b0265d139cd4c2c8bd4643822cc289a4a5331e21e810881bd000ffb2dc", size = 506209, upload-time = "2026-10-05T17:40:09.49Z" },
+    { url = "https://files.pythonhosted.org/packages/02/64/66452d2ffcc13e5e5ee4ba4a968656fa4a98c29ed5ff0205d4fde02b2943/aiohttp-3.14.4-cp313-cp313-win_arm64.whl", hash = "sha256:da16c3037178e72589d91de59536d271dffc92c2be2b47c38a45538cba54fd29", size = 487163, upload-time = "2026-10-05T17:40:11.526Z" },
+    { url = "https://files.pythonhosted.org/packages/2b/27/5e1f8446545be98e9416af59c396b1ed1f9f3294afb0a40ee3a709889273/aiohttp-3.14.4-py3-none-any.whl", hash = "sha256:5c6758ba62aea282c537179cfc8474a90f2b5f7b089cc5ff66d8920d86a9bfdd", size = 279487, upload-time = "2026-10-05T17:43:44.905Z" },
 ]
 
 [[package]]
@@ -7200,11 +7211,11 @@ wheels = [
 
 [[package]]
 name = "certifi"
-version = "2026.7.22"
+version = "2026.10.18"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/a3/c2/24167ea9858356b47a87a50d39908bfdb72ceeefe0041586e704e5376b3a/certifi-2026.7.22.tar.gz", hash = "sha256:741e2c3b351ddf169a738da9f2c048608ff7f2c5cc02f1ebc6b118bb090d5d55", size = 138112, upload-time = "2026-07-22T03:35:12.644Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/7e/eb/a2aa1ac3ea30dd3f30ca57f40232138b6b0040719316ecb85daf61167771/certifi-2026.10.18.tar.gz", hash = "sha256:b9995d97b64d0431a5af837d8ca8cd6238104d1f319f04bd93ea43124d6c861e", size = 135227, upload-time = "2026-10-18T16:21:07.655Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/0b/a7/71ac2cff56fec219ed242bb11b8efb69fcc4bec75db06fb7bfe35de520e6/certifi-2026.7.22-py3-none-any.whl", hash = "sha256:62f22742b58a1a33014a2b6b706588a8d7e2a88ae7bd1a6ebe8c992928483775", size = 136983, upload-time = "2026-07-22T03:35:11.276Z" },
+    { url = "https://files.pythonhosted.org/packages/08/ba/95dd616042484f7c83a06974388b37b837732740ee70bc5dc715b5fcd55a/certifi-2026.10.18-py3-none-any.whl", hash = "sha256:73191c47aaa79da394e8fee2dbc2ec827432cab56311122c9e47abf79e390f62", size = 134093, upload-time = "2026-10-18T16:21:06.276Z" },
 ]
 
 [[package]]
@@ -7391,11 +7402,11 @@ wheels = [
 
 [[package]]
 name = "filelock"
-version = "4.0.0"
+version = "4.3.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/5e/ac/8c98b17ee3900147b38ef7884a1e590b070b63f0d59fd8b46ef0205f4576/filelock-4.0.0.tar.gz", hash = "sha256:3611eca5d818ca9b00ec3cc7db1dcfe1e2aafc8d44fb4920d8cf60ad1f6bfda6", size = 237935, upload-time = "2026-09-17T03:59:02.967Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/6c/bf/a895b0b8e83d0a64d134f658e393e83998abfc22bbb8b58181ce55268706/filelock-4.3.0.tar.gz", hash = "sha256:143407310acf479e82d88068e3b9a6486f45fb410c0ed8729fe7359eaabeb6f1", size = 742199, upload-time = "2026-11-22T02:15:03.187Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/01/fb/0e4489505dac46a0487ba925ea4b046612f1a40f432d63a000421de78549/filelock-4.0.0-py3-none-any.whl", hash = "sha256:a850aa9ec2acba8db9ca2e9fcf8a327fbc2f85e432725715b37bd76b7dd1f798", size = 106036, upload-time = "2026-09-17T03:59:01.336Z" },
+    { url = "https://files.pythonhosted.org/packages/68/66/870b527908a06c7ec0e91239bd2c4d0bb22921efd4f915428b4e47d461a6/filelock-4.3.0-py3-none-any.whl", hash = "sha256:f933f39f7e01249a4a49b9abab30edc6d4b874624c3de5dd0b0d137aa8adb979", size = 244553, upload-time = "2026-11-22T02:15:01.667Z" },
 ]
 
 [[package]]
@@ -7997,54 +8008,54 @@ wheels = [
 
 [[package]]
 name = "multidict"
-version = "6.8.0"
+version = "6.9.1"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/14/95/989c1b5ca17b72128661530cd6e351a0a83cda9a4d6c036e9ed976c18931/multidict-6.8.0.tar.gz", hash = "sha256:5cd4637ce76312ba1e05eb9c5193fec231f64fee0944e135fa1e951242355b37", size = 122412, upload-time = "2026-09-09T13:57:57.967Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/d6/99/1d4d69c3512d0ddbfa3a1b69cfd9a151012ab2eb4eabbb096201b1f0b7d8/multidict-6.9.1.tar.gz", hash = "sha256:0f06e60fa190aa7abd0914c2a766736fdc8e9f34878c4346338534b73d1b20e2", size = 182404, upload-time = "2026-09-21T17:59:05.362Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/13/83/a4621577679149ea001806f5963f3fc687c391c1bd5217157be2278863f5/multidict-6.8.0-cp312-cp312-macosx_10_13_universal2.whl", hash = "sha256:22a310ad37672a261e55a8b5e28d0ae08cfb68abb1f46418ccd19835c3b8e836", size = 84146, upload-time = "2026-09-09T13:53:49.163Z" },
-    { url = "https://files.pythonhosted.org/packages/09/00/236b063f3e606055a3a9ba8faa5d40e6c688b059a58056b055f213476f46/multidict-6.8.0-cp312-cp312-macosx_10_13_x86_64.whl", hash = "sha256:bb8c7da8c861391f7ae48e3593762be2dabe405109e01aec520fbe1a6d15d14b", size = 51049, upload-time = "2026-09-09T13:53:50.46Z" },
-    { url = "https://files.pythonhosted.org/packages/91/9d/954b139bfa969855f2d4cb5ae7b7d44dd7106f754305b6e21a9068213aa7/multidict-6.8.0-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:10456943903744ae1249728161c96bd9d2f7eb5ee17fcc2ffda2dc32e1bb36c7", size = 49362, upload-time = "2026-09-09T13:53:51.878Z" },
-    { url = "https://files.pythonhosted.org/packages/d7/8a/8774f5b3f6d5266ecd1117876e04b405f0f1ce19aa750b35a826efe6cfe4/multidict-6.8.0-cp312-cp312-manylinux1_i686.manylinux_2_28_i686.manylinux_2_5_i686.whl", hash = "sha256:658f5a1895b804423d97b22d06fc0d0b171c7c01dcc3aa9c8faf0c0e26a249a5", size = 278619, upload-time = "2026-09-09T13:53:53.44Z" },
-    { url = "https://files.pythonhosted.org/packages/db/47/736080fec911ed9f2dd57ccab5a8145e4f17c4987de0bfc27bee20e4d170/multidict-6.8.0-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:90c10b22860dbd09982d0b8993b66231a861bea2993d4a817ff35273f6ea285a", size = 283771, upload-time = "2026-09-09T13:53:55.048Z" },
-    { url = "https://files.pythonhosted.org/packages/4c/d5/b7f41f59b0583f092602308a5e7c16ec5efd00d60214b22511e89a38dd19/multidict-6.8.0-cp312-cp312-manylinux2014_armv7l.manylinux_2_17_armv7l.manylinux_2_31_armv7l.whl", hash = "sha256:088b04a66b3c1fce6fe4d771ec184a0426262d0b86709c908477b4ac7965df40", size = 262108, upload-time = "2026-09-09T13:53:56.631Z" },
-    { url = "https://files.pythonhosted.org/packages/54/b2/a52dc06c6e2598672308e3d392fd85b837b23c25dda459bedaea84985080/multidict-6.8.0-cp312-cp312-manylinux2014_ppc64le.manylinux_2_17_ppc64le.manylinux_2_28_ppc64le.whl", hash = "sha256:9caef53b20a105c0d66518a34be2f71b2783de8d091767575ef86f6ea422236d", size = 289899, upload-time = "2026-09-09T13:53:58.415Z" },
-    { url = "https://files.pythonhosted.org/packages/a9/21/00cda7983f37d119b86f1f89d5b4cf771ecb6d0fedeb9a0971758d6d6d4a/multidict-6.8.0-cp312-cp312-manylinux2014_s390x.manylinux_2_17_s390x.manylinux_2_28_s390x.whl", hash = "sha256:a5e1583c14775580da05641240ce0d93f36ce3ddef3d5083a827468b0bcfe874", size = 293025, upload-time = "2026-09-09T13:53:59.973Z" },
-    { url = "https://files.pythonhosted.org/packages/c6/c7/4544cc02e45bbfac4d8788b05379bb360021fd8c53fa74b0f624126ac188/multidict-6.8.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:003a3bddb32915c3f67096ea41d24e53edf710edb65a1f5d0c70ab40b0e4d20b", size = 287410, upload-time = "2026-09-09T13:54:01.652Z" },
-    { url = "https://files.pythonhosted.org/packages/43/1a/7abed90b8eba381842235bfa6f4d730204fd7deb374fc87e3ec9b2c2b4ac/multidict-6.8.0-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl", hash = "sha256:35977263d9bf506dbc65349f63b3b8c91606d4abc110990945e3b94bc671319c", size = 255878, upload-time = "2026-09-09T13:54:03.366Z" },
-    { url = "https://files.pythonhosted.org/packages/25/3e/73fae10e15fc4d711975337caff7e494c87de5d0189afe3518b21b945326/multidict-6.8.0-cp312-cp312-musllinux_1_2_aarch64.whl", hash = "sha256:e9dc7b4ff6ef184504b49ef9a4113d49a646653b2ce89f5f48c1f57cdf6ba081", size = 277831, upload-time = "2026-09-09T13:54:04.963Z" },
-    { url = "https://files.pythonhosted.org/packages/c5/cf/01cfc81492933331147004861bdff201d8adeba8485ecd8f490e755fe7e8/multidict-6.8.0-cp312-cp312-musllinux_1_2_armv7l.whl", hash = "sha256:887f9a975996032c686719eb7b3e1e7942fab5079c2b778bbd9afe9a9d78244f", size = 275096, upload-time = "2026-09-09T13:54:06.661Z" },
-    { url = "https://files.pythonhosted.org/packages/de/59/e9a3773b17297fa1e38fd4b3c6f5f2f458380796be62eca7d0d77c250618/multidict-6.8.0-cp312-cp312-musllinux_1_2_i686.whl", hash = "sha256:f3071e6515cc63714d014da8f738ae9fa3997c476203f3cd46de380c2376ed7b", size = 279803, upload-time = "2026-09-09T13:54:08.389Z" },
-    { url = "https://files.pythonhosted.org/packages/64/9d/2d712a2605b3971908e3b4f5eb6f98c353d9991e106f684d0e08ae581814/multidict-6.8.0-cp312-cp312-musllinux_1_2_ppc64le.whl", hash = "sha256:c5f3a2af441670d80ce5fdf13b6c1b421fc1fc7fc5182d58ac7486738bb2b742", size = 284595, upload-time = "2026-09-09T13:54:10.17Z" },
-    { url = "https://files.pythonhosted.org/packages/58/6c/21aded8586e552b29892268c576e5745d1a894c5451c9866ca3c06b7ec50/multidict-6.8.0-cp312-cp312-musllinux_1_2_riscv64.whl", hash = "sha256:31e8901637e20ccb3cf8f8848b5d0f7a00462bf5b34f7cf3dcbb2753b18e8b39", size = 252641, upload-time = "2026-09-09T13:54:11.811Z" },
-    { url = "https://files.pythonhosted.org/packages/2a/70/56a415ae0a45e5eae2ec817d46aeb72a1ae777863621c85f1f39d329275b/multidict-6.8.0-cp312-cp312-musllinux_1_2_s390x.whl", hash = "sha256:13967dca8b2f33230a1427b52438326bb1c9101a1df22a3309ed3fcbbb3c96f0", size = 283369, upload-time = "2026-09-09T13:54:13.59Z" },
-    { url = "https://files.pythonhosted.org/packages/08/7e/7b7cd611fd94bf2f6bd16244c50495867ba394d5baaf8e6e487d39494ab3/multidict-6.8.0-cp312-cp312-musllinux_1_2_x86_64.whl", hash = "sha256:ad474c11d851b6fc97cb625e4822bc0cbd567fc07dc2602e28faec5a36b42bbb", size = 281653, upload-time = "2026-09-09T13:54:15.174Z" },
-    { url = "https://files.pythonhosted.org/packages/33/4a/b19a5892ef2ef6c68ae278b4f1504b82e01037baedd92c55d37e55ecad00/multidict-6.8.0-cp312-cp312-win32.whl", hash = "sha256:7bb0dad75068fee80fcb60f88569722c199d8656a16706702dc6e3b786819c90", size = 47936, upload-time = "2026-09-09T13:54:16.638Z" },
-    { url = "https://files.pythonhosted.org/packages/29/00/1952f9f282aa71e7c3db3a6b47afb689d0ddf283dbded7e6326a91d421c9/multidict-6.8.0-cp312-cp312-win_amd64.whl", hash = "sha256:7d26dc8f070c0ec5579e987fa615ffd6883086106eefdff9e10d160fc5630630", size = 51723, upload-time = "2026-09-09T13:54:18.05Z" },
-    { url = "https://files.pythonhosted.org/packages/49/b5/c9d57dbafe25b8f3460ce2961c968539a81ff7a70160c44dcfd4255cbcd1/multidict-6.8.0-cp312-cp312-win_arm64.whl", hash = "sha256:e6ec7d37841609a691b96a10b4fde386c7cd93ebbb939f59c9f23325ee788395", size = 48492, upload-time = "2026-09-09T13:54:19.42Z" },
-    { url = "https://files.pythonhosted.org/packages/84/1f/d7112c2dd7db02677097be72fb65542f51a5aa73cb472b87ec211ba9e0dd/multidict-6.8.0-cp313-cp313-android_24_x86_64.whl", hash = "sha256:ec0a4d066356054d569a66e0a94691a2058b680be5e710298f61db11a3c4609f", size = 54197, upload-time = "2026-09-09T13:54:20.814Z" },
-    { url = "https://files.pythonhosted.org/packages/ae/24/876015abbcb4a179d946579eb77b778eb5a948fc8381bc7928ba895bc051/multidict-6.8.0-cp313-cp313-ios_13_0_arm64_iphoneos.whl", hash = "sha256:714597cb5d5e15a8a449d2ae23c45b486a9e8fa33c462c7a33d7f35b65d92943", size = 47787, upload-time = "2026-09-09T13:54:22.51Z" },
-    { url = "https://files.pythonhosted.org/packages/06/c1/ceb7d25f8a567599db2eb19b08cac58d67ff553cff42dcadbea9aba56a20/multidict-6.8.0-cp313-cp313-ios_13_0_arm64_iphonesimulator.whl", hash = "sha256:e0db3a4d1e264e225037a6023888972c25206a96e016021a5bea41c9a939f2a9", size = 48815, upload-time = "2026-09-09T13:54:23.986Z" },
-    { url = "https://files.pythonhosted.org/packages/18/e3/e1c6e9c3818c34b782f23ce5fdba3eaa34ec6750dc53078dfac80fa59be7/multidict-6.8.0-cp313-cp313-macosx_10_13_universal2.whl", hash = "sha256:27747162712e85c84598d364425dbf1714ff335bdb6ba3171c4e5081196e8916", size = 83484, upload-time = "2026-09-09T13:54:25.674Z" },
-    { url = "https://files.pythonhosted.org/packages/4a/a0/c23f78a4badee9a5b3e760495c661c62a92c340a1dfd00f829cd16e256bb/multidict-6.8.0-cp313-cp313-macosx_10_13_x86_64.whl", hash = "sha256:847d6082ae694dc95e548acb201bc100e1cfa96513bc71fdcb86f709dad6c435", size = 50763, upload-time = "2026-09-09T13:54:27.135Z" },
-    { url = "https://files.pythonhosted.org/packages/c4/fe/db552d402a3f6b650f5d3ae11b82b93833836aebb51bcda22d8691121129/multidict-6.8.0-cp313-cp313-macosx_11_0_arm64.whl", hash = "sha256:88a6df88567680504ae28bfa7a1f2f64243d91e79a40b2c92ef42efc531e23da", size = 49029, upload-time = "2026-09-09T13:54:28.483Z" },
-    { url = "https://files.pythonhosted.org/packages/01/b4/546853fba19dcef77cdf91fc173faf0b02284a49106cf250511166b4ec5c/multidict-6.8.0-cp313-cp313-manylinux1_i686.manylinux_2_28_i686.manylinux_2_5_i686.whl", hash = "sha256:560b211fc3bd4a1e1c6de44f6d38113bf5b410dfc89a4c0d2a3c0edbf1a0dfb8", size = 278863, upload-time = "2026-09-09T13:54:30.145Z" },
-    { url = "https://files.pythonhosted.org/packages/ee/3f/4b52dac7db547936eb762123ac1d99df23f92fdb358bae600e322f611247/multidict-6.8.0-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:202436df907c15adbb94360296c425ea53cf8968a5d2cff9b5b9790ae1972b33", size = 283915, upload-time = "2026-09-09T13:54:31.937Z" },
-    { url = "https://files.pythonhosted.org/packages/fd/6e/c0dfbf170e49a91bcb9ce850d51cb98357f3033c5227529200ca7625853e/multidict-6.8.0-cp313-cp313-manylinux2014_armv7l.manylinux_2_17_armv7l.manylinux_2_31_armv7l.whl", hash = "sha256:c46a08bf070d6849fed483e9d9833f9d06aecb8382ed985be0b38508b3ae958e", size = 260704, upload-time = "2026-09-09T13:54:33.529Z" },
-    { url = "https://files.pythonhosted.org/packages/91/02/56973a060ab8dfc2e80bb6797682f6577aff7123cdb1de1a568670ae3499/multidict-6.8.0-cp313-cp313-manylinux2014_ppc64le.manylinux_2_17_ppc64le.manylinux_2_28_ppc64le.whl", hash = "sha256:2cd560498ae8e1bcc955643c1d78eb8e338226d07a983c656ea8c4443d3eec0f", size = 290243, upload-time = "2026-09-09T13:54:35.408Z" },
-    { url = "https://files.pythonhosted.org/packages/d5/67/69112989f131bdea4a87b74e82cb0a2daf37880cd92b0e6f0420020adceb/multidict-6.8.0-cp313-cp313-manylinux2014_s390x.manylinux_2_17_s390x.manylinux_2_28_s390x.whl", hash = "sha256:758233648ac47b07c575224c4eadd73c8929c3b4c31e2afcfea935fde1cda735", size = 291131, upload-time = "2026-09-09T13:54:37.205Z" },
-    { url = "https://files.pythonhosted.org/packages/c2/75/9435f68b0cfc442d4917de85c26f2b2e1292630883414a25576083fa2469/multidict-6.8.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:122adc7c46ac1e31ecfc7f81b2530533dccafdba70f5d741649f87e336c63384", size = 287551, upload-time = "2026-09-09T13:54:38.835Z" },
-    { url = "https://files.pythonhosted.org/packages/13/08/2ee4838081d6587849611aa7ec722c4cb2469e912fd0eaee980e7bac064c/multidict-6.8.0-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl", hash = "sha256:8125e60f3c70e323ac07dd8b3635f7b3bbc5c3a9ac04ae5988f668ff7ae28a18", size = 254591, upload-time = "2026-09-09T13:54:40.806Z" },
-    { url = "https://files.pythonhosted.org/packages/94/f1/05673b51191f77f4198b8e4b35f16ea71c0300c72ca8aa027a66a61b6edc/multidict-6.8.0-cp313-cp313-musllinux_1_2_aarch64.whl", hash = "sha256:83ff054b04915be5c15680da6c6012474a2cc2bf534129a0e8c6a99f17ba7238", size = 278204, upload-time = "2026-09-09T13:54:42.672Z" },
-    { url = "https://files.pythonhosted.org/packages/45/4f/b6cf74322b3fbd3e011a1e903730191922291a7779f6d404114c2189b806/multidict-6.8.0-cp313-cp313-musllinux_1_2_armv7l.whl", hash = "sha256:930c6058047410e3edff445f5a6e4457f2e089042dede00e2d18ce06f3ceae2e", size = 275600, upload-time = "2026-09-09T13:54:44.348Z" },
-    { url = "https://files.pythonhosted.org/packages/1b/ab/958bbb04377159ff03c7314cd9d8a48dd6fc4f78c840589c22ab155ee9c7/multidict-6.8.0-cp313-cp313-musllinux_1_2_i686.whl", hash = "sha256:13e26f59f0eecfc5f67c663ad550ffdaf62c0f657547cde387f6c86af1c9449e", size = 279793, upload-time = "2026-09-09T13:54:46.086Z" },
-    { url = "https://files.pythonhosted.org/packages/a0/3a/706605ab0dfc4179748ee7949829e63c6f14ae28667aceeefaf2c701807f/multidict-6.8.0-cp313-cp313-musllinux_1_2_ppc64le.whl", hash = "sha256:fd789a294d8e098528be29b2669b83005ce569339f8cef167fc0274c3115c34c", size = 284751, upload-time = "2026-09-09T13:54:47.793Z" },
-    { url = "https://files.pythonhosted.org/packages/b3/a5/567e36c013ad023546de633079c6b22101dd43226b193cba00e6399703be/multidict-6.8.0-cp313-cp313-musllinux_1_2_riscv64.whl", hash = "sha256:3126f2a96704505aa4e92a72d6e8a5d7f29d40a987ced8bf69e29d71dfc71fbc", size = 250812, upload-time = "2026-09-09T13:54:49.509Z" },
-    { url = "https://files.pythonhosted.org/packages/0d/5f/6b0b64aa0cd346b07831dabaa6ccda0e73014c5df044b68baa763f0f0552/multidict-6.8.0-cp313-cp313-musllinux_1_2_s390x.whl", hash = "sha256:23c9ee89967b6a9b4048acb3b93b660ed714ce9c8bf3bbe652959bc120dc02dc", size = 281606, upload-time = "2026-09-09T13:54:51.288Z" },
-    { url = "https://files.pythonhosted.org/packages/31/8c/b846b6796f26d496efb07fedef2b69f6de533da32a56f12d236722a96157/multidict-6.8.0-cp313-cp313-musllinux_1_2_x86_64.whl", hash = "sha256:7a62e302fc8cd6aa8972207e7e951d1fdee7c1dda18568305041d19f0e2c00f5", size = 281733, upload-time = "2026-09-09T13:54:53.05Z" },
-    { url = "https://files.pythonhosted.org/packages/f0/f3/bf14a39d4af5697fd9404baaf70a0aeeb82d258b95de5cb16b1a7f98ae6f/multidict-6.8.0-cp313-cp313-win32.whl", hash = "sha256:093167d22a8c95af30f597b8a5686f20a14512989942d4be804d119899caca20", size = 47738, upload-time = "2026-09-09T13:54:54.676Z" },
-    { url = "https://files.pythonhosted.org/packages/19/0a/598511a5741a3cb374971b3b02eda8a09896118ba528a54795f7e7e8bfb4/multidict-6.8.0-cp313-cp313-win_amd64.whl", hash = "sha256:f25b61a708bd276e8cbb6afcbbf1b8e793a3be70ba0a842d0b8692020f83b706", size = 51609, upload-time = "2026-09-09T13:54:56.38Z" },
-    { url = "https://files.pythonhosted.org/packages/fd/b7/6f5c1bd4ffe42d4a6db0f2f65491d4088e9c25c990358fb31a614621d664/multidict-6.8.0-cp313-cp313-win_arm64.whl", hash = "sha256:bb36381e1f9f9d06eba2f10bdd438e5d20c07d5b55e1a3eee30b9f44cbf52316", size = 48280, upload-time = "2026-09-09T13:54:58.03Z" },
-    { url = "https://files.pythonhosted.org/packages/b1/ee/be4e1a4b7a2b27f4fb6936510d4bebcb41b0562c946930ad26916e069cf9/multidict-6.8.0-py3-none-any.whl", hash = "sha256:75daa15ca16d6285eb2e104b2f05ee6f8d9836c68da3ce5c85f615a0450eed0e", size = 16297, upload-time = "2026-09-09T13:57:56.106Z" },
+    { url = "https://files.pythonhosted.org/packages/d9/0d/4b5afb6d3e545c9af0cdfe2db8f6f4c6664568c23d863d888674e447e6a4/multidict-6.9.1-cp312-cp312-macosx_10_13_universal2.whl", hash = "sha256:29138fef49828542e859828107e42e50d0e587c513b7eb4b2d92bade2b0860fe", size = 98360, upload-time = "2026-09-21T17:55:11.508Z" },
+    { url = "https://files.pythonhosted.org/packages/89/ab/1b9ca66251899981b21138b87da9d5a9c2c81af12b1ea7d19466972f7fe2/multidict-6.9.1-cp312-cp312-macosx_10_13_x86_64.whl", hash = "sha256:19e31815d41cefc365489e591d105d2baceb2f65aa75d29471fbdbda8651e006", size = 59979, upload-time = "2026-09-21T17:55:12.866Z" },
+    { url = "https://files.pythonhosted.org/packages/36/eb/6ae44062466c26c8469ef43f2481a6a48d8cea0587b2d54514ec92e2adfd/multidict-6.9.1-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:6ed30be8918e18c8bed0a2e8b70639ecf02feb61ed00ca2e41cfcb2a50fa3f42", size = 57736, upload-time = "2026-09-21T17:55:14.223Z" },
+    { url = "https://files.pythonhosted.org/packages/b9/5c/a67817593019257a4ac8b0d1b4c426030e637c047b0692ef405439ecea7a/multidict-6.9.1-cp312-cp312-manylinux1_i686.manylinux_2_28_i686.manylinux_2_5_i686.whl", hash = "sha256:637f4ae36264bd7b8d9a60193acddc1d735ad52e8ed53a19931ea6d921fea8e5", size = 333097, upload-time = "2026-09-21T17:55:15.591Z" },
+    { url = "https://files.pythonhosted.org/packages/90/bf/599ae2e6222822d88a247a8a7ae82fe6fd25d5700757b79603d5edafe6a0/multidict-6.9.1-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:35fc236507fb1b3138f0af5ecd5f94ed752d4d6d826248eae425f86204013eea", size = 334196, upload-time = "2026-09-21T17:55:17.015Z" },
+    { url = "https://files.pythonhosted.org/packages/15/10/d8aac5acacbe7f5c117866c776ec26d5f15a868759b6f37ad8e7ed3b5b02/multidict-6.9.1-cp312-cp312-manylinux2014_armv7l.manylinux_2_17_armv7l.manylinux_2_31_armv7l.whl", hash = "sha256:e58952f04772f59f11c6e007471449809a30165188669bca8fdb19dde40a8f24", size = 317465, upload-time = "2026-09-21T17:55:18.412Z" },
+    { url = "https://files.pythonhosted.org/packages/19/0a/714f796f7293a8b1c5c3f465a26996231d5450c54e85d64ef1258c091134/multidict-6.9.1-cp312-cp312-manylinux2014_ppc64le.manylinux_2_17_ppc64le.manylinux_2_28_ppc64le.whl", hash = "sha256:d35a4f1c63f07fbb8c8f9946dea98b21eddf6c57421585f71d91864be3ba2a24", size = 345914, upload-time = "2026-09-21T17:55:20.306Z" },
+    { url = "https://files.pythonhosted.org/packages/da/b1/e37fbf769c567be277bcf32df6234035a4384677fcc1bd852752be3d6b93/multidict-6.9.1-cp312-cp312-manylinux2014_s390x.manylinux_2_17_s390x.manylinux_2_28_s390x.whl", hash = "sha256:b5f8771aaaed7f80e84a4e471d2f29ab6721e4595075e54d03ae1ed951b2000a", size = 351163, upload-time = "2026-09-21T17:55:22.21Z" },
+    { url = "https://files.pythonhosted.org/packages/ed/5b/db08419c1e1f7c9d60cfd2787b2b517d7ae4ebbda8281b48a33eb5141467/multidict-6.9.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:976fd7689d69ec78d67d31d38d396d8adb562f7e8368279f76aed4aa451fa06d", size = 336881, upload-time = "2026-09-21T17:55:23.699Z" },
+    { url = "https://files.pythonhosted.org/packages/9b/07/cc9bc8a62651d2d53ab93ee4993b3a71b7cb78eb8ebfc9c757a5b6698617/multidict-6.9.1-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl", hash = "sha256:95052e8777a86bae87c0bd0b5ab22d809e3d1d02bf69e3e66ddda5ba75a05805", size = 303405, upload-time = "2026-09-21T17:55:25.305Z" },
+    { url = "https://files.pythonhosted.org/packages/b6/0c/8e912afafa70e944dbb8bec4b66ca6e008511395278c0d3dd0e89567536a/multidict-6.9.1-cp312-cp312-musllinux_1_2_aarch64.whl", hash = "sha256:1a8adfcaf96f587ab138476eaddef95f29b8a2a8a9afbfea8d2fd62180995d02", size = 324265, upload-time = "2026-09-21T17:55:26.989Z" },
+    { url = "https://files.pythonhosted.org/packages/66/6a/62c2af80fb085e6234805017af857b8e913dfac7a55e9c1349c27768c58a/multidict-6.9.1-cp312-cp312-musllinux_1_2_armv7l.whl", hash = "sha256:1a53de2772cfb74559df2eb4456ec4eeb908435ec55a84b69370d9d745d62aa8", size = 322085, upload-time = "2026-09-21T17:55:28.732Z" },
+    { url = "https://files.pythonhosted.org/packages/f8/6b/35bf801b336fd960811207203ffdcdc24acc3558b3e7ff2e1c914b141e70/multidict-6.9.1-cp312-cp312-musllinux_1_2_i686.whl", hash = "sha256:0f2ce963299d42fa3f22a90adc0fdf174792ffef5ff4c7ffb68260548fb05580", size = 338107, upload-time = "2026-09-21T17:55:30.303Z" },
+    { url = "https://files.pythonhosted.org/packages/80/41/495ef65bf5bba29d142d81b3fe1b8154b919bed70e96491b1e93c3c26f0f/multidict-6.9.1-cp312-cp312-musllinux_1_2_ppc64le.whl", hash = "sha256:5b30ddf7234e611ca877575b62840e6af5977f92f1f9d532eedbb05a44ff8004", size = 339631, upload-time = "2026-09-21T17:55:32.012Z" },
+    { url = "https://files.pythonhosted.org/packages/19/bd/057fdff5f4e04dcd40a960e38f77d19d3c4b67dd243ffa5f43718edb29fc/multidict-6.9.1-cp312-cp312-musllinux_1_2_riscv64.whl", hash = "sha256:63ada7ee2e9345695f9e9bc4c65d72222253f07b1ac94fd0e37555cc6f3c7f60", size = 302080, upload-time = "2026-09-21T17:55:33.817Z" },
+    { url = "https://files.pythonhosted.org/packages/3f/de/9ace933ee8dad808632523726f42255b09600087219e3d4ead7369820910/multidict-6.9.1-cp312-cp312-musllinux_1_2_s390x.whl", hash = "sha256:3c95601ed98fad3f6e2f8fe809c3b526b0fab31ef525e00a155e227f3d17f58a", size = 341107, upload-time = "2026-09-21T17:55:35.471Z" },
+    { url = "https://files.pythonhosted.org/packages/d8/ac/7c1204406097bfc5c283d4a3287d61166807d189917567df4c1318484fc4/multidict-6.9.1-cp312-cp312-musllinux_1_2_x86_64.whl", hash = "sha256:c148e8b596000dd3e4bfe206e70f3e666be18d72032e0012555f2373c52e35d6", size = 333482, upload-time = "2026-09-21T17:55:37.002Z" },
+    { url = "https://files.pythonhosted.org/packages/ff/c0/a70c32ea3299ebe00f44533740cb46905717c51faf29bbd3ce8bb5886d9d/multidict-6.9.1-cp312-cp312-win32.whl", hash = "sha256:f9dad513626a33670f17cddc6078e30e311f444c957e8dbfc5b2b4603c8b4edb", size = 52548, upload-time = "2026-09-21T17:55:38.529Z" },
+    { url = "https://files.pythonhosted.org/packages/d7/2e/8c9c2591df01e5692ad1bf92febb082a17b1c6c3a19aa8b7ff49988fd989/multidict-6.9.1-cp312-cp312-win_amd64.whl", hash = "sha256:a16a1dc8529f9e734a41c3b856f3eae7ebacdc061dde3f8a844e0c7889c97203", size = 59622, upload-time = "2026-09-21T17:55:39.86Z" },
+    { url = "https://files.pythonhosted.org/packages/d0/95/59f4472ec512bc180fd207899594c7803ece96262ff9aaa3a4b6d7da6940/multidict-6.9.1-cp312-cp312-win_arm64.whl", hash = "sha256:361f7206cf341ba94fb015688f5c8b480f8e63bd58a4c14a48aeca7851a241cc", size = 54930, upload-time = "2026-09-21T17:55:41.155Z" },
+    { url = "https://files.pythonhosted.org/packages/eb/45/ddf7c76860f5f553a23ad3ca38463ccf5247081618977742c8dc4625355e/multidict-6.9.1-cp313-cp313-android_24_x86_64.whl", hash = "sha256:d7bf9e43282d69561618e8a0ea33368d532ebef42f15c096f427090521dd74f3", size = 63266, upload-time = "2026-09-21T17:55:42.676Z" },
+    { url = "https://files.pythonhosted.org/packages/6d/d3/f4ae5945ea2de597eaeb4eca3a74c59783ace54482c9b49435442b63efa8/multidict-6.9.1-cp313-cp313-ios_13_0_arm64_iphoneos.whl", hash = "sha256:03d47df72f084f757c1cb771188d5f4e3a805e4abc4d67e32509272343ae9382", size = 55771, upload-time = "2026-09-21T17:55:44.016Z" },
+    { url = "https://files.pythonhosted.org/packages/93/7d/15468239920040d01c686e5ae669e6382f7bf31fc3e5e0a6b8f1c3b32d3b/multidict-6.9.1-cp313-cp313-ios_13_0_arm64_iphonesimulator.whl", hash = "sha256:6bc94fe17c3c56e5418f79515b786b101845f70609b0d19d0c1ba13448e5633a", size = 57116, upload-time = "2026-09-21T17:55:45.315Z" },
+    { url = "https://files.pythonhosted.org/packages/17/1b/b958f06aac2d8b1e485eb1c105b1b159cbf3868249e5142142451577dad2/multidict-6.9.1-cp313-cp313-macosx_10_13_universal2.whl", hash = "sha256:8f2973bbd2bebd9d2e0cd6394c1292a1a19ccd56bdcbe1e174059f1a39be5b40", size = 97692, upload-time = "2026-09-21T17:55:46.674Z" },
+    { url = "https://files.pythonhosted.org/packages/93/6c/d6cfe18e61010166d7237d7527c775eb9843e7078feadea45b7628751b60/multidict-6.9.1-cp313-cp313-macosx_10_13_x86_64.whl", hash = "sha256:de7738b8c0bb74c4cc16bbd7fb49fc2bcf6430dba11b3432cd52768ae40933e8", size = 59556, upload-time = "2026-09-21T17:55:48.22Z" },
+    { url = "https://files.pythonhosted.org/packages/46/46/9b4c1127cece0289fb207d04aae5116382ddfcb2a4dc8e0cb49a33f3c7b3/multidict-6.9.1-cp313-cp313-macosx_11_0_arm64.whl", hash = "sha256:e5ccad4b7bac125722f48d6f862bed3b514d8526deea06316bb72f152cd30a7c", size = 57357, upload-time = "2026-09-21T17:55:49.998Z" },
+    { url = "https://files.pythonhosted.org/packages/bc/fc/c18b07100a6064573e49e538d13d47eb2b5221f48080512df78aef54ab04/multidict-6.9.1-cp313-cp313-manylinux1_i686.manylinux_2_28_i686.manylinux_2_5_i686.whl", hash = "sha256:a49ff5cdb33654cb7d6a3c377aa2a83ddefaa1db31eb10bcf3c180aa84f9af8a", size = 330433, upload-time = "2026-09-21T17:55:51.435Z" },
+    { url = "https://files.pythonhosted.org/packages/62/ff/52a0082adeb69656b634609d4fb0ae65456deaae4cca3d5a12656626dc50/multidict-6.9.1-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:b22ff30006a2f28f8bff878fb93413cbe3a4d1fd517c28081d848c90e9cfd2c8", size = 332487, upload-time = "2026-09-21T17:55:52.937Z" },
+    { url = "https://files.pythonhosted.org/packages/39/3e/80bd4729635a7af371ff4dcc312594cf96e73f98854491be8740792de430/multidict-6.9.1-cp313-cp313-manylinux2014_armv7l.manylinux_2_17_armv7l.manylinux_2_31_armv7l.whl", hash = "sha256:3adf06c66041aa21eeb8a71e82379b74773298c8e6d3d839b151aae441a99b94", size = 316911, upload-time = "2026-09-21T17:55:54.751Z" },
+    { url = "https://files.pythonhosted.org/packages/15/f4/7ea4a907e053e924e2e1694d90560f79f72056504bfd5e8483695f9527d2/multidict-6.9.1-cp313-cp313-manylinux2014_ppc64le.manylinux_2_17_ppc64le.manylinux_2_28_ppc64le.whl", hash = "sha256:963a8d8f97057082679523d0fd4c53a38f86bc58cabe4556faef682ae53fa2fa", size = 344950, upload-time = "2026-09-21T17:55:56.5Z" },
+    { url = "https://files.pythonhosted.org/packages/0d/16/9642ae41fbfbdc546aa481c2b07ae1bc087a94ab5f5020b4d9ab77da401f/multidict-6.9.1-cp313-cp313-manylinux2014_s390x.manylinux_2_17_s390x.manylinux_2_28_s390x.whl", hash = "sha256:b66ccc5c2cdd26e74fa5d4c29ffae424cc6148bf93ce574821783fb3b6d452c5", size = 350264, upload-time = "2026-09-21T17:55:58.073Z" },
+    { url = "https://files.pythonhosted.org/packages/93/f2/e06c8e42074d0a4b8419bfe92afbd1d262190b69549ecbcd2dffa4f103c2/multidict-6.9.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:7fd79c521f6290c69125fa2b85fa65d9e657e6a8ffaf722dc881b926bef4aa5c", size = 336213, upload-time = "2026-09-21T17:55:59.723Z" },
+    { url = "https://files.pythonhosted.org/packages/98/43/d7cf9ef4700e7c25244590d1b4f20cf12cbed86beba6c17be4d9e48c1099/multidict-6.9.1-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl", hash = "sha256:1d804e4caf5d5da37d6dac1325da5629ebef1e27a294c2b568b295814aa36c7b", size = 302555, upload-time = "2026-09-21T17:56:01.666Z" },
+    { url = "https://files.pythonhosted.org/packages/7d/3a/54209920324bc3928f5f2ba28b01a6dd957a9d48c3aaff77e38faaf5668d/multidict-6.9.1-cp313-cp313-musllinux_1_2_aarch64.whl", hash = "sha256:bb0d664505f4b112f384cffeee82e91e3f6448d8e574989479db4439b68cba05", size = 322247, upload-time = "2026-09-21T17:56:03.265Z" },
+    { url = "https://files.pythonhosted.org/packages/33/50/df96f961b178b621ab0adbf9221d4fd21534e1064fd9f5e85c1fa27fea55/multidict-6.9.1-cp313-cp313-musllinux_1_2_armv7l.whl", hash = "sha256:9e14d17773b1b3c758ff153659a1824608a0cb562c45f484b5ed8a433428444a", size = 321787, upload-time = "2026-09-21T17:56:04.894Z" },
+    { url = "https://files.pythonhosted.org/packages/a7/9b/37f354562a8f82f9c1f63d3a94300fc82126d50320175f0702bbd544f87c/multidict-6.9.1-cp313-cp313-musllinux_1_2_i686.whl", hash = "sha256:083735b7f395894e43adb278d5dae901448883a835ff8f1977e285fefdb10418", size = 335498, upload-time = "2026-09-21T17:56:06.783Z" },
+    { url = "https://files.pythonhosted.org/packages/1e/44/78e366efc6c004185295cc9eb9711c10f13eadf3b547603b9c5526329976/multidict-6.9.1-cp313-cp313-musllinux_1_2_ppc64le.whl", hash = "sha256:b65121091567847a8cb520d364ab22ba90e00d3cc55fa9eb34bb439f0684bcd1", size = 338244, upload-time = "2026-09-21T17:56:09.162Z" },
+    { url = "https://files.pythonhosted.org/packages/ad/2b/ab5bd3964691abe4d14b43bdbdb8a621b77cea2ca352dc93159ec0a4575b/multidict-6.9.1-cp313-cp313-musllinux_1_2_riscv64.whl", hash = "sha256:ea999ae6e80e66ad5eea287860951b033d0104ca34d6d87c7b5125ebe0e12721", size = 301641, upload-time = "2026-09-21T17:56:11.227Z" },
+    { url = "https://files.pythonhosted.org/packages/ea/a8/f6bc899f5aafaba755edc8e4bb934bc00b1e405f8d3fbc1dd10283738074/multidict-6.9.1-cp313-cp313-musllinux_1_2_s390x.whl", hash = "sha256:095d900c242e00fbe5f321ee072e7278b4153e78c5ce9c1efde167d62c1e4771", size = 340162, upload-time = "2026-09-21T17:56:13.076Z" },
+    { url = "https://files.pythonhosted.org/packages/eb/03/a8fc809ef364b8c231c065ea2ea2f97ae86d4f9a0e36b5721759fd606778/multidict-6.9.1-cp313-cp313-musllinux_1_2_x86_64.whl", hash = "sha256:6441cc837aea58be7d9baef1b2383eb8311ab9303f500f99ac90b584cd78bb14", size = 332826, upload-time = "2026-09-21T17:56:15.175Z" },
+    { url = "https://files.pythonhosted.org/packages/f2/27/32dde80245e2024e9bb7a6ca3c2fb7c695dc74014cba557cc35be6f91e24/multidict-6.9.1-cp313-cp313-win32.whl", hash = "sha256:9c4880d017555d70dea367dd49271830842d48e3891c2da97da7ce8c4abcee40", size = 52378, upload-time = "2026-09-21T17:56:16.959Z" },
+    { url = "https://files.pythonhosted.org/packages/be/78/1bac2987edac273a6b27fa50e9204bc3466c94a7b4f6a44828d730f8810f/multidict-6.9.1-cp313-cp313-win_amd64.whl", hash = "sha256:ac51cd64bae51c462ea58ad2492c9b8209667a4ef60c45c4a304518b67598d5d", size = 59449, upload-time = "2026-09-21T17:56:18.336Z" },
+    { url = "https://files.pythonhosted.org/packages/e1/32/2a77ce19eea48cb9b3521a202b513ba3349aafa702c8317be0b645ffb74b/multidict-6.9.1-cp313-cp313-win_arm64.whl", hash = "sha256:37a9ebe00c698279213d56e6c64e1962ab1e092918270649b397cac3dc196ca4", size = 54713, upload-time = "2026-09-21T17:56:19.774Z" },
+    { url = "https://files.pythonhosted.org/packages/be/59/e26cb779be4c591d1a910f59d29aca9fba4de70349840a833beba2652371/multidict-6.9.1-py3-none-any.whl", hash = "sha256:7bf6478188f4e47bf5686e8a33da4ae28bf43b1b2528d9ee144d28492bfac60b", size = 19176, upload-time = "2026-09-21T17:59:03.501Z" },
 ]
 
 [[package]]
@@ -8737,11 +8748,11 @@ wheels = [
 
 [[package]]
 name = "setuptools"
-version = "84.0.0"
+version = "84.1.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/6d/44/f5da03a8ef95d369145c5bb53050e7877c9f3d312e128605fd9504829143/setuptools-84.0.0.tar.gz", hash = "sha256:f4695c21257f0d9b537ec2692c941d02ee143b7cc1276941349a546573b2ef73", size = 1168449, upload-time = "2026-08-08T18:27:58.365Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/73/eb/7e5f628ee2eb168fecbf8026de7856b2543d6d609cc85f086b9a91ac93d6/setuptools-84.1.0.tar.gz", hash = "sha256:23657205b63d4d31395ab917815247f694aafad28cd21316bf5fd45a51048ea0", size = 1171783, upload-time = "2026-10-19T20:11:43.489Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/95/9c/c510029fc6ef33a6275cd2c5d3cecd6613dfd6aa401d57c54f1c18852ccf/setuptools-84.0.0-py3-none-any.whl", hash = "sha256:51a52592b3b99e102b609654876bd65f19f999935166d1352678931132b0c670", size = 818216, upload-time = "2026-08-08T18:27:56.719Z" },
+    { url = "https://files.pythonhosted.org/packages/18/02/b4bbb90f8f29e334898ff45c6d9b1fffaa6f378017052b3023a06262b5f7/setuptools-84.1.0-py3-none-any.whl", hash = "sha256:5231689c6ac8156cd155cfb98c3fd6fb252c3e7e9bd3d78b64d3c55f132624c9", size = 819380, upload-time = "2026-10-19T20:11:41.684Z" },
 ]
 
 [[package]]
@@ -43609,6 +43620,8 @@ from pydantic import BaseModel, Field, model_validator
 
 JSONContent = Union[str, dict, list, int, float, bool, None]
 MAX_OPTIONS = 255
+MAX_DEPTH = 32    # container levels inside one value (state, instructions, a criterion) a server accepts; deepest in any local suite is 4, and render recurses per level (RecursionError -> a 500 past ~500)
+MAX_DATES = 128   # distinct dates date_facts pairs on a server; 8,128 sentences is already past the 65,536-token state limit, so no admissible state is refused
 
 
 class Noul(BaseModel):
@@ -43648,7 +43661,7 @@ def render(v: JSONContent, indent: int = 0) -> str:
     pad = "  " * indent
     if v is None: return ""
     if isinstance(v, (str, int, float, bool)): return str(v)
-    if isinstance(v, list): return "\n".join(f"{pad}- {render(x, indent + 1).lstrip()}" for x in v)
+    if isinstance(v, list): return "\n".join(f"{pad}- {x if isinstance(x, str) else render(x, indent + 1).lstrip()}" for x in v)
     return "\n".join(f"{pad}{k}:\n{render(x, indent + 1)}" if isinstance(x, (dict, list)) else f"{pad}{k}: {render(x)}" for k, x in v.items())
 
 
@@ -43660,16 +43673,23 @@ MONTHS = "January|February|March|April|May|June|July|August|September|October|No
 _DATE = re.compile(rf"\b(?:{MONTHS}) \d{{1,2}}, \d{{4}}\b|\b\d{{4}}-\d{{2}}-\d{{2}}\b")
 
 
-def date_facts(text: str) -> str:
+def date_facts(text: str, max_dates: int | None = None) -> str:
     """Deterministic date arithmetic for the model: every pair of absolute dates found in `text`, as one sentence each
     ("August 3, 2026 is 12 days after July 22, 2026."). The model cannot subtract dates reliably (issue #8); it can use a
-    stated day count. Returns "" when fewer than two dates are found. Dates are listed in order of first appearance."""
-    found = []
+    stated day count. Returns "" when fewer than two dates are found. Dates are listed in order of first appearance.
+    With `max_dates` (the serving bound, MAX_DATES), more distinct dates than that raise ValueError before any sentence
+    is written: N dates make N(N-1)/2 sentences, and at the cap they are already longer than any state the server admits."""
+    seen, found = set(), []
     for m in _DATE.finditer(text):
         raw = m.group(0)
+        if raw in seen: continue
+        seen.add(raw)
         try: d = datetime.strptime(raw, "%B %d, %Y") if "," in raw else datetime.strptime(raw, "%Y-%m-%d")
         except ValueError: continue
-        if raw not in [r for r, _ in found]: found.append((raw, d))
+        found.append((raw, d))
+        if max_dates is not None and len(found) > max_dates:
+            raise ValueError(f"the state has more than {max_dates:,} distinct dates; date_facts writes a sentence for every pair of them "
+                             f"({max_dates * (max_dates - 1) // 2:,} at {max_dates:,}), longer than any state the server admits: remove dates or turn date_facts off")
     facts = []
     for i in range(len(found)):
         for j in range(i + 1, len(found)):
@@ -43678,14 +43698,43 @@ def date_facts(text: str) -> str:
     return " ".join(facts)
 
 
-def with_date_facts(state):
+def with_date_facts(state, max_dates=None):
     """State with a `date_facts` field (object states) or an appended paragraph (string states) when two or more absolute
     dates appear. Opt-in preprocessing (KEV_DATE_FACTS=1 in kev.serve, --date_facts in kev.benchmark)."""
-    facts = date_facts(render(state))
+    facts = date_facts(render(state), max_dates)
     if not facts: return state
     if isinstance(state, dict): return {**state, "date_facts": facts}
     if isinstance(state, list): return state + [{"date_facts": facts}]
     return f"{state}\n\ndate_facts: {facts}"
+
+
+def _depth(v) -> int:
+    """Container levels nested inside one JSONContent value, computed without recursion: scalar 0, [] 1, {"a": [1]} 2."""
+    best, stack = 0, [(v, 0)]
+    while stack:
+        x, d = stack.pop()
+        if isinstance(x, (dict, list)):
+            d += 1
+            best = max(best, d)
+            stack.extend((w, d) for w in (x.values() if isinstance(x, dict) else x))
+    return best
+
+
+def prepare_request(req: SystemOneRequest, date_facts: bool = False) -> SystemOneRequest:
+    """The gate untrusted requests pass before `to_record` (kev.serve and the Space call it, nothing else). A state,
+    instructions or criterion nested deeper than MAX_DEPTH is refused: render pads every line by its depth and recurses
+    once per level, so nesting multiplies the text and, past ~500 levels, raises RecursionError. With `date_facts` the
+    state gets with_date_facts capped at MAX_DATES distinct dates. Raises ValueError. Benchmarks and builders read trusted
+    data, so they call with_date_facts directly and stay unbounded."""
+    fields = [("the state", req.state)]
+    for qid, q in req.questions.items():
+        fields.append((f"question {qid!r} instructions", q.instructions))
+        if q.type == "score": fields += [(f"question {qid!r} criterion {i}", c) for i, c in enumerate(q.criteria)]
+        else: fields += [(f"question {qid!r} criterion {k!r}", v) for k, v in (q.criteria or {}).items()]
+    for name, v in fields:
+        if _depth(v) > MAX_DEPTH:
+            raise ValueError(f"{name} is nested deeper than {MAX_DEPTH} levels, the most a server accepts: flatten it and retry")
+    return req.model_copy(update={"state": with_date_facts(req.state, MAX_DATES)}) if date_facts else req
 
 
 def question_keys(qtype: str, criteria) -> list[str]:
@@ -44747,15 +44796,14 @@ from pathlib import Path
 
 import numpy as np
 
-from kev.metrics import paired_bootstrap
+from kev.metrics import paired_bootstrap, scored_rows
 from kev.suite import read_json, write_json
 
 
 def nll_sensitivity(rows, floor):
     tasks = defaultdict(list)
-    for row in rows:
-        if row["variant"] == "clean":
-            tasks[row["task"]].append(-math.log(max(row["p"][row["label"]], floor)))
+    for row in scored_rows(rows):
+        tasks[row["task"]].append(-math.log(max(row["p"][row["label"]], floor)))
     return float(np.mean([np.mean(v) for v in tasks.values()]))
 
 
@@ -47846,11 +47894,17 @@ def nll_at_temperature(row, temperature=1.0):
     return -math.log(max(float(probabilities_at_temperature(row, temperature)[row["label"]]), EPSILON))
 
 
+def _onehot(k, y):
+    """The label as a length-k one-hot float vector: what np.eye(k)[y] built, without the k x k matrix."""
+    t = np.zeros(k); t[y] = 1.0
+    return t
+
+
 def _row_scores(row):
     """The additive per-question quantities whose means metrics() reports (used by the paired bootstrap)."""
     p = np.asarray(row["p"], dtype=float); y = row["label"]
     conf, ok = float(p.max()), bool(p.argmax() == y)
-    return {"acc": float(ok), "nll": nll_at_temperature(row), "brier": float(((p - np.eye(len(p))[y]) ** 2).sum()), "mean_conf": conf,
+    return {"acc": float(ok), "nll": nll_at_temperature(row), "brier": float(((p - _onehot(len(p), y)) ** 2).sum()), "mean_conf": conf,
             "confident_error_rate": float(conf >= 0.9 and not ok), "coverage_at_0_9": float(conf >= 0.9), "confidence_bias": conf - float(ok)}
 
 
@@ -47861,7 +47915,7 @@ def metrics(rows, temperature=1.0):
     for row in rows:
         p = probabilities_at_temperature(row, temperature)
         y = row["label"]
-        target = np.eye(len(p))[y]
+        target = _onehot(len(p), y)
         nll.append(nll_at_temperature(row, temperature))
         acc.append(int(p.argmax() == y)); conf.append(float(p.max()))
         brier.append(float(((p - target) ** 2).sum()))
@@ -50964,7 +51018,7 @@ TypeSafe-compatible: POST /v1/systemone, GET /v1/models, the `x-typesafe-request
 when KEV_API_KEY is set (unset = open server, the local default). Demo extras: POST /v1/systemone/permute (one Choice
 under several option orders) and POST /v1/systemone/separate (each question in its own pass, for the packed-vs-separate
 comparison). KEV_PREFIX_CACHE / KEV_PREFIX_MIN_TOKENS / KEV_PREFIX_MAX_TOKENS size the state-prefix cache; KEV_DATE_FACTS=1 opts into the
-date preprocessing (api.with_date_facts). A state over kev.model.SERVE_MAX_STATE tokens is refused with a 422 (kev.model.admit);
+date preprocessing (api.prepare_request, which also bounds how deeply request values may nest). A state over kev.model.SERVE_MAX_STATE tokens is refused with a 422 (kev.model.admit);
 KEV_TRUNCATE_STATES=1 reads its first SERVE_MAX_STATE tokens instead, and then every response says whether it did. Backend
 and precision follow LoadOptions (KEV_BACKEND, KEV_DTYPE, ...): on Apple Silicon a hybrid checkpoint runs on MLX
 by default, without a torch MPS probe, elsewhere on torch in bf16.
@@ -50977,7 +51031,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
-from .api import SystemOneRequest, to_record, to_answers, output_tokens, with_date_facts
+from .api import SystemOneRequest, to_record, to_answers, output_tokens, prepare_request
 from .checkpoint import Checkpoint, LoadOptions, fused_available, is_hub_id, mlx_available
 from .device import DEVICE_HELP, DEVICES, empty_cache, out_of_memory, select, sync
 from .model import SERVE_MAX_STATE, ContextOverflow, admit
@@ -51179,8 +51233,10 @@ class Server:
 
 
 def prepare(req):
-    """Opt-in preprocessing applied to every request before the model sees it."""
-    return req.model_copy(update={"state": with_date_facts(req.state)}) if DATE_FACTS else req
+    """The gate every request passes before the model sees it (api.prepare_request): the bounds on untrusted input, and
+    the opt-in date preprocessing when KEV_DATE_FACTS=1. A violation is a 422."""
+    try: return prepare_request(req, DATE_FACTS)
+    except ValueError as e: raise HTTPException(422, str(e)) from e
 
 
 app = FastAPI(title="kev")
@@ -52239,6 +52295,13 @@ def permutation_kl(z1, z2, perm, dev):
     return 0.5 * (F.kl_div(lp2, lp1, log_target=True, reduction="sum") + F.kl_div(lp1, lp2, log_target=True, reduction="sum"))
 
 
+def _one_cycle_scheduler(opt, max_lr, steps):
+    total_steps = max(steps, 1)
+    # At ten steps, the 10% warmup rounds to a zero-length interval in OneCycleLR.
+    pct_start = math.nextafter(0.1, 1.0) if total_steps == 10 else 0.1
+    return torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=max_lr, total_steps=total_steps, pct_start=pct_start)
+
+
 def accumulation_records(n, batch, accum, microbatch):
     start = (microbatch // accum) * accum * batch
     return min(accum * batch, n - start)
@@ -52748,7 +52811,7 @@ def main():
     steps = min(steps, a.max_steps) if a.max_steps else steps
     if a.full_ft and (problem := full_ft.too_many_snapshots(full_ft.snapshot_fractions(a.snapshot_fractions), a.snapshot_every_steps, steps)):
         raise SystemExit(f"kev.train: {problem}")   # before the first step (and before a resume point is read): nothing to lose yet
-    sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=[a.lr, a.head_lr or a.lr], total_steps=max(steps, 1), pct_start=0.1)
+    sched = _one_cycle_scheduler(opt, [a.lr, a.head_lr or a.lr], steps)
     step = seen = tokens_seen = peak_mem = optimizer_seconds = elapsed = start_epoch = start_mb = 0; step_seconds, resume_seconds = [], []; run = Counter()
     grad_norms = []   # per epoch, each optimizer step's global gradient norm before clipping
     resume_dir, resume_args = out_dir / "resume", {k: v for k, v in vars(a).items() if k not in RESUME_KNOBS}
@@ -63081,7 +63144,8 @@ FILE: playground/package.json
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node --experimental-strip-types --test src/lib/*.test.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0",
@@ -63827,7 +63891,7 @@ FILE: playground/src/components/playground.tsx
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { api, PRESETS, type PermuteResponse, type Question, type SystemOneRequest, type SystemOneResponse } from "@/lib/kev";
+import { api, parseRequestDraft, PRESETS, type PermuteResponse, type SystemOneResponse } from "@/lib/kev";
 import { AnswerCard } from "@/components/answer-card";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -63835,14 +63899,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 
 const pretty = (v: unknown) => JSON.stringify(v, null, 2);
-
-function parseState(s: string) {
-  const t = s.trim();
-  if (t.startsWith("{") || t.startsWith("[")) {
-    try { return JSON.parse(t); } catch { /* treat as plain text */ }
-  }
-  return s;
-}
 
 type ModelInfo = { run: string; base: string } | { error: string } | null;
 
@@ -63862,17 +63918,7 @@ export function Playground() {
     api.models().then((m) => setModel(m.models[0])).catch((e: Error) => setModel({ error: e.message }));
   }, []);
 
-  const parsed = useMemo<{ req?: SystemOneRequest; err?: string }>(() => {
-    try {
-      const questions = JSON.parse(questionsText) as Record<string, Question>;
-      return { req: { state: parseState(stateText), model: "kev-latest", questions } };
-    } catch (e) { return { err: (e as Error).message }; }
-  }, [stateText, questionsText]);
-
-  const choiceIds = useMemo(
-    () => (parsed.req ? Object.entries(parsed.req.questions).filter(([, q]) => q.type === "choice" && Object.keys(q.criteria).length >= 2).map(([id]) => id) : []),
-    [parsed.req],
-  );
+  const parsed = useMemo(() => parseRequestDraft(stateText, questionsText), [stateText, questionsText]);
 
   function loadPreset(i: number) {
     const p = PRESETS[i];
@@ -64059,7 +64105,7 @@ export function Playground() {
             <Button variant="outline" onClick={onSeparate} disabled={!parsed.req || !!busy} className="rounded-md shadow-none" title="Answer every question in its own request, then compare with the packed answer">
               {busy === "separate" ? "Comparing" : "Packed vs separate"}
             </Button>
-            {choiceIds.map((id) => (
+            {parsed.choiceIds.map((id) => (
               <Button key={id} variant="ghost" onClick={() => onPermute(id)} disabled={!!busy} className="rounded-md text-muted-foreground" title={`Re-ask "${id}" under 6 option orders`}>
                 {busy === "permute" && permute?.question === id ? "Permuting" : "Permute"} <span className="font-mono">{id}</span>
               </Button>
@@ -64687,6 +64733,28 @@ export type Question =
   | { type: "score"; instructions: JSONContent; criteria: JSONContent[] };
 
 export type SystemOneRequest = { state: JSONContent; model: string; questions: Record<string, Question> };
+
+function parseState(s: string) {
+  const t = s.trim();
+  if (t.startsWith("{") || t.startsWith("[")) {
+    try { return JSON.parse(t); } catch { /* treat as plain text */ }
+  }
+  return s;
+}
+
+export function parseRequestDraft(stateText: string, questionsText: string): { req?: SystemOneRequest; err?: string; choiceIds: string[] } {
+  try {
+    const questions = JSON.parse(questionsText) as Record<string, Question>;
+    // Drafts can be valid JSON before they have all the fields a choice needs.
+    const choiceIds: string[] = [];
+    for (const [id, q] of Object.entries(questions)) {
+      if (q.type !== "choice") continue;
+      if (q.criteria == null) return { err: `Choice question "${id}" is missing criteria. Add a "criteria" object with named options.`, choiceIds: [] };
+      if (Object.keys(q.criteria).length >= 2) choiceIds.push(id);
+    }
+    return { req: { state: parseState(stateText), model: "kev-latest", questions }, choiceIds };
+  } catch (e) { return { err: (e as Error).message, choiceIds: [] }; }
+}
 
 export type Answer =
   | { type: "noul"; noul: number }
@@ -65413,7 +65481,7 @@ sys.path.insert(0, str(ROOT))
 from kev.data import materialize  # noqa: E402
 from kev.model import fits, load_tokenizer, user_tokens  # noqa: E402
 from kev.suite import ADMISSION_TOKENIZER as TOKENIZER, GIT_LIMIT, SERVING_CONTEXT_8K as SERVING_CONTEXT, digest, normalise_text, read_json, read_jsonl, text_digest, write_json, write_jsonl  # noqa: E402
-from scripts.build_devtools_v1 import deal_groups, fetch, hub_file, line_safe, parquet_rows, round_robin, state_key  # noqa: E402
+from scripts.build_devtools_v1 import deal_groups, fetch, hub_file, line_safe, parquet_rows, private_dir, round_robin, state_key  # noqa: E402
 
 VERSION = SEED = "breadth-v1"
 PARTITIONS = ("development", "test")
@@ -66293,7 +66361,7 @@ def main():
     ap.add_argument("--only", help="comma-separated datasets (a dry run: prints counts, writes nothing)")
     a = ap.parse_args()
     out, raw = Path(a.out), Path(a.raw)
-    raw.mkdir(parents=True, exist_ok=True)
+    raw = private_dir(raw)
     if out.exists(): raise FileExistsError(out)
     tok = load_tokenizer(*TOKENIZER)
     only = set(a.only.split(",")) if a.only else None
@@ -66399,7 +66467,7 @@ the --out directory name.
 The ids and keys also order candidates (deduplication keeps the first by id), so a new version selects different records;
 a version that must keep devtools-v1's evaluation groups out of its training partition has to check that by group_id.
 """
-import argparse, csv, difflib, hashlib, io, json, random, re, subprocess, sys, tarfile, zipfile
+import argparse, csv, difflib, hashlib, io, json, os, random, re, stat, subprocess, sys, tarfile, tempfile, zipfile
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -66630,13 +66698,32 @@ def hub_file(repo, revision, filename):
     return Path(hf_hub_download(repo, filename, repo_type="dataset", revision=revision))
 
 
+def private_dir(path):
+    """The directory downloads land in: created 0700 if missing, and on POSIX it must be a real directory (a symlink is
+    refused, not followed) owned by this user with no group/other write bits. A shared or writable cache lets another
+    local user plant a file where a download lands."""
+    path = Path(path)
+    path.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if os.name != "posix": return path
+    st = path.lstat()
+    if not stat.S_ISDIR(st.st_mode) or st.st_uid != os.getuid() or st.st_mode & 0o022:
+        raise ValueError(f"{path} is not a private download directory (owner uid {st.st_uid}, mode {stat.filemode(st.st_mode)}): "
+                         f"fix it with chmod go-w {path} or pass --raw <a directory of your own>")
+    return path
+
+
 def fetch(url, path, sha256=None, md5=None):
     path = Path(path)
+    private_dir(path.parent)
     if not path.exists():
-        path.parent.mkdir(parents=True, exist_ok=True)
         print(f"downloading {url} -> {path}", flush=True)
-        subprocess.run(["curl", "-sSfL", "-o", str(path) + ".part", url], check=True)
-        Path(str(path) + ".part").rename(path)
+        fd, temp = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".part")
+        os.close(fd)
+        try:
+            subprocess.run(["curl", "-sSfL", "-o", temp, url], check=True)
+            os.replace(temp, path)
+        finally:
+            Path(temp).unlink(missing_ok=True)
     if md5 and hashlib.md5(path.read_bytes()).hexdigest() != md5: raise ValueError(f"md5 mismatch: {path}")
     if sha256 and digest(path) != sha256: raise ValueError(f"sha256 mismatch: {path}")
     return path
@@ -67078,7 +67165,7 @@ def main():
     ap.add_argument("--resolve-licences", action="store_true", help="refresh the CodeReviewer project licences with `gh api` into scripts/devtools_v1_licences.json")
     ap.add_argument("--reproduce-v1", action="store_true", help="rebuild the frozen devtools-v1 byte for byte: its CodeReviewer ids, state keys and admission check (module docstring)")
     a = ap.parse_args()
-    raw = Path(a.raw)
+    raw = private_dir(a.raw)
     if a.resolve_licences: return resolve_licences(raw)
     if not a.out: ap.error("--out is required")
     out = Path(a.out)
@@ -78141,7 +78228,7 @@ import time
 
 import modal
 
-KEV_REF = "fc4a17e194bca35a48c57211392ec49ea54a94ac"   # github.com/jaredpalmer/kev commit whose kev package this endpoint runs
+KEV_REF = "63cb7e57b5dfb017908c10b32267e6c01f8bba97"   # github.com/jaredpalmer/kev commit whose kev package this endpoint runs
 # GPU preference lists (Modal takes the first with capacity), from runs/serve-*/, runs/fused-27b-*/ and runs/serving-*/report.json in the repo.
 # An L4 is enough for the 0.8B but runs out of compute on the 4B; the L40S is the cheapest GPU that answers the 4B in tens
 # of milliseconds, the H100 the fastest for the 4B and 9B. The A100 is slower than the L40S here and costs more. Kev-27B
@@ -79537,7 +79624,7 @@ import modal
 # Launch-time settings that the container must see identically: they travel in the image env (names only, never secret
 # values). The module is re-evaluated inside the container, and a Secret list or a served run that differs there either
 # fails the container ("Function has N dependencies but got M") or serves the wrong model.
-SETTINGS = {"KEV_APP_NAME": "kev-finetune", "KEV_REF": "fc4a17e194bca35a48c57211392ec49ea54a94ac", "KEV_SERVE_RUN": "jaredpalmer/kev-4b", "KEV_HF_SECRET": "", "KEV_SERVE_SECRET": ""}
+SETTINGS = {"KEV_APP_NAME": "kev-finetune", "KEV_REF": "63cb7e57b5dfb017908c10b32267e6c01f8bba97", "KEV_SERVE_RUN": "jaredpalmer/kev-4b", "KEV_HF_SECRET": "", "KEV_SERVE_SECRET": ""}
 SETTINGS = {k: os.environ.get(k, v) for k, v in SETTINGS.items()}
 APP_NAME, KEV_REF, SERVE_RUN = SETTINGS["KEV_APP_NAME"], SETTINGS["KEV_REF"], SETTINGS["KEV_SERVE_RUN"]
 KEV_REPO = "https://github.com/jaredpalmer/kev.git"
@@ -80620,7 +80707,7 @@ import gradio as gr  # noqa: E402
 import torch  # noqa: E402
 from pydantic import ValidationError  # noqa: E402
 
-from kev.api import SystemOneRequest, output_tokens, render, to_answers, to_record, with_date_facts  # noqa: E402
+from kev.api import SystemOneRequest, output_tokens, prepare_request, render, to_answers, to_record  # noqa: E402
 from kev.checkpoint import Checkpoint, LoadOptions  # noqa: E402
 from kev.model import admit  # noqa: E402
 from presets import PRESETS  # noqa: E402
@@ -80777,7 +80864,8 @@ def decide(state_text, questions_json, model_choice=DEFAULT_MODEL, calibrated=Fa
         Rendered answers, the raw /v1/systemone response(s), and the option-order report.
     """
     req = build_request(state_text, questions_json)
-    if date_facts: req = req.model_copy(update={"state": with_date_facts(req.state)})
+    try: req = prepare_request(req, bool(date_facts))
+    except ValueError as e: raise gr.Error(str(e)) from None
     calibrated = bool(calibrated)
     names = list(MODELS) if model_choice == "Both" else [model_choice]
     responses = {name: systemone(name, req, calibrated) for name in names}
@@ -81028,6 +81116,7 @@ import httpx, pytest
 pytestmark = pytest.mark.server
 
 BASE = os.environ.get("KEV_BASE_URL", "http://127.0.0.1:8008")
+MAX_PROBE_TOKENS = 1 << 20   # largest advertised state limit over_length probes; a bigger one is skipped, not allocated
 
 DEPARTMENT = {"returns": "Exchanges, refunds, wrong or damaged items", "shipping": "Delivery status, delays, lost packages", "billing": "Charges, invoices, payment problems"}
 
@@ -81150,7 +81239,10 @@ def card():
 
 def over_length():
     """A request whose state is past the server's limit (/v1/models max_state_tokens): every word is at least one token."""
-    return {"state": "word " * (card()["max_state_tokens"] + 16), "model": "kev-latest",
+    limit = card()["max_state_tokens"]
+    assert type(limit) is int and limit > 0, f"/v1/models must advertise max_state_tokens as an int > 0, got {limit!r}"
+    if limit > MAX_PROBE_TOKENS: pytest.skip(f"max_state_tokens {limit:,} is over the {MAX_PROBE_TOKENS:,}-word probe the local allocation budget allows")
+    return {"state": "word " * (limit + 16), "model": "kev-latest",
             "questions": {"billing": {"type": "noul", "instructions": "Is this about billing?"}}}
 
 
@@ -81575,6 +81667,32 @@ def test_comparison_writes_missing_none_diagnostics(tmp_path, monkeypatch, varia
             assert result["none_of_the_above"][side][variant] == expected
     for metric in ("acc", "nll", "brier"):
         assert result["paired"][metric][f"macro_{metric}_delta"] == 0
+
+
+def test_floor_sensitivity_uses_same_clean_examples_as_paired_nll(tmp_path, monkeypatch):
+    from math import log
+
+    knowable = {"id": "answerable", "question": "q", "source": "fixture", "group": "one", "task": "answerable",
+                "type": "choice", "variant": "clean", "keys": ["a", "b"], "label": 0}
+    unknowable = dict(knowable, id="unanswerable", source="unknowable", group="two", task="unanswerable")
+    for name, answerable_p, unanswerable_p in (("candidate", 0.9, 0.001), ("reference", 0.5, 0.999)):
+        directory = tmp_path / name
+        directory.mkdir()
+        write_json(directory / "rows.json", [dict(knowable, p=[answerable_p, 1 - answerable_p]),
+                                            dict(unknowable, p=[unanswerable_p, 1 - unanswerable_p])])
+        write_json(directory / "report.json", {"suite_sha256": "fixture", "clean": {"n": 1}, "tasks": {}})
+
+    output = tmp_path / "comparison.json"
+    monkeypatch.setattr(sys, "argv", ["kev.compare", "--candidate", str(tmp_path / "candidate"),
+                                     "--reference", str(tmp_path / "reference"), "--out", str(output)])
+    compare.main()
+    result = read_json(output)
+    paired_nll = result["paired"]["nll"]["macro_nll_delta"]
+    assert paired_nll == pytest.approx(-log(0.9) + log(0.5))
+    for scores in result["nll_floor_sensitivity"].values():
+        assert scores["candidate_macro_nll"] == pytest.approx(-log(0.9))
+        assert scores["reference_macro_nll"] == pytest.approx(-log(0.5))
+        assert scores["candidate_macro_nll"] - scores["reference_macro_nll"] == pytest.approx(paired_nll)
 
 
 
@@ -82223,7 +82341,7 @@ FILE: tests/test_devtools_v1.py
 """The devtools-v1 builder's label mappings and selection rules (scripts/build_devtools_v1.py) on small synthetic inputs.
 No weights, no network. Run: uv run python -m pytest tests/test_devtools_v1.py -q
 """
-import random
+import os, random
 from collections import Counter
 from pathlib import Path
 
@@ -82458,6 +82576,63 @@ def test_a_new_build_admits_commits_on_their_final_record():
     assert len(labels) >= 6 and sum(labels) == len(labels) // 2
     assert all("message_match" not in x["questions"] and "shown_message" not in x["_meta"] for x in pool)   # a redo starts from clean candidates
     assert choose("commitpackft", commits(), 8, everyone, "seed", final_ok=line_safe)[0] == new
+
+
+POSIX_ONLY = pytest.mark.skipif(os.name != "posix", reason="the download-dir checks are POSIX lstat/mode rules")
+
+
+@POSIX_ONLY
+def test_private_dir_accepts_owned_dirs_and_creates_missing(tmp_path):
+    """A missing directory is created 0700; an existing user-owned directory (even 0755, as older caches were made)
+    passes; a symlink to one does not."""
+    import stat
+    from scripts.build_devtools_v1 import private_dir
+    new = private_dir(tmp_path / "fresh" / "nested")
+    assert new.is_dir() and stat.S_IMODE(new.lstat().st_mode) == 0o700
+    owned = tmp_path / "owned"; owned.mkdir(mode=0o755)
+    assert private_dir(owned) == owned
+    link = tmp_path / "link"; link.symlink_to(owned, target_is_directory=True)
+    with pytest.raises(ValueError, match="not a private download directory"):
+        private_dir(link)
+
+
+@POSIX_ONLY
+def test_fetch_downloads_through_a_private_temp_file(tmp_path):
+    """fetch writes to a securely created .<name>.XXXXXX.part inside the private directory and os.replace()s it over the
+    target: a planted <name>.part symlink is left alone where the old code's curl -o wrote through it onto the victim."""
+    import hashlib
+    from scripts.build_devtools_v1 import fetch
+    src = tmp_path / "src"; src.write_bytes(b"payload")
+    raw = tmp_path / "raw"; raw.mkdir(mode=0o700)
+    victim = tmp_path / "victim"; victim.write_text("keep me", encoding="utf-8")
+    (raw / "data.bin.part").symlink_to(victim)
+    target = fetch(src.as_uri(), raw / "data.bin", sha256=hashlib.sha256(b"payload").hexdigest())
+    assert target.read_bytes() == b"payload"
+    assert victim.read_text(encoding="utf-8") == "keep me" and (raw / "data.bin.part").is_symlink()
+    assert sorted(p.name for p in raw.iterdir()) == ["data.bin", "data.bin.part"]   # no temp files remain
+
+
+@POSIX_ONLY
+def test_fetch_refuses_a_writable_directory(tmp_path):
+    """A group/world-writable download directory is refused before anything is fetched (that is where the planted
+    .part symlink attack lived)."""
+    from scripts.build_devtools_v1 import fetch
+    src = tmp_path / "src"; src.write_bytes(b"payload")
+    shared = tmp_path / "shared"; shared.mkdir(); shared.chmod(0o777)
+    with pytest.raises(ValueError, match="not a private download directory"):
+        fetch(src.as_uri(), shared / "data.bin")
+    assert not list(shared.iterdir())
+
+
+@POSIX_ONLY
+def test_fetch_a_failed_download_leaves_nothing(tmp_path):
+    """curl failing leaves neither the temp file nor the target behind."""
+    import subprocess
+    from scripts.build_devtools_v1 import fetch
+    raw = tmp_path / "raw"; raw.mkdir(mode=0o700)
+    with pytest.raises(subprocess.CalledProcessError):
+        fetch((tmp_path / "missing").as_uri(), raw / "gone.bin")
+    assert not (raw / "gone.bin").exists() and not list(raw.iterdir())
 
 
 
@@ -87405,6 +87580,108 @@ def test_plan_size_numbers():
 
 
 ================================================
+FILE: tests/test_train_scheduler.py
+================================================
+import copy
+import math
+
+import pytest
+import torch
+
+from kev.train import _one_cycle_scheduler
+
+
+MAX_LR = [0.03, 0.007]
+
+
+def _optimizer(initial=None):
+    values = initial or (torch.tensor([1.0, -2.0], dtype=torch.float64),
+                         torch.tensor([0.5, 3.0], dtype=torch.float64))
+    params = [torch.nn.Parameter(value.clone()) for value in values]
+    opt = torch.optim.AdamW([{"params": [params[0]], "lr": MAX_LR[0]},
+                             {"params": [params[1]], "lr": MAX_LR[1]}],
+                            weight_decay=0.01)
+    return params, opt
+
+
+def _step(params, opt, sched, index, trace):
+    opt.zero_grad(set_to_none=True)
+    loss = (params[0] * (index + 1)).square().sum() + (params[1] * (index + 2)).square().sum()
+    loss.backward()
+    opt.step()
+    sched.step()
+    trace.append((tuple(group["lr"] for group in opt.param_groups),
+                  tuple(group["betas"][0] for group in opt.param_groups)))
+
+
+def _run(steps, legacy=False):
+    params, opt = _optimizer()
+    sched = (torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=MAX_LR, total_steps=steps, pct_start=0.1)
+             if legacy else _one_cycle_scheduler(opt, MAX_LR, steps))
+    trace = []
+    for i in range(steps):
+        _step(params, opt, sched, i, trace)
+    return params, trace, sched
+
+
+def test_ten_step_legacy_schedule_fails_and_factory_completes_finitely():
+    params, opt = _optimizer()
+    with pytest.raises(ZeroDivisionError):
+        torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=MAX_LR, total_steps=10, pct_start=0.1)
+
+    params, opt = _optimizer()
+    sched = _one_cycle_scheduler(opt, MAX_LR, 10)
+    trace = []
+    for i in range(10):
+        _step(params, opt, sched, i, trace)
+    assert sched.last_epoch == 10
+    assert all(math.isfinite(lr) and math.isfinite(beta1) for lrs, betas in trace for lr, beta1 in zip(lrs, betas))
+    assert all(torch.isfinite(param).all() for param in params)
+
+
+@pytest.mark.parametrize("steps", range(1, 65))
+def test_short_one_cycle_schedules_complete_with_finite_optimizer_state(steps):
+    params, trace, sched = _run(steps)
+    assert sched.last_epoch == steps
+    assert len(trace) == steps
+    assert all(math.isfinite(lr) and math.isfinite(beta1) for lrs, betas in trace for lr, beta1 in zip(lrs, betas))
+    assert all(torch.isfinite(param).all() for param in params)
+
+
+def test_32_step_schedule_matches_legacy_lr_beta_and_tensor_updates_exactly():
+    actual_params, actual_trace, _ = _run(32)
+    legacy_params, legacy_trace, _ = _run(32, legacy=True)
+    assert actual_trace == legacy_trace
+    assert all(torch.equal(actual, legacy) for actual, legacy in zip(actual_params, legacy_params))
+
+
+def test_ten_step_scheduler_resume_matches_uninterrupted_run():
+    expected_params, expected_trace, _ = _run(10)
+
+    params, opt = _optimizer()
+    sched = _one_cycle_scheduler(opt, MAX_LR, 10)
+    first_trace = []
+    for i in range(4):
+        _step(params, opt, sched, i, first_trace)
+    saved_values = [param.detach().clone() for param in params]
+    optimizer_state = copy.deepcopy(opt.state_dict())
+    scheduler_state = copy.deepcopy(sched.state_dict())
+
+    resumed_params, resumed_opt = _optimizer(saved_values)
+    resumed_sched = _one_cycle_scheduler(resumed_opt, MAX_LR, 10)
+    resumed_opt.load_state_dict(optimizer_state)
+    resumed_sched.load_state_dict(scheduler_state)
+    resumed_trace = first_trace.copy()
+    for i in range(4, 10):
+        _step(resumed_params, resumed_opt, resumed_sched, i, resumed_trace)
+
+    assert resumed_trace == expected_trace
+    assert resumed_sched.state_dict() == _run(10)[2].state_dict()
+    assert all(torch.equal(actual, expected) for actual, expected in zip(resumed_params, expected_params))
+
+
+
+================================================
 FILE: tests/test_unit.py
 ================================================
 """Fast tests with no model weights and no server: API mapping, confidence formulas, mask rule, token sanitizing.
@@ -87444,6 +87721,33 @@ def test_to_record_maps_all_three_types():
     assert [q["options"] for q in rec["questions"]] == [["no: Not charges", "yes: Charges"], ["calm", "angry: Hostile"], ["can wait", "today"]]
     assert [m["type"] for m in meta] == ["noul", "choice", "score"]
     assert [m["keys"] for m in meta] == [["false", "true"], ["calm", "angry"], ["0", "1"]] and meta[2]["legend"] == {"0": "can wait", "1": "today"}
+
+
+@pytest.mark.parametrize("leading", ["  leading", "\tleading", "\nleading", " \t\n"])
+def test_to_record_preserves_leading_whitespace_in_array_strings(leading):
+    req = SystemOneRequest.model_validate({
+        "state": {
+            "examples": [leading, "ordinary state"],
+            "objects": [{"name": "first"}, {"name": "second"}],
+            "nested": [["first", "second"]],
+        },
+        "questions": {"q": {"type": "choice", "instructions": "  scalar instruction", "criteria": {
+            "plain": "description",
+            "nested": {"examples": ["ordinary option", "another option"]},
+        }}},
+    })
+
+    rec, _ = to_record(req)
+
+    assert rec["questions"][0]["instr"] == "  scalar instruction"
+    assert "\n  - ordinary state\n" in rec["state"]
+    assert "\nobjects:\n  - name: first\n  - name: second\n" in rec["state"]
+    assert "\nnested:\n  - - first\n    - second" in rec["state"]
+    assert rec["questions"][0]["options"] == [
+        "plain: description",
+        "nested: examples:\n  - ordinary option\n  - another option",
+    ]
+    assert rec["state"].startswith(f"examples:\n  - {leading}\n  - ordinary state\n")
 
 
 def test_to_answers_shapes_and_formulas():
@@ -87569,6 +87873,53 @@ def test_soft_targets_and_date_facts():
     assert abs(question_loss(z, rec["questions"][0], "cpu", 0.0).item() - (-(torch.log_softmax(z, -1) / 3).sum()).item()) < 1e-6
     assert date_facts("Due July 4, 2026. Received June 26, 2026. Shipped 2026-07-01.") == "June 26, 2026 is 8 days before July 4, 2026. 2026-07-01 is 3 days before July 4, 2026. 2026-07-01 is 5 days after June 26, 2026."
     assert with_date_facts({"case": "one date: May 1, 2026"}) == {"case": "one date: May 1, 2026"}
+
+
+def test_date_facts_dedup_and_serving_cap():
+    """Repeated raw strings (valid or invalid) count once, and the MAX_DATES serving cap refuses a state past it before
+    any sentence is written; the unbounded call is byte-identical to before."""
+    from datetime import date, timedelta
+    from kev.api import MAX_DATES, date_facts
+    dates = [(date(2026, 1, 1) + timedelta(days=i)).isoformat() for i in range(MAX_DATES + 1)]
+    capped = date_facts(" ".join(dates[:MAX_DATES]), MAX_DATES)
+    assert capped == date_facts(" ".join(dates[:MAX_DATES])) and capped.count(".") == MAX_DATES * (MAX_DATES - 1) // 2   # 8,128 sentences
+    with pytest.raises(ValueError, match="more than 128 distinct dates"):
+        date_facts(" ".join(dates), MAX_DATES)
+    assert date_facts(" ".join(dates)).count(".") == 8_256   # unbounded callers (benchmarks, builders) are unchanged
+    assert date_facts("2026-03-05 " * 10_000 + "2026-03-07") == "2026-03-07 is 2 days after 2026-03-05."
+    assert date_facts("2026-13-45 " * 1_000 + "2026-01-01 2026-01-02") == "2026-01-02 is 1 day after 2026-01-01."   # date-shaped but invalid: ignored
+
+
+def _nested(n):
+    """n lists deep, the way a hostile request nests a value."""
+    v = "x"
+    for _ in range(n): v = [v]
+    return v
+
+
+def test_prepare_request_bounds_untrusted_values():
+    """prepare_request is the gate kev.serve and the Space call: a state, instructions or criterion value nested past
+    MAX_DEPTH is refused naming the field (today render RecursionErrors into a 500), and MAX_DATES binds only with
+    date_facts on. Benchmarks and builders stay unbounded."""
+    from datetime import date, timedelta
+    from kev.api import MAX_DATES, MAX_DEPTH, _depth, prepare_request
+    assert [_depth(v) for v in ("x", [], {"a": [1]}, _nested(MAX_DEPTH))] == [0, 1, 2, MAX_DEPTH]
+    req = lambda **over: SystemOneRequest.model_validate({"state": "s", "model": "m", "questions": {"q1": {"type": "choice", "instructions": "Which?", "criteria": {"a": None, "b": None}}}, **over})
+    assert prepare_request(req(state=_nested(MAX_DEPTH))).state == _nested(MAX_DEPTH)
+    cases = [
+        ("the state", {"state": _nested(MAX_DEPTH + 1)}),
+        ("question 'q1' instructions", {"questions": {"q1": {"type": "choice", "instructions": _nested(MAX_DEPTH + 1), "criteria": {"a": None}}}}),
+        ("question 'q1' criterion 'a'", {"questions": {"q1": {"type": "choice", "instructions": "?", "criteria": {"a": _nested(MAX_DEPTH + 1)}}}}),
+        ("question 'q1' criterion 'true'", {"questions": {"q1": {"type": "noul", "instructions": "?", "criteria": {"true": _nested(MAX_DEPTH + 1)}}}}),
+        ("question 'q1' criterion 0", {"questions": {"q1": {"type": "score", "instructions": "?", "criteria": [_nested(MAX_DEPTH + 1)]}}}),
+    ]
+    for name, over in cases:
+        with pytest.raises(ValueError, match=name + " is nested deeper than 32 levels"):
+            prepare_request(req(**over))
+    many = " ".join((date(2026, 1, 1) + timedelta(days=i)).isoformat() for i in range(1_000))
+    assert prepare_request(req(state=many), date_facts=False).state == many           # off: the state is untouched
+    with pytest.raises(ValueError, match="more than 128 distinct dates"):
+        prepare_request(req(state=" ".join((date(2026, 1, 1) + timedelta(days=i)).isoformat() for i in range(MAX_DATES + 1))), date_facts=True)
 
 
 def test_checkpoint_meta_round_trip_and_defaults(tmp_path):
@@ -87909,6 +88260,24 @@ def test_serve_refuses_a_long_question_either_way(tiny_serve):
     for truncate in (False, True):
         code, body = tiny_serve(request(2, instructions="which team " * 40), truncate=truncate)
         assert code == 422 and body["detail"].startswith("branch too long") and "KEV_TRUNCATE_STATES" not in body["detail"]
+
+
+def test_serve_refuses_a_too_deeply_nested_state(tiny_serve):
+    """A value nested past api.MAX_DEPTH is a 422 naming the field (api.prepare_request), not the RecursionError 500
+    render would have raised inside to_record."""
+    code, body = tiny_serve({**request(2), "state": _nested(600)})
+    assert code == 422 and body["detail"].startswith("the state is nested deeper than 32 levels")
+
+
+def test_serve_date_facts_refuses_too_many_dates(tiny_serve, monkeypatch):
+    """KEV_DATE_FACTS=1: a state past api.MAX_DATES distinct dates is a 422 naming the cap, raised by prepare_request
+    before admission (it is not the tiny server's over-length message, which the state would also earn)."""
+    from datetime import date, timedelta
+    from kev import serve
+    monkeypatch.setattr(serve, "DATE_FACTS", True)
+    state = " ".join((date(2026, 1, 1) + timedelta(days=i)).isoformat() for i in range(129))
+    code, body = tiny_serve({**request(2), "state": state})
+    assert code == 422 and "more than 128 distinct dates" in body["detail"] and "token limit" not in body["detail"]
 
 
 def test_serve_models_card_reports_the_state_limit(tiny_model, monkeypatch):
@@ -93480,6 +93849,7 @@ jobs:
           cache-dependency-path: playground/package-lock.json
       - run: npm ci
       - run: npm run lint
+      - run: npm test
       - run: npx next typegen && npx tsc --noEmit -p .
 
 

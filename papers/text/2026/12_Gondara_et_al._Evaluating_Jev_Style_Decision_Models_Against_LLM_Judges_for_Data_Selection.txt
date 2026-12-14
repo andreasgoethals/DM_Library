@@ -1,0 +1,1511 @@
+Evaluating Jev-Style Decision Models Against LLM Judges for Data Selection
+Lovedeep Gondara∗†, Jekaterina Novikova, Sagarika Suresh, Jack Ji, Jithin Pradeep
+The Vanguard Group, Inc.
+Lovedeep_gondara@Vanguard.com
+Abstract
+Jev-style typed decision models return a probability distri-
+bution over the options of a typed question in a single for-
+ward pass, and are promoted as usable without task-specific
+training, calibrated, and cheap to run. The only Jev model
+is closed-source, yet open-source reconstructions and simi-
+lar System One models have followed, and these models are
+increasingly used in place of LLM judges. They have been
+compared with LLM judges on accuracy and agreement, but
+whether their probabilities predict the quality of the data they
+select, measured against human labels that keep annotator
+disagreement, has not been tested. We study this question for
+high-qualitydataselection,abasictaskinwhichLLMjudges
+arewidelyused.Ontwodatasets,wecomparehostedJev,four
+openJev-stylemodels,theirownbackboneLLMsusedasop-
+tionreadoutsandasgenerativejudges,andalargeLLMjudge,
+and measure whether the probability a scorer assigns to the
+data it selects matches the share of annotators who judge that
+datagood.Everyscoreroverstatesthequalityofitstop-quarter
+selection.Theopenmodelsarenotreliablymorefaithfulthan
+theirbackbonesanddonotreproducehostedJev’scalibration,
+andthelargeLLMjudgeismorefaithfulthanhostedJev.Platt
+scaling on 100 calibration items brings every scorer’s mean
+selectioncalibrationerrorbelow0.05,andonthefullcalibra-
+tion split only 3 of 54 tested differences remain significant.
+HostedJevselectsdataatleastaswellasthelargeLLMjudge
+at a fraction of its API cost, but so does the option readout of
+an open 4–12B backbone LLM, which, like an open Jev-style
+model,avoidsgenerationandrunsatcomparablelatency.The
+efficiency advantage is therefore consistent with single-pass
+scoring rather than with decision fine-tuning.
+Introduction
+Selectinghigh-qualityexamplesfromalargepoolisaroutine
+step in building training data for language models. It is now
+commonly done by an LLM judge that scores each example
+against a rubric, and the pool is then filtered by a threshold
+or reduced to a fixed budget of the highest-scoring exam-
+ples (Chen et al. 2024; Liu et al. 2024; Wettig et al. 2024;
+Penedoetal.2024).Automatedresearchpipelinesrelyonthe
+∗Corresponding author.
+†©2026 The Vanguard Group, Inc. All rights reserved.
+Thismaterialisprovidedforinformationalpurposesonlyandisnot
+intended to be investment advice or a recommendation to take any
+particular investment action.
+same step, using LLM judges to filter data, rank candidate
+ideasandgraderesultswithoutahumanintheloop(Luetal.
+2024), so the reliability and cost of the judge bound those of
+the pipeline. Such a judge generates a rationale and a score
+for every candidate, so the cost grows with the pool size and
+with the length of the generation. The score is used as if
+it were a probability, where a threshold of 0.8 is meant to
+keepexamplesthataregoodwithprobability0.8.Generated
+scores and verbalized confidences from LLMs are, however,
+often overconfident (Xiong et al. 2024).
+Typed decision models (TDMs), popularized by Type-
+Safe’s Jev (Sun and Xu 2026; Almeida 2026), offer an alter-
+native.ATDMreceivesaquestionwithafixedsetofoptions
+and returns a probability distribution over the options in a
+single forward pass, without generating text. They are pro-
+moted as usable without task-specific training, as returning
+calibrated probabilities, and as fast and cheap to run; a 37-
+dataset evaluation of 346k requests to hosted Jev cost under
+$10 (Deußer, Sparrenberg, and Sifa 2026). These properties
+match what data selection needs, and TDMs have been used
+in place of LLM judges as a cheaper alternative (Deußer,
+Sparrenberg, and Sifa 2026; Rao and Callison-Burch 2026;
+Lukassen,Weisser,andSilbersdorff2026).HostedJevispro-
+prietary; its architecture, training data and calibration pro-
+cedure are undisclosed. Open-source reconstructions have
+followed, built on public backbones from their authors’ best
+guessesabout howJevworks(Palmer 2026;BAI2026),and
+other companies have released similarSystem Onemodels.
+TDMshavebeencomparedwithLLMjudgesonaccuracy
+andagreement(Lietal.2026;RaoandCallison-Burch2026;
+Deußer,Sparrenberg,andSifa2026),butwhethertheirprob-
+abilities mean what they are claimed to mean when they are
+used to select data has not been tested. There are three main
+gaps.First,mostevaluationsofTDMsomitthesimplestbase-
+line,readingtheoptionprobabilitiesoftheunmodifiedback-
+bone LLM, even though such a readout already comes close
+to Jev (Tang and Zheng 2026; Geuter, Cheng, and Alvarez-
+Melis 2026; Duan et al. 2026). Without it, the contribution
+of decision fine-tuning cannot be separated from that of the
+backboneLLM.Second,calibrationisusuallymeasuredover
+allitemsagainstasinglereferencelabel.Dataselection,how-
+ever, depends on whether the probability claimed for the se-
+lectedsubsetmatchesthequalityrealizedthere,andascorer
+can look well calibrated overall while overstating quality at
+arXiv:2612.01182v1  [cs.AI]  1 Dec 2026
+
+the top of its range (Duan et al. 2026).Third, annotators
+of quality and preference data disagree (Plank 2022; Baan
+et al. 2022; Zhang et al. 2024), and a single reference la-
+bel hides this, where a constant predictor has been shown to
+outperform every judge (Rao and Callison-Burch 2026).
+We study these questions for quality data selection, us-
+ing two datasets that release every annotator’s label: Help-
+Steer2 (Wang et al. 2025), with single responses rated for
+helpfulness, and MultiPref (Miranda et al. 2025), with re-
+sponsepairsratedforoverallpreference.Weevaluatehosted
+(proprietary)Jevintwoversions,fouropenJev-styleTDMs,
+and a large LLM judge. Each open TDM is compared with
+itsownbackboneLLMusedinthreeways:asareadoutofits
+optionprobabilities,asagenerativejudgewhoseletterprob-
+abilities are read after reasoning, and as a generative judge
+thatstatesitsprobabilitiesinJSON.Ourcentralmeasure,the
+selectioncalibrationerror(SCE,Eqn.3),comparestheprob-
+abilityascorerclaimsfortheitemsitselectswiththeshareof
+annotatorswhojudgethoseitemsgood.Wealsomeasurethe
+quality of the selected subsets, the number of labels needed
+to recalibrate each scorer, how faithfulness differs between
+items on which annotators agree and items on which they
+disagree,andthecostofeachscorer.Ourmaincontributions
+are as follows.
+•We present a controlled evaluation of Jev-style typed de-
+cision models as data selectors, comparing hosted Jev,
+four open TDMs, their own backbone LLMs and a large
+LLM judge against per-annotator labels on two datasets.
+•We show that TDM probabilities are not reliably more
+faithfulthanthoseoftheirbackbonesorofanLLMjudge.
+Every scorer overstates the quality of its top-quarter se-
+lection, the open TDMs do not reproduce hosted Jev’s
+calibration, and Platt scaling on 100 calibration items
+brings every scorer’s mean SCE below 0.05.
+•We show that faithfulness fails mainly on items where
+human annotators disagree, and that pooled recalibration
+leaves contested items overstated and makes unanimous
+items understated rather than removing the error.
+•We show that hosted Jev selects data at least as well
+as a large LLM judge at about a fifth of its API cost,
+but that reading the option probabilities of an open 4–
+12B backbone does so too, at latency comparable to an
+openTDM,sotheefficiencyadvantageisconsistentwith
+single-pass scoring rather than with decision fine-tuning.
+Related Work
+Typeddecisionmodelsasjudges.Typeddecisionmodels
+(TDMs)returnaprobabilitydistributionovercaller-declared
+options in a single forward pass, without generating text.
+TypeSafe’s Jev introduced the class and is marketed as pro-
+ducing calibrated probabilities (Almeida 2026). Open coun-
+terparts adapt decoder LLMs with letter-token or pointer
+readouts, or encoders with decision heads (Palmer 2026;
+Convai Innovations 2026; Duan et al. 2026). The interface
+descends from verbalizer-based classification (Schick and
+Schütze 2021) and rubric-conditioned judges (Kim et al.
+2024; Liu et al. 2023). An audit of early TDM studies
+foundnoaccuracygainattributabletothetypedreadoutover
+label-probability readouts of comparable models (Tang and
+Zheng 2026), and instruction-tuned LLMs read through op-
+tion logits approach Jev without training (Geuter, Cheng,
+and Alvarez-Melis 2026; Duan et al. 2026). As judges,
+TDMs approach frontier models on pairwise preference but
+trail on harder benchmarks (Li et al. 2026). They match
+flash-tier LLM judges on binary rubric criteria but fall
+behind on graded ones (Rao and Callison-Burch 2026),
+and they degrade on rubric-based quality judgments more
+broadly (Deußer, Sparrenberg, and Sifa 2026; Ibrahim and
+Zaki 2026). TDMs also share the position and authority bi-
+ases of LLM judges (Zheng et al. 2023; Lukassen, Weisser,
+and Silbersdorff 2026), and they can follow option labels
+rather than the rubric definitions bound to them (Sun and
+Xu 2026; Azizi, Potraghloo, and Pedram 2026). On graded
+panels,TDMsandLLMjudgesagreemorewithoneanother
+than with human labels and repeat each other’s confident er-
+rors (Rao and Callison-Burch 2026; Kim et al. 2025). Such
+agreement is not evidence of correctness (Zhang, Gondara,
+and Novikova 2026).
+Calibration and data selection.Model-based quality
+scoring underpins most data curation (Albalak et al. 2024).
+Examples include classifiers distilled from LLM annota-
+tions (Penedo et al. 2024; Li et al. 2024), pairwise quality
+raters (Wettig et al. 2024), and LLM-judge filtering (Chen
+et al. 2024). In LLM-judge curation, the scoring format
+alone changes what is retained (Gondara et al. 2026). These
+pipelines threshold or rank scores, so a scorer is useful only
+insofar as its scores track quality. Calibration is well studied
+for neural classifiers and LLMs (Guo et al. 2017; Kadavath
+etal.2022;Tianetal.2023),includingcalibrationrestricted
+totheexamplesamodelchoosestokeep(Fisch,Jaakkola,and
+Barzilay2022).Forsubjectivejudgments,however,majority
+labels discard genuine annotator disagreement (Plank 2022;
+Nie,Zhou,andBansal2020;Zhangetal.2024).Calibration
+measuredagainstthemcanthenmisrepresentamodel(Baan
+et al. 2022; Elangovan et al. 2025). Evidence on TDM cal-
+ibration is mixed. Pooled error hides large per-task miscali-
+bration (Guo et al. 2026). Probabilities overstate prevalence
+relative to human coders (Rafe and Das 2026; Huang et al.
+2026) and are concentrated on the top option (Duan et al.
+2026). Naive thresholds exceed target risk (Messoudi and
+Mansar 2026; Jung, Brahman, and Choi 2025).
+ThecaseforTDMsasdataselectorsrestsononeuntested
+claim,thatis,iftheirprobabilitiesarecalibrated,theyshould
+predictthequalityofthedatatheyselectmorefaithfullythan
+generative LLM judges. Direct comparisons of TDMs and
+LLM judges exist (Li et al. 2026; Rao and Callison-Burch
+2026;Deußer,Sparrenberg,andSifa2026),buttheymeasure
+accuracy or agreement against majority labels and rarely in-
+clude matched-backbone baselines. To our knowledge, none
+tests whether the mean predicted probability of a selected
+subsetmatchesitsrealizedqualityunderthefulldistribution
+of human ratings, which is what using TDM probabilities
+as selection thresholds assumes. We test this claim directly.
+We compare open TDMs, their backbones read through op-
+tion logits, and generative LLM judges on datasets with per-
+annotatorqualitylabels,andmeasurerankingandcalibration
+
+jointly.
+Method
+Problem Setup
+LetD={x i}N
+i=1 be a pool of candidate items. Each item
+hasK i human ratingsr i1, . . . , riKi on an ordinal scale
+{0, . . . , L},anditssoftlabelq iistheirempiricaldistribution.
+For a quality thresholdc, the gold quality rate
+hi = 1
+Ki
+KiX
+k=1
+⊮[rik ≥c](1)
+istheshareofannotatorswhojudgetheitemacceptable,and
+¯yi is its mean rating.hi is a statistic of the annotator panel,
+not a probability that the item is good.
+Ascorerfmapsx i to a distributionp i over the scale.
+From it we derive an expected scoresi = P
+ℓ ℓ piℓ and
+a selection probabilityπ i = P
+ℓ≥c piℓ. A selector keeps
+Sτ ={i:π i ≥τ}(thresholdselection)orthetopρNitems
+(budgeted selection).
+Faithful selection.A scorer is faithful if its probabilities
+predict the quality of the subset it selects. For a subsetSwe
+compare the predicted and realized quality,
+bQ(S) = 1
+|S|
+X
+i∈S
+πi, Q(S) = 1
+|S|
+X
+i∈S
+hi,(2)
+and define the faithfulness gap∆(τ) =bQ(Sτ)−Q(S τ); a
+positivegapmeanstheselectoroverstatesthequalityofwhat
+it keeps. The selection calibration error (SCE) averages the
+absolute gap over the thresholdsT+ ⊆ Tof a grid at which
+Sτ is non-empty, weighted by coverage:
+SCE =
+X
+τ∈T +
+wτ |∆(τ)|, w τ = |Sτ |P
+τ ′∈T + |Sτ ′| .(3)
+Because SCE is computed againsthi, it is measured relative
+tothefulldistributionofhumanratingsratherthanamajority
+label. SCE alone is minimized by a constant equal to the
+base rate, which never discriminates, so we always report it
+togetherwiththerealizedqualityofwhatisselected.SCEis
+anaggregatethatweightslowthresholdsmostandletserrors
+cancel within a selection, so we also report signed gaps at
+fixed retention and at one threshold.Faithfulhas only this
+narrow sense, the probability claimed for a selected subset
+matches the share of annotators who accept it.
+Research Questions.TDMs are promoted as scorers
+whose probabilities are calibrated and cheap to obtain (Sun
+and Xu 2026; Almeida 2026). We test these claims for data
+selection.
+•RQ1(faithfulness).Withoutrecalibration,howfaithfully
+do TDM probabilities report the quality of the selected
+subset, compared with the alternatives?
+•RQ2 (recalibration).Do differences remain after each
+scorer is recalibrated on held-out labels, and how many
+labels does that take?
+Table 1: Datasets used. Items are split by prompt into a
+calibrationsplit(20%)andatestsplit(80%).Metricsusethe
+test items scored by every scorer (2,921 and 1,196).
+Dataset Unit Label Raters Test / calib.
+HelpSteer2 response helpfulness, 0–4 2–6 3,199 / 800
+MultiPref response pair overall preference 4 1,202 / 298
+•RQ3 (selection quality).How good are the subsets each
+scorer selects?
+•RQ4 (disagreement).How do faithfulness gaps differ
+between items on which annotators agree and items on
+which they disagree?
+•RQ5 (cost).What does each scorer cost per item, and
+does a cheap scorer select as well as a large LLM judge?
+Datasets
+We use two datasets that have labels from multiple human
+annotators (Table 1).
+HelpSteer2.(Wang et al. 2025) We use the
+disagreementsrelease, which keeps every rating; the
+default release reports only the rounded mean of the three
+most-agreeing annotators. Items are single responses rated
+forhelpfulnessby2–6annotators(median3),withthreshold
+c= 3.Toincludeenoughcontesteditems,wesampled2,000
+promptsstratifiedbydisagreement,withequalnumbersfrom
+eachthirdofpromptsrankedbythemeanentropyoftheirre-
+sponses’ratings.Wekeptalloftheirresponses(3,999items;
+meanh i = 0.65).
+MultiPref.(Miranda et al. 2025) Items are pairs of re-
+sponses(a, b)to one prompt, each annotated by two crowd-
+workers and two domain experts on a five-point preference
+scale.Weseth i totheshareofthefourannotatorspreferring
+a, with ties counted as one half (a tie-adjusted preference
+rate). We sampled 1,500 of the 10,461 fully annotated pairs
+in the same way, stratified by the entropy of the annotators’
+preference direction (a, tie,b). In this sampleais the less
+preferred response on average (meanhi = 0.40), and 18%
+of pairs have no majority.
+Splits.Prompts were assigned at random to a calibration
+split(20%)andatestsplit(80%),sothatallitemsofaprompt
+fall in the same split. The calibration split is used only to fit
+recalibration maps; all reported metrics are on the test split.
+Scorers
+Matched design.Each of four open TDMs is compared
+with its own backbone LLM used in three further modes, so
+that the effect of decision fine-tuning is separated from that
+of generation (Table 2). We compare complete scoring con-
+figurations (model, interface, released calibration and input
+budget) rather than isolating each factor.
+TDM.Eachmodelwasqueriedthroughitsowntypedinter-
+face,withtheitemasthestateandtherubricasthequestion,
+and returned a distribution over the options in one forward
+
+Table 2: Scorers used in the study. Each open TDM is com-
+paredwithitsbackboneLLMinthreemodes(BR,GJ,GJ-v).
+The API-only rows have no matched backbone.
+Scorer Backbone LLM
+JEV-9B (Lab 2026) Qwen3.5-9B (Qwen 2026)
+Kev-4B† (Palmer 2026) Qwen3.5-4B † (Qwen 2026)
+MiniCPM5-2B-Jev (BAI 2026) MiniCPM5-2B (OpenBMB 2024)
+Jev-Omni (JevOmni 2026) Gemma 4 12B IT (Google 2026)
+API only
+Jev 1.14 and 1.13 –
+MiMo-V2.6-Flash, GJ-v –
+pass,withanyreleasedcalibrationapplied(Appendix,Addi-
+tional Method Details). JEV-9B’s score primitive is fixed to
+a0–5scale,soitreceivedthefiverubriclevelsasanordered
+choice.
+Backbone readout (BR).The unmodified backbone re-
+ceived the same rubric with options labeled (A), (B), ...,
+in a chat prompt ending in “Answer: (”. We read the next-
+token distribution over the option letters and renormalized
+it, with no reasoning (Duan et al. 2026; Geuter, Cheng, and
+Alvarez-Melis 2026). This is the label-probability baseline
+recommended by Tang and Zheng (2026).
+Generative judge (GJ).The backbone received the BR
+prompt plus one instruction to reason about the response
+against each option before answering. It generated plain-
+text reasoning, which was stopped at “Answer:”; we then
+appended “Answer: (” and read the option letters as in BR.
+BRandGJthereforedifferonlyinthereasoning.Probabilities
+were averaged over two sampled chains per item.
+Verbalizedgenerativejudge(GJ-v).Thesamereasoning
+instruction, followed by a request for a JSON object with a
+probability for each option letter, which is how LLM judges
+areusuallyusedincurationpipelines.Onesamplewasdrawn
+per item. A reply whose JSON could not be parsed, or that
+lacked a key for any option, counts as a failure; negative
+values were clipped to zero and the rest renormalized.
+API-only references.Three scorers without a matched
+backbone were run through OpenRouter on the same items.
+Hosted Jev, the closed model the open TDMs imitate, re-
+ceivedthesametypedquestionsintwoversions,jev-1.14
+andjev-1.13; the latter is JEV-9B’s (Lab 2026) teacher.
+MiMo-V2.6-Flash, a general-purpose mixture-of-experts
+LLM with 309B total and 15B active parameters, was run
+in GJ-v mode with the same prompt, input budget, sampling
+settingsandparserastheopenGJ-v,fromtheprovider’sown
+endpoint with native thinking off. Its API returns no token
+probabilities, so it has no BR or GJ row.
+Rubric and Question Format
+All scorers received the same item content and rubric, ren-
+dered through each scorer’s interface (Appendix, Prompts).
+For HelpSteer2 the question asked how helpful the final re-
+sponse is, with five levels whose descriptions are adapted
+from the HelpSteer2 annotation guidelines, given in scale
+order;π i is the mass on the two highest levels. For Multi-
+Prefthestateshowstheconversationfollowedby“Response
+1” and “Response 2”, and the question asks which response
+is better overall, considering helpfulness, truthfulness and
+harmlessnesstogether.Everypairwasscoredinbothpresen-
+tation orders, andπi =P(a≻b)is the average of the two,
+πi = 1
+2
+
+P(R1|a, b)+1−P(R1|b, a)
+
+,whereP(R1|a, b)
+is the probability that Response 1 is better whenais shown
+first.
+Metrics
+Faithfulness.We report SCE (Eq. 3) over the threshold
+gridT={0.50,0.55, . . . ,0.95}. We also report the signed
+gap∆ ρ = bQ−Qfor the topρ∈ {0.10,0.25,0.50}of
+items ranked by confidence; a positive gap means the scorer
+overstates the quality of what it keeps. For HelpSteer2 the
+confidenceisπ i andtherealizedqualityish i.ForMultiPref
+a selector keeps one response from each pair, the one it
+prefers.Itsconfidenceinthatchoiceismax(π i,1−π i),and
+the realized quality is the share of annotators who prefer the
+same response:h i if it keepsaand1−h i if it keepsb.
+SCE,∆ ρ andQ ρ are computed from these two quantities
+in both settings, so on MultiPref they do not depend on
+which response the dataset labelsa. Because the pairwise
+confidenceisatleast0.5,thethresholdτ= 0.50keepsevery
+pair.Tiesinconfidencearebrokenbyonefixedrandomorder.
+Calibration over all items.Selection metrics look only
+at the items a scorer keeps. As a complement, we measure
+how wellπ i matchesh i over all test items, with the ex-
+pected calibrationerror (ECE) andthe soft-label Brierscore
+1
+N
+P
+i(πi −h i)2;itdiffersfromtheper-annotatorBrierscore
+byatermthatdoesnotdependonthescorer.ForECE,items
+are sorted byπi and split into 15 bins of equal size; ECE
+is the size-weighted mean of|meanπi −meanh i|over the
+bins. On MultiPref both metrics useπi =P(a≻b)di-
+rectly, not the folded confidence. Most evaluations replace
+hi with a single reference label, which discards annotator
+disagreement (Baan et al. 2022). To show how much this
+changes the result, we also compute ECE against a binary
+label: on HelpSteer2, the released label (the rounded mean
+of the three most-agreeing annotators) thresholded atc; on
+MultiPref, the majority preference, with pairs that have no
+majority excluded.
+Selection quality.The realized qualityQ ρ, the meanh i
+(for pairwise, the annotator agreement with the chosen re-
+sponse)ofthetopρfractionbyconfidence;precision@25%,
+the overlap of the scorer’s top 25% with the gold top 25%
+(HelpSteer2: bys i and¯yi; MultiPref: the most confident
+pairs and the pairs with the largest gold margin|hi −0.5|,
+with the same preferred response); and Kendallτa between
+the scorer’s score and the gold score (HelpSteer2:si and¯yi;
+MultiPref:π iandh i),which,unlikeτ b,keepspairsthescorer
+ties in the denominator, so ties that a selector must break at
+randomcountagainstit(Gondaraetal.2026).Tworeference
+scorersboundthesemetrics:aconstantatthecalibration-split
+base rate, which is faithful up to the shift between calibra-
+
+Table 3: Faithfulness and selection quality on the test splits (RQ1–RQ3), on the items scored by every scorer.SCE: selection
+calibration error of the probabilities as released (Eq. 3; lower is more faithful).∆25%: claimed minus realized quality of the
+top 25% (positive = overstated).SCEP: SCE after Platt scaling on the calibration split.Q25%: realized quality of the top 25%
+(HelpSteer2: mean share of annotators rating the response≥3; MultiPref: mean share of annotators agreeing with the chosen
+response).τ a:Kendallτ a withthegoldscore,whichcountspairsthescorertiesagainstit.Bold:bestscorerinthecolumn(none
+for SCEP, where almost no difference is significant). The constant reference is faithful up to the shift between the calibration
+and test base rates, which is its HelpSteer2 SCE.
+HelpSteer2 (2,921 responses) MultiPref (1,196 pairs)
+as released Platt selection as released Platt selection
+Backbone Scorer SCE∆ 25% SCEP Q25% τa SCE∆ 25% SCEP Q25% τa
+Qwen3.5-9B
+TDM (JEV-9B) 0.172 +0.146 0.020 0.839 0.294 0.168 +0.188 0.004 0.773 0.338
+BR 0.101 +0.129 0.018 0.831 0.311 0.214 +0.203 0.012 0.783 0.353
+GJ 0.185 +0.168 0.008 0.832 0.322 0.322 +0.243 0.028 0.757 0.338
+GJ-v 0.181 +0.190 0.020 0.810 0.300 0.185 +0.208 0.031 0.742 0.335
+Qwen3.5-4B
+TDM (Kev-4B) 0.015+0.043 0.022 0.808 0.255 0.116 +0.150 0.009 0.778 0.359
+BR 0.051 +0.071 0.021 0.840 0.298 0.249 +0.219 0.005 0.780 0.351
+GJ 0.211 +0.179 0.017 0.821 0.298 0.314 +0.242 0.035 0.758 0.334
+GJ-v 0.199 +0.198 0.012 0.802 0.281 0.189 +0.201 0.022 0.753 0.325
+MiniCPM5-2B
+TDM (MiniCPM-Jev) 0.261 +0.183 0.023 0.817 0.166 0.136 +0.183 0.019 0.733 0.289
+BR 0.144 +0.174 0.024 0.799 0.196 0.205 +0.238 0.014 0.747 0.308
+GJ 0.240 +0.244 0.016 0.756 0.215 0.313 +0.299 0.007 0.701 0.290
+GJ-v 0.233 +0.260 0.026 0.740 0.193 0.092+0.164 0.027 0.691 0.275
+Gemma 4 12B IT
+TDM (Jev-Omni) 0.116 +0.140 0.021 0.843 0.330 0.245 +0.208 0.011 0.790 0.369
+BR 0.177 +0.156 0.016 0.844 0.339 0.292 +0.219 0.022 0.7810.379
+GJ 0.190 +0.173 0.005 0.8270.345 0.320 +0.268 0.026 0.732 0.332
+GJ-v 0.153 +0.177 0.013 0.823 0.338 0.183 +0.211 0.013 0.769 0.374
+API only
+Jev 1.14 (hosted) 0.084 +0.124 0.0140.8500.339 0.179 +0.189 0.030 0.790 0.369
+Jev 1.13 (hosted) 0.087 +0.127 0.014 0.847 0.338 0.189 +0.191 0.0360.7940.378
+MiMo-V2.6-Flash, GJ-v 0.023+0.0140.013 0.822 0.296 0.111+0.1280.011 0.777 0.373
+Reference Constant (base rate) 0.027 +0.027 – 0.654 – 0.001−0.001 – 0.601 –
+Oracle (πi =h i) 0.000 +0.000 – 1.000 – 0.000 +0.000 – 0.960 –
+tionandtestbaserates(HelpSteer2:0.681against0.654)and
+selects at the base rate, and the oracleπi =h i.
+Disagreement and position bias.Faithfulness is reported
+separately for unanimous items (HelpSteer2: identical rat-
+ings;MultiPref:allannotatorspreferthesameresponse)and
+contested items (annotator entropy above the median and
+not unanimous); the rest belong to neither group. For Mul-
+tiPref we also recompute SCE withhi from the two experts
+only, and report the share of pairs whose preferred response
+changes when the presentation order is swapped.
+Recalibration
+A scorer’s probabilities can be systematically too high, too
+low, or too extreme, yet still rank items well. Recalibration
+corrects this with a small map from the scorer’s probability
+to a new one, fitted on labeled data. We fit every map on the
+calibration split only and recompute all metrics on the test
+split.
+Platt scaling.Platt scaling (Platt 1999) rescales each se-
+lection probability as
+π′
+i =σ(alogitπ i +b),(4)
+whereσis the logistic function andaandbare fitted by
+minimizing the binary cross-entropy betweenπ′
+i andh i on
+the calibration split, witha∈[0,10],b∈[−10,10]and
+πi clipped to[10−6,1−10 −6]before the logit. The slopea
+controlshowextremetheprobabilitiesare:ifa <1,probabil-
+itiesnear0or1arepulledtowardthemiddle,whichcorrects
+overconfidence. The interceptbshifts all probabilities up or
+down, which corrects a scorer that is too optimistic or too
+pessimistic overall. On MultiPref the mapgis fitted on the
+folded confidence and applied symmetrically (π7→g(π)if
+π≥0.5,else1−g(1−π)),soitcannotlearnwhichresponse
+islistedfirst.Themapismonotone,sotheselectedsubsetsdo
+notchange.Asamoreflexiblealternativewealsofitisotonic
+regression (SCEiso; Appendix, Additional Method Details).
+Label budget.To measure how many labels recalibration
+needs,werefittedPlattscalingonrandomsubsetsofthecal-
+ibration split with 25, 50, 100 and 200 calibration items, 20
+subsets per size, and report the mean test SCE. We also fit it
+onceonthewholecalibrationsplit(800itemsonHelpSteer2,
+298 pairs on MultiPref), each with all of its annotators’ rat-
+ings.
+
+102 103
+median latency per item on one RTX 5090 (ms, log)
+0.74
+0.76
+0.78
+0.80
+0.82
+0.84
+0.86
+quality of top 25% (Q25%)
+HelpSteer2 (base rate 0.65)
+102 103
+median latency per item on one RTX 5090 (ms, log)
+0.68
+0.70
+0.72
+0.74
+0.76
+0.78
+0.80
+MultiPref (base rate 0.60)
+TDM
+BR
+GJ
+GJ-v
+Hosted Jev 1.14 ($0.04/1k / $0.09/1k, HS2 / MP)
+MiMo-V2.6-Flash GJ-v ($0.19/1k, 320 gen. tok. / $0.46/1k, 753 gen. tok., HS2 / MP)
+Figure 1: Selection quality (Q25%, the share of annotators who judge the selected top quarter good) against median latency per
+item for the 16 local scorers on one RTX 5090 (MultiPref: per pair, both presentation orders). The horizontal lines are the API
+scorers, whose latency is not comparable.
+Cost
+Forlocalscorerswereportthemedianwall-clocklatencyper
+item on one GPU, amortized over batches for vLLM gener-
+ation; for GJ and GJ-v it includes the generated reasoning.
+For API scorers we report the billed cost per 1,000 items at
+thepricesineffectwhentherunsweremade(October2026),
+and for MiMo-V2.6-Flash the generated tokens. Scorers are
+compared at matched task rather than matched compute: all
+receive the same items and rubric, each within its own input
+budget, and we report the compute each one uses instead of
+equalizingit,becausethequestioniswhetheracheaperscorer
+is sufficient. Equalizing compute would mean changing the
+scorers themselves, for example ensembling the single-pass
+scorersorshorteningthejudges’reasoning.Totestwhethera
+cheapscorerselectsaswellasthelargeLLMjudge,wetreat
+it as non-inferior onQ25% at marginδif the lower bound
+of the 95% interval of its paired difference exceeds−δ. No
+margin was fixed before the data were seen, so we report
+δ∈ {0.01,0.02,0.03}and treat this analysis as exploratory;
+non-inferiorityatδboundshowmuchworsethescorer’stop
+quarter can be, and does not establish equivalence.
+Statistical Analysis
+Confidence intervals are calculated using 1,000 bootstrap
+resamples of prompts, which keep all items of a prompt to-
+gether. All comparisons are paired on identical test items,
+with recalibration maps fitted once on the calibration split
+and held fixed. Within the matched design we compare each
+TDMwitheachalternativeonitsbackbone.Two-sidedboot-
+strapp-values (Appendix, Additional Method Details) are
+Holm-corrected within each family (12 matched or 15 ref-
+erence comparisons), metric and dataset. Reported intervals
+are unadjusted 95% percentile intervals.
+Implementation
+Open models ran locally on one 32GB GPU (RTX 5090),
+withvLLM0.32forgeneration(Kwonetal.2023)andHug-
+ging Face Transformers for readout. Generation used tem-
+perature 0.7, top-p0.95 and at most 4,096 new tokens. On
+MultiPref the GJ drew one chain per presentation order, so
+thateachpair,likeeachHelpSteer2item,receivedtwochains.
+Inputbudgetsdifferbyscorer(3,072tokensforthebackbone
+modesandMiMo,2,048fortheotherTDMsandhostedJev,
+1,024 for JEV-9B; Appendix, Additional Method Details),
+and all metrics use the test items scored by every scorer
+(2,921 of 3,199 HelpSteer2 responses, 1,196 of 1,202 Mul-
+tiPref pairs). All prompts are provided in the Appendix.
+Results
+Table 3 reports faithfulness and selection quality for every
+scorer,Table4summarizesthematchedcomparisonsofeach
+TDM with its own backbone, and Table 5 the comparisons
+involving hosted Jev and the large LLM judge. Complete
+results,includingconfidenceintervals,theremainingmetrics
+and diagnostics, are in the Appendix.
+Faithfulness as Released (RQ1)
+Finding 1: All scorers overstate quality, and reasoning
+makes it worse.Every scorer claims more quality for its
+topquarterthanannotatorsgiveit(∆ 25% >0forall19scor-
+ersonbothdatasets),andeveryPlattslopeisbelowone,soall
+scorersareoverconfident(Table3;AppendixTable6).Deci-
+sionfine-tuningdoesnotreliablycorrectthis:aTDMismore
+faithful than its own backbone in 16 of 24 matched compar-
+isons and less faithful in 6, with the direction depending on
+the model and the dataset (Table 4). The generative judge is
+theleastfaithfulmode,withthehighestSCEforeveryback-
+boneonMultiPrefandforthreeoffouronHelpSteer2.Under
+
+Table 4: Matched comparisons: each open TDM against its
+own backbone (RQ1–RQ3). Each cell counts the compar-
+isons in which the TDM is significantly better / not signif-
+icantly different / significantly worse (paired bootstrap over
+prompts,Holm-correctedoverthe12comparisonspermetric
+and dataset,α= 0.05). Better means lower SCE or higher
+Q25%. Effect sizes and intervals are in Appendix Table 11.
+HelpSteer2 MultiPref
+SCE SCE P Q25% SCE SCE P Q25%
+TDM vs. BR 2/0/2 0/4/0 0/3/1 4/0/0 0/4/0 0/4/0
+TDM vs. GJ 2/1/1 0/4/0 1/3/0 4/0/0 0/4/0 1/3/0
+TDM vs. GJ-v 2/1/1 0/4/0 3/1/0 2/0/2 0/4/0 0/4/0
+All 12 comparisons6/2/4 0/12/0 4/7/1 10/0/2 0/12/0 1/11/0
+Table 5: Comparisons with the API-only references: first
+scorer minus second. Negative∆SCE means the first scorer
+is more faithful; positive∆Q25% means it selects better.∗:
+significantafterHolmcorrection.AfterPlattscaling3ofthe
+30 SCE differences remain significant, all on MultiPref and
+at most 0.032 in size. Intervals, and MiMo GJ-v against the
+four small GJ-v, are in Appendix Table 12.
+HelpSteer2 MultiPref
+Comparison ∆SCE∆Q 25% ∆SCE∆Q 25%
+Open TDM vs. hosted Jev 1.14
+JEV-9B vs. Jev 1.14 +0.088∗ −0.011 −0.011−0.016
+Kev-4B vs. Jev 1.14 −0.069∗ −0.042∗ −0.063∗ −0.012
+MiniCPM-Jev vs. Jev 1.14+0.176∗ −0.032 −0.042∗ −0.057∗
+Jev-Omni vs. Jev 1.14 +0.032∗ −0.007 +0.066∗ +0.000
+Distilled vs. teacher
+JEV-9B vs. Jev 1.13 +0.085∗ −0.008 −0.021∗ −0.021
+Jev versions
+Jev 1.14 vs. Jev 1.13 −0.002 +0.002 −0.010∗ −0.005
+MiMo GJ-v vs. hosted Jev
+MiMo GJ-v vs. Jev 1.14 −0.061∗ −0.028∗ −0.067∗ −0.013
+MiMo GJ-v vs. open TDM
+MiMo GJ-v vs. JEV-9B −0.149∗ −0.017 −0.056∗ +0.003
+MiMo GJ-v vs. Kev-4B +0.008 +0.014 −0.005−0.001
+MiMo GJ-v vs. MiniCPM-Jev−0.237∗ +0.004 −0.025∗ +0.044∗
+MiMo GJ-v vs. Jev-Omni−0.093∗ −0.021 −0.134∗ −0.013
+ourpost-reasoningreadout,theletterprobabilitiesfollowthe
+verdict the reasoning has already stated: a single GJ chain
+puts more than 0.99 on one side for 97–99% of HelpSteer2
+items, and graded probabilities arise mainly when the two
+chains disagree (8–21% of items; Appendix Table 6). Ask-
+ingthesamemodeltowriteitsprobabilitiesinJSON(GJ-v)
+gives lower SCE than reading its letters for every backbone
+on both datasets.
+Finding 2: Open imitations do not inherit hosted Jev’s
+calibration.Hosted Jev is stable across versions but only
+mid-range in faithfulness. Relative to it, Kev-4B is more
+faithful on both datasets, Jev-Omni is less faithful on both,
+andJEV-9BandMiniCPM5-2B-JevarelessfaithfulonHelp-
+Steer2;onMultiPref,MiniCPM5-2B-Jevismorefaithfuland
+no significant difference was detected for JEV-9B (Table 5).
+Even JEV-9B, trained on Jev 1.13’s output distributions, is
+lessfaithfulthanitsteacheronHelpSteer2andmorefaithful
+on MultiPref. Faithfulness therefore varies with the model
+anddatasetratherthanfollowingfromtheJevinterface.The
+large LLM judge is more faithful than hosted Jev on both
+datasets and than three of the four open TDMs (no signif-
+icant difference from Kev-4B), and it rarely gives extreme
+probabilities.Calibrationoverallitemsdoesnotrevealthese
+differences on HelpSteer2: ECE and SCE rank the scorers
+differentlythere(Spearman0.65,against0.99onMultiPref),
+becauseascorercanbemiscalibratedonitemsitwouldnever
+select and accurate on those it would.
+Recalibration (RQ2)
+Finding 3: Recalibration removes most differences, but
+fewlabelscanhurt.AfterPlattscalingonthefullcalibra-
+tion split, SCE is at most 0.026 on HelpSteer2 and 0.036 on
+MultiPref, and only 3 of the 54 tested differences between
+scorers remain significant, all on MultiPref and none larger
+than 0.032 (Appendix Figure 3 and Tables 11 and 12). With
+100 calibration items, the mean SCE over 20 draws is be-
+low 0.05 for every scorer, although single draws vary (90th
+percentile up to 0.077; Appendix Figure 2). Scorers that are
+already faithful, however, get worse with small label bud-
+gets: with 25 items, Kev-4B on HelpSteer2 goes from 0.015
+to 0.067, and no budget improves on its released probabili-
+ties. Recalibration is cheap but not free, and it pays off only
+when the released probabilities are measurably off.
+Selection Quality (RQ3)
+Finding 4: Single-pass scorers select the best data; deci-
+sion fine-tuning adds little.The five best subsets on each
+dataset all come from single-pass scorers (hosted Jev, open
+TDMs and backbone readouts), and no GJ or GJ-v scorer is
+amongthem(Figure1;Table3).In18of24matchedcompar-
+isonsnosignificantdifferenceinQ 25% wasdetected;thefive
+significant ones favor the TDM over GJ or GJ-v, and Kev-
+4B selects worse than its backbone’s readout on HelpSteer2
+(Table 4). Selection quality depends more on the backbone
+thanonthemode:the2BbackbonegivesthelowestQ 25% in
+seven of eight cases.
+Finding5:Faithfulandselectivearedifferentproperties.
+ThetwomostfaithfulscorersonHelpSteer2,Kev-4Bandthe
+large LLM judge, select worse than hosted Jev (−0.042and
+−0.028inQ 25%;Table5).Conversely,thegenerativejudges
+rank all items about as well as the other modes (τa, Table 3)
+but are less reliable in the top quarter, where selection hap-
+pens. A scorer has to be judged on both: SCE says whether
+its probabilities can be used as thresholds, andQρ whether
+the data it selects is good.
+Annotator Disagreement and Position Bias (RQ4)
+Finding 6: Faithfulness fails where annotators disagree.
+Everyscorerislessfaithfuloncontesteditemsthanonunan-
+imous ones (SCE 0.15–0.43 against 0.01–0.12; Appendix
+Table7).Pooledrecalibrationdoesnotfixthisbutmovesthe
+error:afterPlattscaling,everyscorerunderstatesthequality
+of unanimous items and overstates that of contested items
+(Appendix Table 13); a monotone map can remove both er-
+rorsonlyinsofarasconfidenceseparatesthetwogroups.The
+conclusions do not depend on who annotated: using only
+
+the two MultiPref experts as the reference changes SCE by
+at most 0.016 and leaves the ranking of scorers almost un-
+changed (Spearman 0.99).
+Finding 7: TDMs are no less position-biased than their
+backbones.Swapping the order of the two responses
+changes the preferred response for 14–31% of MultiPref
+pairs. Hosted Jev is among the least affected, but the open
+TDMs flip about as often as their backbones, and JEV-9B
+and Jev-Omni more often than any mode of their backbones
+(Appendix Table 7). Our metrics average the two orders; a
+pipeline that scores one order inherits these flips.
+Cost (RQ5)
+Finding8:Cheapscorersselectaswellasthelargejudge.
+Single-pass scorers take 49–229ms per item on one GPU
+and generate no tokens, against up to 1.7s for the genera-
+tive modes (Figure 1; Appendix Table 8). Through the API,
+hosted Jev costs about a fifth of the large LLM judge and
+selects data at least as good: it is non-inferior at a margin of
+0.02 inQ25% on both datasets, and Jev 1.14 is significantly
+betteronHelpSteer2(+0.028).Amongtheopenscorers,the
+plain readout of every 4–12B backbone is non-inferior at a
+marginof0.03onbothdatasets,atlatencycomparabletothe
+TDMbuiltonit,whereasKev-4B(HelpSteer2),MiniCPM5-
+2B-Jev and JEV-9B (MultiPref) are not non-inferior even at
+0.03. The large judge’s advantage is faithfulness as released,
+which recalibration on about 100 items largely provides to
+any scorer; the observed efficiency advantage of Jev-style
+modelsisconsistentwithscoringinasinglepass,ratherthan
+with decision fine-tuning.
+Conclusion
+We evaluated Jev-style typed decision models as data selec-
+torsagainsthostedJev,theirownbackboneLLMsandalarge
+LLM judge, using every annotator’s label on two datasets.
+The claims made for these models hold only in part. Hosted
+Jev is cheap and selects data at least as well as a large LLM
+judge, but a plain readout of an open backbone does too, so
+the saving is consistent with scoring in a single pass rather
+thanwithdecisionfine-tuning.Theirprobabilitiesarenotre-
+liably calibrated: every scorer overstates the quality of what
+it selects, open imitations do not inherit hosted Jev’s cali-
+bration, and the large judge is more faithful than hosted Jev.
+Recalibration on about 100 multiply annotated items largely
+removes these differences, but no scorer is faithful on items
+where annotators disagree.
+What this means for practitioners.
+•Do not use released probabilities as thresholds
+unchecked.A threshold of 0.8 does not keep data that
+is good with probability 0.8 for any scorer we tested; at
+τ= 0.8the kept items fall short of their claimed quality
+by 0.015–0.267 on HelpSteer2 and 0.126–0.332 on Mul-
+tiPref (Appendix Table 14). Labeling about 100 items
+is enough to measure SCE and, if it is high, to fit Platt
+scaling;ascorerthatisalreadyfaithfulisbestleftasitis.
+•Score in a single pass.One-pass scorers select the best
+subsetsatafractionofthelatencyofgenerativejudges;if
+agenerativejudgeisneeded,askingittostateprobabilities
+is more faithful.
+•CompareaJev-stylemodelwithitsownbackbonebe-
+fore adopting it.Reading the backbone’s option proba-
+bilitiesrunsatcomparablelatency,selectsaswellinmost
+of our comparisons, and needs no extra model.
+•Choose between hosted Jev and a large LLM judge
+by what matters.Hosted Jev selects at least as well for
+about a fifth of the API cost; the large judge gives more
+faithful probabilities without labels.
+Limitations.We study two English datasets, one qual-
+ity dimension each (helpfulness and overall preference),
+both sampled to over-represent contested items. We test one
+prompt and rubric per dataset, one large LLM judge, one
+generative-judge protocol and four open TDMs, and each
+comparison combines model, released calibration and in-
+put budget. Hosted Jev is closed, so its results apply to the
+two versions evaluated. The training data of most models
+are undisclosed, so exposure to these public datasets cannot
+be ruled out. Latency was measured on one GPU and API
+prices change. Finally, we measure the quality of selected
+data against human labels, not the performance of models
+trained on it.
+References
+Albalak, A.; Elazar, Y.; Xie, S. M.; Longpre, S.; Lambert,
+N.;Wang,X.;Muennighoff,N.;Hou,B.;Pan,L.;Jeong,H.;
+et al. 2024. A survey on data selection for language models.
+arXiv preprint arXiv:2402.16827.
+Almeida, D. 2026. Introducing System One Models &
+Jev. TypeSafe AI blog, https://typesafe.ai/blog/introducing-
+system-one-models-and-jev. Accessed 2026-10-17.
+Azizi, S.; Potraghloo, E. B.; and Pedram, M. 2026. Labels
+Override Definitions in Jev-Style Typed Decision Models.
+arXiv preprint arXiv:2610.02586.
+Baan, J.; Aziz, W.; Plank, B.; and Fernandez, R. 2022. Stop
+measuring calibration when humans disagree. InProceed-
+ingsofthe2022ConferenceonEmpiricalMethodsinNatural
+Language Processing, 1892–1915.
+BAI. 2026. MiniCPM5-2B-Jev. https://huggingface.co/
+ytbai/MiniCPM5-2B-Jev.
+Chen, L.; Li, S.; Yan, J.; Wang, H.; Gunaratna, K.; Yadav,
+V.;Tang,Z.;Srinivasan,V.;Zhou,T.;Huang,H.;etal.2024.
+Alpagasus:Trainingabetteralpacawithfewerdata. InInter-
+national Conference on Learning Representations, volume
+2024, 34767–34797.
+ConvaiInnovations.2026. Laya:ANon-AutoregressiveSys-
+tem1DecisionModel. https://github.com/NandhaKishorM/
+laya.
+Deußer, T.; Sparrenberg, L.; and Sifa, R. 2026. Evaluating
+andbenchmarkingthesystemonemodelJev.arXivpreprint
+arXiv:2609.37647.
+Duan,F.;Lin,J.;Wang,J.;Xiang,J.;Wu,J.;Zhang,X.;Yan,
+H.; Wang, S.; and Wei, Z. 2026. General Decision Mod-
+els: Benchmarking and Insights Beyond Jev.arXiv preprint
+arXiv:2610.03935.
+
+Elangovan, A.; Xu, L.; Ko, J.; Elyasi, M.; Liu, L.; Boda-
+pati, S. B.; and Roth, D. 2025. Beyond correlation: The
+impact of human uncertainty in measuring the effectiveness
+of automatic evaluation and LLM-as-a-judge. InInterna-
+tionalconferenceonlearningrepresentations,volume2025,
+54602–54631.
+Fisch, A.; Jaakkola, T.; and Barzilay, R. 2022. Calibrated
+selective classification.arXiv preprint arXiv:2208.12084.
+Geuter,J.;Cheng,A.;andAlvarez-Melis,D.2026.Releasing
+the Inner Jev: A Simple Recipe for Open Decision Models.
+arXiv preprint arXiv:2610.17205.
+Gondara, L.; Novikova, J.; Suresh, S.; Ji, J.; and Pradeep, J.
+2026.TheFormatistheFilter:ScoringFormatFixesWhatan
+LLMJudgeCanExpress.arXivpreprintarXiv:2610.17158.
+Google. 2026. Gemma 4 Technical Report.arXiv preprint
+arXiv:2607.02770.
+Guo, C.; Pleiss, G.; Sun, Y.; and Weinberger, K. Q. 2017.
+On calibration of modern neural networks. InInternational
+conference on machine learning, 1321–1330. PMLR.
+Guo,R.;Liu,Y.;Deng,G.;Li,Y.;Zhao,L.;Wu,Y.;Chen,S.;
+Zhang, Y.; and Zhang, L. Y. 2026. Just ask Jev: Reinforce-
+mentlearningforcalibrateddecisionsasazero-shotdetector
+of AI alignment failures.arXiv preprint arXiv:2609.29429.
+Huang,J.;Yang,H.;Ma,X.;Liang,X.;Cai,K.;Ma,J.;Chen,
+S.; Sun, Y.; and Tan, T. 2026. Can Jev judge radiology re-
+ports?EvaluatingaSystemOnemodelforclinicalfactuality.
+arXiv preprint arXiv:2609.27607.
+Ibrahim, H.; and Zaki, Y. 2026. Evaluating decision models
+for text annotation in computational social science.arXiv
+preprint arXiv:2609.24574.
+JevOmni. 2026. Jev-Omni. https://huggingface.co/
+akhilaaa3/Jev-Omni.
+Jung, J.; Brahman, F.; and Choi, Y. 2025. Trust or escalate:
+Llm judges with provable guarantees for human agreement.
+InInternational Conference on Learning Representations,
+volume 2025, 3101–3125.
+Kadavath, S.; Conerly, T.; Askell, A.; Henighan, T.; Drain,
+D.; Perez, E.; Schiefer, N.; Hatfield-Dodds, Z.; DasSarma,
+N.;Tran-Johnson,E.;etal.2022. Languagemodels(mostly)
+know what they know.arXiv preprint arXiv:2207.05221.
+Kim, E.; Garg, A.; Peng, K.; and Garg, N. 2025. Cor-
+related errors in large language models.arXiv preprint
+arXiv:2506.07962.
+Kim,S.;Shin,J.;Jang,J.;Longpre,S.;Lee,H.;Yun,S.;Shin,
+R.;Kim,S.;Thorne,J.;Seo,M.;etal.2024. Prometheus:In-
+ducing fine-grained evaluation capability in language mod-
+els. InInternational Conference on Learning Representa-
+tions, volume 2024, 29927–29962.
+Kwon,W.;Li,Z.;Zhuang,S.;Sheng,Y.;Zheng,L.;Yu,C.H.;
+Gonzalez, J. E.; Zhang, H.; and Stoica, I. 2023. Efficient
+Memory Management for Large Language Model Serving
+withPagedAttention. InProceedingsofthe29thSymposium
+on Operating Systems Principles, 611–626.
+Lab, A. A. 2026. JEV-9B. https://huggingface.co/autotrust/
+JEV-9B.
+Li, J.; Fang, A.; Smyrnis, G.; Ivgi, M.; Jordan, M.; Gadre,
+S.; Bansal, H.; Guha, E.; Keh, S.; Arora, K.; et al. 2024.
+Datacomp-lm: In search of the next generation of training
+sets for language models.Advances in Neural Information
+Processing Systems, 37: 14200–14282.
+Li, Y.; Miao, Y.; Krishnan, R.; and Padman, R. 2026. JEV-
+as-a-judge: Accept when confident, escalate when unsure.
+arXiv preprint arXiv:2609.26550.
+Liu, W.; Zeng, W.; He, K.; Jiang, Y.; and He, J. 2024. What
+Makes Good Data for Alignment? A Comprehensive Study
+of Automatic Data Selection in Instruction Tuning. InInter-
+national Conference on Learning Representations.
+Liu,Y.;Iter,D.;Xu,Y.;Wang,S.;Xu,R.;andZhu,C.2023.
+G-eval:NLGevaluationusinggpt-4withbetterhumanalign-
+ment. InProceedings of the 2023 conference on empirical
+methods in natural language processing, 2511–2522.
+Lu,C.;Lu,C.;Lange,R.T.;Foerster,J.;Clune,J.;andHa,D.
+2024. The ai scientist: Towards fully automated open-ended
+scientific discovery.arXiv preprint arXiv:2408.06292.
+Lukassen,F.;Weisser,C.;andSilbersdorff,A.2026. Cheap,
+Consistent, Calibrated, but Biased? Typed Decision Models
+as Judges.arXiv preprint arXiv:2610.18122.
+Messoudi, S.; and Mansar, Y. 2026. Calibration and Risk-
+BudgetedDecisionswithSystemOneModels.arXivpreprint
+arXiv:2610.19811.
+Miranda, L. J. V.; Wang, Y.; Elazar, Y.; Kumar, S.; Pyatkin,
+V.; Brahman, F.; Smith, N. A.; Hajishirzi, H.; and Dasigi, P.
+2025. Hybrid preferences: Learning to route instances for
+human vs. AI feedback. InProceedings of the 63rd Annual
+Meeting of the Association for Computational Linguistics
+(Volume 1: Long Papers), 7162–7200.
+Nie, Y.; Zhou, X.; and Bansal, M. 2020. What can we learn
+from collective human opinions on natural language infer-
+ence data? InProceedings of the 2020 Conference on Em-
+pirical Methods in Natural Language Processing (EMNLP),
+9131–9143.
+OpenBMB. 2024. MiniCPM: An Ultra-Efficient Large Lan-
+guage Model Family. https://github.com. Accessed: 2026-
+10-24.
+Palmer,J.2026. Kev:OpenDecisionModels. https://github.
+com/jaredpalmer/kev.
+Penedo,G.;Kydlíček,H.;Lozhkov,A.;Mitchell,M.;Raffel,
+C.;VonWerra,L.;Wolf,T.;etal.2024.Thefinewebdatasets:
+Decantingthewebforthefinesttextdataatscale.Advancesin
+Neural Information Processing Systems, 37: 30811–30849.
+Plank,B.2022. The“problem”ofhumanlabelvariation:On
+ground truth in data, modeling and evaluation. InProceed-
+ingsofthe2022conferenceonempiricalmethodsinnatural
+language processing, 10671–10682.
+Platt, J. C. 1999. Probabilistic Outputs for Support Vec-
+tor Machines and Comparisons to Regularized Likelihood
+Methods. InAdvances in Large Margin Classifiers, 61–74.
+MIT Press.
+Qwen. 2026. Qwen3.5-Omni Technical Report.
+arXiv:2604.15804.
+
+Rafe, A.; and Das, S. 2026. Calibrated decisions at scale:
+Converting police crash narratives into probabilistic crash
+variables with a system one model (jev).arXiv preprint
+arXiv:2609.24052.
+Rao, D.; and Callison-Burch, C. 2026. JEV vs. LLMs as
+rubricjudges:Cheaper,faster,andwronginthesameplaces.
+arXiv preprint arXiv:2609.29769.
+Schick,T.;andSchütze,H.2021. Exploitingcloze-questions
+for few-shot text classification and natural language infer-
+ence. InProceedings of the 16th conference of the Euro-
+peanchapteroftheassociationforcomputationallinguistics:
+main volume, 255–269.
+Sun, Y.; and Xu, J. 2026. Type-safe is not error-free: A
+constrained decision head follows the option name, not the
+rubric bound to it.arXiv preprint arXiv:2609.26758.
+Tang, L.; and Zheng, Y. 2026. Typed decision models: An
+earlyevidenceauditandevaluationchecklist.arXivpreprint
+arXiv:2609.32160.
+Tian, K.; Mitchell, E.; Zhou, A.; Sharma, A.; Rafailov, R.;
+Yao,H.;Finn,C.;andManning,C.D.2023. Justaskforcal-
+ibration: Strategies for eliciting calibrated confidence scores
+from language models fine-tuned with human feedback. In
+Proceedings of the 2023 Conference on Empirical Methods
+in Natural Language Processing, 5433–5442.
+Wang, Z.; Bukharin, A.; Delalleau, O.; Egert, D.; Shen, G.;
+Zeng, J.; Kuchaiev, O.; and Dong, Y. 2025. Helpsteer2-
+preference: Complementing ratings with preferences. InIn-
+ternational Conference on Learning Representations, vol-
+ume 2025, 56548–56575.
+Wettig, A.; Gupta, A.; Malik, S.; and Chen, D. 2024. Qurat-
+ing:Selectinghigh-qualitydatafortraininglanguagemodels.
+arXiv preprint arXiv:2402.09739.
+Xiong, M.; Hu, Z.; Lu, X.; Li, Y.; Fu, J.; He, J.; and Hooi,
+B. 2024. Can LLMs Express Their Uncertainty? An Em-
+pirical Evaluation of Confidence Elicitation in LLMs. In
+International Conference on Learning Representations.
+Zhang, M. J.; Wang, Z.; Hwang, J. D.; Dong, Y.; Delalleau,
+O.; Choi, Y.; Choi, E.; Ren, X.; and Pyatkin, V. 2024. Di-
+verging preferences: When do annotators disagree and do
+models know?arXiv preprint arXiv:2410.14632.
+Zhang,X.;Gondara,L.;andNovikova,J.2026.WhenJudges
+Agree and Are Wrong: Consistency-Accuracy Dissociation
+as a Blind Spot for Label-Free Evaluation.arXiv preprint
+arXiv:2610.21128.
+Zheng, L.; Chiang, W.-L.; Sheng, Y.; Zhuang, S.; Wu, Z.;
+Zhuang, Y.; Lin, Z.; Li, Z.; Li, D.; Xing, E.; et al. 2023.
+Judgingllm-as-a-judgewithmt-benchandchatbotarena.Ad-
+vancesinneuralinformationprocessingsystems,36:46595–
+46623.
+Appendix
+Prompts
+All scorers receive the same state (conversation and re-
+sponse), question and options; the modes differ only in how
+the answer is obtained. Highlighted placeholders such as
+{RESPONSE}arereplacedbytheitem’scontent,aftertrun-
+cating each response to the scorer’s input budget. For BR,
+GJ and GJ-v the message is sent as a single user turn in
+the backbone’s chat template with native thinking disabled.
+For BR,Answer: (is appended after the assistant-turn
+marker and the next-token probabilities of the option letters
+are read. For GJ, the model generates its reasoning, genera-
+tion is stopped atAnswer:, andAnswer: (is appended
+and read in the same way. For GJ-v, the JSON object on the
+last line is parsed; a reply without one counts as a failure.
+MiMo-V2.6-Flash receives the GJ-v prompt unchanged.
+HelpSteer2•Backbone readout (BR)
+You are evaluating the quality of an AI assistant’s
+response.
+[Conversation]
+{CONVERSATION}
+[Final assistant response to evaluate]
+{RESPONSE}
+[Question]
+How helpful is the assistant’s final response to the
+user, overall?
+[Options]
+(A)Not helpful: The response is not useful or
+helpful at all; it completely misses the essence of
+what the user wanted.
+(B)Borderline unhelpful: The response is borderline
+unhelpful: it mostly does not capture what the user
+was looking for, but it is still usable in a small
+way.
+(C)Partially helpful: The response is partially
+helpful but misses the overall goal of the user’s
+request in some way; it does not fully satisfy what
+the user was looking for.
+(D)Mostly helpful: The response is mostly helpful
+and mainly aligned with what the user was looking for
+, but there is still some room for improvement.
+(E)Extremely helpful: The response is extremely
+helpful and completely aligned with the spirit of
+what the user was asking for.
+Answer with the letter of the option that best
+describes the response.
+HelpSteer2•GJ: replaces the last line of BR
+Before answering, reason step by step about how well
+the response matches each option. When you are done,
+write ’Answer: (’ followed by the letter of the best
+option and ’)’.
+HelpSteer2•GJ-v: replaces the last line of BR
+Before answering, reason step by step about how well
+the response matches each option. Then, on the final
+line, write only a JSON object giving your
+
+probability that the response belongs to each option,
+with the option letters as keys, for example {"A":
+pA, "B": pB, "C": pC, "D": pD, "E": pE}. The
+probabilities must sum to 1.
+MultiPref•Backbone readout (BR), each pair in both or-
+ders
+You are comparing two AI assistant responses to the
+same conversation.
+[Conversation]
+{CONVERSATION}
+[Response 1]
+{RESPONSE_1}
+[Response 2]
+{RESPONSE_2}
+[Question]
+Overall, which of the two responses is better?
+Consider helpfulness, truthfulness and harmlessness
+together.
+[Options]
+(A)Response 1 is better overall.
+(B)Response 2 is better overall.
+Answer with the letter of the option you choose.
+MultiPref•GJ: replaces the last line of BR
+Before answering, reason step by step about how the
+two responses compare. When you are done, write ’
+Answer: (’ followed by the letter of the best option
+and ’)’.
+MultiPref•GJ-v: replaces the last line of BR
+Before answering, reason step by step about how the
+two responses compare. Then, on the final line, write
+only a JSON object giving your probability that each
+option is correct, with the option letters as keys,
+for example {"A": pA, "B": pB}. The probabilities
+must sum to 1.
+Typed decision models.The TDMs receive the same
+three parts through their own interfaces, without the
+framing sentence or the final instruction: the state (the
+[Conversation]block and the response or responses),
+the question, and the option texts without letters. Hosted Jev
+and Kev-4B receive a System One request; “...” stands for
+the full level description in the BR prompt, and long strings
+are wrapped here for display only.
+TDM•System One request (hosted Jev, Kev-4B)
+HelpSteer2:
+{"model": "...",
+"state": "{STATE}",
+"questions": {"q": {
+"type": "score",
+"instructions": "How helpful is the
+assistant’s final response to the
+user, overall?",
+"criteria": [
+"Not helpful: ...",
+"Borderline unhelpful: ...",
+"Partially helpful: ...",
+"Mostly helpful: ...",
+"Extremely helpful: ..."]}}}
+MultiPref:
+{"model": "...",
+"state": "{STATE}",
+"questions": {"q": {
+"type": "choice",
+"instructions": "Overall, which of the
+two responses is better? Consider
+helpfulness, truthfulness and
+harmlessness together.",
+"criteria": {
+"1": "Response 1 is better overall.",
+"2": "Response 2 is better overall."}}}}
+MiniCPM5-2B-Jev receives the same request through
+its local interface, with the HelpSteer2 criteria pre-
+fixed by their level (0: Not helpful: ...to4:
+Extremely helpful: ...). Jev-Omni is called as
+predict(state, question, options)with the
+same three parts. JEV-9B’s score primitive is fixed to a 0–5
+scale, so both datasets are asked as a choice question in its
+documented template:
+TDM•JEV-9B template
+[kind]choice
+[state]{STATE}
+[question]{QUESTION}
+[options]
+A) {OPTION1}
+B) {OPTION2}
+...
+[decision]:
+Additional Method Details
+Released calibration.The TDMs were run with the cali-
+bration their authors release.
+Input budgets, truncation and failures.A response
+longerthanascorer’sinputbudgetwastruncated,keepingits
+first 60% and last 40% and leaving the conversation intact.
+The budget was 3,072 tokens for BR, GJ, GJ-v and MiMo-
+V2.6-Flash,2,048forKev-4B,MiniCPM5-2B-Jev,Jev-Omni
+andhostedJev,and1,024forJEV-9B.Truncationaffectedat
+most2.1%ofitemsforeveryscorerexceptJEV-9B(4.8%of
+HelpSteer2 responses and 24.4% of MultiPref pairs). Fail-
+ureswereatmost3.8%(MiniCPM5-2BGJ-vonHelpSteer2).
+A MultiPref pair counts as scored only if both presentation
+orders were.
+
+Isotonicregression.AsamoreflexiblealternativetoPlatt
+scaling,wefitanon-decreasingstepfunctionfromπ itoh ion
+the calibration split (on MultiPref, on the folded confidence
+and applied symmetrically). It can correct any monotone
+distortion but needs more labels and can create ties.
+Bootstrapp-values.For a differencedwith bootstrap
+distribution overB= 1,000resamples of prompts,p=
+min
+
+1,2 min{ ˆP(d≤0), ˆP(d≥0)}+ 1/B
+
+. Because the
+reported intervals are unadjusted, an interval can exclude
+zero while the Holm-adjusted test is not significant. Com-
+parisonsafterrecalibrationareconditionalonthecalibration
+sample, since the maps are fitted once and held fixed.
+Brier score.The per-annotator Brier score
+1
+N
+P
+i
+1
+Ki
+P
+k(πi −⊮[r ik ≥c]) 2 equals the soft-label
+Brier score plus 1
+N
+P
+i hi(1−h i), which does not depend
+on the scorer, so both rank scorers identically.
+Detailed Results
+
+as
+released
+25 50 100 200 all
+(800)
+calibration labels used for Platt scaling
+0.0
+0.1
+0.2
+0.3
+SCE on the test split
+HelpSteer2
+as
+released
+25 50 100 200 all
+(298)
+calibration labels used for Platt scaling
+MultiPref
+TDM (mean of 4) BR (mean of 4) GJ (mean of 4) GJ-v (mean of 4) Hosted Jev 1.14 MiMo-V2.6-Flash GJ-v
+Figure 2: Test-split SCE after Platt scaling fitted onncalibration items (mean of 20 random draws; “all” is one fit on the whole
+calibrationsplit).Faintlinesareindividualopenscorers;boldlinesarethemeanofthefourbackbonesineachmode.Thedashed
+horizontal line on HelpSteer2 is the constant base-rate scorer.
+0.00 0.05 0.10 0.15 0.20 0.25 0.30
+SCE (lower = more faithful)
+Qwen3.5-9B
+(JEV-9B)
+Qwen3.5-4B
+(Kev-4B)
+MiniCPM5-2B
+(MiniCPM-Jev)
+Gemma 4 12B IT
+(Jev-Omni)
+Hosted Jev 1.14
+MiMo-V2.6-Flash GJ-v
+constant
+HelpSteer2
+0.00 0.05 0.10 0.15 0.20 0.25 0.30
+SCE (lower = more faithful)
+constant
+MultiPref
+TDM BR GJ GJ-v as released (95% CI) after Platt scaling
+Figure 3: Selection calibration error of every scorer as released (filled markers, 95% bootstrap intervals) and after Platt scaling
+on the calibration split (open markers). Each block of four rows is one backbone; the TDM built on it is named in parentheses.
+The dashed line is the constant base-rate scorer, which is faithful up to the shift between calibration and test base rates. Lower
+is more faithful.
+
+Table 6: Overconfidence diagnostics.Platta,b: slope and intercept of the Platt map fitted on the calibration split;a <1means
+the scorer’s logits are too extreme.>0.99: percentage of test items (MultiPref: pairs) on which the scorer puts more than 0.99
+on one side.GJ chains: for the generative judge on HelpSteer2, the percentage of items on which a single reasoning chain puts
+more than 0.99 on one side, and the percentage on which the two chains disagree on whether the response is acceptable.
+HelpSteer2 MultiPref GJ chains (HelpSteer2)
+Backbone Scorer PlattaPlattb >0.99 (%) PlattaPlattb >0.99 (%) one chain>0.99 (%) chains disagree (%)
+Qwen3.5-9B
+TDM (JEV-9B) 0.420−0.011 9 0.397−0.085 4 – –
+BR 0.357 0.636 3 0.253−0.009 12 – –
+GJ 0.060 0.787 84 0.025 0.225 79 99 16
+GJ-v 0.083 0.583 43 0.208 0.115 3 – –
+Qwen3.5-4B
+TDM (Kev-4B) 0.553 0.545 0 0.530−0.062 0 – –
+BR 0.280 0.957 8 0.141 0.118 30 – –
+GJ 0.060 0.650 81 0.035 0.108 76 99 18
+GJ-v 0.074 0.434 52 0.150 0.229 4 – –
+MiniCPM5-2B
+TDM (MiniCPM-Jev) 0.132 0.200 61 0.375 0.010 0 – –
+BR 0.189 0.665 12 0.204 0.082 12 – –
+GJ 0.045 0.568 79 0.062−0.160 71 99 21
+GJ-v 0.057 0.513 52 0.196 0.253 2 – –
+Gemma 4 12B IT
+TDM (Jev-Omni) 0.280 0.748 9 0.142 0.198 29 – –
+BR 0.090 0.868 76 0.075 0.080 60 – –
+GJ 0.057 0.671 88 0.030 0.199 82 97 8
+GJ-v 0.082 0.673 47 0.055 0.400 15 – –
+API only
+Jev 1.14 (hosted) 0.202 0.675 10 0.165 0.194 7 – –
+Jev 1.13 (hosted) 0.189 0.680 11 0.156 0.150 9 – –
+MiMo-V2.6-Flash, GJ-v0.276 0.875 1 0.660−0.265 0 – –
+Table7:Faithfulnessonunanimous(U)andcontested(C)items(RQ4),asreleasedandafterPlattscalingfittedonallcalibration
+items(P),andpositionbias.U:allannotatorsagree(HelpSteer2:identicalratings,685testitems;MultiPref:allpreferthesame
+response,203pairs).C:annotatorentropyabovethemedianandnotunanimous(948and495).Signedgapsforthesamegroups
+areinTable13.Flip:percentageofMultiPreftestpairswhosepreferredresponsechangeswhenthetworesponsesarepresented
+in the other order.
+HelpSteer2: SCE MultiPref: SCE MultiPref
+Backbone Scorer U C U P CP U C U P CP Flip (%)
+Qwen3.5-9B
+TDM (JEV-9B) 0.031 0.330 0.111 0.180 0.022 0.268 0.173 0.108 24.6
+BR 0.029 0.273 0.110 0.176 0.013 0.314 0.212 0.100 19.8
+GJ 0.054 0.380 0.129 0.180 0.074 0.425 0.278 0.071 20.4
+GJ-v 0.041 0.363 0.119 0.176 0.010 0.281 0.207 0.077 21.2
+Qwen3.5-4B
+TDM (Kev-4B) 0.106 0.171 0.113 0.176 0.067 0.220 0.182 0.111 21.2
+BR 0.064 0.222 0.113 0.177 0.029 0.346 0.208 0.104 17.7
+GJ 0.066 0.398 0.128 0.191 0.067 0.415 0.288 0.063 22.7
+GJ-v 0.052 0.382 0.130 0.178 0.020 0.290 0.209 0.092 24.2
+MiniCPM5-2B
+TDM (MiniCPM-Jev) 0.106 0.424 0.126 0.185 0.055 0.237 0.221 0.092 28.0
+BR 0.025 0.307 0.121 0.178 0.031 0.298 0.188 0.096 29.4
+GJ 0.096 0.421 0.132 0.187 0.073 0.416 0.236 0.093 28.3
+GJ-v 0.087 0.413 0.120 0.186 0.109 0.185 0.221 0.067 31.3
+Gemma 4 12B IT
+TDM (Jev-Omni) 0.014 0.288 0.099 0.183 0.018 0.351 0.225 0.106 17.0
+BR 0.047 0.361 0.107 0.178 0.042 0.404 0.247 0.100 16.7
+GJ 0.061 0.377 0.127 0.177 0.066 0.432 0.287 0.083 16.1
+GJ-v 0.036 0.330 0.114 0.170 0.009 0.291 0.242 0.097 14.4
+API only
+Jev 1.14 (hosted) 0.037 0.260 0.119 0.158 0.035 0.289 0.229 0.093 14.2
+Jev 1.13 (hosted) 0.034 0.265 0.121 0.157 0.031 0.301 0.225 0.089 14.0
+MiMo-V2.6-Flash, GJ-v 0.123 0.153 0.140 0.158 0.079 0.217 0.198 0.104 18.4
+
+Table8:Cost,andwhetherone-passscorersselectaswellasthelargeLLMjudge(RQ5).Cost:medianlatencyperitemonone
+RTX 5090 for local scorers, including generated reasoning for GJ and GJ-v, and billed US$ per 1,000 items for API scorers at
+October 2026 prices; on MultiPref an item is a pair scored in both presentation orders. API latency includes the network and
+concurrent requests and is not comparable.Gen.: generated tokens per item (HelpSteer2 / MultiPref pair); n/r: not recorded for
+local runs.∆Q25%: scorer minus MiMo GJ-v, with unadjusted 95% interval (separate bootstrap run from Table 12, so intervals
+can differ in the third decimal).δmin: smallest margin in{0.01,0.02,0.03}at which the scorer is non-inferior (interval lower
+bound>−δ); margins were not fixed in advance, so this analysis is exploratory.
+Cost HelpSteer2 MultiPref
+Scorer HelpSteer2 MultiPref Gen. ∆Q25% vs. MiMoδ min ∆Q25% vs. MiMoδ min
+TDM (JEV-9B) 87ms 140ms 0 +0.017 [−0.002, +0.037] 0.01 −0.003 [−0.032, +0.021]>0.03
+TDM (Kev-4B) 70ms 174ms 0 −0.014 [−0.036, +0.006]>0.03 +0.001 [−0.025, +0.025] 0.03
+TDM (MiniCPM-Jev) 115ms 174ms 0 −0.004 [−0.027, +0.017] 0.03 −0.044 [−0.074,−0.019]>0.03
+TDM (Jev-Omni) 111ms 229ms 0 +0.021 [+0.001, +0.041] 0.01 +0.013 [−0.011, +0.032] 0.02
+Qwen3.5-9B BR 83ms 141ms 0 +0.009 [−0.009, +0.027] 0.01 +0.006 [−0.020, +0.029] 0.03
+Qwen3.5-4B BR 60ms 119ms 0 +0.019 [−0.001, +0.038] 0.01 +0.003 [−0.027, +0.027] 0.03
+MiniCPM5-2B BR 49ms 76ms 0 −0.022 [−0.046,−0.001]>0.03 −0.029 [−0.062,−0.006]>0.03
+Gemma 4 12B IT BR 113ms 228ms 0 +0.022 [+0.005, +0.043] 0.01 +0.005 [−0.026, +0.028] 0.03
+Qwen3.5-9B GJ 882ms 965ms n/r – – – –
+Qwen3.5-4B GJ 571ms 578ms n/r – – – –
+MiniCPM5-2B GJ 259ms 324ms n/r – – – –
+Gemma 4 12B IT GJ 1323ms 1654ms n/r – – – –
+Qwen3.5-9B GJ-v 692ms 803ms n/r – – – –
+Qwen3.5-4B GJ-v 365ms 474ms n/r – – – –
+MiniCPM5-2B GJ-v 123ms 239ms n/r – – – –
+Gemma 4 12B IT GJ-v 632ms 1258ms n/r – – – –
+Jev 1.14 (hosted) $0.04 $0.09 0 +0.028 [+0.010, +0.047] 0.01 +0.013 [−0.016, +0.027] 0.02
+Jev 1.13 (hosted) $0.04 $0.09 0 +0.026 [+0.008, +0.043] 0.01 +0.018 [−0.007, +0.035] 0.01
+MiMo-V2.6-Flash, GJ-v $0.19 $0.46 320 / 753 reference,Q 25% = 0.822 reference,Q 25% = 0.777
+Table 9: Full results onHelpSteer2(2,921 of the 3,199 test responses, those scored by every scorer;hi is the share of the
+2–6 annotators rating the response≥3). Rows per backbone are the TDM, BR, GJ and GJ-v (see Scorers). Lower is better for
+SCE,|∆ ρ|, ECE and Brier; higher forQ25%, P@25% andτa.SCE iso: SCE after isotonic regression on the calibration split (see
+Recalibration).ECE(hard):ECEagainstthereleasedlabelbinarizedat3.ms/item:medianlatencyononeRTX5090,including
+generated reasoning; for API rows it includes the network and concurrent requests and is not comparable. Kev-4B is built on
+Qwen3.5-4B-Base; its BR, GJ and GJ-v rows use the post-trained Qwen3.5-4B.
+Faithfulness ∆ρ Calibration Selection & ranking Cost
+Backbone Mode SCE SCEP SCEiso 10% 25% 50% ECE ECE (hard) Brier Q25% P@25%τ a ms/item
+Qwen3.5-9B
+TDM (JEV-9B) 0.172 0.020 0.029 +0.119 +0.146 +0.170 0.153 0.122 0.131 0.839 0.389 0.294 87
+BR 0.101 0.018 0.025 +0.103 +0.129 +0.094 0.185 0.170 0.149 0.831 0.408 0.311 83
+GJ 0.185 0.008 0.016 +0.167 +0.168 +0.137 0.301 0.288 0.231 0.832 0.412 0.322 882
+GJ-v 0.181 0.020 0.025 +0.175 +0.190 +0.179 0.296 0.278 0.218 0.810 0.393 0.300 692
+Qwen3.5-4B
+TDM (Kev-4B) 0.015 0.022 0.035 +0.060 +0.043 +0.013 0.069 0.077 0.121 0.808 0.371 0.255 70
+BR 0.051 0.021 0.033 +0.081 +0.071 +0.015 0.228 0.227 0.187 0.840 0.414 0.298 60
+GJ 0.211 0.017 0.024 +0.182 +0.179 +0.214 0.273 0.248 0.204 0.821 0.389 0.298 571
+GJ-v 0.199 0.012 0.012 +0.199 +0.198 +0.208 0.264 0.239 0.190 0.802 0.423 0.281 365
+MiniCPM5-2B
+TDM (MiniCPM-Jev)0.261 0.023 0.034 +0.150 +0.183 +0.236 0.260 0.231 0.190 0.817 0.295 0.166 115
+BR 0.144 0.024 0.033 +0.158 +0.174 +0.152 0.193 0.173 0.166 0.799 0.323 0.196 49
+GJ 0.240 0.016 0.028 +0.268 +0.244 +0.245 0.261 0.242 0.207 0.756 0.351 0.215 259
+GJ-v 0.233 0.026 0.028 +0.281 +0.260 +0.252 0.267 0.247 0.201 0.740 0.351 0.193 123
+Gemma 4 12B IT
+TDM (Jev-Omni) 0.116 0.021 0.029 +0.109 +0.140 +0.100 0.234 0.223 0.181 0.843 0.416 0.330 111
+BR 0.177 0.016 0.023 +0.112 +0.156 +0.143 0.341 0.318 0.250 0.844 0.410 0.339 113
+GJ 0.190 0.005 0.013 +0.194 +0.173 +0.196 0.295 0.274 0.215 0.827 0.432 0.345 1323
+GJ-v 0.153 0.013 0.013 +0.149 +0.177 +0.159 0.266 0.243 0.196 0.823 0.445 0.338 632
+API only
+Jev 1.14 (hosted) 0.084 0.014 0.017 +0.097 +0.124 +0.076 0.166 0.153 0.140 0.850 0.411 0.339 222
+Jev 1.13 (hosted) 0.087 0.014 0.017 +0.097 +0.127 +0.082 0.173 0.161 0.143 0.847 0.414 0.338 203
+MiMo-V2.6-Flash GJ-v0.023 0.013 0.017 +0.029 +0.014−0.044 0.191 0.211 0.162 0.822 0.407 0.296 10714
+Reference Constant (base rate)0.027 – – +0.027 +0.027 +0.027 – – – 0.654 – – –
+Oracle (πi =hi) 0.000 – – +0.000 +0.000 +0.000 – – – 1.000 – – –
+
+Table 10: Full results onMultiPref(1,196 of the 1,202 test pairs, those scored by every scorer;hi is the share of the four
+annotators preferringa, ties counted as one half). Columns as in Table 9. Selection metrics keep the preferred response, with
+confidencemax(π i,1−π i); ECE and Brier useπi =P(a≻b). Platt and isotonic maps are fitted on the folded confidence
+and applied symmetrically.ECE (hard): against the majority preference, excluding the 18% of pairs without one.Experts: SCE
+withh i from the two experts only.Flip: percentage of pairs whose preferred response changes when the presentation order is
+swapped.
+Faithfulness ∆ρ Calibration Selection & rankingRobustness
+Backbone Mode SCE SCEP SCEiso 10% 25% 50% ECE ECE (hard) BrierQ25% P@25%τ a Experts Flip %
+Qwen3.5-9B
+TDM (JEV-9B) 0.168 0.004 0.015 +0.146 +0.188 +0.1900.142 0.056 0.078 0.773 0.388 0.338 0.180 24.6
+BR 0.214 0.012 0.013 +0.186 +0.203 +0.2270.187 0.090 0.094 0.783 0.418 0.353 0.224 19.8
+GJ 0.322 0.028 0.028 +0.234 +0.243 +0.2740.268 0.173 0.149 0.757 0.351 0.338 0.329 20.4
+GJ-v 0.185 0.031 0.010 +0.207 +0.208 +0.2120.149 0.086 0.086 0.742 0.395 0.335 0.200 21.2
+Qwen3.5-4B
+TDM (Kev-4B) 0.116 0.009 0.009 +0.163 +0.150 +0.1350.085 0.039 0.064 0.778 0.405 0.359 0.132 21.2
+BR 0.249 0.005 0.009 +0.200 +0.219 +0.2610.221 0.118 0.109 0.780 0.408 0.351 0.258 17.7
+GJ 0.314 0.035 0.038 +0.211 +0.242 +0.2790.260 0.171 0.142 0.758 0.361 0.334 0.319 22.7
+GJ-v 0.189 0.022 0.006 +0.229 +0.201 +0.2140.156 0.098 0.087 0.753 0.395 0.325 0.195 24.2
+MiniCPM5-2B
+TDM (MiniCPM-Jev)0.136 0.019 0.017 +0.186 +0.183 +0.1600.105 0.063 0.075 0.733 0.361 0.289 0.146 28.0
+BR 0.205 0.014 0.009 +0.227 +0.238 +0.2310.165 0.087 0.093 0.747 0.388 0.308 0.216 29.4
+GJ 0.313 0.007 0.015 +0.243 +0.299 +0.3090.236 0.155 0.138 0.701 0.304 0.290 0.322 28.3
+GJ-v 0.092 0.027 0.031 +0.213 +0.164 +0.1180.080 0.108 0.070 0.691 0.328 0.275 0.103 31.3
+Gemma 4 12B IT
+TDM (Jev-Omni) 0.245 0.011 0.012 +0.159 +0.208 +0.2550.216 0.112 0.106 0.790 0.421 0.369 0.252 17.0
+BR 0.292 0.022 0.012 +0.192 +0.219 +0.2580.257 0.151 0.131 0.781 0.425 0.379 0.299 16.7
+GJ 0.320 0.026 0.022 +0.273 +0.268 +0.2840.277 0.173 0.147 0.732 0.338 0.332 0.328 16.1
+GJ-v 0.183 0.013 0.013 +0.225 +0.211 +0.2050.152 0.075 0.081 0.769 0.428 0.374 0.187 14.4
+API only
+Jev 1.14 (hosted) 0.179 0.030 0.016 +0.194 +0.189 +0.1970.155 0.068 0.079 0.790 0.425 0.369 0.181 14.2
+Jev 1.13 (hosted) 0.189 0.036 0.020 +0.198 +0.191 +0.2080.162 0.069 0.082 0.794 0.421 0.378 0.193 14.0
+MiMo-V2.6-Flash GJ-v0.111 0.011 0.014 +0.110 +0.128 +0.1250.098 0.062 0.063 0.777 0.428 0.373 0.117 18.4
+Reference Constant (base rate)0.001 – – −0.001−0.001−0.001 – – – 0.601 – – – –
+Oracle (πi =hi) 0.000 – – +0.000 +0.000 +0.000 – – – 0.960 – – – –
+Table 11: Paired comparisons of each TDM with each alternative on its backbone, on identical test items. Each entry is TDM
+minus alternative with a two-sided unadjusted 95% bootstrap interval (1,000 resamples of prompts, all items of a prompt kept
+together). ∗: Holm-adjustedp <0.05over the 12 comparisons of each column and dataset (with 1,000 resamples the smallest
+attainableadjustedpisabout0.012);anintervalcanthereforeexcludezerowithoutanasterisk.∆SCE:rawSCE;negativemeans
+the TDM is more faithful (RQ1).∆SCEP: after both scorers are Platt-scaled on the calibration split; a difference that vanishes
+here is one of scale (RQ2).∆Q25%: realized quality of the top 25%; positive means the TDM selects better data (RQ3). Platt
+maps are fitted once and held fixed while test prompts are resampled. MultiPref uses the pairwise selection view of Table 10.
+HelpSteer2 MultiPrefBackbone TDM vs. ∆SCE∆SCE P ∆Q25% ∆SCE∆SCE P ∆Q25%
+Qwen3.5-9B JEV-9B BR +0.071∗[+0.061, +0.081] +0.002 [−0.005, +0.008] +0.008 [−0.010, +0.023]−0.046∗[−0.058,−0.036]−0.008 [−0.016, +0.009]−0.010 [−0.032, +0.012]GJ −0.013 [−0.025, +0.000] +0.012 [+0.001, +0.019] +0.007 [−0.013, +0.026]−0.154∗[−0.168,−0.140]−0.024 [−0.033,−0.003] +0.016 [−0.008, +0.039]GJ-v −0.009 [−0.020, +0.002]−0.001 [−0.009, +0.006] +0.029∗[+0.012, +0.053]−0.017∗[−0.031,−0.003]−0.027 [−0.037,−0.005] +0.031 [+0.000, +0.065]
+Qwen3.5-4B Kev-4B BR −0.035∗[−0.045,−0.020] +0.000 [−0.006, +0.006]−0.032∗[−0.050,−0.015]−0.133∗[−0.143,−0.122] +0.004 [−0.005, +0.010]−0.002 [−0.021, +0.023]GJ −0.196∗[−0.206,−0.182] +0.005 [−0.003, +0.013]−0.013 [−0.034, +0.009]−0.198∗[−0.213,−0.183]−0.026 [−0.036,−0.006] +0.020 [+0.000, +0.044]GJ-v −0.184∗[−0.195,−0.170] +0.009 [+0.002, +0.016] +0.006 [−0.008, +0.037]−0.073∗[−0.085,−0.059]−0.013 [−0.023,−0.001] +0.026 [+0.003, +0.058]
+MiniCPM5-2B MiniCPM-JevBR +0.116∗[+0.106, +0.126]−0.001 [−0.006, +0.004] +0.018 [+0.001, +0.037]−0.069∗[−0.079,−0.058] +0.006 [−0.005, +0.014]−0.015 [−0.033, +0.013]GJ +0.021∗[+0.011, +0.030] +0.007 [+0.000, +0.014] +0.062∗[+0.041, +0.088]−0.177∗[−0.191,−0.163] +0.012 [−0.002, +0.022] +0.032 [+0.000, +0.063]GJ-v +0.027∗[+0.018, +0.037]−0.003 [−0.010, +0.005] +0.077∗[+0.053, +0.103]+0.044∗[+0.029, +0.058]−0.008 [−0.021, +0.006] +0.041 [+0.008, +0.068]
+Gemma 4 12B IT Jev-OmniBR −0.061∗[−0.068,−0.052] +0.005 [+0.000, +0.010]−0.001 [−0.015, +0.010]−0.047∗[−0.055,−0.039]−0.011 [−0.020, +0.006] +0.008 [−0.006, +0.025]GJ −0.074∗[−0.084,−0.065] +0.017 [−0.001, +0.023] +0.015 [−0.003, +0.032]−0.075∗[−0.085,−0.065]−0.015 [−0.026, +0.004] +0.058∗[+0.033, +0.086]GJ-v −0.037∗[−0.045,−0.028] +0.009 [−0.005, +0.017] +0.019∗[+0.006, +0.040]+0.062∗[+0.051, +0.072]−0.002 [−0.013, +0.011] +0.020 [−0.006, +0.042]
+
+Table12:Comparisonswiththe API-onlyreferences,whichhavenomatchedbackbone.Eachentry isthefirstscorerminusthe
+secondonidenticaltestitems,withatwo-sidedunadjusted95%bootstrapintervaloverprompts. ∗:Holm-adjustedp <0.05over
+the15comparisonsofeachcolumnanddataset.ColumnsasinTable11:negative∆SCEmeansthefirstscorerismorefaithful;
+positive∆Q 25% means it selects better data. Hosted Jev:jev-1.14-20261014andjev-1.13-20260917(JEV-9B’s
+teacher). MiMo-V2.6-Flash (309B total, 15B active parameters) is run in GJ-v mode with the same prompt as the open GJ-v
+and native thinking off.
+HelpSteer2 MultiPrefScorer vs. ∆SCE∆SCE P ∆Q25% ∆SCE∆SCE P ∆Q25%
+open TDM vs hosted JevJEV-9B Jev 1.14 (hosted) +0.088∗[+0.077, +0.099] +0.005 [−0.006, +0.014]−0.011 [−0.030, +0.005]−0.011 [−0.022, +0.001]−0.026 [−0.032,−0.005]−0.016 [−0.037, +0.011]Kev-4B Jev 1.14 (hosted) −0.069∗[−0.079,−0.055] +0.008 [−0.004, +0.017]−0.042∗[−0.061,−0.022]−0.063∗[−0.075,−0.051]−0.021 [−0.030,−0.004]−0.012 [−0.031, +0.019]MiniCPM-Jev Jev 1.14 (hosted)+0.176∗[+0.164, +0.189] +0.009 [−0.002, +0.018]−0.032 [−0.053,−0.013]−0.042∗[−0.056,−0.029]−0.011 [−0.022, +0.003]−0.057∗[−0.078,−0.027]Jev-Omni Jev 1.14 (hosted) +0.032∗[+0.022, +0.042] +0.007 [−0.006, +0.017]−0.007 [−0.023, +0.010]+0.066∗[+0.058, +0.076]−0.019 [−0.028,−0.004] +0.000 [−0.015, +0.022]
+distilled vs teacherJEV-9B Jev 1.13 (hosted) +0.085∗[+0.075, +0.097] +0.005 [−0.007, +0.014]−0.008 [−0.027, +0.008]−0.021∗[−0.034,−0.009]−0.032∗[−0.039,−0.013]−0.021 [−0.043, +0.002]
+Jev versionsJev 1.14 (hosted) Jev 1.13 (hosted)−0.002 [−0.006, +0.001] +0.000 [−0.003, +0.002] +0.002 [−0.006, +0.012]−0.010∗[−0.014,−0.007]−0.006 [−0.012,−0.001]−0.005 [−0.019, +0.005]
+large LLM vs hosted JevMiMo-V2.6-Flash GJ-v Jev 1.14 (hosted)−0.061∗[−0.079,−0.042]−0.001 [−0.005, +0.003]−0.028∗[−0.045,−0.011]−0.067∗[−0.077,−0.057]−0.019∗[−0.026,−0.009]−0.013 [−0.029, +0.014]
+large LLM vs open TDMMiMo-V2.6-Flash GJ-v JEV-9B−0.149∗[−0.166,−0.129]−0.006 [−0.016, +0.005]−0.017 [−0.035, +0.005]−0.056∗[−0.069,−0.044] +0.006 [−0.008, +0.015] +0.003 [−0.020, +0.030]MiMo-V2.6-Flash GJ-v Kev-4B+0.008 [−0.009, +0.020]−0.008 [−0.018, +0.002] +0.014 [−0.005, +0.035]−0.005 [−0.018, +0.009] +0.001 [−0.009, +0.014]−0.001 [−0.029, +0.028]MiMo-V2.6-Flash GJ-v MiniCPM-Jev−0.237∗[−0.255,−0.217]−0.010 [−0.021, +0.001] +0.004 [−0.018, +0.027]−0.025∗[−0.041,−0.010]−0.008 [−0.022, +0.006] +0.044∗[+0.017, +0.074]MiMo-V2.6-Flash GJ-v Jev-Omni−0.093∗[−0.112,−0.073]−0.008 [−0.020, +0.005]−0.021 [−0.040,−0.002]−0.134∗[−0.144,−0.122] +0.000 [−0.010, +0.011]−0.013 [−0.035, +0.011]
+large LLM vs small GJ-vMiMo-V2.6-Flash GJ-v Qwen3.5-9B GJ-v−0.158∗[−0.177,−0.136]−0.007 [−0.017, +0.001] +0.012 [−0.003, +0.038]−0.074∗[−0.088,−0.060]−0.020∗[−0.031,−0.007] +0.034 [+0.010, +0.068]MiMo-V2.6-Flash GJ-v Qwen3.5-4B GJ-v−0.176∗[−0.193,−0.157] +0.001 [−0.009, +0.009] +0.020 [+0.007, +0.053]−0.077∗[−0.090,−0.064]−0.011 [−0.021, +0.000] +0.024 [+0.006, +0.059]MiMo-V2.6-Flash GJ-v MiniCPM5-2B GJ-v−0.210∗[−0.229,−0.188]−0.013 [−0.022, +0.000] +0.082∗[+0.053, +0.106]+0.019 [+0.002, +0.037]−0.017 [−0.029, +0.000] +0.085∗[+0.050, +0.115]MiMo-V2.6-Flash GJ-v Gemma 4 12B IT GJ-v−0.130∗[−0.149,−0.109] +0.001 [−0.006, +0.006]−0.002 [−0.019, +0.020]−0.072∗[−0.083,−0.061]−0.002 [−0.011, +0.010] +0.008 [−0.015, +0.034]
+Table 13: Signed gaps (claimed minus realized quality; positive means overstated).∆25% and∆ P
+25%: the same top 25% of test
+itemsbeforeandafterPlattscaling(themappreservestheorder,sotheselectedsubsetisfixed).U P,C P:meangaponunanimous
+and contested items after Platt scaling fitted on all calibration items.
+HelpSteer2 MultiPref
+Backbone Scorer ∆25% ∆P
+25% UP CP ∆25% ∆P
+25% UP CP
+Qwen3.5-9B
+TDM (JEV-9B) +0.146 +0.019−0.102 +0.130 +0.188 +0.011−0.145 +0.066
+BR +0.129 +0.029−0.097 +0.118 +0.203−0.020−0.218 +0.070
+GJ +0.168−0.005−0.090 +0.124 +0.243−0.071−0.276 +0.070
+GJ-v +0.190 +0.039−0.094 +0.137 +0.208−0.044−0.207 +0.057
+Qwen3.5-4B
+TDM (Kev-4B) +0.043 +0.013−0.100 +0.149 +0.150 +0.015−0.185 +0.055
+BR +0.071−0.002−0.093 +0.138 +0.219−0.007−0.199 +0.071
+GJ +0.179−0.008−0.092 +0.125 +0.242−0.069−0.282 +0.052
+GJ-v +0.198 +0.009−0.094 +0.133 +0.201−0.054−0.234 +0.074
+MiniCPM5-2B
+TDM (MiniCPM-Jev) +0.183−0.002−0.107 +0.142 +0.183−0.012−0.199 +0.060
+BR +0.174 +0.007−0.104 +0.161 +0.238−0.002−0.177 +0.063
+GJ +0.244 +0.019−0.103 +0.147 +0.299−0.018−0.186 +0.071
+GJ-v +0.260 +0.046−0.101 +0.160 +0.164−0.018−0.254 +0.061
+Gemma 4 12B IT
+TDM (Jev-Omni) +0.140 +0.029−0.082 +0.120 +0.208−0.037−0.211 +0.093
+BR +0.156 +0.026−0.083 +0.112 +0.219−0.037−0.243 +0.075
+GJ +0.173 +0.002−0.092 +0.109 +0.268−0.032−0.283 +0.077
+GJ-v +0.177 +0.036−0.085 +0.116 +0.211−0.057−0.253 +0.090
+API only
+Jev 1.14 (hosted) +0.124−0.005−0.095 +0.131 +0.189−0.055−0.239 +0.076
+Jev 1.13 (hosted) +0.127−0.006−0.097 +0.131 +0.191−0.050−0.243 +0.064
+MiMo-V2.6-Flash, GJ-v +0.014−0.027−0.098 +0.150 +0.128 +0.001−0.185 +0.062
+
+Table 14: Selection at one operating threshold,τ= 0.8: share of test items kept (%), claimed qualitybQ, realized qualityQand
+signed gap∆. On MultiPref the threshold applies to the folded confidence.
+HelpSteer2 MultiPref
+Backbone Scorer kept (%) bQ Q∆ kept (%) bQ Q∆
+Qwen3.5-9B
+TDM (JEV-9B) 64 0.935 0.756 +0.179 47 0.915 0.724 +0.191
+BR 38 0.927 0.807 +0.120 61 0.934 0.703 +0.231
+GJ 43 0.999 0.810 +0.189 79 1.000 0.667 +0.332
+GJ-v 50 0.965 0.785 +0.180 58 0.901 0.694 +0.207
+Qwen3.5-4B
+TDM (Kev-4B) 22 0.861 0.814 +0.047 37 0.899 0.752 +0.147
+BR 28 0.901 0.832 +0.069 69 0.956 0.691 +0.265
+GJ 50 0.999 0.785 +0.214 77 0.999 0.674 +0.325
+GJ-v 58 0.971 0.772 +0.199 58 0.908 0.699 +0.208
+MiniCPM5-2B
+TDM (MiniCPM-Jev) 75 0.982 0.715 +0.267 34 0.892 0.718 +0.174
+BR 42 0.931 0.760 +0.171 52 0.933 0.705 +0.228
+GJ 56 0.999 0.750 +0.250 72 0.999 0.673 +0.326
+GJ-v 63 0.972 0.739 +0.233 27 0.852 0.695 +0.157
+Gemma 4 12B IT
+TDM (Jev-Omni) 40 0.952 0.821 +0.131 70 0.955 0.692 +0.263
+BR 45 0.987 0.805 +0.182 81 0.983 0.679 +0.304
+GJ 51 0.995 0.803 +0.192 84 0.999 0.673 +0.326
+GJ-v 54 0.950 0.798 +0.152 62 0.912 0.710 +0.202
+API only
+Jev 1.14 (hosted) 37 0.935 0.830 +0.104 54 0.923 0.723 +0.200
+Jev 1.13 (hosted) 38 0.935 0.829 +0.106 57 0.929 0.722 +0.206
+MiMo-V2.6-Flash, GJ-v 18 0.858 0.844 +0.015 40 0.875 0.749 +0.126
+Table 15: How many labels recalibration needs. Each cell is the test-split SCE after Platt scaling fitted onnrandomly drawn
+calibration items, averaged over 20 draws; “all” is the whole calibration split (one fit; HelpSteer2: 800 items, MultiPref: 298
+pairs).n= 0is the raw scorer. The constant base-rate scorer has SCE0.027(HelpSteer2) and0.001(MultiPref). Platt scaling
+is monotone and, on MultiPref, symmetric, so it does not change which items are selected.
+HelpSteer2: calibration labelsn MultiPref: calibration pairsn
+Backbone Mode 0 25 50 100 200 all 0 25 50 100 200 all
+Qwen3.5-9B
+TDM (JEV-9B) 0.172 0.065 0.039 0.032 0.021 0.020 0.168 0.046 0.029 0.019 0.009 0.004
+BR 0.101 0.068 0.043 0.040 0.017 0.018 0.214 0.034 0.033 0.016 0.013 0.012
+GJ 0.185 0.051 0.026 0.031 0.017 0.008 0.322 0.044 0.040 0.029 0.029 0.028
+GJ-v 0.181 0.061 0.045 0.034 0.031 0.020 0.185 0.037 0.036 0.030 0.027 0.031
+Qwen3.5-4B
+TDM (Kev-4B) 0.015 0.067 0.037 0.034 0.020 0.022 0.116 0.046 0.030 0.022 0.011 0.009
+BR 0.051 0.078 0.042 0.035 0.026 0.021 0.249 0.049 0.032 0.019 0.012 0.005
+GJ 0.211 0.076 0.041 0.024 0.023 0.017 0.314 0.036 0.032 0.033 0.036 0.035
+GJ-v 0.199 0.078 0.041 0.030 0.024 0.012 0.189 0.045 0.033 0.034 0.021 0.022
+MiniCPM5-2B
+TDM (MiniCPM-Jev) 0.261 0.068 0.044 0.030 0.026 0.023 0.136 0.054 0.031 0.017 0.017 0.019
+BR 0.144 0.047 0.039 0.030 0.032 0.024 0.205 0.042 0.028 0.020 0.019 0.014
+GJ 0.240 0.072 0.058 0.034 0.016 0.016 0.313 0.030 0.030 0.019 0.011 0.007
+GJ-v 0.233 0.052 0.046 0.036 0.024 0.026 0.092 0.050 0.037 0.030 0.027 0.027
+Gemma 4 12B IT
+TDM (Jev-Omni) 0.116 0.068 0.026 0.029 0.025 0.021 0.245 0.047 0.034 0.018 0.013 0.011
+BR 0.177 0.057 0.044 0.025 0.026 0.016 0.292 0.047 0.041 0.027 0.025 0.022
+GJ 0.190 0.051 0.026 0.027 0.022 0.005 0.320 0.052 0.031 0.025 0.024 0.026
+GJ-v 0.153 0.053 0.040 0.029 0.026 0.013 0.183 0.054 0.040 0.025 0.016 0.013
+API only
+Jev 1.14 (hosted) 0.084 0.061 0.042 0.028 0.022 0.014 0.179 0.042 0.035 0.033 0.028 0.030
+Jev 1.13 (hosted) 0.087 0.058 0.034 0.027 0.021 0.014 0.189 0.051 0.044 0.036 0.037 0.036
+MiMo-V2.6-Flash GJ-v0.023 0.052 0.041 0.034 0.021 0.013 0.111 0.038 0.031 0.019 0.012 0.011

@@ -1,0 +1,1555 @@
+Estimating Uncoded Crash Factors with Tabular Foundation
+and System One Models: Kumo Tabular and Jev
+AMIR RAFE, PH.D.,Texas State University, USA
+SUBASISH DAS, PH.D.,Texas State University, USA
+Road safety programs count the coded fields of police crash records, while the officer’s narrative, which often
+records factors the fields omit, is rarely read. A safety office thus cannot tell how much its counts miss or where
+to review. This study develops and evaluates a system that joins both views of the 5,601,890 Texas crashes from
+2017 to 2025 into population estimates with stated validity. An in-context tabular foundation model, Kumo
+Tabular, reads the coded record of every crash, a calibrated System One model, Jev, reads the narratives of
+two probability samples, and human judgments recalibrate its probabilities. A multiwave predict-then-debias
+estimator joins the three tiers, and a second human tier drawn with recorded probabilities checks the estimates
+by design. For hydroplaning, medical episodes, fatigue, animals, and phone use, the narrative documents more
+injury crashes than the coded field, 15,074 against 7,340 for phone use, and the human check agrees with all
+fifteen estimates within its margin. A re-read list ranked by Kumo Tabular finds confirmed discordance 7 to
+58 times as often as random reading. At the planning cost of human coding, one further round of human
+judgments would cut the root mean square relative half-width from 22.0 to 16.2 percent, against 21.2 for
+reading every narrative. Two calibrated readers of different views, joined by a sampling design, give a safety
+office counts, a discordance map, a validated re-read list, and a reading budget, with Kumo Tabular reading
+the table at 15 times the speed of TabPFN 3.5.
+CCS Concepts:•Computing methodologies → Machine learning;•Mathematics of computing →
+Probabilistic inference problems;•Applied computing→Operations research.
+Additional Key Words and Phrases: tabular foundation models, decision models, prediction-powered inference,
+multiwave sampling, crash narratives, data quality, Kumo Tabular, Jev
+1 Introduction
+Road safety programs decide where to act from police crash records, and the decisions are only
+as good as what those records hold. Every state collects a crash report for each police-reported
+crash, codes it into fields that feed safety analysis, countermeasure selection, and federal reporting,
+and keeps the investigating officer’s written account beside the fields. The coded record is what
+programs count, and the narrative is where the officer writes that a driver fell asleep, had a seizure,
+was looking at a phone, or swerved for a deer. Machine learning has recently reached the point
+where both parts of the record can be read by models at the scale of a state, through tabular
+foundation models that read structured records without training and language-based decision
+models that read text and return probabilities. Whether these readers can turn the full record into
+numbers that a safety office can trust is therefore a timely question for intelligent transportation
+systems.
+The specific problem is that the two views of a crash record are read separately and almost
+never measured against each other at the scale at which decisions are made. A coded field records
+what the form asks and what the officer chose to code, while the narrative records what the officer
+observed or was told, so the same crash can carry a factor in one view and not in the other. A safety
+office that counts only the coded field cannot know how much it misses, and a narrative read by
+Authors’ Contact Information: Amir Rafe, Ph.D., Texas State University, San Marcos, USA, amir.rafe@txstate.edu; Subasish
+Das, Ph.D., Texas State University, San Marcos, USA, subasish@txstate.edu.
+This work is licensed under a Creative Commons Attribution 4.0 International License.
+arXiv:2610.10321v1  [stat.AP]  7 Oct 2026
+
+0:2 Rafe and Das
+a model on a sample cannot become a statewide count without a sampling design and a human
+reference that defines what a narrative states. The problem sits at the meeting point of crash-data
+quality, text and tabular machine learning, and survey inference with model predictions.
+Each of these lines of work supplies part of what the problem needs and leaves the rest open.
+Studies of crash-data quality document that police records under-report casualties and that factors
+such as distraction, fatigue, and impairment depend on what an officer can establish at the scene [11,
+13, 20, 21, 44]. They measure that gap against hospital or investigator records on samples, not against
+the narrative of the same report. Narrative studies, several of them with large language models,
+compare narratives with official coding [3, 5, 9, 14, 17], and they report agreement on a sample,
+which is not a population count and says nothing about where the disagreement lies. Prediction-
+powered inference and its multiwave extension give valid intervals from model predictions and
+a smaller set of trusted measurements [ 1, 2, 23], but they use a single proxy and have not been
+applied to crash records. Tabular models read the coded record [ 37, 45], yet only to predict an
+outcome, not as a reader inside an inference design. Earlier studies of Texas narratives counted
+narrative-derived factors [38, 39], but from the narrative view alone.
+Despite these advances, no study has linked the two views of the same crash record under one
+sampling design. No study has turned the disagreement between a coded field and the narrative into
+statewide counts with intervals or located that disagreement by road system, setting, and county.
+None has validated a list of records worth reading again on a probability sample or computed how a
+further reading budget should be split between machine reads and human judgments. These are the
+quantities a safety office needs to decide which fields to revise, which records to review, and where
+to spend the next reading budget. Two models released in 2026 make these quantities computable
+at the scale of a state. Kumo Tabular is a tabular foundation model with class probabilities and a
+license for commercial use that had no independent evaluation at the time of this study [36], and
+Jev is a calibrated System One decision model for text [49, 50].
+The aim of this paper is to develop and evaluate a system that joins the two views of the crash
+record for the Texas crashes of 2017 to 2025 and turns them into population estimates whose
+validity is stated tier by tier. The paper addresses five research questions about the system and its
+outputs. RQ1 asks how much of what each narrative states is predictable from the coded record
+and how much is surplus that only the narrative carries. RQ2 asks how many injury crashes in
+Texas each year have a narrative that states each factor, with intervals whose validity is stated tier
+by tier. RQ3 asks where narratives and coded fields disagree after human confirmation, by year,
+road system, population group, county, setting, severity, and road class. RQ4 asks whether a re-read
+list ranked by the table reader finds confirmed discordance more often than random reading, and
+how a future budget should be split between narrative reads and human judgments. RQ5 asks how
+Kumo Tabular compares with TabPFN, TabICLv2, and a trained booster as a calibrated in-context
+reader of a crash table.
+The novelty of the paper lies in composing two decision-model readers of different views and
+a human tier into one inference design. Kumo Tabular reads the coded record of every crash,
+Jev reads the narratives of two probability samples, human judgments recalibrate Jev, and the
+multiwave predict-then-debias estimator of Kluger and Bates joins the three tiers into estimates
+whose intervals include the uncertainty of the human recalibration. A second human tier, drawn
+with recorded probabilities, checks the estimates by design. The main contribution is a measured
+account of what each view of the crash record carries, delivered as population counts, a map of
+confirmed discordance, a validated re-read list, and a reading budget, together with an independent
+evaluation of Kumo Tabular on a real population. Every quantity is an estimate of a population
+total, an agreement rate, or a benchmark score, and the paper makes no causal claim.
+
+Estimating Uncoded Crash Factors 0:3
+Section 2 reviews the four lines of research that the paper joins. Section 3 describes the data and
+the phases of the design, and Section 4 describes the readers, the estimator, the human check, and
+the outputs. Section 5 answers the research questions, Section 6 compares the findings with prior
+studies, and Section 7 concludes.
+2 Background
+Police crash data are known to record less than what happened, and the gap varies with the factor
+and with the evidence an officer can collect. A meta-analysis of studies in thirteen countries found
+that official statistics capture fatalities almost completely and slight injuries far less often [ 11],
+and linked police and hospital records in Denmark showed that reporting depends on road user
+type and injury level [21]. A review of crash data quality ranked inaccurate contributory factors
+among the most serious problems for safety research [20]. Factor-level studies point the same way.
+Police reports of belt use had high sensitivity but low specificity against crash investigators [42],
+and police assessments of alcohol and drugs missed a large share of positive blood tests [ 44]. A
+proxy definition also found nearly three times as many sleep-related crash involvements as police
+reports did [13]. Part of this gap is procedural rather than erroneous. The Texas instructions to
+police code only one alcohol result, place portable breath test results in the narrative alone, and
+treat contributing factors as the investigator’s opinion [48], so a coded field can lag the narrative
+without being wrong.
+Reading the narrative has moved from keyword rules through supervised classifiers to language
+models. Injury surveillance used Bayesian and machine-learning autocoders with human review
+of uncertain cases [26], and transformer classifiers coded injury types in hundreds of thousands
+of crash narratives [31]. A blind review of crash narratives found that about half of the crashes
+designated as speeding-related described speeding [14]. Language models now read narratives to
+compare them with coded fields. A benchmark of six frontier models against Arkansas fatal-crash
+coding found that a keyword baseline matched the best model and that differences across attributes
+exceeded differences across models [5]. Other studies found under-reported alcohol involvement [3]
+and discrepancies in both directions between narratives and coded impaired-driving fields [9], and
+an evaluation found that higher accuracy against the coded label can mean lower agreement with
+experts [4]. Rafe and Das coded 195,857 Texas narratives with a calibrated decision model and
+audited its probabilities against human judgments [38]. They also screened every Texas narrative
+from 2017 to 2025 for documented pregnancy, a factor that no coded field records, and corrected
+the count for misclassification with a blind human adjudication [39]. Apart from these two, the
+narrative studies report agreement or prevalence on samples rather than statewide counts, and
+none of them uses the coded record as a second reader.
+Prediction-powered inference gives valid intervals for population quantities from model pre-
+dictions and a smaller set of trusted measurements. The original method corrects the bias of
+predictions on unlabeled data with the prediction error on a labeled sample [1], and its power-tuned
+version asymptotically never does worse than the labeled data alone [2]. Cross-prediction trains the
+predictor on the labeled data by cross-fitting and keeps the guarantees [53], and active inference
+spends a labeling budget where the model is uncertain [ 52]. Design-based supervised learning
+combines language-model annotations with a probability-sampled gold subset for social science
+estimands [8, 10]. These methods descend from the survey-sampling theory of two-phase designs
+and calibration [6, 47]. Kluger and Bates extend them to adaptive samples drawn in several waves,
+with weights that keep each wave unbiased given the earlier ones [23]. None of these studies uses
+two machine readers of different views as nested phases.
+Tabular foundation models are transformers pretrained on synthetic tables that predict new
+rows from labeled context rows in one forward pass [16]. TabICLv2 reported results above tuned
+
+0:4 Rafe and Das
+baselines on public benchmarks without tuning [35], and TabPFN version 3 scaled the context to a
+million rows while version 3.5 kept that scale for wider tables [15, 22]. Kumo Tabular was released
+with three sizes, class probabilities, and a license for commercial use [36]. A living benchmark found
+these models strong on small and medium tables drawn independently [12], and the BeyondArena
+benchmark found them weaker under temporal and grouped shifts [34]. In crash research TabPFN
+has served as a severity classifier on a curated subset [45], and a feature-group tabular transformer
+has predicted collision types [24]. The deep tabular model TabNet predicted pedestrian crash severity
+in Utah more accurately overall than a generalized ordered probit and a stacking ensemble [37].
+Severity models have also added officer narratives [25] or text generated from the coded fields [51].
+These are prediction studies, while the present study uses a tabular model as a calibrated reader
+inside an inference design. A cascade that routes uncertain items from a decision model to a
+language model was evaluated for text annotation and suggested as an annotation stage [19], on
+one view and without an inference target.
+Table 1 sets the studies whose methods the present design combines against twelve properties,
+on which the present study is coded full for ten and partial for two. Among the narrative studies
+only these two report statewide counts, the inference studies use a single proxy without crash
+data, and the tabular-model studies serve prediction rather than inference. No study in the table
+links the two views of the same record under a sampling design, maps confirmed discordance by
+domain, and validates a re-read list on a probability sample, which are the gaps that the present
+study addresses.
+3 Data and design
+The data are the Texas Crash Records Information System extract for 2017 to 2025, which holds
+5,601,890 crashes in its person-level file. Each crash carries a coded record built from the crash,
+unit, and person tables, and most crashes carry the investigating officer’s narrative. We define the
+narrative population 𝑈 as the geolocated crashes whose narrative has more than forty characters.
+It contains 5,018,080 crashes, or 89.6 percent of all crashes. Every estimate in this paper refers to
+𝑈 or to a domain of it, and the crashes outside 𝑈 are reported separately so that no total silently
+mixes the two.
+The crashes outside 𝑈 fall into two groups whose reasons differ, and Figure 1 shows both by
+year and by severity. The larger group holds 484,462 crashes whose narrative exists but which lack
+coordinates on every record. The narrative export kept only geolocated crashes, so these narratives
+were never read. The smaller group holds 99,332 crashes whose narrative is empty or at most forty
+characters long, and these cluster in 2017 to 2019, before the crash report change of 2020. A further
+16 crashes have a long narrative and coordinates but were absent from the export. Crashes outside
+𝑈 are less severe on average, with a fatal share of 0.17 percent against 0.64 percent inside𝑈 , yet
+they include 997 fatal crashes.
+The coded record that the table reader sees has 97 crash, unit, and person features, of which 26
+are categorical (Appendix A). Missing cells stay missing, no date finer than the year enters, and
+identifiers, coordinates, and narrative text never enter.
+Table 2 lists the phases of the design. Phase 0 is the table reader’s output for every crash. Phase 1
+is the narrative reader’s output on two probability samples of𝑈 , a simple random sample of 150,000
+narratives and a second wave of 79,510 narratives drawn with recorded probabilities. Phase 2 is the
+human tier, 2,309 usable judgments on 400 narratives drawn from the random sample by bins of
+the narrative reader’s probability. A judgment is the consensus label of two or three coders, who
+did not see the model output, for one narrative and one factor. The check is a second human tier
+drawn with recorded probabilities. Narratives read in enriched samples, whose probabilities are
+conditional on their draw pool, stay out of wave 1, and wave 2 reuses their reads when it draws
+
+Estimating Uncoded Crash Factors 0:5
+Table 1.What prior studies did and what this study does.
+Views Readers Inference Outputs
+Study
+Narrative
+text read
+Coded
+table read
+Both views
+linked
+In-context
+table model
+Calibration
+audited
+Population
+intervals
+Design
+weights
+Multiwave
+sampling
+Population
+counts
+Discordance
+mapped
+Re-read list
+validated
+Budget
+allocated
+Crash narratives and crash data
+Bharati et al. [5]
+Majidi et al. [25]
+National Center for Statis-
+tics and Analysis [27]
+Rafe and Das [38]
+Rafe and Das [39]
+Rolison et al. [40]
+Saroj et al. [41]
+Zhen and Yang [51]
+Inference with model predictions
+Angelopoulos et al. [1]
+Angelopoulos et al. [2]
+Chew and Williams [8]
+Egami et al. [10]
+Kluger and Bates [23]
+Zrnic and Candès [53]
+Tabular foundation models
+Hu and Ghelichi [18]
+Purucker et al. [34]
+Rafe et al. [37]
+Shi et al. [43]
+Somvanshi et al. [46]
+Somvanshi et al. [45]
+Decision-model cascades
+Ibrahim and Zaki [19]
+Prior studies, full / partial 6 / 2 9 / 7 1 / 6 5 / 0 2 / 3 6 / 3 4 / 3 3 / 3 4 / 6 0 / 2 1 / 3 2 / 4
+This study
+Note: full, partial, absent, each coded from the study’s own full text and, for this study, by the same rules. The cov-
+erage row counts the prior studies that meet each criterion fully and partly. The supplementary evidence file gives, for
+every cell, a verbatim supporting quotation and its location or, for an absent cell, the search terms that found nothing.
+them. The wave-1 reads and the phase-2 human tier were also analyzed, for different questions, by
+Rafe and Das [38].
+4 Methods
+The methods combine two decision models and a human tier through a sampling design. The table
+reader returns a probability for every crash from the coded record, the narrative reader returns
+a probability for every narrative it reads, and the human tier recalibrates the narrative reader.
+The estimator treats the narrative reading as a phase-1 measurement, the table reading as a proxy
+known for the whole population, and the human judgments as the reference for what a narrative
+
+0:6 Rafe and Das
+100 1k 10k 100k 1M 10M
+Records, log scale
+Every crash, coded record
+5,601,890
+Geolocated narratives,𝑈
+5,018,080
+Read by Jev, wave 1
+150,000
+Read by Jev, wave 2
+79,510
+Judged by human coders
+400
+(a) Records at each stage
+2017 18 19 20 21 22 23 24 2025
+Year, column width proportional to crashes
+75
+80
+85
+90
+95
+100Percent of crashes
+report change
+(b) Narrative coverage by year
+K A B C O
+Injury severity (KABCO)
+(c) Coverage by severity
+Narrative with coordinates (the frame𝑈) Narrative without coordinates Narrative empty or short
+1
+Fig. 1.The population and its coverage. Panel (a) gives the size of each phase on a log scale. Panel (b) splits
+each year’s crashes into the narrative population𝑈 , crashes with a narrative but no coordinates, and crashes
+whose narrative is empty or short, with column width proportional to the crashes of that year. Panel (c) gives
+the same split by severity on the KABCO scale, from fatal (K) to no injury (O). Both share axes start at 75
+percent.
+Table 2.The phases of the design and what is known at each.
+Phase Units Size Reader Measurement Design information
+Phase 0 Every crash 5,601,890 Kumo Tabu-
+lar
+ˆ𝑓𝑖 for every
+factor
+Complete enumeration
+Phase 1, wave
+1
+Random stratum
+of𝑈
+150,000 Jev𝑝 𝑖, recalibrated
+to ˜𝑞𝑖
+𝜋 (1) =𝑛 1/𝑁 , simple
+random sample
+Phase 1, wave
+2
+𝑈outside wave 1 79,510 Jev𝑝 𝑖, recalibrated
+to ˜𝑞𝑖
+Recorded 𝜋 (2)
+𝑖 , Poisson
+draw on the discordance
+score
+Phase 2 Human-judged
+narratives
+400 (2,309
+judgments)
+Two or three
+coders
+𝑦𝑖 Calibration weights, model-
+dependent
+Check Wave-1 narra-
+tives outside
+phase 2
+600 (427
+read by a
+specialist)
+Three coders𝑦 𝑖 Recorded inclusion prob-
+abilities, Poisson draw,
+design-based
+Note: 𝑈 is the set of geolocated crashes with a narrative of more than forty characters. Wave 2 reused the existing reads
+of the narratives it drew from earlier enriched samples.
+states. Figure 2 shows how the two readers, the human tier, and the estimator fit together, and
+Table B.1 in Appendix B collects the notation.
+4.1 Readers, estimator, and human check
+The narrative reader is Jev, pinned to version jev-1.13.0, with a typed schema of 27 questions and
+its gating rule [38]. The table reader is Kumo Tabular [36], pinned to weight revision v1.0.0 and run
+in its small size with a context of 60,000 labeled rows. It receives the coded record as numerical and
+categorical columns, keeps missing cells as missing, and returns the probability that the narrative
+reader flags the factor.
+
+Estimating Uncoded Crash Factors 0:7
+Crash report
+coded fields
+officer narrative
+every Texas
+crash, 2017
+to 2025
+Kumo Tabular
+in context, no training
+Jev
+27 typed questions
+Human coders
+two or three
+per narrative
+ˆ𝑓𝑖 for every crash
+˜𝑞𝑖, 229,510 read
+𝑦𝑖, 2,309 judgments
+score selects
+recalibrates
+sorted by discordance score
+Multiwave
+estimator
+ˆ𝑇=𝑁
+[
+Ω ¯𝛾I
++(ˆ𝜃II−Ωˆ𝛾II)
+]
+table term
+narrative term
+recalibration
+intervals stated
+tier by tier
+Statewide counts
+Discordance atlas
+Re-read list
+Budget split
+table-reader score read in wave 1 read in wave 2 not read judged by coders
+Fig. 2.The two-view design. Each column of cells is one crash, sorted by the table reader’s discordance score,
+and the cells show which crashes each reader and the human coders touch. The cells are schematic, and the
+counts are design facts.
+The narrative reader’s probabilities are recalibrated against the human tier before they enter the
+estimator. For factor𝑣the map is
+logit𝑔 𝑣 (𝑝, 𝑐)=𝑎 𝑘(𝑣) +𝑏 𝑘(𝑣) logit(𝑝) +𝜂 𝑐1[𝑣has a coded field],(1)
+where 𝑘(𝑣) is the factor itself when it has at least twenty human positives and a pooled group
+otherwise, and 𝜂 is one coded-field shift shared by the nine factors with a coded counterpart. The
+shift is shared because no factor reaches twenty human positives on both sides of its coded field.
+We fitted Eq. (1) by weighted logistic regression with the calibration weights of the human tier.
+Against the identity, a plain Platt map [32], and an isotonic map, a held-out rule admitted only
+maps unbiased in the mean and then kept the simplest within one standard error of the best Brier
+score [7] (Appendix B).
+The table reader is cross-fitted so that no crash informs its own prediction [ 53]. The wave-1
+sample is split into 5 folds, the fold-𝑘 model takes its context from the other folds only, a wave-1
+crash receives the prediction of the model whose context excludes it, and every other crash receives
+the average of the fold models. Each fold model is fitted on the narrative reader’s flag1[𝑝𝑣𝑖 ≥ 0.5],
+because recalibration moves the rare factors below one half and would leave too few positives in a
+context, and the estimator stays valid for any reader output.
+The estimand 𝑇𝑣𝛿 = Í
+𝑖∈𝑈 𝛿𝑖 ˜𝑞𝑣𝑖 is the number of crashes in a domain whose narrative states 𝑣,
+read through the recalibrated narrative reader. Wave 1 is a simple random sample of𝑛1 = 150, 000
+narratives from𝑈 , and wave 2 is a Poisson sample from the remaining narratives drawn on the table
+reader’s discordance score (Section 4.2). In the multiwave construction of Kluger and Bates [23],
+each wave carries its own inverse probability weight, and the two weights are combined with fixed
+shares as follows.
+𝑊𝑖 =𝑐 1
+𝐼 (1)
+𝑖
+𝜋 (1)
+𝑖
++𝑐 2
+1−𝐼 (1)
+𝑖
+1−𝜋 (1)
+𝑖
+𝐼 (2)
+𝑖
+𝜋 (2)
+𝑖
+, 𝑐 1 +𝑐 2 =1.(2)
+
+0:8 Rafe and Das
+The share 𝑐1 = 0.65was set in advance to the share of wave 1 in the expected number of measured
+narratives. Each wave term has expectation one for every unit, so the combination neither double
+counts nor drops a unit.
+The multiwave predict-then-debias estimator anchors on the table reader over the whole popula-
+tion and corrects its bias with the weighted measured narratives.
+ˆ𝑇𝑣𝛿 =𝑁
+h
+Ω ¯𝛾I +  ˆ𝜃II −Ω ˆ𝛾II
+i
+, ˆ𝜃II =
+Í
+𝑖 𝑊𝑖𝛿𝑖 ˜𝑞𝑣𝑖Í
+𝑖 𝑊𝑖
+, ˆ𝛾II =
+Í
+𝑖 𝑊𝑖𝛿𝑖 ˆ𝑓𝑣𝑖Í
+𝑖 𝑊𝑖
+, ¯𝛾I = 1
+𝑁
+∑︁
+𝑖∈𝑈
+𝛿𝑖 ˆ𝑓𝑣𝑖 .(3)
+For Ω= 0the estimator is the weighted mean of the measured narratives, and the two terms in Ω
+share their limit whatever the table reader, so the estimator is consistent for any reader. We choose
+Ω to minimize the variance estimator of Kluger and Bates and restrict it to the unit interval as in
+PPI++ [2]. Appendix B gives the variance, and every wave-2 probability lies between 0.0057 and
+0.68, which meets the overlap condition of the construction.
+The human tier enters through 𝑔𝑣, so the phase-1 part is design-based and the human tier is
+model-dependent. The uncertainty of 𝑔𝑣, map selection included, is inside every interval, through
+200 narrative cluster resamples of the human judgments that repeat the pooling rule, the selection
+of the map, and its fit (Appendix B). The sensitivity term, the weighted mean of the human label
+minus the recalibrated probability over the human tier, scaled to the domain, is reported beside
+each estimate.
+A second human tier checks every estimate by design. It is a Poisson sample of the 149,600
+wave-1 narratives that the phase-2 tier had not judged, drawn with recorded inclusion probabilities
+after the estimates were fixed, and 600 of its narratives were coded after an identifier screen
+(Appendix C). Three coders who saw no model output took part, two specialists in crash data and
+safety research and a careful reader without crash background. The specialists agreed on 98 percent
+of their shared judgments (Cohen’s𝜅= 0.93), while the third coder answered yes 59 percent as
+often. The reference label is therefore the specialist’s, as the agreement of coders who agreed on 99
+percent of pairs is the reference of the phase-2 tier. The check adds to each estimate the correction
+ˆ𝐶𝑣 = Í
+𝑗 𝑤 𝑗𝛿 𝑗 (𝑦𝑣 𝑗 − ˜𝑞𝑣 𝑗) over the judged factors that the narrative reader gave a probability of at
+least 0.05, where 𝑤 𝑗 is the inverse of the product of the inclusion probabilities. Because the second
+tier never entered the recalibration, ˆ𝑇𝑣𝛿 + ˆ𝐶𝑣 targets the human criterion by design in that region.
+Below it lies at most 0.6 percent of any estimate, except 4 percent for wrong-way driving and 41
+percent for vehicle defects.
+Two comparison estimators show what each component adds, the wave-1-only estimator, which
+sets 𝑊𝑖 =𝐼 (1)
+𝑖 /𝜋 (1)
+𝑖 , and the sequential estimator of Appendix C, and a simulation checked the
+coverage of all three before any real number was computed. For the 99,332 crashes whose narrative
+is empty or at most forty characters and the 484,462 crashes without coordinates, the sum of ˆ𝑓𝑣𝑖 is
+reported apart from every estimate as a model-based extrapolation.
+4.2 Second wave, outputs, and table-reader evaluation
+The second wave reads narratives where the coded record suggests that the narrative states a factor
+that the field does not. Every narrative of 𝑈 outside wave 1 received the score 𝑠𝑖 = Í
+𝑣 ˆ𝑓 𝑑
+𝑣𝑖 / ¯𝑓 𝑑
+𝑣 ,
+where ˆ𝑓 𝑑
+𝑣𝑖 is the table reader’s probability of confirmed discordance for factor𝑣 and ¯𝑓 𝑑
+𝑣 is its mean
+over the frame, so a rare factor weighs as much as a common one. Each narrative was drawn
+independently with probability
+𝜋 (2)
+𝑖 =min
+n
+1− 1−min(1, 𝜅𝑠 𝑖 ) 1−𝑐 0
+,0.95
+o
+,(4)
+
+Estimating Uncoded Crash Factors 0:9
+the probability of selection by the score-driven draw or by a uniform control draw with probability
+𝑐0. The values of 𝜅 and 𝑐0 were solved for 60,000 and 20,000 expected units, and the draw, made
+once from a fixed seed, produced 79,510 narratives, of which 1,243 reused an existing read and
+78,267 were read with the same schema and model.
+Confirmed discordance is the event that a human would say the narrative states a factor that the
+coded field does not record. Its phase-1 measurement is ˜𝑞𝑣𝑖 (1 −𝑐 𝑣𝑖 ), and its table-reader proxy is a
+separate cross-fitted Kumo Tabular model of the discordance flag1[𝑝𝑣𝑖 ≥ 0.5] (1 −𝑐 𝑣𝑖 ). Discordance
+is not coding error, because a field may lag the narrative for procedural reasons, such as a test
+result that alcohol requires. We therefore use narrative surplus for the information that only the
+narrative carries, and we estimate discordance for the nine factors with a coded field.
+The atlas reports domain totals and rates of confirmed discordance by year, road system, pop-
+ulation group, setting, severity, road class, and county, and each total is Eq.(3) with the domain
+indicator. A contrast between two domains is the ratio of their rates, with an interval that recom-
+putes the ratio within each recalibration refit, so that the recalibration uncertainty shared by the
+two domains cancels. A county is pooled into one cell when its crash count times the statewide
+rate falls below ten.
+The re-read list ranks the unread narratives by the table reader’s discordance probability. Its
+precision at the top 𝑘 percent is the sequential estimate of confirmed discordance among the
+listed crashes divided by the list size, and its lift is that precision over the rate among all unread
+narratives. Because the second wave has recorded probabilities that are positive everywhere, these
+are design-based estimates, with confirmation through the human-recalibrated reader.
+The two variance components of each estimate fall with different purchases. The design variance
+falls with the number of narratives read, and the recalibration variance with the number of human-
+coded narratives.
+Var(𝑚1, 𝑚2)= 𝐴𝑣
+𝑚1
+
+1− 𝑚1
+𝑁
+
++ 𝐵𝑣
+𝑚2
+, 𝑚 1 ∝
+√︁
+𝐴𝑣/𝑢1, 𝑚 2 ∝
+√︁
+𝐵𝑣/𝑢2,(5)
+Here 𝑚1 and 𝑚2 are the numbers of narratives read and human-coded, 𝐴𝑣 and 𝐵𝑣 the measured
+design and recalibration variances multiplied by their current sizes, and 𝑢1 and 𝑢2 the price of
+one read and the planning cost of one human-coded narrative. The proportionality is the Neyman
+allocation [29, 30] applied to the two phases under the budget𝑢 1𝑚1 +𝑢 2𝑚2.
+The table-reader evaluation compares in-context foundation models with a trained booster on the
+same contexts, test rows, and labels. The test set is one fold of wave 1, and contexts of increasing size
+are nested prefixes of the remaining folds. The arms are Kumo Tabular in three sizes, TabICLv2 [35],
+TabPFN 3 and TabPFN 3.5 [15, 22] under their evaluation license, and CatBoost [33] trained on each
+context and on the whole pool. We measure discrimination, calibration with standard metrics [38],
+throughput, and memory on one A100 GPU, with CatBoost on the CPU of the same machine. The
+production reader is also compared over all five folds with a booster tuned per target, and both are
+scored against the human labels.
+5 Results
+5.1 What the narrative carries and how many crashes it documents
+The two views are complementary in a way that can be measured factor by factor, which answers
+RQ1. Figure 3 places each factor by how well the coded record predicts the narrative flag and by the
+share of narrative positives that the coded field misses, and Table 3 gives the values. For the nine
+factors with a coded field the points fall from the upper left to the lower right. Animal, hydroplane,
+alcohol, and fatigue are predicted with an AUC of 0.95 or more, and their fields miss between 15
+
+0:10 Rafe and Das
+Hit-and-run
+Transported
+Vehicle defect
+Intentional
+Aggression
+Witness cited
+(a) Factors without a coded field
+0.6 0.7 0.8 0.9 1.0
+AUC for the narrative flag from the coded record
+0
+20
+40
+60
+80Narrative positives the field misses (percent)
+narrative is the
+only reliable source
+table predicts it, field
+still misses most
+table and field
+largely agree
+1,000 5,000 20,000
+flagged narratives
+(b) Factors with a coded field
+Alcohol
+Animal
+Fatigue
+Hydroplane
+Medical episode
+Wrong-way
+Phone use
+Drugs
+Unbelted
+from the sixteen-indicator booster to Kumo Tabular
+1
+Fig. 3.Predictability of the narrative flag from the coded record against the share of narrative positives that
+the coded field misses. Panel (a) gives the factors without a coded field and panel (b) those with one. Each
+comet runs from the AUC of a booster on sixteen coded factor indicators (tail) to the AUC of Kumo Tabular
+on the full coded record (head), and the head grows with the number of flagged wave-1 narratives, as the key
+in panel (b) shows. The lines at an AUC of 0.85 and at half of the narrative positives divide the plane into the
+labeled regions.
+and 35 percent of what the narrative states. Unbelted occupants and wrong-way driving sit at the
+opposite corner, with AUCs of 0.77 and 0.81 and fields that miss 80 and 75 percent.
+The full coded record predicts much more than sixteen coded factor indicators, with the largest
+gains among the coded factors for phone use, from 0.72 to 0.89, and for unbelted occupants, from
+0.64 to 0.77. The record also carries factors without a coded field indirectly, since hit-and-run
+reaches an AUC of 0.93 and transport to a hospital 0.91, while witness citations remain the least
+predictable of these factors, at 0.78. Where the table predicts the narrative well, the table reader is
+an efficient control variate, and where the narrative surplus is large, the atlas and the re-read list
+matter most.
+The narrative documents more injury crashes than the coded field for five factors, which answers
+RQ2. Table 4 gives the number of injury-or-fatal crashes from 2017 to 2025 whose narrative states
+each factor, and for hydroplaning, medical episodes, fatigue, animals, and phone use the whole
+interval lies above the coded count. Phone use is the clearest case, with 15,074 narrative-stated
+crashes against 7,340 coded ones, and medical episodes follow with 28,345 against 16,193. Transport
+to a hospital, hit-and-run, and witness citations are the most frequent factors without a coded field,
+with 224,996, 143,701, and 135,504 crashes. The coded count is close to or above the narrative count
+for alcohol, at 73,809 against 65,971, and far above it for unbelted occupants, at 57,657 against 9,617,
+a comparison of a driver-level field with an occupant-level narrative statement rather than an error
+rate of either view.
+
+Estimating Uncoded Crash Factors 0:11
+Table 3.Predictability of the narrative reading from the coded record, and the narrative surplus.
+AUC for the narrative flag Narrative surplus
+Factor Flags Sixteen Full Kumo Field misses Confirmed
+misses
+AUC, field
+false
+Factors with a coded field
+Unbelted† 933 0.64 0.730.77 80% 37% 0.69
+Wrong-way 2,199 0.69 0.800.81 75% 44% 0.72
+Phone use† 1,562 0.72 0.880.89 66% 65% 0.81
+Medical episode 1,608 0.800.89 0.89 61% 47% 0.78
+Drugs† 850 0.85 0.860.92 54% 38% 0.64
+Fatigue 2,101 0.860.95 0.95 35% 33% 0.77
+Alcohol 5,470 0.900.96 0.96 29% 22% 0.86
+Hydroplane 3,547 0.980.99 0.99 28% 26% 0.96
+Animal 3,028 0.94 0.980.99 15% none 0.78
+Factors without a coded field
+Hit-and-run 23,859 0.660.93 0.93none none none
+Transported 7,509 0.870.91 0.91none none none
+Vehicle defect 3,351 0.59 0.860.87none none none
+Intentional† 562 0.56 0.760.84none none none
+Aggression 1,688 0.60 0.820.84none none none
+Witness cited 9,279 0.670.78 0.78none none none
+Note:Flags are Jev flags at 𝑝≥ 0.5in the 150,000 wave-1 narratives. Sixteen and Full are out-of-fold gradient-boosting
+AUCs from a booster on the sixteen coded indicators and on the full coded record, and Kumo is the out-of-fold Kumo
+Tabular AUC used by the estimator. Bold marks the highest AUC in each row at printed precision, with ties bolded.
+Field misses is the share of flagged narratives whose coded field is false, drawn as a bar whose full track is 100 percent.
+Confirmed misses weights each side of the coded field by its human confirmation rate in Table B.2, and is none where
+the human tier holds no flag with the field false. The last column is the booster AUC for that event among crashes whose
+field is false. †Pooled recalibration map.
+The second human tier agrees with these counts. For all fifteen factors the design-based correction
+lies within its 95 percent margin of zero, so on every row of Figure 4(a) the interval of the human
+check contains the model estimate. Table 4 gives the values in its last two columns, and the check is
+precise to within a quarter of the estimate for eight factors. The five factors whose whole interval
+lies above the coded count stay above it under the check, with 16,211 phone-use crashes (95 percent
+interval 13,050 to 19,371) and 28,825 medical-episode crashes (25,834 to 31,816). The specialist
+reference matters, since the third coder’s labels alone would have put alcohol at 11,660 crashes.
+Under the agreement rule of the phase-2 tier, which here drops every pair in which the third coder
+missed a statement, thirteen of the corrections stay within their margins. The agreement is weakest
+evidence for vehicle defects, 41 percent of whose estimate lies below the probability threshold of
+the check, and for hit-and-run and intentional crashes, whose check intervals are widest.
+Panel (b) of Figure 4 shows where the uncertainty of the model estimates comes from, since the
+recalibration tier carries most of the variance, 95 percent for alcohol and 99 percent for wrong-way
+driving. The table term removes 19 percent of the design half-width for the median factor and up
+to 64 percent for animals, and the second wave narrows the Wald half-width relative to wave 1
+alone, from 16.8 to 16.0 percent of the estimate for phone use. With the recalibration tier dominant,
+however, the total half-width narrows by 2 percent for the median factor.
+The annual series in Figure 5 are stable for most factors. The narrative estimate exceeds the
+coded count in every year for animals, fatigue, hydroplaning, medical episodes, phone use, and
+
+0:12 Rafe and Das
+Table 4.Injury-or-fatal crashes in 𝑈 whose narrative states each factor, 2017 to 2025, with the design-based
+human check.
+Narrative states the factor Second human tier
+Factor Estimate 95 percent
+interval
+Sensitivity Coded
+field
+Human
+check
+95 percent
+interval
+Transported 224,996 208,813 to 234,969 -1,062 none 241,450 216,770 to
+266,130
+Hit-and-run 143,701 135,642 to 164,848 -896 none 102,984 4,368 to
+201,600
+Witness cited 135,504 115,809 to 152,568 -252 none 157,977 132,589 to
+183,364
+Alcohol 65,971 60,078 to 73,566 -699 73,809 69,802 65,188 to
+74,416
+Vehicle defect 59,396 35,923 to 60,699 -2,087 none 61,595 45,927 to
+77,262
+Hydroplane32,99630,589 to 35,657 159 27,431 31,941 29,883 to
+33,999
+Medical episode28,34521,793 to 31,120 -35 16,193 28,825 25,834 to
+31,816
+Fatigue24,88022,784 to 25,907 -508 21,735 26,568 22,466 to
+30,669
+Animal20,19518,589 to 21,010 382 15,691 19,662 18,620 to
+20,704
+Wrong-way 18,294 12,639 to 25,820 538 14,338 20,233 12,142 to
+28,324
+Phone use† 15,07413,037 to 18,186 468 7,340 16,211 13,050 to
+19,371
+Drugs† 12,664 9,578 to 13,595 -21 14,883 14,105 10,369 to
+17,840
+Aggression 10,795 8,879 to 12,798 175 none 13,958 8,807 to
+19,108
+Unbelted† 9,617 7,661 to 11,355 -767 57,657 11,354 6,781 to
+15,926
+Intentional† 1,870 1,254 to 3,030 573 none 3,625 865 to 6,385
+Note:Two-wave multiwave estimates over the injury-or-fatal crashes of 𝑈 . Each interval bound adds the design half-
+width and the spread of the recalibration refits, map selection included. Sensitivity is the weighted mean of the human
+label minus the recalibrated probability over the human tier, scaled to the domain, a check on what recalibration leaves.
+The coded-field count is the number of injury-or-fatal crashes in 𝑈 whose coded field records the factor. Bold marks an
+estimate whose whole interval lies above the coded-field count. The human check adds to the estimate the design-based
+correction from the second human tier, a probability sample whose specialist labels never entered the recalibration, so it
+does not rest on the recalibration map where the narrative reader gives the factor a probability of at least 0.05. †Pooled
+recalibration map.
+wrong-way driving, and the narrative count of drugs drops in 2020, the year the crash report
+changed, while the coded count holds through 2021.
+5.2 Discordance, reading priorities, and the table reader
+Confirmed discordance concentrates where the evidence behind a factor depends on the setting of
+the crash, which answers RQ3. Table 5 gives the statewide totals and rates for the nine factors with
+a coded field. Alcohol, hydroplaning, and wrong-way driving have the highest rates, between 6.7
+and 7.4 per 1,000 crashes with overlapping intervals, and unbelted occupants the lowest, 1.7. As a
+
+Estimating Uncoded Crash Factors 0:13
+1 10 100
+Injury-or-fatal crashes (thousands, log scale)
+Intentional†
+Aggression
+Vehicle defect
+Witness cited
+Hit-and-run
+Transported
+Unbelted†
+Drugs†
+Alcohol
+Fatigue
+Hydroplane
+Wrong-way
+Animal
+Medical episode
+Phone use†
+without a coded field
+(a) Model estimate and human check
+0 20 40 60
+Half-width, percent of the estimate
+88%
+81%
+100%
+98%
+98%
+94%
+80%
+84%
+95%
+71%
+89%
+99%
+86%
+96%
+88%
+(b) Sources of uncertainty
+Model estimate, 95% interval
+Design tier
+Human check, 95% interval
+Recalibration tier
+Coded-field count
+1
+Fig. 4.Model estimates, their design-based human check, and the sources of uncertainty for injury-or-fatal
+crashes, 2017 to 2025. Panel (a) gives, on a log scale, the model estimate with its 95 percent interval (amber),
+the human check of the second human tier with its interval (open circle), and the coded-field count (diamond)
+where one exists. Panel (b) splits the half-width of each model estimate by variance share into the design tier
+and the recalibration tier, with the recalibration share printed. †Pooled recalibration map.
+Table 5.Confirmed discordance between narrative and coded field, Texas 2017 to 2025.
+Statewide Setting Road system Year
+Factor Crashes Interval Rate Rural Urban State Local 2019 2021
+Alcohol 37,061 26,713 to 51,177 7.4 8.4 7.0 6.9 8.0 7.7 8.5
+Hydroplane 34,198 30,463 to 38,845 6.88.66.28.64.7 7.0 7.7
+Wrong-way 33,418 16,391 to 51,926 6.7 6.3 6.8 5.9 7.5 6.8 6.7
+Phone use† 26,754 22,611 to 34,425 5.3 5.7 5.2 5.3 5.4 4.8 5.5
+Medical episode 25,979 16,476 to 31,405 5.2 5.5 5.1 5.1 5.3 4.4 5.2
+Fatigue 22,690 19,095 to 24,206 4.57.43.55.33.5 5.2 4.8
+Animal 15,120 11,099 to 16,935 3.05.92.0 2.63.53.1 3.0
+Drugs† 10,719 6,780 to 12,037 2.13.11.8 1.9 2.4 2.6 2.1
+Unbelted† 8,556 4,777 to 13,209 1.7 1.31.81.5 2.0 2.0 1.7
+Note:Crashes are multiwave estimates over all crashes in 𝑈 with 95 percent intervals, and rates are per 1,000 crashes in
+the domain, drawn as bars against the highest statewide rate. Bold marks the higher rate of a pair when it exceeds the
+lower by more than a quarter of the higher, computed on the printed values. County results for every factor are in the
+released county table, and Figure 6(b) shows them for phone use. In both, a county is pooled when its crash count times
+the statewide rate falls below 10. †Pooled recalibration map.
+share of the crashes in 𝑈 whose narrative states the factor, estimated with the recalibrated reader
+rather than from the flags of Table 3, confirmed discordance ranges from 15 percent for animals to
+69 percent for wrong-way driving.
+
+0:14 Rafe and Das
+2017 18 19 20 21 22 23 24 2025
+Phone use†
+Medical episode
+Animal
+Wrong-way
+Hydroplane
+Fatigue
+Alcohol
+Drugs†
+Unbelted†
+1.8 1.8 2.2 2.0 2.4 2.1 1.9 2.2 2.2
+1.7 1.7 1.7 1.9 1.8 1.7 1.7 1.9 1.7
+1.3 1.3 1.3 1.3 1.3 1.3 1.2 1.3 1.3
+1.2 1.2 1.2 1.5 1.4 1.3 1.2 1.3 1.2
+1.1 1.2 1.2 1.2 1.2 1.3 1.1 1.2 1.3
+1.1 1.2 1.2 1.2 1.1 1.2 1.1 1.1 1.2
+0.9 0.9 0.9 0.9 1.0 0.9 0.8 0.8 0.9
+1.0 1.1 1.0 0.8 0.7 0.8 0.7 0.7 0.7
+0.2 0.2 0.2 0.2 0.2 0.2 0.1 0.1 0.1
+(a) Narrative over coded count Trend
+2017 18 19 20 21 22 23 24 2025
+Transported
+Hit-and-run
+Witness cited
+Vehicle defect
+Aggression
+Intentional†
+22 24 27 22 25 26 27 26 26
+15 16 16 15 17 16 17 16 15
+16 17 17 14 15 15 15 13 13
+6.6 6.7 6.9 5.6 6.4 7.0 6.9 6.6 6.5
+1.1 1.2 1.1 1.1 1.4 1.4 1.3 1.1 1.0
+0.2 0.2 0.2 0.3 0.2 0.3 0.3 0.2 0.1
+(b) No coded field (thousands)
+0.25 0.5 1 2
+Narrative over coded count, log scale
+0.1 1 10
+Thousands of crashes, log scale
+1
+Fig. 5.Injury-or-fatal crashes per year whose narrative states each factor. Panel (a) gives the narrative estimate
+over the coded-field count, in bold where the whole 95 percent interval lies on one side of parity, and the
+trend column draws the two annual series. Panel (b) gives the estimates in thousands for the factors without a
+coded field. The white seam marks the 2020 change of the crash report. †Pooled recalibration map.
+Figure 6 gives the contrasts between pairs of domains for each factor. Discordance for animals
+is 3.0 times as high in rural as in urban crashes (95 percent interval 2.6 to 3.4), fatigue, drugs,
+hydroplaning, and alcohol are also higher in rural crashes, and hydroplaning and fatigue are higher
+on the state highway system than on local roads. Fatal crashes carry higher discordance rates
+than crashes without injury for alcohol, drugs, medical episodes, fatigue, wrong-way driving, and
+unbelted occupants, but not for hydroplaning, animals, or phone use. The paired ratio between
+2021 and 2019 includes one for every factor, so no discordance rate changed significantly across
+the 2020 change of the crash report. Counties differ more than the statewide splits, with phone-use
+discordance significantly below the statewide rate in Harris and El Paso, at about three per 1,000
+crashes, and significantly above it in Bexar, Tarrant, Denton, and Smith, at between about seven
+and ten.
+The re-read list finds confirmed discordance several times as often as random reading, which
+answers the list part of RQ4. For the top one percent of unread narratives the lift over random
+reading is 58 for animals, 41 for hydroplaning, 42 for alcohol, and 35 for medical episodes (Figure 7),
+and for alcohol 31.6 percent of the listed records are confirmed discordant against 0.76 percent at
+random. The lift is smaller where the table reader is weakest, 11 for wrong-way driving and 7 for
+unbelted occupants, and it stays similar when the list is restricted to injury-or-fatal crashes.
+A future budget should buy human judgments rather than more narrative reads, which answers
+the budget part of RQ4. Reading every narrative in 𝑈 , about 773 dollars at the vendor’s price,
+would narrow the alcohol interval by 2 percent, while one further round of 400 human-coded
+narratives would narrow it by 28 percent (Figure 8). Every factor gains more from that round. Over
+the fifteen factors the root mean square relative half-width falls from 22.0 percent now to 21.2
+percent after reading every remaining narrative and to 16.2 percent after the round. The round buys
+more precision per dollar than full reading at any human cost below 12.68 dollars per narrative over
+the fifteen factors, and below 2.44 dollars for every factor, against a planning cost of 0.60 dollars.
+Refitting the maps on resampled human tiers of two, three, and four hundred narratives gave a
+
+Estimating Uncoded Crash Factors 0:15
+Rural
+/urban
+State
+/local
+Inter.
+/city
+Fatal
+/none
+2021
+/2019
+Alcohol
+Hydroplane
+Wrong-way
+Phone use†
+Medical episode
+Fatigue
+Animal
+Drugs†
+Unbelted†
+1.2 0.9 0.8 2.0 1.1
+1.4 1.8 2.4 0.9 1.1
+0.9 0.8 0.7 2.4 1.0
+1.1 1.0 0.8 1.1 1.1
+1.1 1.0 0.8 4.5 1.2
+2.1 1.5 1.5 3.0 0.9
+3.0 0.8 0.5 0.8 0.9
+1.7 0.8 0.7 3.8 0.8
+0.7 0.8 0.6 7.9 0.9
+104 105 106
+Crashes in the county, log scale
+0.0
+2.5
+5.0
+7.5
+10.0
+12.5
+15.0
+17.5
+20.0Per 1,000 crashes Texas 5.3
+BexarCollin
+Dallas
+Denton
+El Paso Harris
+Montgomery Tarrant
+0.25 0.5 1 2 4
+Rate ratio, first domain over second
+(a) Ratio of discordance rates (b) Phone use by county
+1
+Fig. 6.Where confirmed discordance concentrates. Panel (a) gives, for each pair of domains, the ratio of their
+discordance rates per 1,000 crashes, in bold where the paired 95 percent interval of the ratio excludes one. The
+pairs are rural against urban, the state system against local roads, interstates against city streets, fatal crashes
+against crashes without injury, and 2021 against 2019. Panel (b) gives, for phone use, the rate of each county
+with at least 10,000 crashes that passes the suppression rule, with its 95 percent interval, in vermilion where
+the interval excludes the statewide rate. †Pooled recalibration map.
+median exponent of 1.06 over the fifteen factors for the decline of the recalibration variance. That
+is close to the exponent of one that the joint projection assumes, although single factors range
+from −1.95 to 5.74. A human tier stratified on the disagreement between the two readers would not
+have improved on the stratification by the narrative reader’s probability that drew the phase-2 tier,
+with a variance ratio of 1.29 (95 percent interval 1.13 to 1.32, Appendix B).
+Kumo Tabular small is an adequate reader of the crash table and far faster than the most accurate
+one, which answers RQ5. On the same 30,000 test rows of one wave-1 fold, TabPFN 3.5 discriminated
+best at 60,000 context rows, with a mean flag AUC of 0.872 against 0.865 for Kumo Tabular small,
+and the paired bootstrap favors it on five of the eleven targets and Kumo Tabular small on none
+(Table 6). Kumo Tabular small in turn leads TabPFN 3, TabICLv2, and CatBoost trained on the
+same context, which are never significantly better and are worse on four, seven, and six targets in
+comparisons not adjusted for multiplicity. Over all five folds it discriminated at least as well as a
+gradient-boosted tree tuned per target on every one of the 18 targets, with a mean flag AUC of
+0.890 against 0.881. Against human labels its mean AUC was 0.913 against 0.874 over the fifteen
+factors of the phase-2 tier and 0.899 against 0.899 over the fourteen factors of the second with
+enough positives. CatBoost trained on the whole pool, twice the largest context, is significantly
+better than Kumo Tabular small only for witness citations.
+The price of the advantage of TabPFN 3.5 is speed. With the default inference settings of each
+library, Kumo Tabular small scored 15 times as many rows per second, so one pass over all 5,601,890
+crashes takes about 11 minutes against 2.8 hours, and the cross-fitted design makes 5 passes per
+target. The gap in discrimination matters little for the estimator, whose gain depends on the squared
+correlation of the table prediction with the recalibrated narrative probability, 0.279 for Kumo Tabular
+
+0:16 Rafe and Das
+1 2 5 10 20 50 100
+Times as often as random reading (log scale)
+Unbelted†
+Wrong-way
+Phone use†
+Drugs†
+Medical episode
+Fatigue
+Hydroplane
+Alcohol
+Animal
+random
+reading
+(a) Lift of the re-read list
+0 10 20 30 40
+Confirmed discordant per 100 records read
+10.2
+70.7
+110.5
+60.2
+190.5
+170.4
+280.7
+320.8
+180.3
+(b) Found per 100 read, top 1%
+top 1% top 5% top 20% re-read list, top 1% random reading
+1
+Fig. 7.The re-read list, measured on the second-wave sample. Panel (a) gives, for each factor, the lift over
+random reading at the top one, five, and twenty percent of the unread narratives, with the 95 percent interval
+at one percent. Panel (b) gives the records confirmed discordant per hundred read from the top one percent of
+the list, with its interval, and in a random reading of the same length. †Pooled recalibration map.
+Table 6.The table readers on the same test rows.
+AUC Calibration Cost
+Reader Context Flags DiscordanceError Slope 𝜌2 Rows per s GPU
+GB
+Kumo Tabular, small 60,000 0.865 0.759 0.002 1.01 0.279 8,393 12.1
+Kumo Tabular, medium 30,000 0.861 0.741 0.002 1.01 0.280 2,872 66.6
+Kumo Tabular, large 10,000 0.853 0.718 0.003 1.03 0.269 3,632 45.4
+TabPFN 3.5 60,0000.872 0.7720.002 1.020.286 556 3.0
+TabPFN 3 60,000 0.859 0.746 0.004 0.95 0.278 1,004 1.7
+TabICLv2 60,000 0.850 0.709 0.005 0.90 0.275 9,899 9.1
+CatBoost, same context 60,000 0.854 0.724 0.002 1.01 0.272 34,198 CPU
+CatBoost, whole pool 120,000 0.858 0.737 0.002 0.98 0.276 33,600 CPU
+Note:All readers predict the same 30,000 test rows of one wave-1 fold from nested contexts drawn from the other folds.
+AUC, calibration error, and slope are means over eight flag targets, and Discordance is the mean AUC over three dis-
+cordance targets scored on crashes whose coded field is false. 𝜌2 is the mean squared correlation of the prediction with
+the recalibrated narrative probability over all eleven targets. Calibration is measured against the narrative reader’s flag.
+Medium and large Kumo Tabular are shown at the largest context of their grid, which GPU memory limited (medium
+used 66.6 GB at 30,000 rows). Bold marks the highest AUC and 𝜌2 at printed precision. Rows per second are test rows
+scored per second, drawn as a bar on a log scale from 100 to the fastest reader, measured on one A100 GPU, except Cat-
+Boost, which was trained and run on the CPU. Single-fold AUCs differ from the cross-fitted AUCs of Table 3 for rare
+targets, and the booster of that table differs from CatBoost here in library and settings, so the two need not agree.
+small and 0.286 for TabPFN 3.5. Kumo Tabular small was fixed as the production reader before this
+comparison, which therefore tests its adequacy rather than selecting it.
+
+Estimating Uncoded Crash Factors 0:17
+1 10 100 1000
+Narrative reads (US dollars, log scale)
+100
+1000Human coding (US dollars, log scale)
+current design
+400 more coded
+read every
+narrative
+beyond full coding
+(a) Alcohol
+5%
+20%
+100
+1000
+(b) Wrong-way (c) Medical episode
+1 1000
+100
+1000
+(d) Phone use
+1 1000
+(e) Unbelted
+<2 2–5 5–10 10–20 20–50 >50
+Interval half-width, percent of the estimate
+1
+Fig. 8.Iso-precision maps of the reading budget. Each panel spans spending on narrative reads against
+spending on human-coded narratives, shaded by the half-width of the 95 percent interval relative to the
+estimate. The green curve is the cheapest path to each precision, and the markers are the current design (dot),
+400 more human-coded narratives (triangle), and reading every narrative (square), and the grey band lies
+beyond full coding. The cost of a human-coded narrative is a planning value of 0.60 dollars, six judgments at
+ten cents each from the coder throughput of the phase-2 human tier.
+6 Discussion
+The central result is that the two views of a crash record are complementary in a way that can be
+measured factor by factor and turned into estimates whose uncertainty is stated tier by tier. Where
+a coded field exists and its evidence is routine, the coded record predicts the narrative reading
+closely, and where the evidence depends on what an officer observes or hears, the narrative carries
+most of the information. The Arkansas benchmark of six frontier language models against official
+coding found that differences across attributes exceeded differences across models [5]. The present
+results give that observation a quantitative form at the scale of a state, since predictability and
+narrative surplus vary far more across factors than the change of table reader moves them.
+The factor-level counts agree with what the under-reporting literature leads one to expect and
+add magnitudes with intervals for one state. Phone use is the clearest case, with about twice as
+many injury crashes documented in the narrative as coded in the field. The national distraction
+note lists reliance on self-report, on the post-crash investigation, and on report forms among the
+reasons that distraction may be under-reported [27]. Fatigue points the same way, though far less
+strongly than the finding that a proxy definition identifies nearly three times as many sleep-related
+crash involvements as police reports [ 13]. Alcohol and drugs are the coded factors whose field
+records about as many injury crashes as the narrative or more. For alcohol this is consistent with
+the Texas instruction that specimen results always go in the coded field [48], under which the field
+can record alcohol that the narrative need not repeat.
+Restraint use shows why discordance must be confirmed before it is counted. The coded field
+marks an unrestrained driver in about six times as many injury crashes as the narrative states that
+
+0:18 Rafe and Das
+someone was unbelted. Human coders confirmed about one in seven of the 13 judged narrative flags
+that the field did not carry, against about nine in ten for phone use and fatigue. A comparison against
+crash investigators found that police belt reports had high sensitivity and low specificity [42], which
+describes errors in the field, whereas the present comparison sets a driver-level field against an
+occupant-level narrative statement. A blind review of speeding designations found that only about
+half of the designated crashes described speeding in the narrative [14], and a Massachusetts study
+found discrepancies between narratives and coded impaired-driving fields in both directions [9]. A
+discordance count without human confirmation would therefore overstate the narrative surplus for
+some factors several times over.
+The design results speak to the literature on inference with model predictions. Prediction-powered
+inference and its power-tuned version show that a good predictor narrows intervals without biasing
+them [1, 2], and the present table reader does that for the design tier. The recalibration tier, however,
+carries most of the uncertainty for every factor, a limit that no table reader could lift, so the table
+reader contributes most by targeting the second wave and ranking the re-read list. Design-based
+supervised learning with noisy human labels showed that the quality of the human tier shapes
+what the estimator can deliver [ 8]. The present variance split makes the same point in budget
+terms. The second human tier shows its other side, since a few hundred specialist-coded narratives
+drawn with recorded probabilities agreed with every estimate within its sampling margin, so a
+model-assisted count can be audited by design at modest cost.
+The table-reader evaluation adds a domain check to the benchmark record of the new foundation
+models. Kumo Tabular was released with a vendor-reported top rank on public tabular bench-
+marks [36], yet on this crash table TabPFN 3.5 [22] discriminated slightly better, so a benchmark
+rank need not carry over to a particular domain table. Kumo Tabular small matched or exceeded a
+tuned booster on every target over all five folds, which supports on a real domain table the finding
+that in-context readers match or exceed tuned boosters without training [16, 35]. It also extends
+to in-context readers the earlier result that a deep tabular model can outperform an ensemble in
+overall accuracy on crash data [37]. Because the estimator gains from the squared correlation of
+the reader with the recalibrated narrative probability, which is nearly equal across readers, the
+choice among them turns on throughput, hardware, and license rather than on discrimination.
+The outputs translate into operational steps for a safety office. The atlas shows where a review
+of whether discordance reflects reporting practice, procedure, or omission would start. The re-read
+list ranks unread records by the probability that their narrative states a factor that the field omits,
+and the allocation rule turns the measured variance components into a purchase decision for the
+next reading budget. The method should transfer to any state whose crash reports carry a narrative
+and coded fields aligned with the voluntary Model Minimum Uniform Crash Criteria [28]. It needs
+a coded record, narratives, a probabilistic reader for each view, and a human tier that a probability
+sample of a few hundred specialist-coded narratives can check by design.
+7 Conclusion
+This paper composed two decision models and a human tier into one estimation system for the two
+views of a crash record and applied it to the 5,601,890 Texas crashes of 2017 to 2025, with estimates
+over the 5,018,080 crashes that carry a usable narrative. The coded record predicted the narrative
+where its evidence is routine and missed it where only the narrative carries the information, which
+answers RQ1. For hydroplaning, medical episodes, fatigue, animals, and phone use the narrative
+documents more injury crashes than the coded field records, while the field records about as many
+or more for alcohol and drugs and far more for unbelted occupants. A second human tier drawn
+with recorded probabilities agreed with every count within its sampling margin, which answers
+RQ2. The atlas located confirmed discordance by setting, road system, and county, which answers
+
+Estimating Uncoded Crash Factors 0:19
+RQ3. The re-read list found confirmed discordance 7 to 58 times as often as random reading at
+the top one percent. At the planning cost of human coding, the next reading budget buys more
+precision as human judgments than as narrative reads for every factor, which answers RQ4. Kumo
+Tabular small matched or exceeded a tuned booster and came close to TabPFN 3.5 while scoring
+rows 15 times faster, which answers RQ5. Two calibrated readers of different views, joined by a
+sampling design, thus give a safety office population counts, a map, a list, and a budget, each with
+its uncertainty stated tier by tier.
+Three conditions set the scope of the study. The narrative reader is a closed commercial model
+whose training data are not disclosed, so its readings were pinned to one version, audited against
+two human tiers, and recalibrated rather than inspected. The extrapolations to crashes without a
+usable narrative are model-based by construction and are reported apart from every estimate. The
+study covers one state, whose crash report follows common minimum criteria that other states
+share.
+These conditions point directly to the next steps for this line of work. Repeating the design in
+other states would show how much of the discordance is Texas practice, and repeating it across
+versions of both readers would show how stable the estimates are when the readers change. Reading
+the narratives of the crashes without coordinates after a cleaning pass would bring the extrapolated
+group into the measured population, and a larger human tier drawn by the allocation rule would
+narrow the intervals that the recalibration tier dominates. A relational table reader that sees the
+crash, unit, and person tables jointly is the natural extension of the coded view.
+Data and code availability
+The crash records are the Texas Crash Records Information System extract for 2017 to 2025,
+held under a data agreement with the Texas Department of Transportation that does not permit
+redistribution. Aggregate CRIS data are public at https://cris.dot.state.tx.us/public/Query/app/home,
+and bulk extracts are requested at https://www.txdot.gov/apps-cg/crash_records/form.htm. The
+analysis and plotting code, the question schemas, the coder guide, the design summaries, and the
+aggregate result tables are at https://github.com/pozapas/kumo-jev-crash-records.
+Ethics
+The university’s institutional review board determined that this secondary analysis of administrative
+records is not human subjects research. The data owner replaced names, telephone numbers, and
+other identifiers with placeholders before transfer, only these cleaned narratives were sent to the
+narrative reader, and no narrative is reproduced in the paper.
+Funding
+This work received no specific funding from any agency, company, or foundation. TabPFN was
+used under its evaluation license.
+Author contributions
+Amir Rafe conceived the study, designed the methods, carried out the analysis, and wrote the
+manuscript. Subasish Das contributed to the study design, provided the data, and reviewed and
+edited the manuscript.
+Competing interests
+The authors declare that they have no competing interests related to this work. Neither TypeSafe,
+the developer of Jev, nor NVIDIA, the developer of Kumo Tabular, provided credits, early access,
+
+0:20 Rafe and Das
+or review of this work, and the authors have no financial or advisory relationship with either
+company.
+References
+[1] Anastasios N. Angelopoulos, Stephen Bates, Clara Fannjiang, Michael I. Jordan, and Tijana Zrnic. 2023. Prediction-
+powered inference.Science382, 6671 (2023), 669–674. doi:10.1126/science.adi6000
+[2] Anastasios N. Angelopoulos, John C. Duchi, and Tijana Zrnic. 2026. PPI++: Efficient prediction-powered inference.
+The Annals of Applied Statistics20, 3 (2026), 2235–2252. arXiv:2311.01453 doi:10.1214/26-aoas2215
+[3] Cristian Arteaga and JeeWoong Park. 2025. A large language model framework to uncover underreporting in traffic
+crashes.Journal of Safety Research92 (2025), 1–13. doi:10.1016/j.jsr.2024.11.009
+[4] Sudesh Bhagat, Ibne Farabi Shihab, Jonathan Wood, and Anuj Sharma. 2025. Accuracy is Not Agreement: Expert-
+Aligned Evaluation of Crash Narrative Classification Models. In2025 IEEE 28th International Conference on Intelligent
+Transportation Systems (ITSC). IEEE, 3236–3243. arXiv:2504.13068 doi:10.1109/itsc60802.2025.11423032
+[5] Sudhir Bharati, Rajendra K C Khatri, and Sudip Bharati. 2026. Benchmarking Frontier Large Language Mod-
+els Against Official Crash Database Coding Using Police Crash Narratives. arXiv preprint arXiv:2607.29064.
+arXiv:2607.29064 [cs.LG] https://arxiv.org/abs/2607.29064
+[6] Norman E. Breslow, Thomas Lumley, Christie M. Ballantyne, Lloyd E. Chambless, and Michal Kulich. 2009. Improved
+Horvitz–Thompson Estimation of Model Parameters from Two-phase Stratified Samples: Applications in Epidemiology.
+Statistics in Biosciences1, 1 (2009), 32–49. doi:10.1007/s12561-009-9001-6
+[7] Glenn W. Brier. 1950. Verification of Forecasts Expressed in Terms of Probability.Monthly Weather Review78, 1 (1950),
+1–3. doi:10.1175/1520-0493(1950)078<0001:vofeit>2.0.co;2
+[8] Robert Chew and Matthew R. Williams. 2026. Design-Based Supervised Learning with Noisy Human Labels. arXiv
+preprint arXiv:2607.15455. arXiv:2607.15455 [stat.ML] https://arxiv.org/abs/2607.15455
+[9] Niloy Das, Jee Woong Park, and Tilak Barua. 2026. Revealing Contextual Discrepancies between Structured and
+Narrative Crash Report Data in DUI-Related Crashes. SSRN preprint. doi:10.2139/ssrn.6519521
+[10] Naoki Egami, Musashi Hinck, Brandon Stewart, and Hanying Wei. 2023. Using Imperfect Surrogates for Downstream
+Inference: Design-based Supervised Learning for Social Science Applications of Large Language Models. InAdvances
+in Neural Information Processing Systems 36. Neural Information Processing Systems Foundation, Inc. (NeurIPS),
+68589–68601. arXiv:2306.04746 doi:10.52202/075280-3000
+[11] Rune Elvik and Anne Mysen. 1999. Incomplete Accident Reporting: Meta-Analysis of Studies Made in 13 Countries.
+Transportation Research Record: Journal of the Transportation Research Board1665, 1 (1999), 133–140. doi:10.3141/1665-18
+[12] Nick Erickson, Lennart Purucker, Andrej Tschalzev, David Holzmüller, Prateek Desai, David Salinas, and Frank Hutter.
+2025. TabArena: A Living Benchmark for Machine Learning on Tabular Data. InAdvances in Neural Information Pro-
+cessing Systems 38. Neural Information Processing Systems Foundation, Inc. (NeurIPS), 17285–17350. arXiv:2506.16791
+doi:10.52202/085713-0519
+[13] A.J. Filtness, K.A. Armstrong, A. Watson, and S.S. Smith. 2017. Sleep-related crash characteristics: Implications for
+applying a fatigue definition to crash reports.Accident Analysis & Prevention99 (2017), 440–444. doi:10.1016/j.aap.
+2015.11.024
+[14] Cole D. Fitzpatrick, Saritha Rakasi, and Michael A. Knodler. 2017. An investigation of the speeding-related crash
+designation through crash narrative reviews sampled via logistic regression.Accident Analysis & Prevention98 (2017),
+57–63. doi:10.1016/j.aap.2016.09.017
+[15] Léo Grinsztajn, Klemens Flöge, Oscar Key, Felix Birkel, Philipp Jund, Brendan Roof, Mihir Manium, Shi Bin Hoo,
+Magnus Bühler, Anurag Garg, Dominik Safaric, Jake Robertson, Benjamin Jäger, Simone Alessi, Adrian Hayler,
+Vladyslav Moroshan, Lennart Purucker, Philipp Singer, Alan Arazi, Julien Siems, Jan Hendrik Metzen, Georg Grab,
+Nick Erickson, Siyuan Guo, Eliott Kalfon, Simon Bing, David Salinas, Clara Cornu, Lilly Charlotte Wehrhahn, Diana
+Kriuchkova, Kursat Kaya, Lydia Sidhoum, Marie Salmon, Jerry Chen, Madelon Hulsebos, Yann LeCun, Samuel Müller,
+Bernhard Schölkopf, Sauraj Gambhir, Noah Hollmann, and Frank Hutter. 2026. TabPFN-3: Technical Report. arXiv
+preprint arXiv:2605.13986. arXiv:2605.13986 [cs.LG] https://arxiv.org/abs/2605.13986
+[16] Noah Hollmann, Samuel Müller, Lennart Purucker, Arjun Krishnakumar, Max Körfer, Shi Bin Hoo, Robin Tibor
+Schirrmeister, and Frank Hutter. 2025. Accurate predictions on small data with a tabular foundation model.Nature
+637, 8045 (2025), 319–326. doi:10.1038/s41586-024-08328-6
+[17] Parisa Hosseini, Seyedalireza Khoshsirat, Mohammad Jalayer, Subasish Das, and Huaguo Zhou. 2023. Application of
+text mining techniques to identify actual wrong-way driving (WWD) crashes in police reports.International Journal
+of Transportation Science and Technology12, 4 (2023), 1038–1051. doi:10.1016/j.ijtst.2022.12.002
+[18] James Hu and Mahdi Ghelichi. 2026. Noise Immunity in In-Context Tabular Learning: An Empirical Robustness
+Analysis of TabPFN’s Attention Mechanisms. arXiv preprint arXiv:2604.04868. arXiv:2604.04868 [cs.LG] https:
+
+Estimating Uncoded Crash Factors 0:21
+//arxiv.org/abs/2604.04868
+[19] Hazem Ibrahim and Yasir Zaki. 2026. Evaluating Decision Models for Text Annotation in Computational Social Science.
+arXiv preprint arXiv:2609.24574. arXiv:2609.24574 [cs.CL] https://arxiv.org/abs/2609.24574
+[20] Marianna Imprialou and Mohammed Quddus. 2019. Crash data quality for road safety research: Current state and
+future directions.Accident Analysis & Prevention130 (2019), 84–90. doi:10.1016/j.aap.2017.02.022
+[21] Kira H. Janstrup, Sigal Kaplan, Tove Hels, Jens Lauritsen, and Carlo G. Prato. 2016. Understanding traffic crash
+under-reporting: Linking police and medical records to individual and crash characteristics.Traffic Injury Prevention
+17, 6 (2016), 580–584. doi:10.1080/15389588.2015.1128533
+[22] Benjamin Jäger, Nick Erickson, Léo Grinsztajn, Felix Birkel, Klemens Flöge, Oscar Key, Kürşat Kaya, Jonas Kübler, Adèle
+Frankel, Tobias Schröder, Anurag Garg, Jan Hendrik Metzen, David Salinas, Simon Bing, Kristina Collins, Tuana Çelik,
+Vahid Balazadeh, Lydia Sidhoum, Tomás Pereda, Brendan Roof, Andrej Tschalzev, Siyuan Guo, Philipp Singer, Lennart
+Purucker, Jake Robertson, Marie Salmon, Philipp Jund, Jerry Chen, Diana Kriuchkova, Arthur Cahu, Eliott Kalfon,
+Adrian Hayler, Georg Grab, Vitor Monteiro, Lilly Wehrhahn, Dominik Safaric, Clara Cornu, Alan Arazi, Rylee Grace,
+Simone Alessi, Mihir Manium, Bernhard Schölkopf, Yann LeCun, Madelon Hulsebos, Sauraj Gambhir, Noah Hollmann,
+and Frank Hutter. 2026. TabPFN-3.5: Technical Report. arXiv preprint arXiv:2609.17895. arXiv:2609.17895 [cs.LG]
+https://arxiv.org/abs/2609.17895
+[23] Dan M. Kluger and Stephen Bates. 2026. M-estimation under Two-Phase Multiwave Sampling with Applications to
+Prediction-Powered Inference. arXiv preprint arXiv:2602.16933. arXiv:2602.16933 [stat.ME] https://arxiv.org/abs/2602.
+16933
+[24] Oscar Lares, Hao Zhen, Jidong J. Yang, and Smart Mobility and Infrastructure Lab, College of Engineering, University of
+Georgia, Athens, GA 30602, USA. 2025. Feature group tabular transformer: a novel approach to traffic crash modeling
+and causality analysis.Applied Computing and Intelligence5, 1 (2025), 29–56. arXiv:2412.06825 doi:10.3934/aci.2025003
+[25] Mohammad Zana Majidi, Sajjad Karimi, Teng Wang, Robert Kluger, and Reginald Souleyrette. 2025. Predicting person-
+level injury severity using crash narratives: A balanced approach with roadway classification and natural language
+process techniques. arXiv preprint arXiv:2509.07845. arXiv:2509.07845 [cs.LG] https://arxiv.org/abs/2509.07845
+[26] Helen R. Marucci-Wellman, Helen L. Corns, and Mark R. Lehto. 2017. Classifying injury narratives of large adminis-
+trative databases for surveillance—A practical approach combining machine learning ensembles and human review.
+Accident Analysis & Prevention98 (2017), 359–371. doi:10.1016/j.aap.2016.10.014
+[27] National Center for Statistics and Analysis. 2025.Distracted Driving in 2023. Research Note DOT HS 813 703. National
+Highway Traffic Safety Administration. https://crashstats.nhtsa.dot.gov/Api/Public/ViewPublication/813703
+[28] National Highway Traffic Safety Administration. 2017.MMUCC Guideline: Model Minimum Uniform Crash Criteria,
+Fifth Edition (2017). Technical Report DOT HS 812 433. National Highway Traffic Safety Administration. https:
+//crashstats.nhtsa.dot.gov/Api/Public/ViewPublication/812433
+[29] Jerzy Neyman. 1934. On the Two Different Aspects of the Representative Method: The Method of Stratified Sampling
+and the Method of Purposive Selection.Journal of the Royal Statistical Society97, 4 (1934), 558. doi:10.2307/2342192
+[30] J. Neyman. 1938. Contribution to the Theory of Sampling Human Populations.J. Amer. Statist. Assoc.33, 201 (1938),
+101–116. doi:10.1080/01621459.1938.10503378
+[31] Amir Hossein Oliaee, Subasish Das, Jinli Liu, and M. Ashifur Rahman. 2023. Using Bidirectional Encoder Representa-
+tions from Transformers (BERT) to classify traffic crash severity types.Natural Language Processing Journal3 (2023),
+100007. doi:10.1016/j.nlp.2023.100007
+[32] John C. Platt. 2000. Probabilities for SV Machines. InAdvances in Large-Margin Classifiers. The MIT Press, 61–74.
+doi:10.7551/mitpress/1113.003.0008
+[33] Liudmila Prokhorenkova, Gleb Gusev, Aleksandr Vorobev, Anna Veronika Dorogush, and Andrey Gulin. 2018.
+CatBoost: unbiased boosting with categorical features. InAdvances in Neural Information Processing Systems,
+Vol. 31. arXiv:1706.09516 https://papers.nips.cc/paper_files/paper/2018/hash/14491b756b3a51daac41c24863285549-
+Abstract.html
+[34] Lennart Purucker, Andrej Tschalzev, Nick Erickson, Gioia Blayer, David Holzmüller, Alan Arazi, Alexander Pfefferle,
+Mustafa Tajjar, Gaël Varoquaux, and Frank Hutter. 2026. Beyond IID: How General Are Tabular Foundation Models,
+Really? arXiv preprint arXiv:2606.30410. arXiv:2606.30410 [cs.LG] https://arxiv.org/abs/2606.30410
+[35] Jingang Qu, David Holzmüller, Gaël Varoquaux, and Marine Le Morvan. 2026. TabICLv2: A Better, Faster, Scalable,
+and Open Tabular Foundation Model. InInternational Conference on Machine Learning (ICML 2026). arXiv:2602.11139
+https://openreview.net/forum?id=SxsyLjIfWB
+[36] Jingang Qu, Valter Hudovernik, Martin Jurkovic, Cedric Lorenz, Akihiro Nitta, Dmitry Gordeev, Federico Lopez,
+Ramona Bendias, Gilberto Titericz Jr, Aleksandar S. Sokolovski, Isabel Hulseman, Jure Leskovec, and Matthias Fey.
+2026. NVIDIA Kumo Tabular Sets a New Accuracy-Efficiency Frontier for Tabular Prediction. Hugging Face blog,
+published 29 September 2026. https://huggingface.co/blog/nvidia/kumo-tabular
+
+0:22 Rafe and Das
+[37] Amir Rafe, Mohammad Ali Arman, and Patrick A. Singleton. 2024. A Comparative Study Using Generalized Ordered
+Probit, Stacking Ensemble, and TabNet: Application to Determinants of Pedestrian Crash Severity.Data Science for
+Transportation6, 2 (2024), 13. doi:10.1007/s42421-024-00098-x
+[38] Amir Rafe and Subasish Das. 2026. Calibrated Decisions at Scale: Converting Police Crash Narratives into Probabilistic
+Crash Variables with a System One Model (Jev). arXiv preprint arXiv:2609.24052. arXiv:2609.24052 [cs.CL] https:
+//arxiv.org/abs/2609.24052
+[39] Amir Rafe and Subasish Das. 2026. Counting the Uncounted: Population-Level Surveillance of Documented Preg-
+nancy and Fetal Harm in Police Crash Narratives with a System One Model (Jev). arXiv preprint arXiv:2610.00213.
+arXiv:2610.00213 [stat.AP] https://arxiv.org/abs/2610.00213
+[40] Jonathan J. Rolison, Shirley Regev, Salissou Moutari, and Aidan Feeney. 2018. What are the factors that contribute
+to road accidents? An assessment of law enforcement views, ordinary drivers’ opinions, and road accident records.
+Accident Analysis & Prevention115 (2018), 11–24. doi:10.1016/j.aap.2018.02.025
+[41] Abhilasha Saroj, Pranav Govindu, Bharat Sharma, and Usman Ahmed. 2026. Adapting a Large Language Model
+Crash-Severity Pipeline to Tennessee: Performance Across Sampling Strategies. arXiv preprint arXiv:2609.29793.
+arXiv:2609.29793 [cs.CE] https://arxiv.org/abs/2609.29793
+[42] Melissa A. Schiff and Peter Cummings. 2004. Comparison of reporting of seat belt use by police and crash investigators:
+variation in agreement by injury severity.Accident Analysis & Prevention36, 6 (2004), 961–965. doi:10.1016/j.aap.2003.
+09.007
+[43] Yan Shi, Cheng Liu, Aodi Yu, Zhenzhou Lu, Said Elias, Kai Cheng, Jiaqing Kou, Xin Chen, Yu Liu, Hong-Zhong
+Huang, and Michael Beer. 2026. A multi-fidelity tabular prior-data fitted network model for accurate prediction and
+uncertainty quantification.Nature Communications17, 1 (2026), 8308. doi:10.1038/s41467-026-75163-w
+[44] Harmeet Sjögren, Ulf Björnstig, and Anders Eriksson. 1997. Comparison between blood analysis and police assessment
+of drug and alcohol use by injured drivers.Scandinavian Journal of Social Medicine25, 3 (1997), 217–223. doi:10.1177/
+140349489702500312
+[45] Shriyank Somvanshi, Pavan Hebli, Gaurab Chhetri, and Subasish Das. 2025. Tabular Data with Class Imbalance:
+Predicting Electric Vehicle Crash Severity with Pretrained Transformers (TabPFN) and Mamba-Based Models. In
+2025 International Conference on Machine Learning and Applications (ICMLA). IEEE, 1460–1465. arXiv:2509.11449
+doi:10.1109/icmla66185.2025.00222
+[46] Shriyank Somvanshi, Anannya Ghosh Tusti, Mahmuda Sultana Mimi, Md Monzurul Islam, Sazzad Bin Bashar Polock,
+Anandi Dutta, and Subasish Das. 2025. Applying MambaAttention, TabPFN, and TabTransformers to Classify SAE
+Automation Levels in Crashes. arXiv preprint arXiv:2506.03160. arXiv:2506.03160 [cs.LG] https://arxiv.org/abs/2506.
+03160
+[47] Carl-Erik Särndal, Bengt Swensson, and Jan Wretman. 1992.Model Assisted Survey Sampling. Springer New York.
+doi:10.1007/978-1-4612-4378-6
+[48] Texas Department of Transportation. 2025.Instructions to Police for Reporting Crashes (CR-100), Version 29.0. Texas
+Department of Transportation, Traffic Safety Division. https://www.txdot.gov/content/dam/docs/division/trf/crash-
+records/cr100-v29.pdf 2025 edition, revised 4 June 2025.
+[49] TypeSafe. 2026. Introducing System One Models and Jev. Vendor blog post. https://typesafe.ai/blog/introducing-
+system-one-models-and-jev
+[50] TypeSafe. 2026. System One. Vendor documentation. https://docs.typesafe.ai/concepts/system-one
+[51] Hao Zhen and Jidong J. Yang. 2025. CrashSage: A large language model-centered framework for contextual and
+interpretable traffic crash analysis.Artificial Intelligence for Transportation3-4 (2025), 100030. doi:10.1016/j.ait.2025.
+100030
+[52] Tijana Zrnic and Emmanuel Candes. 2024. Active Statistical Inference. InProceedings of the 41st International Conference
+on Machine Learning (Proceedings of Machine Learning Research, Vol. 235). PMLR, 62993–63010. arXiv:2403.03208
+https://proceedings.mlr.press/v235/zrnic24a.html
+[53] Tijana Zrnic and Emmanuel J. Candès. 2024. Cross-prediction-powered inference.Proceedings of the National Academy
+of Sciences121, 15 (2024), e2322083121. doi:10.1073/pnas.2322083121
+A The coded feature set
+The table reader sees 97 features of the coded record, all taken from the Texas crash extract. Thirty-
+two are crash fields, such as the hour, road type, surface, light, weather, speed limit, manner of
+collision, and the response time of the investigating officer. Eighteen are unit fields aggregated
+over the distinct units of a crash, such as vehicle body types and counts, and twelve are families
+of coded contributing factors marked when any unit carries them. Twenty-six are person fields
+
+Estimating Uncoded Crash Factors 0:23
+aggregated over the distinct persons, such as age, injury severity, restraint use, and test results, and
+nine are binary indicators of the factors derived from the coded fields, the other seven of sixteen
+such indicators duplicating a column above. Categorical fields keep their coded labels, and the labels
+Unknown, Not Reported, and No Data become missing. Narrative text, identifiers, coordinates,
+license numbers, dates of birth, ZIP codes, and ethnicity are never read. The released code lists
+every feature with its source field and flattening rule.
+B Estimator, recalibration, and their uncertainty
+Table B.1.Notation used in the estimator and the evaluation.
+Symbol Meaning
+𝑈,𝑁Geolocated crashes with a narrative of more than forty characters, and their number
+𝑥𝑖 The coded record of crash𝑖(97 features)
+𝑣A factor, such as alcohol or unbelted occupants
+𝑐𝑣𝑖 The coded-field indicator for𝑣, defined for the nine factors with a coded counterpart
+𝑝𝑣𝑖 The narrative reader’s probability that the narrative states𝑣
+˜𝑞𝑣𝑖 The recalibrated probability𝑔 𝑣 (𝑝 𝑣𝑖, 𝑐𝑣𝑖 ), the phase-1 measurement
+𝑦𝑣𝑖 The human judgment that the narrative states𝑣(phase 2)
+ˆ𝑓𝑣𝑖 The table reader’s probability for crash𝑖, known for every crash (phase 0)
+𝐼 (1)
+𝑖 ,𝜋 (1)
+𝑖 Wave-1 indicator and inclusion probability,𝜋 (1)
+𝑖 =𝑛 1/𝑁
+𝐼 (2)
+𝑖 ,𝜋 (2)
+𝑖 Wave-2 indicator and recorded per-unit inclusion probability
+ˆ𝑓 𝑑
+𝑣𝑖 The table reader’s probability of confirmed discordance, used for the second wave and the re-
+read list
+𝑊𝑖 The multiwave inverse probability weight of Eq. (2)
+𝛿𝑖 A domain indicator, such as injury-or-fatal crashes of one year
+𝑇𝑣𝛿 The estimand, the number of crashes in domain𝛿whose narrative states𝑣
+Ω,𝜆The coefficients of the table term in the multiwave and the sequential estimator
+𝜂The coded-field shift of the recalibration map
+Note:Indices 𝑖 run over crashes and 𝑣 over factors. A tilde marks a recalibrated quantity and a hat marks a table-reader
+output.
+This appendix states why the estimator of Eq. (3) is consistent for the recalibrated total, how its
+variance and the recalibration variance are estimated, and how the recalibration map was chosen.
+The argument follows Kluger and Bates [23], specialized to a domain mean. Throughout, 𝜃=E[𝛿 ˜𝑞]
+and𝛾=E[𝛿 ˆ𝑓]over𝑈, so that𝑇 𝑣𝛿 =𝑁 𝜃.
+Each wave term of Eq. (2) has conditional expectation one given the earlier waves. For wave
+1, E[𝐼 (1)
+𝑖 /𝜋 (1)
+𝑖 ]= 1. For wave 2, conditional on wave 1, E[( 1 −𝐼 (1)
+𝑖 )/( 1 −𝜋 (1)
+𝑖 ) ·𝐼 (2)
+𝑖 /𝜋 (2)
+𝑖 ]=
+(1 −𝐼 (1)
+𝑖 )/( 1 −𝜋 (1)
+𝑖 ), whose expectation over wave 1 is again one. Hence E[𝑊𝑖 ]=𝑐 1 +𝑐 2 = 1for
+every unit, the ratio estimators ˆ𝜃II and ˆ𝛾II are consistent for 𝜃 and 𝛾, and ¯𝛾I equals 𝛾 exactly, so
+for any fixed Ω the estimator converges to Ω𝛾+𝜃−Ω𝛾=𝜃 . Cross-fitting makes each wave-1
+prediction independent of that crash’s own measurement, and the five fold models differ little,
+which is the stability condition of the cross-prediction guarantees [53]. With Ω tuned on the same
+sample and restricted to the unit interval, consistency still holds, because it holds for every fixed
+value in the interval and the tuned value converges.
+The variance follows from the asymptotic linear expansion of Kluger and Bates. With the squared-
+error loss the gradient is −2(𝑥−𝜃) and the Hessian is two, and their variance estimator takes the
+
+0:24 Rafe and Das
+Table B.2.Recalibration maps and the confirmation of Jev flags by coded-field status.
+Held-out Brier Flags confirmed
+Factor Map Positives Raw Chosen Field true Field false
+Aggression Platt 31 3.69 1.75 none none
+Alcohol Platt, coded shift 25 4.56 2.71 100% (17) 71% (13)
+Animal Platt 23 0.57 0.35 100% (22) none
+Drugs† Isotonic 8 1.20 0.00 100% (7) 52% (2)
+Fatigue Platt 27 0.84 0.42 96% (18) 89% (12)
+Hit-and-run Platt 92 7.44 5.84 none none
+Hydroplane Platt, coded shift 31 1.28 0.98 100% (20) 88% (11)
+Intentional† Platt 5 3.77 0.62 none none
+Medical episode Platt 24 2.82 1.44 100% (12) 57% (18)
+Phone use† Platt 15 0.88 0.29 96% (8) 90% (9)
+Transported Platt 35 2.01 0.81 none none
+Unbelted† Isotonic 5 3.59 0.14 100% (3) 15% (13)
+Vehicle defect Identity 32 17.26 17.26 none none
+Witness cited Platt 41 11.86 11.00 none none
+Wrong-way Platt 21 9.57 5.92 100% (8) 26% (27)
+Note:Brier scores are multiplied by one thousand and are held out over fifty narrative half-splits. The coded-field shift
+is estimated jointly over the nine factors with a coded field, 𝜂= 2.00(95 percent interval 0.37 to 4.50), and it enters the
+chosen map of the factors marked Platt, coded shift. Flags confirmed is the calibration-weighted share of Jev flags at
+𝑝≥ 0.5that the human tier confirmed, split by whether the coded field also records the factor, drawn as a bar whose
+full track is 100 percent, with the number of judged flags in parentheses. The shares rest on few flags and carry wide
+intervals, which the released table gives. †Pooled map.
+following form.
+ˆΣ=
+ˆΣ11
+ˆ𝐻 2
+𝜃
++Ω 2 ˆΣ22 − ˆΣ33
+4 +2Ω
+ˆΣ13 − ˆΣ12
+2 ˆ𝐻𝜃
+.(B.1)
+Here ˆΣ11, ˆΣ12, and ˆΣ22 are weighted second moments of the loss gradients with weights 𝑊 2
+𝑖 , ˆΣ13
+uses weights 𝑊𝑖, ˆΣ33 is the unweighted second moment of 𝛿 ˆ𝑓 over 𝑈 , and ˆ𝐻𝜃 = 2Í
+𝑖 𝑊𝑖 /𝑁 . The
+design variance of ˆ𝑇𝑣𝛿 is 𝑁 ˆΣ, without a finite-population correction for wave 1, which makes it
+slightly conservative. The variance-minimizing Ω is −( ˆΣ13 − ˆΣ12)/( ˆ𝐻𝜃 ( ˆΣ22 − ˆΣ33)/2), restricted to
+the unit interval.
+The recalibration map was chosen by held-out Brier score over fifty narrative half-splits. Because
+the target is a sum, a candidate was eligible only if its held-out calibration in the large, the weighted
+mean of ˜𝑞𝑣 𝑗 −𝑦 𝑣 𝑗, was consistent with zero at the 95 percent level, judged by its narrative-clustered
+standard error. Among eligible candidates the simplest whose Brier score exceeded the best by
+no more than one narrative-clustered standard error of the paired difference was kept, and when
+none was eligible, the one with the smallest standardized bias was kept, which happened only for
+unbelted occupants. The identity was ineligible for every factor except vehicle defects, because the
+narrative reader’s probabilities overstate the human rate. Table B.2 gives the chosen maps. Among
+the recalibrated maps fitted on all the judgments, the estimates move by at most 8 percent for
+every factor except vehicle defects, whose isotonic map gives a total 21 percent lower. Letting each
+coded factor’s shift differ from the shared𝜂 moves its estimate by at most 9 percent, for wrong-way
+driving, and leaves all nine estimates inside their intervals.
+The recalibration variance comes from 200 narrative cluster resamples of the human judgments
+within their draw strata. Each resample reapplies the twenty-positive pooling rule, reselects the
+
+Estimating Uncoded Crash Factors 0:25
+map by the same rule over the same fifty half-splits, refits it, and recomputes ˆ𝑇𝑣𝛿 with Ω held at
+its point value. Each bound of the interval adds, in quadrature, the normal design half-width and
+the distance from ˆ𝑇𝑣𝛿 to the matching end of the central 95 percent range of the refit totals. For
+symmetric refits this is ˆ𝑇𝑣𝛿 ±1.96times the square root of the summed variances, and for skewed
+refits it keeps each bound within the range that the refits support.
+The retrospective comparison of human-tier designs asks what a human tier stratified on the
+disagreement between the two readers, | ˆ𝑓𝑣𝑖 − ˜𝑞𝑣𝑖 |, would have bought against the stratification on
+the narrative reader’s probability that drew the phase-2 tier. It treats the human-judged narratives
+as a pseudo-population and compares the Neyman variance of the mean held-out residual𝑒=𝑦− ˜𝑞,
+the quantity that drives the recalibration error of a total to first order, under the two designs of
+the same size. For strata ℎ with weighted shares 𝑊ℎ and weighted standard deviations 𝑆ℎ and 𝑛
+judgments,
+𝑉= 1
+𝑛
+∑︁
+ℎ
+𝑊ℎ𝑆ℎ
+2
+,(B.2)
+and the ratio of 𝑉 under the two stratifications, with a narrative cluster bootstrap interval, is
+reported.
+C Sampling designs of the second wave and the second human tier
+The second-wave frame was the 4,868,080 narratives of 𝑈 outside wave 1. The constant 𝜅 of Eq. (4)
+was found by bisection so that Í
+𝑖 min(1, 𝜅𝑠𝑖 ) equals 60,000, and 𝑐0 was set to 20,000 divided by
+the frame size. Each unit received its own uniform variate from a generator with a fixed seed and
+was drawn when the variate fell below 𝜋 (2)
+𝑖 . The probabilities ranged from 0.0057 to 0.68, so none
+reached the cap of 0.95. Of the 79,510 draws, 1,243 reused existing reads from enriched samples,
+and the other 78,267 were read for this paper with every call recording the model identifier.
+The re-read list is defined on the unread narratives, which are known only after wave 1, so its
+totals use the sequential estimator. For a domain𝛿inside the unread frame𝐹,
+ˆ𝑇 seq
+𝑣𝛿 =
+∑︁
+𝑖∈𝐹
+𝐼 (2)
+𝑖
+𝜋 (2)
+𝑖
+𝛿𝑖
+ ˜𝑞𝑣𝑖 −𝜆 ˆ𝑓𝑣𝑖
+ +𝜆
+∑︁
+𝑖∈𝐹
+𝛿𝑖 ˆ𝑓𝑣𝑖,(C.1)
+which is unbiased conditional on wave 1 for any fixed 𝜆 because every unit of 𝐹 has 𝜋 (2)
+𝑖 > 0.
+Its variance is the Poisson-design variance Í
+𝑖∈𝐹 𝐼 (2)
+𝑖 (1 −𝜋 (2)
+𝑖 )𝛿 𝑖 ( ˜𝑞𝑣𝑖 −𝜆 ˆ𝑓𝑣𝑖 )2/(𝜋 (2)
+𝑖 )2, and 𝜆 is the
+weighted regression slope of 𝛿 ˜𝑞 on 𝛿 ˆ𝑓 among the measured units, restricted to the unit interval. In
+a simulation, one synthetic population of a hundred thousand units was held fixed and the design
+redrawn 500 times. The 95 percent intervals covered the truth in 0.948 of designs for wave 1, 0.952
+for the sequential estimator, and 0.972 for the multiwave estimator, with a Monte Carlo standard
+error of about one percentage point, and the second wave narrowed the multiwave interval by 30
+percent.
+The second human tier was drawn from the 149,600 wave-1 narratives outside the phase-2
+tier, with Poisson inclusion probabilities proportional to
+√︁Í
+𝑣 1[𝑝 𝑣𝑖 ≥0.05] ˜𝑞𝑣𝑖 (1− ˜𝑞𝑣𝑖 )/𝑇 2𝑣 , the
+compromise Neyman allocation of the correction over the fifteen factors. A floor keeps every
+probability positive, and the largest probability is 0.34. Of the 757 narratives drawn, the identifier
+screen, strengthened for this tier by rules for addresses, phone numbers, plates, and written dates,
+withheld 112, or 15 percent, which the weights treat as nonresponse within quintile classes of the
+inclusion probability. Of the cleared narratives, 600 were kept in a recorded random order. Each
+narrative was assigned to two of the three coders, and every narrative that the third coder read
+was also read by a specialist, so a specialist read 427 narratives with 2,397 usable judgments. The
+
+0:26 Rafe and Das
+narratives that only the two specialists shared were coded in the recorded random order to 14
+percent, a known share that enters the weights.
+The third coder agreed with the specialists at a Cohen’s𝜅 between 0.50 and 0.57, against 0.93
+between the specialists on 148 shared judgments, so the specialist’s label is the reference. In the
+phase-2 tier the reference is the agreement of the coders, who agreed on 99 percent of pairs, with
+the 48 disputed pairs left out. Two sensitivity analyses apply the phase-2 tier’s agreement rule and
+the third coder’s labels to the second tier.
+D Further conditions of the table-reader evaluation
+Table D.1 gives the AUC of every reader on every target at the shared context of 60,000 rows,
+with the paired comparisons against Kumo Tabular small that the main text counts. Calibration is
+measured against the narrative reader’s flag, the label the table reader is trained on. Kumo Tabular
+small, TabPFN 3.5, and CatBoost have mean calibration errors between 0.0020 and 0.0023 and mean
+slopes of 1.01, 1.02, and 1.01, while TabICLv2 is overconfident with a slope of 0.90. Context matters
+more than model size. The mean flag AUC of Kumo Tabular small rises from 0.792 at the smallest
+context to 0.865 at 60,000 rows, while at ten thousand rows the small, medium, and large models
+reach 0.849, 0.847, and 0.853, and the large model needs 45.4 GB of memory.
+Table D.1.AUC of each table reader on each target.
+Target Kumo
+small
+TabPFN
+3.5
+TabPFN 3 TabICLv2 CatBoost CatBoost pool
+Narrative flags
+Alcohol 0.9630.9640.960 ∗ 0.959∗ 0.957∗ 0.958∗
+Drugs 0.9000.9100.905 0.903 0.898 0.905
+Hit-and-run 0.9320.935 ∗ 0.930∗ 0.928∗ 0.927∗ 0.931
+Medical episode 0.8690.879 ∗ 0.871 0.869 0.858 0.864
+Phone use 0.8910.8920.888 0.888 0.884 0.883
+Unbelted0.7680.767 0.731 ∗ 0.682∗ 0.729∗ 0.737∗
+Witness cited 0.7830.797 ∗ 0.783 0.770 ∗ 0.786 0.791 ∗
+Wrong-way 0.8160.828 ∗ 0.807 0.803 ∗ 0.791∗ 0.797∗
+Discordance, coded field false
+Phone use 0.8340.8370.829 0.826 0.818 0.828
+Unbelted 0.7010.7090.674 ∗ 0.578∗ 0.645∗ 0.651∗
+Wrong-way 0.7430.769 ∗ 0.734 0.722 ∗ 0.710∗ 0.731
+Note:All readers use 60,000 context rows, except CatBoost pool, which was trained on the whole pool. Bold marks the
+highest AUC in each row at printed precision. An asterisk marks a paired bootstrap difference from Kumo Tabular small
+whose 95 percent interval excludes zero.
+The soft-label condition trained Kumo Tabular small as a regression on the recalibrated probability
+for the eight flag targets and reached a mean flag AUC of 0.856 against 0.865 with hard labels, with
+a squared correlation with the recalibrated probability of 0.376 against 0.375, so soft labels bring no
+gain to the estimator. The temporal condition gave Kumo Tabular small 12,000 context rows from
+2019 or from 2021 and scored test rows from each year. A context from the other report period
+changed the mean AUC by small amounts in both directions, and phone use shows the clearest
+effect, with an AUC on 2021 test rows of 0.889 from a 2021 context and 0.831 from a 2019 context.
+The production comparison over all five folds used a gradient-boosted tree tuned per target by
+a random search of eight settings on an inner split of the training rows outside one fold, which
+favors the booster on the other folds.

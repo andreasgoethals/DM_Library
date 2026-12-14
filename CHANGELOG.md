@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-14
+
+- Added nine papers and eight online sources. The collection now covers 30 papers and 26 web records.
+- Compared matched readouts, reference-assisted judging, false acceptance, retrieval calibration and human approval after selection. Updated the release guide with six checkpoints.
+- Registered seven official implementations and refreshed existing snapshots. Updated the H2O reading guide for its current calibration and truncation code.
+- Reconciled paper metadata and attachment provenance with Zotero. The audit now recognizes software authorship and explicitly catalogued documentation.
+
 ## 2026-11-20
 
 - Filed Geuter et al. v2 and updated the Jeff comparison for version 1.1, including DecisionBank, held-out accuracy and the cost of optional reasoning. The selected Zotero attachment still holds v1.

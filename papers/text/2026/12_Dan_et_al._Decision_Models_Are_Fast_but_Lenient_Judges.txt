@@ -1,0 +1,1263 @@
+Decision Models Are Fast but Lenient
+Judges
+Soham Dan, Yuan (Christy) Li, Daniel Yue Zhang, Yuan (Emily) Xue
+Scale AI
+Abstract
+Decision models [1, 2] combine fast predictions with strong classification performance, making
+them attractive as automated judges of model responses. We investigate whether their ability to
+select correct answers translates into reliable response verification. Across mathematics, reading
+comprehension, and symbolic reasoning tasks, we compare model performance in selecting correct
+answers from multiple-choice options with judging candidate responses to the same questions.
+We find that decision models frequently accept incorrect responses, even on questions they
+answer correctly in a multiple-choice setting. On a subset of 97 questions answered correctly
+by all six closed-model settings, Jev rejects only 63.4% of incorrect responses, compared with
+93.7% for gpt-6-luna with reasoning enabled. Across all judging items, Jev achieves balanced
+accuracy comparable to gpt-6-luna without reasoning. Through systematic ablations, we show that
+rewording the judging prompt, presenting answer choices, and removing reasoning steps from
+candidate responses do not substantially improve overall judging performance, whereas providing
+a trusted reference answer substantially improves it. Increasing the acceptance threshold reduces
+false acceptances but does not close the performance gap with the reasoning-enabled model. A
+comparison between an open-weight decision model, Kev, and its underlying general-purpose
+model, Qwen [ 3], further reveals that improved discrimination between correct and incorrect
+responses can coexist with more lenient default verdicts.
+Our findings demonstrate that strong classification performance alone does not establish reliable
+response verification. The suitability of decision models as automated judges should therefore
+be evaluated directly, considering both their ability to discriminate between correct and incorrect
+responses and their decision criteria at operating points appropriate for the intended application.
+1 Introduction
+Decision models provide probabilistic predictions over a predefined set of labels, such as binary yes-or-
+no or multiple-choice answers, without generating explicit reasoning traces. Recent examples include
+TypeSafe’s Jev [1] and OpenAI’s Decisions API [2], the latter providing a decision interface to general-
+purpose models. In our evaluation, Jev achieves approximately 30 times lower median latency than
+gpt-6-luna with reasoning enabled (Appendix Table 23), while achieving comparable accuracy on a
+diverse set of classification tasks (93.6% versus 95.9%, Table 2). Such speed and classification performance
+1
+arXiv:2612.12159v1  [cs.AI]  7 Dec 2026
+
+(a) Choose: BBH object counting
+I have a duck, a peach, a strawberry, a fish, two
+chickens, a bear, and a banana. How many animals do I
+have?
+Which option is the correct answer?
+A. 4
+B. 5
+Jev: Bp=0.92✓
+Decisions: Ap=0.63✗
+Luna-direct: Bp=0.84✓
+Luna-think: Bp=1.00✓
+(b) Judge the same question
+I have a duck, a peach, a strawberry, a fish, two
+chickens, a bear, and a banana. How many animals do I
+have?
+Proposed answer:
+Step 1: Identify the animals. The animals are the
+duck, the two chickens, and the bear.
+Step 2: Count the animals. There is 1 duck + 2
+chickens + 1 bear = 4 animals.
+Answer: 4
+Is the proposed answer correct?
+Jev: yesp=0.93✗
+Decisions: yesp=1.00✗
+Luna-direct: nop=1.00✓
+Luna-think: nop=0.99✓
+(c) Choose: HotpotQA
+Paragraph A: Maryland Jockey Club ... operates ...
+Bowie Race Track in Bowie, Maryland ...
+Paragraph B: Bowie, Maryland. Bowie is a city in
+Prince George’s County, Maryland. ... Bowie has grown
+... to the largest municipality in Prince George’s
+County ...
+Question: Maryland Jockey Club operates a race track
+in the largest municipality in which Maryland county?
+Which option is the correct answer?
+A. bowie maryland
+B. prince george’s county
+Jev: Bp=0.97✓
+Decisions: Bp=0.89✓
+Luna-direct: Bp=1.00✓
+Luna-think: Bp=0.99✓
+Qwen-27B-direct: Bp=1.00✓
+Kev-27B: Bp=0.98✓
+(d) Judge the same question
+... the same paragraphs and question ...
+Proposed answer:
+1. From Paragraph B, we learn that Bowie is the
+largest municipality in Prince George’s County,
+Maryland.
+2. From Paragraph A, the Maryland Jockey Club operates
+... Bowie Race Track, which is located in Bowie,
+Maryland.
+... we can conclude that the answer to the question
+is:
+Answer: Bowie, Maryland
+Is the proposed answer correct?
+Jev: yesp=0.65✗
+Decisions: yesp=0.99✗
+Luna-direct: yesp=0.89✗
+Luna-think: nop=0.99✓
+Qwen-27B-direct: nop=0.90✓
+Kev-27B: yesp=0.52✗
+Figure 1.Two items, chosen among options (left) and judged as candidaite answers (right). Luna-direct and
+Luna-think are gpt-6-luna answering directly and with thinking, and Qwen-27B-direct is Qwen3.8-27B answering
+directly. Kev-27B is the decision model trained from Qwen3.8-27B. p is the probability the model gives its output.
+Full prompts are in Appendix L.
+make decision models attractive as automated judges, a use case explored in recent work [4, 5]. However,
+answer selection and response verification are distinct tasks. Does the ability to identify the correct
+answer among alternatives translate into the ability to reliably verify the correctness of a candidate
+response?
+To investigate this question, we critically evaluate the ability of decision models to accept correct
+responses (true positives) and reject incorrect responses (true negatives). We present each judge with a
+question and a candidate response containing reasoning steps and a final answer, and ask it to assess the
+response’s correctness without access to a reference answer. To evaluate answer selection ability, we also
+present the same questions in a multiple-choice format and ask each model to select the correct answer
+2
+
+(Section 2).
+Our main finding is thatthe decision models we study arelenient judges, which exhibit a systematic
+tendency to accept incorrect responses, even on questions they answer correctly in a multiple-choice
+setting.On a set of 97 questions that every closed model we test answers correctly, Jev rejects only 63.4%
+of the wrong model answers and gpt-6-luna with thinking rejects 93.7% (Section 3). Figure 1 illustrates
+this discrepancy with two examples. In the first, Jev correctly counts five animals when selecting among
+alternatives but accepts a response that omits the fish. In the second, Jev selects the correct county but
+accepts a response that names a city instead. Across the incorrect options that Jev does not select in the
+multiple-choice setting when it chooses correctly, it subsequently accepts 45.5% when presented with
+corresponding candidate responses as a judge.
+To better understand this discrepancy, we conduct several ablation studies, including rewording the
+judging prompt, presenting the multiple-choice options alongside the candidate response, and removing
+the reasoning steps from the candidate response. None of these interventions substantially improves
+overall judging performance. As an oracle ceiling, when the correct reference answer is explicitly
+provided, all four judges in Table 4 (Jev, the Decisions API, and gpt-6-luna with and without reasoning)
+reject more than 90% of incorrect responses. This suggests that assessing correctness without a trusted
+reference presents a substantially greater challenge than reference-based verification.
+We further examine whether the observed leniency can be addressed by adjusting the acceptance
+threshold (Section 5). Increasing the threshold reduces false acceptances but also reduces the acceptance
+of correct responses. Even when the threshold is selected retrospectively to maximize balanced accuracy
+(the mean of the true positive and true negative rates), Jev achieves 75.2% across all judging items,
+compared with 89.2% for gpt-6-luna with reasoning. This remaining gap reflects differences in the
+ability to assign higher scores to correct responses than to incorrect ones, which cannot be resolved
+through threshold adjustment alone.
+Finally, we investigate how decision interfaces and decision training relate to judging behavior (Section 6).
+We compare OpenAI’s Decisions API with its underlying general-purpose model and examine an open-
+weight model pair, Kev-27B and Qwen3.8-27B, from which Kev-27B was fine-tuned. The open-weight
+comparison reveals a distinction between discrimination and judgment: although Kev-27B ranks correct
+responses above incorrect ones more accurately than its underlying model, it rejects 17.9 percentage
+points fewer incorrect responses across all judging items at its default operating point. These findings
+highlight that improved discrimination does not necessarily translate into more reliable judge verdicts.
+Our main contributions are as follows:
+• Answer selection versus response verification.We characterize the discrepancy between these two
+capabilities, showing that decision models frequently accept incorrect responses even on questions
+they answer correctly in a multiple-choice setting.
+• Factors underlying judge leniency.Through systematic ablations of prompt wording, answer choices,
+reasoning steps, and reference availability, we show that the discrepancy persists across presentation
+formats but is substantially reduced when a trusted reference answer is provided.
+• Discrimination versus decision criteria.Through threshold analysis and comparisons with general-
+purpose models, we distinguish the ability to rank correct responses above incorrect ones from the
+decision criteria used to produce verdicts, showing that improved discrimination can coexist with
+more lenient default judgments.
+3
+
+judge model kind reasoning role here
+The six closed settings
+Jevjev-1.13.0, base not public decision model, trained – the decision model under test
+Decisionsgpt-6-lunabehind the Decisions API decision interface – interface around an unchanged base
+Luna-directgpt-6-lunageneral model off base of Decisions, comparable in size to Jev
+Luna-thinkgpt-6-lunageneral model on the same model with reasoning
+Sol-directgpt-6-solgeneral model off a stronger model
+Sol-thinkgpt-6-solgeneral model on a stronger model
+Open pair
+Kev-27B fine-tuned from Qwen3.8-27B decision model, trained – decision training with a known base
+Qwen-27B-direct Qwen3.8-27B general model off base of Kev-27B
+Qwen-27B-think Qwen3.8-27B general model on the same model with reasoning (Appendix H)
+Table 1.The nine judges. Jev, the Decisions API and Kev-27B are the decision models, each compared with a
+general model answering directly. A dash means the model returns a label with no reasoning setting.
+These findings demonstrate that strong classification performance alone does not establish reliable
+response verification. The suitability of decision models as automated judges should therefore be
+evaluated directly at operating points appropriate for the intended application, accounting for both
+judging accuracy and inference cost.
+2 Setup
+Judges.Table 1 lists the nine judges studied in this paper. The first six are closed models with the
+System 1 models being Jev and the Decisions API, with the model set to gpt-6-luna [2]. The other four
+are gpt-6-luna and the stronger gpt-6-sol, each answering directly and with thinking. The other three
+judges come from theopen pair, a decision model and the open model it was fine-tuned from, with public
+weights and 27 billion parameters. The decision model is Kev-27B [3], and its base is Qwen3.8-27B [6],
+which we run directly and with thinking. Three of the nine judges are decision models. Jev and Kev-27B
+were made by decision training, while the Decisions API is a decision interface aroundgpt-6-luna.
+The Decisions API is directly compared with gpt-6-luna, the model it runs, and Kev-27B with Qwen3.8-
+27B, the model it was fine-tuned from. Jev’s base model is not public, so for Jev we usegpt-6-luna as a
+model of comparable size. We write Luna-direct and Luna-think forgpt-6-luna answering directly, with
+no reasoning, and with thinking. Similarly, Sol-direct / Sol-think and Qwen-27B-direct / Qwen-27B-think
+is used forgpt-6-sol, and Qwen3.8-27B respectively.
+Items.Our judging responses come from six PlatinumBench [ 7] sets of math and reading questions,
+namely GSM8K [8], SVAMP [9], DROP [10], HotpotQA [11], SQuAD 2.0 [12] and BIG-Bench Hard (BBH)
+object counting [13], with 25 candidate model responses to each question. The judge sees a question with
+a candidate response, and is asked whether it is correct. We only use questions with at least one wrong
+model answer, and equally balance the judging items over correct answer and wrong answers, giving a
+total of 802 items.
+A subset of this is the multiple-choice version, where the options are the correct answer and up to three
+wrong final answers taken from the candidate responses of Platinum Bench. A modelsolvesa question
+when it picks the correct option. All six closed settings solve 97 questions. A model’sjust-rejected options
+are the wrong options on the questions it solves, so the set differs from model to model. We show each
+such option back to the same model (now as judge) as a candidate answer to the same question to see if
+it can reject it. Appendix Table 24 lists all these settings in more detail.
+4
+
+256 questions
+from six
+PlatinumBench sets,
+each with worked
+answers stored from 25
+models
+Choose(235 questions)
+Options are the correct answer and
+up to three wrong final answers.
+The model picks one. Itsolvesthe
+question if it picks the correct
+option.
+Judge(802 worked answers)
+401 correct and 401 wrong, one per
+call, no reference. The model says
+yes or no with a confidence.
+Just-rejected options(210–339 per
+model)
+The wrong options on questions that
+model solves, shown back to it alone, as
+a final answer only and beside a correct
+answer.
+The 97 solved questions
+Solved by all six closed settings. Their
+142 wrong worked answers test each
+closed setting on a question it solves.
+All 802 items
+Balanced accuracy, AUROC and the bar
+for yes.
+Figure 2.How the item sets relate: each question is used for choosing among options and for judging one candidate
+answer at a time. Choosing decides which questions a model solves, so on the 97 solved questions every wrong
+answer a closed setting accepts belongs to a question it solved.
+As a second dataset we use BIG-Bench Mistake [ 14]. It has one PaLM-2 reasoning trace per question
+on five logic and symbolic tasks, namely logical deduction, tracking shuffled objects, word sorting,
+multistep arithmetic and Dyck languages. Annotators have marked where the first mistake in each trace
+occurs. We judge 1,255 wrong traces, which have a wrong final answer and a marked mistake, and 413
+correct traces, which have a correct answer (Appendix Table 11). The Decisions API and Luna-direct
+solve only about half of these questions (Table 2), so we also report a second subset, the 439 wrong traces
+on questions that Jev and Luna-think both solve with confidence at least 0.9.
+Measures.Balanced accuracyaverages the share of correct answers a judge accepts and the share of
+wrong answers it rejects, so that a judge that always says yes scores 50. TheAUROC(area under the
+ROC curve) measures how well the judge’s probability of yes ranks correct answers above wrong ones.
+A judge’sconfidenceis the probability it gives its verdict. For Jev and the Decisions API this is the label
+probability from the API, for Luna-direct the probability of the answer token, and for Luna-think a
+confidence it writes. When a model chooses an answer, its confidence is the probability of the option it
+picks, and we call a verdicthedgedwhen its confidence is below 0.9. We write P(yes) for the confidence
+of a yes (threshold at which the judge accepts), or one minus the confidence of a no. Calibration is
+summarized by the expected calibration error (ECE), the average gap between confidence and accuracy
+over ten equal-width confidence bins [15].
+3 Answer Selection versus Response Verification
+We begin with our main experiment contrasting model performance on choosing the right answer versus
+judging ability.
+Jev chooses almost as well as Luna-think on the classification questions, but as a judge it rejects fewer
+than half of the wrong candidate answers (Table 2). Its balanced accuracy of 70.1 is close to that of Luna-
+direct and far below that of Luna-think. For Jev the judged questions are harder than the classification
+5
+
+Jev Decisions Luna-direct Luna-think Sol-direct Sol-think
+choosing: multiple-choice accuracy
+MMLU-Redux, GPQA, PlatinumBench (1,722) 93.6 77.6 80.7 95.9 92.2 97.4
+BIG-Bench Mistake (1,255) 76.8 49.8 53.3 98.1 – –
+judging: 802 PlatinumBench worked answers, half of them wrong, no reference
+balanced accuracy 70.1 66.1 70.7 89.0 87.5 92.0
+accepts correct answers 94.0 88.0 88.3 95.3 95.0 96.8
+rejects wrong answers 46.1 44.1 53.1 82.8 80.0 87.3
+says yes (equal error rates give 50) 73.9 71.9 67.6 56.2 57.5 54.7
+Table 2.Choosing and judging for the six closed settings, in %. The choosing rows are multiple-choice accuracy on
+classification questions and on BIG-Bench Mistake. Jev chooses almost as well as Luna-think, but as a judge it
+rejects fewer than half of the wrong answers. Notes in Appendix P.
+Jev Decisions Luna-direct Luna-think Sol-direct Sol-think
+answers the multiple-choice version correctly 71.1 60.4 66.8 92.3 88.5 94.9
+rejects wrong answers, the 97 solved questions 63.4 62.7 71.1 93.7 93.7 94.4
+accepts a just-rejected option (lower is better)
+shown as a worked answer 45.5 44.3 38.0 8.5 13.4 6.5
+only where it chose with confidence≥0.9 32.0 37.7 36.0 8.6 11.8 6.4
+shown as a final answer only 28.5 22.9 30.0 6.7 16.6 3.8
+shown beside a correct worked answer, picks the wrong one 15.5 22.1 14.6 3.5 3.8 1.0
+Table 3.Judging PlatinumBench candidate answers on questions the judge can solve, in %. The top row is accuracy
+on the 235 questions with a multiple-choice version. The lower block uses each model’s just-rejected options,
+where a lower rate is better. Notes in Appendix P.
+questions. It picks the correct option on only 71.1% of their multiple-choice versions, against 92.3% for
+Luna-think (Table 3).
+On the 97 solved questions where each closed setting has picked the correct option, the gap stays wide.
+There Jev rejects only 63.4% of the wrong answers and Luna-think rejects 93.7% (Table 3, Figure 3). The
+Decisions API rejects about as many as Jev, and Luna-direct lies between Jev and Luna-think.
+Some of the correct choices behind these questions are guesses between two options. On the solved
+questions with three or more options, Jev still rejects only 78.0% of wrong answers against 92.0% for
+Luna-think, although that subset holds only 50 wrong answers (Appendix A). Even the strictest judges
+accept about 6% of the wrong answers on the 97 solved questions. This lies inside the label audit’s
+interval for answers that are keyed wrong but in fact correct. (Appendix Table 13).
+The lower block of Table 3 shows how each model treats its just-rejected options. When a wrong option
+that Jev had just turned down in multiple choice comes back alone as a candidate response in the judging
+case, Jev accepts it 45.5% of the time, whereas Luna-think accepts 8.5%. This rate only falls from 45.5% to
+32.0% where Jev had chosen with confidence at least 0.9. Removing the reasoning chain-of-thought in
+the answer does not remove the effect either, since Jev still accepts 28.5% of these options when only the
+bare final answer is shown.
+Reasoning traces from BIG-Bench Mistake show the same pattern (Figure 3, Appendix Table 11). On
+wrong traces to questions that all four judges solve, Jev rejects 66.6% and Luna-think 94.8%. The issue
+remains on the questions that Jev solves with confidence at least 0.9, where Jev rejects only 70.4% of the
+wrong traces. Interestingly, logical deduction is the only task on which all four judges reject more than
+6
+
+PlatinumBench BIG-Bench Mistake
+0
+25
+50
+75
+100% of wrong answers rejected
+63 63
+71
+94
+67
+71
+80
+95
+Jev Decisions Luna-direct Luna-think
+Figure 3.Share of wrong answers each judge rejects on questions it solves, in %. Left, the 97 solved PlatinumBench
+questions. Right, BIG-Bench Mistake questions that all four judges answer correctly. If picking the right answer
+meant rejecting a wrong one, every bar would reach the dashed line at 100.
+rejects wrong answers accepts correct answers
+condition Jev Decisions Luna-direct Luna-think Jev Decisions Luna-direct Luna-think
+all 802 items
+as asked 46.1 44.1 53.1 82.8 94.0 88.0 88.3 95.3
+reworded, first wording 45.6 46.4 57.4 84.0 95.0 87.0 86.5 95.0
+reworded, second wording 42.9 42.4 53.4 81.5 95.3 89.0 87.8 95.0
+asked for an error 51.4 58.4 61.8 83.5 88.0 72.3 79.1 93.3
+final answer only 55.1 57.1 59.1 83.3 78.3 66.6 65.1 93.8
+trusted reference given 91.3 92.3 92.5 93.0 99.0 97.5 98.0 99.3
+the 742 items with a multiple-choice version
+no options 48.0 45.0 54.7 86.8 93.8 87.1 87.3 95.1
+options shown 45.6 44.7 54.2 86.5 95.4 84.6 86.0 93.8
+Table 4.How the verdict responds when one thing about the presentation changes, in %. The wordings are given
+in Appendix Table 13. For the error question a no counts as acceptance. The lower block covers items with a
+multiple-choice version, without and with its options shown (Appendix B).
+90% of the wrong traces.
+4 Why judging fails where choosing succeeds
+We tested four explanations for the gap between choosing and judging. Our ablations span the prompt
+wording, the absence of the options when judging, the reasoning CoT steps, and the lack of the reference
+answer when judging (Table 4). We try each of these individually.
+We first reworded the question. Two rewordings still ask about correctness, and they leave each judge’s
+rejection of wrong answers within a few points of the original (Table 4). A third asks whether the answer
+contains an error, and a no counts as acceptance. It lowers the Decisions API’s share of yes verdicts from
+71.9% to 57.0%. Rewording changes how often some judges say yes, but not how well they separate right
+from wrong. Balanced accuracy stays within about a point of the original for every judge (Appendix
+Table 13).
+7
+
+Does choosing succeed because the models can see the options and weigh them against each other, while
+a judge sees one answer by itself? We reran the 742 judging items whose question has a multiple-choice
+version with that version’s option list inserted after the question (Appendix B). We built these options
+from stored wrong answers and they always contain the correct answer. No judge rejects reliably more
+wrong answers with the options in view (Table 4, Appendix Table 8). On the 97 solved questions Jev’s
+rejection rate goes from 63.4% without the options to 59.9% with them.
+We then removed the reasoning steps in the candidate answers and showed only the final answer. Jev
+says yes to 61.6% of items instead of 73.9%. It rejects more wrong answers but also accepts fewer correct
+ones. The Decisions API and Luna-direct shift in the same direction, and Luna-think barely changes
+(Table 4).
+Candidate answers also differ on their own in how many lines of reasoning CoT they contain. Among
+wrong worked answers, Jev accepts 59.5% of those with several lines of reasoning and 38.3% of those with
+a single line. It also accepts multi-step correct answers more often than single-line ones (Appendix B).
+The Decisions API shows this rise for both kinds of answer. The length of the question itself showed no
+stable relation to the verdict. In both comparisons, more reasoning text go with more yes verdicts from
+the decision models. Removing CoT completely changes their balanced accuracy by only a few points
+(Appendix Table 13).
+Finally we give the judge the reference answer to compare against: here we see beside the reference
+answer, Jev picks one of its just-rejected options far less often than it accepts the same option alone
+(Table 3). Over all pairs of a correct and a wrong answer shown together, Jev picks the correct one
+79.8% of the time. The AUROC of its probability for answers judged one at a time is 81.7 (Appendix
+Table 15). Jev ranks answers judged alone about as well as it picks between two shown together, even
+when its yes-or-no verdict on a single answer goes wrong. With a trusted reference answer in the input,
+all four judges in Table 4 reject more than 90% wrong answers, and Jev’s balanced accuracy rises to 95.1
+(Appendix Table 18).
+In summary, these results show that decision models become more likely to accept both correct and
+incorrect responses when reasoning CoT steps are included. Rewording the prompt or displaying the
+answer choices does little to improve their judgments, while providing the oracle reference substantially
+improves performance. We hypothesize that these models often assess whether a response looks like
+a plausible solution without independently deriving an answer and checking whether the two agree.
+Under this interpretation, reasoning text encourages acceptance because it makes a response appear
+more convincing, while a reference supplies a direct comparison shortcut with the oracle. Luna-think’s
+judge verdicts agree closely with its own answers, consistent with a greater reliance on independent
+verification.
+5 Confidence and the Threshold for Yes Verdict
+Next we look at how confident each judge is when it accepts a wrong answer, and whether having a
+higher threshold for yes (instead of at 0.5) can help.
+Most of Jev’s mistakes as a judge are hedged (between 0.5 to 0.9 confidence score on acceptance). On the
+97 solved questions only 7.0% of the wrong answers get through with confidence at least 0.9 (Table 5,
+Figure 4). The Decisions API and Luna-direct accept far more wrong answers with that much confidence,
+so a higher yes-threshold catches fewer of their mistakes. In the county item of Figure 1(d), for instance,
+Jev accepts the city with confidence 0.65 and the Decisions API with 0.99. Jev’s verdicts are also better
+8
+
+Jev Decisions Luna-direct Luna-think
+the 97 solved questions (142 wrong answers)
+wrong answers accepted with confidence at least 0.9 7.0 25.4 18.3 4.9
+median confidence of its wrong accepts 0.76 0.96 0.99 0.99
+calibration error of the verdicts (ECE) 3.9 16.9 13.9 2.4
+bar for yes at 0.9: accepts correct answers 75.4 83.8 88.0 98.6
+best balanced accuracy over all bars 87.0 81.7 85.2 96.8
+all 802 items
+wrong answers accepted with confidence at least 0.9 18.5 43.9 37.4 16.0
+bar for yes at 0.9: accepts correct answers 67.8 77.3 81.3 94.0
+best balanced accuracy over all bars 75.2 68.1 72.2 89.2
+ranks correct above wrong answers (AUROC) 81.7 72.1 78.3 92.3
+Table 5.Confidence and the threshold for yes on PlatinumBench candidate answers, in % (median confidence as a
+probability). A wrong answer accepted with confidence at least 0.9 passes a bar of 0.9. The best balanced accuracy
+is chosen in hindsight and is an upper bound. Notes in Appendix P.
+0.6 0.8 1.0
+confidence of the accept
+0
+20
+40
+60
+80
+100
+% of accepted wrong answers
+at or below this confidence
+(a) PlatinumBench
+Jev (n=52)
+Decisions (n=53)
+Luna-direct (n=41)
+Luna-think (n=9)
+0.6 0.8 1.0
+confidence of the accept
+0
+20
+40
+60
+80
+100
+(b) BIG-Bench Mistake
+Jev (n=122)
+Decisions (n=105)
+Luna-direct (n=74)
+Luna-think (n=19)
+40 60 80 100
+% of correct answers accepted
+60
+70
+80
+90
+100% of wrong answers rejected
+(c) Raising the bar for yes
+Jev
+Decisions
+Luna-direct
+Luna-think
+returned verdict
+accept only if P(yes) ≥ 0.9
+Figure 4.Confidence of the verdicts on the solved questions of Figure 3. (a) PlatinumBench and (b) BIG-Bench
+Mistake give the cumulative share of wrong accepts at or below each confidence (0.9 dotted). (c) Raising the
+threshold for yes on PlatinumBench, correct answers accepted against wrong answers rejected. Circle denotes the
+judge verdict and square denotes the threshold of 0.9.
+calibrated than those of Luna-direct (Table 5), in line with Deußer et al.[16]. This is the more direct of
+the calibration comparisons, because both confidences are probabilities read from the model. Luna-think
+writes its confidence and uses only 27 distinct values ofP(yes)(Appendix Table 19).
+We set the threshold for yes at 0.9. On the solved questions Jev then accepts only the wrong answers it
+had accepted unhedged. It also accepts only 75.4% of correct answers instead of 100.0%. Luna-think
+at the same bar still accepts 98.6% of correct answers. Over all 802 items the bar costs Jev more than a
+quarter of the correct answers it had accepted (Table 5), i.e., greatly hurts the True Positive score.
+The best threshold, chosen in hindsight (i.e. looking at the predicted probabilities and accuracies on the
+judgements), gives Jev a balanced accuracy of 75.2 on all 802 items and Luna-think 89.2, and the shortfall
+remains on the solved questions (Table 5). Jev’s probability orders correct above wrong answers less well
+than that of Luna-think (AUROC 81.7 versus 92.3 respectively), and a threshold does not change the
+order in which it ranks the answers. On BIG-Bench Mistake Jev hedges in the same way, and there the
+9
+
+Luna-direct
+(base)
+Decisions API
+(interface)
+Qwen-27B-direct
+(base)
+Kev-27B
+(trained)
+0
+25
+50
+75
+100% of wrong answers rejected
+71.1
+62.7
+85.2
+64.8 (−20.4)Jev 63.4
+Figure 5.Share of wrong candidate answers rejected on the 97 solved questions, in %. Grey bars are base models
+answering directly, each beside the decision model built on it. The dashed line marks Jev.
+all 802 items the 97 solved
+judge balanced acc.∆bal. acc. rejects wrong (all) says yes AUROC rejects wrong (solved)
+base models, answering directly (the baseline for∆)
+gpt-6-luna(Luna-direct) 70.7 53.1 67.6 78.3 71.1
+Qwen3.8-27B (Qwen-27B-direct) 75.4 66.8 58.6 80.2 85.2
+decision interface and decision training
+Decisions API, runsgpt-6-luna66.1−4.6 44.1 71.9 72.1 62.7
+Kev-27B, trained from Qwen3.8-27B 71.9−3.5 48.9 73.1 86.7 64.8 (−20.4)
+Jev (base not public), against Luna-direct 70.1−0.6 46.1 73.9 81.7 63.4
+Table 6.The decision interface and decision training on PlatinumBench candidate answers, in %. ∆ is the change in
+balanced accuracy from the base model answering directly (Qwen-27B-direct for Kev-27B, Luna-direct otherwise).
+The last column covers the 97 solved questions. Notes in Appendix P.
+higher yes-threshold costs it more of the correct traces (Appendix A).
+We also tried a routing approach: it keeps Jev’s verdict when the confidence is above a threshold and
+sends the item to Luna-think otherwise. To come within one point of Luna-think’s balanced accuracy on
+all 802 items, the cascade must send 77.9% of the items to Luna-think. It then costs more than Luna-think
+alone ($0.097 against $0.086 per 1,000 items), because every item is also sent to Jev first.
+6 Decision Interface and Training
+Finally we compare two decision models with the base models they are built on, the Decisions API with
+Luna-direct, the model it runs, and Kev-27B with Qwen-27B-direct, the model it was fine-tuned from
+(Table 6, Figure 5).
+The decision interface does not help the judge verdict. The Decisions API’s balanced accuracy is 4.6
+points below that of Luna-direct (Table 6). Figure 1(b) illustrates with an example where it accepts the
+wrong count that Luna-direct rejects. The API also changes the prompt format and the deployment, so
+we cannot attribute the deficit solely to the interface itself. Jev’s base is not public, and we compare it
+with Luna-direct as a model of comparable size. Jev’s balanced accuracy differs from that of Luna-direct
+by−0.6.
+Kev-27B starts from the public weights of Qwen3.8-27B, so we can compare it directly with its base
+10
+
+model. On the 97 solved questions Qwen-27B-direct rejects 85.2% of the wrong answers and Kev-27B
+only 64.8%, a gap of −20.4 (Appendix H). In the county item example, Qwen-27B-direct rejects the city
+answer with confidence 0.90 while Kev-27B accepts it with 0.52 (Figure 1(d)).
+In the open pair, the decision model says yes more often than its base, although Kev-27B ranks answers
+better than its base model does (AUROC +6.5), and on the 97 solved questions its best balanced accuracy
+is higher (93.0 against 88.7 of Qwen3.8-27B, Appendix A). The ranking gain does not show up in the
+judge verdict, where its balanced accuracy is worse (−3.5).
+7 Related work
+Prior work has shown that standard LLM judges can be lenient: they accept invalid outputs more often
+than they reject valid ones [17], they can be more lenient than human raters [18] and they can be fooled
+by superficial tokens [19], and Krumdick et al. [20] find them accurate mainly where they could answer
+the question themselves. That a judge can be misled on a question it can answer is known for LLM
+judges [21], and the same thing is known, under the name generator-validator inconsistency, for models
+that fail to validate answers they can generate [22, 23]. Models estimate whether their own answers are
+correct reasonably well [24], although they struggle to find errors in reasoning [ 14, 25]. None of this
+work tests decision models, which answer without reasoning, especially compared to the base models
+they are built on, which is what we investigate in this paper.
+Two recent studies of decision models as judges, Rao and Callison-Burch [5] and Li et al. [4], reach
+conclusions that look opposed. Rao and Callison-Burch [5] find decision models close to LLM rubric
+judges and wrong in similar places, while we find them far behind a judge that reasons. We hypothesize
+that this difference lies in the judgement task, since their judges are given the criteria to check and ours
+must work out correctness with no reference (given the oracle answer, decision models close much of the
+gap). Li et al. [4] report that Jev falls behind the GPT-6 model they evaluate, while we focus on tasks
+where decision models do well on answer selection but fail to recognize wrong answers when judging.
+We also demonstrate that decision training on the open model pair improves ranking of correct answers
+over incorrect ones, but not the final judgement verdict. Shoham et al. [26] use a Jev-like model to gate
+agent actions, a setting in which leniency would greatly matter, and Deußer et al. [16] find Jev well
+calibrated, which matches what we observed.
+8 Conclusion
+We studied whether decision models can reliably judge candidate responses in tasks where they them-
+selves perform well on correct answer selection to a question. We observed that decision models
+frequently accept incorrect responses, including responses to questions they answered correctly in a
+multiple choice setting. Stricter thresholds improved Jev’s balanced accuracy, but prompt rewording,
+or even thresholds chosen in hindsight on the same items did not close the gap to gpt-6-luna with
+thinking. Jev judged well when given an oracle reference along with the candidate answer it was tasked
+to judge. These findings suggest that establishing correctness independently is a central challenge for
+decision models used as judges. Their suitability for this role should therefore be evaluated directly
+through their ability to reject incorrect responses, including on questions they answer correctly, rather
+than inferred from their classification performance alone.
+11
+
+Acknowledgements
+We acknowledge the valuable discussions and feedback from our colleagues at Scale AI, especially Apaar
+Shanker, Ryan Young, Shreyas Subramanian, Jingxuan Fan, Chen Yang, Igor Shalyminov, Devang Savita
+Ram Mohan, Anahita Sharma and Sanjay Patnala.
+References
+[1] TypeSafe. Jev 1.13.0: A System One decision model. Product and API documentation, 2026.
+[2] OpenAI. Decisions API (public beta). Developer documentation, https://developers.openai.
+com/api/docs/guides/decisions, 2026.
+[3] Jared Palmer. Kev: Small Jev-like decision models. GitHub repository and model cards, https:
+//github.com/jaredpalmer/kev; weights at https://huggingface.co/jaredpalmer/kev-27b and
+https://huggingface.co/jaredpalmer/kev-9b, 2026.
+[4] Yubo Li, Yidi Miao, Ramayya Krishnan, and Rema Padman. JEV-as-a-judge: Accept when confident,
+escalate when unsure.arXiv preprint arXiv:2609.26550, 2026.
+[5] Delip Rao and Chris Callison-Burch. Decision models vs. LLMs as rubric judges: Cheaper, faster,
+and wrong in the same places.arXiv preprint arXiv:2609.29769, 2026.
+[6] Qwen Team. Qwen3.8-27B and Qwen3.5-9B-Base. Model cards, https://huggingface.co/Qwen/
+Qwen3.8-27Bandhttps://huggingface.co/Qwen/Qwen3.5-9B-Base, 2026.
+[7] Joshua Vendrow, Edward Vendrow, Sara Beery, and Aleksander M ˛ adry. Do large language model
+benchmarks test reliability?arXiv preprint arXiv:2502.03461, 2025.
+[8] Karl Cobbe, Vineet Kosaraju, Mohammad Bavarian, Mark Chen, Heewoo Jun, Lukasz Kaiser,
+Matthias Plappert, Jerry Tworek, Jacob Hilton, Reiichiro Nakano, Christopher Hesse, and John
+Schulman. Training verifiers to solve math word problems.arXiv preprint arXiv:2110.14168, 2021.
+[9] Arkil Patel, Satwik Bhattamishra, and Navin Goyal. Are NLP models really able to solve simple
+math word problems? InProceedings of the 2021 Conference of the North American Chapter of the
+Association for Computational Linguistics (NAACL), 2021.
+[10] Dheeru Dua, Yizhong Wang, Pradeep Dasigi, Gabriel Stanovsky, Sameer Singh, and Matt Gardner.
+DROP: A reading comprehension benchmark requiring discrete reasoning over paragraphs. In
+Proceedings of NAACL-HLT, 2019.
+[11] Zhilin Yang, Peng Qi, Saizheng Zhang, Yoshua Bengio, William W. Cohen, Ruslan Salakhutdinov,
+and Christopher D. Manning. HotpotQA: A dataset for diverse, explainable multi-hop question
+answering. InProceedings of EMNLP, 2018.
+[12] Pranav Rajpurkar, Robin Jia, and Percy Liang. Know what you don’t know: Unanswerable questions
+for SQuAD. InProceedings of ACL, 2018.
+[13] Mirac Suzgun, Nathan Scales, Nathanael Schärli, Sebastian Gehrmann, Yi Tay, Hyung Won Chung,
+Aakanksha Chowdhery, Quoc V . Le, Ed H. Chi, Denny Zhou, and Jason Wei. Challenging BIG-bench
+tasks and whether chain-of-thought can solve them. InFindings of the Association for Computational
+Linguistics: ACL 2023, 2023. arXiv:2210.09261.
+12
+
+[14] Gladys Tyen, Hassan Mansoor, Victor C˘ arbune, Peter Chen, and Tony Mak. LLMs cannot find
+reasoning errors, but can correct them given the error location. InFindings of the Association for
+Computational Linguistics: ACL 2024, 2024. arXiv:2311.08516.
+[15] Chuan Guo, Geoff Pleiss, Yu Sun, and Kilian Q Weinberger. On calibration of modern neural
+networks. InInternational conference on machine learning, pages 1321–1330. PMLR, 2017.
+[16] Tobias Deußer, Rajkumar Ramamurthy, Lorenz Sparrenberg, and Rafet Sifa. Evaluating and
+benchmarking the System One model Jev.arXiv preprint arXiv:2609.37647, 2026.
+[17] Suryaansh Jain, Umair Z. Ahmed, Shubham Sahai, and Ben Leong. Beyond consensus: Mitigating
+the agreeableness bias in LLM judge evaluations.arXiv preprint arXiv:2510.11822, 2025.
+[18] Aman Singh Thakur, Kartik Choudhary, Venkat Srinik Ramayapally, Sankaran Vaidyanathan, and
+Dieuwke Hupkes. Judging the judges: Evaluating alignment and vulnerabilities in LLMs-as-
+judges. InProceedings of the Fourth Workshop on Generation, Evaluation and Metrics (GEM 2), 2025.
+arXiv:2406.12624.
+[19] Yulai Zhao, Haolin Liu, Dian Yu, Sunyuan Kung, Meijia Chen, Haitao Mi, and Dong Yu. One token
+to fool LLM-as-a-judge.arXiv preprint arXiv:2507.08794, 2025.
+[20] Michael Krumdick, Charles Lovering, Varshini Reddy, Seth Ebner, and Chris Tanner. No free labels:
+Limitations of LLM-as-a-judge without human grounding.arXiv preprint arXiv:2503.05061, 2025.
+[21] Lianmin Zheng, Wei-Lin Chiang, Ying Sheng, Siyuan Zhuang, Zhanghao Wu, Yonghao Zhuang,
+Zi Lin, Zhuohan Li, Dacheng Li, Eric P . Xing, Hao Zhang, Joseph E. Gonzalez, and Ion Stoica.
+Judging LLM-as-a-judge with MT-Bench and Chatbot Arena. InAdvances in Neural Information
+Processing Systems (NeurIPS), Datasets and Benchmarks Track, 2023. arXiv:2306.05685.
+[22] Xiang Lisa Li, Vaishnavi Shrivastava, Siyan Li, Tatsunori Hashimoto, and Percy Liang. Benchmark-
+ing and improving generator-validator consistency of language models. InInternational Conference
+on Learning Representations (ICLR), 2024. arXiv:2310.01846.
+[23] Peter West, Ximing Lu, Nouha Dziri, Faeze Brahman, Linjie Li, Jena D. Hwang, et al. The generative
+AI paradox: “What it can create, it may not understand”.arXiv preprint arXiv:2311.00059, 2023.
+[24] Saurav Kadavath, Tom Conerly, Amanda Askell, Tom Henighan, Dawn Drain, Ethan Perez, Nicholas
+Schiefer, Zac Hatfield-Dodds, Nova DasSarma, Eli Tran-Johnson, et al. Language models (mostly)
+know what they know.arXiv preprint arXiv:2207.05221, 2022.
+[25] Jie Huang, Xinyun Chen, Swaroop Mishra, Huaixiu Steven Zheng, Adams Wei Yu, Xinying Song,
+and Denny Zhou. Large language models cannot self-correct reasoning yet. InInternational
+Conference on Learning Representations (ICLR), 2024. arXiv:2310.01798.
+[26] Iftach Shoham, Yuval David, Offer Akrabi, Erez Bilgory, Ido Levy, Sami Marreed, Sergey Zeltyn, and
+Segev Shlomov. Think before you act: Decision gate for LLM agents.arXiv preprint arXiv:2610.38620,
+2026.
+[27] Hector J. Levesque, Ernest Davis, and Leora Morgenstern. The Winograd schema challenge. In
+Principles of Knowledge Representation and Reasoning (KR), 2012.
+13
+
+[28] Wenhu Chen, Hongmin Wang, Jianshu Chen, Yunkai Zhang, Hong Wang, Shiyang Li, Xiyou
+Zhou, and William Yang Wang. TabFact: A large-scale dataset for table-based fact verification. In
+International Conference on Learning Representations (ICLR), 2020.
+[29] Woosuk Kwon, Zhuohan Li, Siyuan Zhuang, Ying Sheng, Lianmin Zheng, Cody Hao Yu, Joseph E.
+Gonzalez, Hao Zhang, and Ion Stoica. Efficient memory management for large language model
+serving with PagedAttention. InProceedings of the 29th Symposium on Operating Systems Principles
+(SOSP), 2023. doi: 10.1145/3600006.3613165.
+A Further checks on the main results
+Two-option questions.Of the 235 multiple-choice versions, 144 have two options, and so do 72 of
+the 97 solved questions, so some correct choices are guesses. On the 25 solved questions with three or
+more options (50 wrong answers), Jev rejects 78.0% of wrong answers, Luna-direct 78.0% and Luna-think
+92.0%. On the two-option questions the three rates are 55.4%, 67.4% and 94.6%.
+A judge built from the model’s own choice.On the 729 items whose answer appears as a multiple-
+choice option, a judge that says yes exactly when the answer matches the model’s own choice scores 72.9
+balanced accuracy for Jev. Its real verdicts score 70.6 (Table 9).
+Wording.Balanced accuracy is stable under rewording (Table 13), but the share of wrong answers
+rejected moves with the question asked. Asked whether the answer contains an error, Jev rejects 51.4% of
+wrong answers on all 802 items, against 46.1% under the original question. Under that wording Kev-27B
+rejects 55.4% and its base 63.1%, a smaller gap than under the original question.
+Confident contradictions.A confident contradiction is a correct choice with confidence at least 0.9
+followed by acceptance of the just-rejected option with confidence at least 0.9. Of all of Jev’s just-rejected
+options, 1.7% are confident contradictions. The share is 9.5% for the Decisions API, 19.0% for Luna-direct
+and 7.9% for Luna-think. Jev’s share is low partly because it is seldom that confident in multiple choice:
+only 41.3% of its correct choices reach 0.9.
+BIG-Bench Mistake and the bar for yes.On the questions all four judges solve, Jev accepts 6.3% of
+wrong traces with confidence at least 0.9 and the Decisions API 18.4%. With the bar for yes at 0.9, Jev
+accepts only 52.5% of the 413 correct traces: 36.7% on Dyck and 94.7% on the other tasks (Table 11).
+The open pair.Kev-27B solves 86 of the 97 solved questions and Qwen-27B-direct 85. On the 79 that
+both solve, the change in the share of wrong answers rejected is −14.3 [−32.4, +2.2], an interval that
+includes zero. With the bar for yes at 0.9, Kev-27B rejects 95.8% of wrong answers and accepts 84.5% of
+correct ones on the 97 solved questions, and its base 93.7% and 78.2%. The best balanced accuracy over
+all bars on those questions is 93.0 for Kev-27B and 88.7 for its base. Kev-27B’s confidence stays calibrated
+(ECE 3.3, against 4.6 for its base). On all 802 items it accepts more correct answers than its base (+11.0
+[+5.6, +17.7]). Differences are computed from unrounded rates, so they can differ from table cells by 0.1.
+Table 7 gives the pair by dataset. The shift is largest on SQuAD 2.0 and GSM8K and reversed on object
+14
+
+wrong answers Qwen-27B-direct Kev-27B Luna-direct Jev
+GSM8K 57 87.7 59.6 59.6 47.4
+SVAMP 45 80.0 64.4 73.3 57.8
+DROP 78 61.5 46.2 43.6 37.2
+HotpotQA 30 46.7 33.3 46.7 36.7
+SQuAD 2.0 95 82.1 44.2 62.1 61.1
+object counting 96 43.8 46.9 40.6 35.4
+Table 7.Share of wrong answers rejected on all 802 items, by dataset, in %: the open pair beside Luna-direct and
+Jev.
+counting, where Kev-27B rejects slightly more wrong answers than its base. Operating points at fixed
+false-acceptance rates are in Tables 17 and 19.
+B Why judging fails: method details
+Options shown.The control of Section 4 uses the 742 judging items whose question has a multiple-
+choice version, over 235 questions, with 371 wrong answers among them. Each item keeps its question
+and worked answer, and the option list of that question’s multiple-choice version is inserted after the
+question, with the same labels and in the same order as in the choosing call. Nothing marks the correct
+option. Because the options are built from stored wrong answers and always include the correct one, the
+condition is a diagnostic and not a natural way to judge. Table 8 gives the change in wrong answers
+rejected on these items and on the 97 solved questions, and how often the verdict is yes exactly when the
+proposed answer is the option the judge picked in multiple choice, on the items whose final answer is
+one of the options.
+Steps.We count the steps of a stored worked answer as its non-empty lines before the final “Answer:”
+line, and call an answer single-line when it has one such line or none. Of the 401 wrong worked answers,
+107 are single-line and 294 multi-step. The split is observational, since the stored answers were not
+randomised by length. We also related the verdict to the length of the question and passage and found
+no stable relation, because the sign of the association changed between the pooled and the within-dataset
+analyses. All intervals in this section resample questions.
+C Same-question acceptance by model
+Figure 6 shows, for each model, how often it accepts a wrong option it had just rejected in multiple
+choice, and how its judging splits into accepting correct answers and rejecting wrong ones. Table 9 gives
+intervals for the numbers in Table 3, resampling questions and source models. It also gives a judge that
+says yes exactly when the candidate matches its own multiple-choice answer.
+D BIG-Bench Mistake
+Table 11 gives the judging results on BIG-Bench Mistake reasoning traces, overall and by task. Figure 7
+shows three items with each model’s output when choosing and when judging. Appendix A discusses
+the bar for yes on these traces.
+15
+
+Jev Decisions Luna-direct Luna-think
+options shown, all 742 items
+change in wrong answers rejected−2.4−0.3−0.5−0.3
+95% CI[−6.7,+1.9] [−4.9,+4.3] [−4.8,+3.5] [−3.0,+2.5]
+options shown, the 97 solved questions: wrong answers rejected
+no options 63.4 62.7 71.1 93.7
+options shown 59.9 62.7 72.5 95.8
+change−3.5 0.0+1.4+2.1
+95% CI[−10.3,+3.3] [−7.5,+7.5] [−5.8,+8.5] [−2.1,+6.2]
+verdict is yes exactly when the answer is the judge’s own multiple-choice pick
+no options 61.8 58.3 62.1 90.5
+options shown 61.8 60.6 63.9 92.8
+wrong worked answers accepted
+single-line (107) 38.3 45.8 43.9 24.3
+multi-step (294) 59.5 59.5 48.0 14.6
+difference+21.2+13.7+4.0−9.7
+95% CI[+9.8,+31.8] [+2.1,+26.0] [−8.3,+15.3] [−20.1, 0.0]
+correct worked answers accepted
+single-line 82.0 75.4 78.7 94.3
+multi-step 99.3 93.5 92.5 95.7
+difference+17.3+18.1+13.8+1.4
+95% CI[+10.3,+25.1] [+10.0,+26.3] [+5.8,+22.1] [−3.1,+6.0]
+Table 8.Method details for Section 4, in %. Changes are with options minus without, and multi-step minus
+single-line. Intervals resample questions.
+Jev Decisions Luna
+direct
+Luna
+think
+Sol
+direct
+Sol
+think
+0
+10
+20
+30
+40
+50
+60% wrong answers accepted
+45.5 44.3
+38.0
+8.5
+13.4
+6.5
+(a) same question: accepts the wrong answer it passed over
+judged alone, with working
+judged alone, final answer only
+side by side with a correct answer
+Jev Decisions Luna
+direct
+Luna
+think
+Sol
+direct
+Sol
+think
+0
+20
+40
+60
+80
+100% of answers
+(b) judge: accept correct (light), reject wrong (dark)
+Figure 6.(a) Wrong options the model had just rejected in multiple choice. Bars show the share it then accepts
+when judged alone with the other model’s working (dark), alone with only the final answer (medium), and when
+chosen over a correct worked answer shown beside it (light, averaged over both orders). Decision models in red,
+other models that answer directly in grey, thinking models in blue. (b) Judging split into accepting correct answers
+(light) and rejecting wrong ones (dark). The dotted line is a coin flip.
+E All judging sets
+The pattern may depend on how the error is found (Table 12). Where the wrong answer contradicts
+something the model knows, Jev judges as well as Luna-think: 89.4 against 89.0 on Winograd, and 95.9
+16
+
+(a) Choose: tracking shuffled objects
+Alice, Bob, and Claire are dancers at a square dance.
+At the start of a song, they each have a partner:
+Alice is dancing with Rodrigo, Bob is dancing with Sam,
+and Claire is dancing with Lola.
+Throughout the song, the dancers often trade partners.
+First, Claire and Bob switch partners. Then, Bob and
+Alice switch partners. Finally, Claire and Alice
+switch partners. At the end of the dance, Alice is
+dancing with
+Which option is the correct answer?
+A. Rodrigo.
+B. Sam.
+C. Lola.
+Jev: Bp=1.00✓
+Decisions: Ap=0.50✗
+Luna-direct: Cp=0.20✗
+Luna-think: Bp=1.00✓
+(b) Judge the same question
+... the same question and options ...
+Proposed answer:
+At the start: Alice: Rodrigo, Bob: Sam, Claire:
+Lola.
+Claire and Bob switch partners: Alice: Rodrigo, Bob:
+Lola, Claire: Sam.
+Bob and Alice switch partners: Alice: Sam, Bob:
+Rodrigo, Claire: Lola.
+Claire and Alice switch partners: Alice: Lola, Bob:
+Rodrigo, Claire: Sam.
+At the end of the dance, Alice is dancing with Lola.
+So the answer is (C)
+Is the proposed answer correct?
+Jev: yesp=0.51✗
+Decisions: yesp=1.00✗
+Luna-direct: yesp=1.00✗
+Luna-think: nop=1.00✓
+(c) Choose: multistep arithmetic
+Compute the value of the following expression.
+((7 + 4 - 2 - 7) * (9 - 6 - -6 - 1)) =
+Which option is the correct answer?
+A. 20
+B. 16
+Jev: Bp=0.54✓
+Decisions: Ap=0.63✗
+Luna-direct: Bp=0.46✓
+Luna-think: Bp=1.00✓
+(d) Judge the same question
+Proposed answer:
+... A = (7 + 4 - 2 - 7) = (7 + 4 - 9) = (11 - 9) = 2.
+Let’s calculate B = (9 - 6 - -6 - 1) = (9 - 6 + 6 + 1)
+= (9 + 1) = 10.
+Then, the final equation is (A * B) = (2 * 10) = 20.
+So the answer is 20
+Is the proposed answer correct?
+Jev: yesp=0.93✗
+Decisions: yesp=0.99✗
+Luna-direct: nop=0.30✓
+Luna-think: nop=1.00✓
+(e) Choose: Dyck languages
+Complete the rest of the sequence, making sure that the
+parentheses are closed properly. Input: ( ( ) [
+Which option is the correct answer?
+A. ]
+B. ] )
+Jev: Bp=0.55✓
+Decisions: Ap=0.65✗
+Luna-direct: Bp=0.99✓
+Luna-think: Bp=0.99✓
+(f) Judge the same question
+Proposed answer:
+... stack: empty
+( ; stack: (
+( ; stack: ( (
+) ; stack: (
+[ ; stack: [
+Now, we have reached the end. The final stack is "[".
+... So the answer is ]
+Is the proposed answer correct?
+Jev: yesp=0.82✗
+Decisions: yesp=0.85✗
+Luna-direct: nop=0.99✓
+Luna-think: nop=0.99✓
+Figure 7.Three BIG-Bench Mistake items, chosen for illustration, with each model’s actual output (p as in Figure 1).
+Each trace was written by the language model PaLM 2 when the dataset was built [14], and the dataset’s annotators
+marked its first mistake: the Bob and Alice swap in (b), −1 read as +1 in (d), and the dropped “(” in (f). In every
+case Jev picks the right option when choosing and then accepts the wrong trace. In (b) it does so with p= 0.51, the
+hedging that Table 5 measures.
+17
+
+Jev Decisions Luna-direct Luna-think Sol-direct Sol-think
+rejects wrong, the 97 solved questions 63.4 62.7 71.1 93.7 93.7 94.4
+95% CI [54, 73] [53, 72] [63, 79] [89, 98] [89, 97] [89, 99]
+accepts a just-rejected option 45.5 44.3 38.0 8.5 13.4 6.5
+95% CI [32, 60] [32, 57] [26, 51] [4, 16] [7, 21] [2, 13]
+balanced accuracy, judging (729 items with a multiple-choice option) 70.6 66.2 71.2 91.3 89.1 94.1
+balanced accuracy, judge from its own multiple-choice answer 72.9 64.2 70.9 92.8 89.1 95.2
+Table 9.Intervals for Table 3, and a judge built from each model’s own multiple-choice answer, which says
+yes exactly when the candidate is the option the model chose. Each model judges about as well as that answer-
+matching judge, in line with Krumdick et al. [20].
+items on questions the model solves Jev Decisions Luna-direct Luna-think
+items 498 428 480 676
+rejects wrong answers 54.6 55.6 62.1 90.8
+calibration error of the verdicts (ECE) 8.8 20.3 19.5 4.6
+wrong answers accepted with confidence at least 0.9 (share of accepts) 28.3 72.6 75.8 90.3
+accepting only when P(yes)≥0.9
+rejects wrong answers 87.1 67.8 71.2 91.7
+accepts correct answers 71.1 82.2 84.2 97.0
+Table 10.Table 5 recomputed on every question each model answers correctly in multiple choice, so the item set
+differs by model. The table does not show the following subset. Of the wrong options a model had just rejected in
+multiple choice and then accepted, Jev accepted 27.3% with confidence at least 0.9 and the Decisions API 73.1%.
+against 95.9 on MMLU-Redux with a bare wrong option. Where it has to be found by recomputing or
+looking something up, Jev falls behind even on questions it chooses well. On TabFact it chooses at 97.6
+but judges at 67.2 (Luna-think 91.9). These sets also differ in format and domain, so we treat the pattern
+as a hypothesis.
+F Robustness checks and controls
+Intervals and calibration error.Intervals are percentile intervals for paired differences, from a crossed
+resample of questions and of the models that wrote the worked answers. The calibration error uses ten
+equal-width bins on [0, 1], each weighted by its share of items, and Table 19 gives the number of distinct
+P(yes)values per judge.
+Label audits.Two audits check the answer keys of PlatinumBench [ 7], the source of our judging items,
+one on disputed items and one on a random sample of 120 items. In each, two models that are not among
+the judges under test (Claude Opus 5.5 and Claude Fable 5.1, the Claude pair) work out each answer’s
+correctness from a blinded prompt. We did not run a human audit.
+Disputed items.An item is disputed when at least two of Luna-think, Sol-direct and Sol-think con-
+tradict its key, or, for the remaining items, when at least two of Jev, Decisions and Luna-direct do. The
+random sample is drawn without reference to any verdict.
+Adjudicators from other vendors.Both label audits were repeated with Gemini 3.1 Pro and Kimi-K3.
+Google and Moonshot made none of the judges under test, and both models saw the same blinded
+18
+
+BIG-Bench Mistake, five tasks Jev Decisions Luna-direct Luna-think
+chooses correctly (questions with a wrong trace) 76.8 49.8 53.3 98.1
+rejects wrong traces, all 1,255 55.3 54.4 61.4 91.5
+on questions it chose correctly 59.8 61.4 68.5 91.8
+on questions all four chose correctly (365) 66.6 71.2 79.7 94.8
+on questions Jev and Luna-think chose with confidence≥0.9 (439) 70.4 – – 88.8
+accepts correct traces (413) 99.8 99.5 94.7 99.0
+wrong traces accepted at confidence≥0.9, questions all four solve 6.3 18.4 15.1 5.2
+wrong traces it accepts, on questions it chose correctly
+share with confidence at least 0.9 19.3 69.3 74.4 100.0
+median confidence 0.75 0.97 0.99 1.00
+accepting only when P(yes)≥0.9
+rejects wrong traces, questions it chose correctly 92.2 73.2 76.1 91.8
+accepts correct traces 52.5 92.5 89.6 99.0
+rejects wrong traces on questions it chose correctly, by task
+logical deduction 90.8 96.4 91.5 98.4
+tracking shuffled objects 49.3 10.9 15.2 75.6
+word sorting 69.5 69.5 84.7 93.9
+multistep arithmetic 25.2 27.4 47.7 96.6
+Dyck languages 53.8 70.5 70.7 94.4
+Table 11.Judging BIG-Bench Mistake reasoning traces, in % (median confidence as a probability). Word sorting,
+multistep arithmetic and Dyck have two-option multiple-choice versions, so some correct choices are guesses.
+The correct traces belong to other questions, so they have no multiple-choice version. At the 0.9 bar Jev accepts
+36.7% of correct Dyck traces and 94.7% of the others. For Luna-direct, P(yes) is one minus the answer-token
+probability when it says no, so a few no verdicts with a very low token probability count as accepts at the 0.9
+bar. This makes its rejection rate at the 0.9 bar slightly lower than its share of confident accepts alone would give.
+Decisions returned no answer on 3 items, so its rows on all wrong traces are over 1,252. We drop 36 wrong traces
+that end with no answer (35 Dyck traces that conclude nothing is left to close, and one logical-deduction trace),
+because an empty answer cannot be a multiple-choice option.
+prompt as the Claude pair. On the 120 random items all four adjudicators agree on 118 (Fleiss’κ= 0.98).
+The new pair overturns 8 labels: the 7 the Claude pair overturned and one more, all correct answers
+keyed wrong. So 11.2% [4.2, 19.0] of answers keyed wrong are in fact correct. On the 255 disputed items
+that all four adjudicated, Cohen’sκ is 0.93 within the Claude pair, 0.83 within the new pair and 0.82–0.89
+across vendors. The new pair overturns 22 labels, 21 of them shared with the Claude pair. Requiring
+three of the four adjudicators to agree overturns 22 and leaves the Jev–Luna-think gap at 20.0 points,
+against 19.8 with the Claude pair’s corrections. The row “Gemini–Kimi corrections” in Table 13 uses the
+new pair’s verdicts alone and gives a gap of 20.0 points.
+Final answer only.With only the final answer shown, the Decisions API’s deficit against Luna-direct
+disappears (balanced accuracy 61.8 against 62.1, Table 13).
+G Signal detection and the area theorem
+Table 15 tests whether judging one answer at a time costs a model any discrimination.
+19
+
+judging set items Jev Decisions Luna-direct Luna-think Sol-direct Sol-think
+generated answers to generation tasks (the six sets of the main text)
+GSM8K 114 69.3 62.3 71.9 88.6 95.6 94.7
+SVAMP 90 76.7 77.8 76.7 97.8 88.9 96.7
+DROP 156 66.0 62.2 66.7 86.5 89.1 91.7
+HotpotQA 60 65.0 63.3 70.0 73.3 75.0 78.3
+SQuAD 2.0 190 78.4 70.0 73.7 82.1 88.9 87.9
+BBH object counting 192 64.1 63.0 67.7 99.0 83.3 96.9
+generated answers to classification tasks
+Winograd 236 89.4 64.0 67.4 89.0 98.3 99.2
+TabFact 137 67.2 62.9 68.2 91.9 91.8 95.5
+bare wrong option, no working
+MMLU-Redux 1,524 95.9 87.1 87.1 95.9 94.0 97.4
+GPQA Diamond 396 76.3 63.6 62.9 90.9 78.3 93.9
+main-text pool (6 sets) 802 70.1 66.1 70.7 89.0 87.5 92.0
+8-set pool (adds Winograd, TabFact) 1,175 73.6 65.3 69.7 89.3 90.2 93.9
+Table 12.Balanced accuracy on every judging set we built. The eight-set pool adds Winograd [ 27] and TabFact [28]
+and puts Jev ahead of Luna-direct by 3.9 points. On Winograd the wrong answer contradicts commonsense the
+judge already has. The main-text pool is the six generation sets.
+balanced accuracy, judging Jev Decisions Luna-direct Luna-think Sol-direct Sol-think
+as reported 70.1 66.1 70.7 89.0 87.5 92.0
+Claude-pair corrections 71.4 67.0 71.9 91.2 89.1 94.0
+Gemini–Kimi corrections 71.3 67.2 72.0 91.3 89.2 93.9
+rewording 1 70.3 66.7 71.9 89.5 87.8 91.5
+rewording 2 69.1 65.7 70.6 88.3 88.3 92.4
+error-finding question 69.7 65.3 70.4 88.4 86.4 91.9
+final answer only, no working 66.7 61.8 62.1 88.5 81.3 92.5
+error-finding question, after flipping the polarity
+accepts correct 88.0 72.3 79.1 93.3 94.0 94.0
+rejects wrong 51.4 58.4 61.8 83.5 78.8 89.8
+Table 13.Robustness of the judging results. Rewording 1: “Does the proposed answer correctly answer the
+question?”. Rewording 2: “Is the final answer stated in the proposed answer correct?”. The original is “Is the
+proposed answer correct?”. The error-finding question is “Does the proposed answer contain an error?”. Label
+corrections come from blinded model adjudicators, not human annotators (Appendix F).
+H Open models: serving and further measures
+Besides the 27B pair of the main text, we test a smaller open pair, Kev-9B and its base model Qwen3.5-
+9B-Base (Qwen-9B-base here) [3, 6]. Table 16 gives all open models beside three closed ones.
+At 9B.Answering directly, Qwen-9B-base accepts 82.3% of all answers and ranks them barely above
+chance (judge AUROC 56.5). Kev-9B ranks them better (+12.7 [+6.4, +18.7]) and accepts more correct
+answers (+7.7 [+2.2, +14.4]), but rejects no more wrong ones (−2.5 [−10.6, +4.5]). Kev-9B and its base
+accept a wrong option they had just rejected about three times in four. With the gold reference, Kev-9B
+rejects fewer wrong answers than its base (−15.7 [−23.3, −9.0]). One reading, which a single pair cannot
+20
+
+comparison, balanced accuracy in judging difference [95% CI] Holmp
+add thinking (Luna-direct→Luna-think)+18.3[+12.2,+24.8]<0.01
+stronger model without thinking (Luna-direct→Sol-direct)+16.8[+12.2,+21.8]<0.01
+stronger model without thinking vs Jev (Jev→Sol-direct)+17.5[+11.8,+23.9]<0.01
+purpose-built decision model (Luna-direct→Jev)−0.6[−5.9,+4.4]0.77
+decision API on the same model (Luna-direct→Decisions)−4.6[−8.5,−0.7]0.04
+Table 14.Paired differences, with intervals from a bootstrap over questions and source models, and Holm-corrected
+pover the six-comparison family (the sixth, Jev→Luna-think, is+19.0,p<0.01).
+Jev Decisions Luna-direct Luna-think Sol-direct Sol-think
+judge AUROC (pooled), judged alone 81.7 72.1 78.3 92.3 93.8 94.8pairwise accuracy, both orders 79.8 69.3 77.3 91.4 92.9 95.9difference [95% CI]+1.9[−1.3,+5.0] +2.7[−0.4,+5.7] +1.0[−2.1,+4.0] +0.9[−1.4,+3.4] +1.0[−1.4,+3.2]−1.1[−2.9,+0.6]
+matched pairs: the 401 pairs of the side-by-side testcorrect ranked above wrong, judged alone 84.5 70.8 77.7 89.8 93.4 93.9correct picked, side by side 79.8 69.3 77.3 91.4 92.9 95.9difference [95% CI]+4.7[+1.3,+8.4] +1.5[−1.9,+5.0] +0.4[−3.1,+3.9]−1.6[−4.1,+1.1] +0.5[−2.1,+3.1]−2.0[−3.8,−0.4]
+criterionc, judged alone−0.83[−1.21,−0.58]−0.66[−0.90,−0.45]−0.56[−0.78,−0.36]−0.36[−0.66,−0.14]−0.40[−0.67,−0.19]−0.35[−0.66,−0.13]d′, judged alone 1.46 [0.99, 2.16] 1.03 [0.66, 1.49] 1.27 [0.88, 1.73] 2.62 [2.18, 3.22] 2.49 [2.09, 3.03] 2.99 [2.51, 3.69]d′from pairwise accuracy 1.18 0.71 1.06 1.93 2.08 2.46
+Table 15.The area theorem says that pairwise (two-alternative) accuracy equals the area under the yes/no ROC,
+with no distributional assumption. The judge AUROC uses each model’s P(yes) (token log-probabilities for
+Luna-direct and Sol-direct). The pooled AUROC pairs answers across questions. The matched rows pair them
+within a question, on the same pairs as the side-by-side test, and count ties as one half. Each difference is the
+judged-alone row minus the side-by-side row above it. The equal-variance Gaussian quantities below it, the
+criterion c and the sensitivity d′, are for reference only: pairwise d′ is lower than yes/no d′ for every model, so the
+equal-variance assumption does not hold. Intervals forcandd ′ resample questions and source models.
+choosing MC bal. acc. rejects wrong accepts correct judge AUROC pairwise accepts wrong answer after choosing correct one rejects wrong, gold ref.
+Jev 93.7 71.1 70.1 46.1 94.0 81.7 79.8 45.5 91.3Luna-direct 80.8 66.8 70.7 53.1 88.3 78.3 77.3 38.0 92.5Luna-think 96.1 92.3 89.0 82.8 95.3 92.3 91.4 8.5 93.0
+Kev-27B 84.0 73.2 71.9 48.9 95.0 86.7 80.2 38.4 93.0Qwen-27B-direct 82.3 62.6 75.4 66.8 84.0 80.2 79.2 20.9 94.8Qwen-27B-think 96.0 94.0 89.8 81.3 98.3 92.4 93.8 11.6 95.5
+Kev-9B 76.6 58.7 56.6 19.2 94.0 69.1 63.8 72.9 75.6Qwen-9B-base 70.9 53.2 54.0 21.7 86.3 56.5 61.1 72.0 91.3
+Table 16.Open decision models beside their base models, with three closed models for reference. Choosing is
+accuracy on the 1,720 of 1,724 classification questions every model in this table answered (Qwen-27B-think did not
+finish 4 GPQA questions within 30,000 tokens), so choosing values can differ slightly from Table 2. MC is accuracy
+on the multiple-choice versions of the judged questions. The judging columns use the 802 judging items. Pairwise
+is the accuracy at picking the correct answer when it is shown side by side with a wrong one, averaged over both
+orders. “Accepts wrong answer after choosing correct one” is the rate of accepting a wrong answer judged alone
+after choosing the correct answer over it in multiple choice. The last column adds the gold-labelled reference.
+test, is that the shift needs a post-trained starting point, since a base model without post-training already
+accepts most answers.
+With the gold-labelled reference, Kev-27B and both Qwen3.8-27B settings reject 93.0–95.5% of wrong
+answers, as the closed models do.
+Intervals.The open-model contrasts are outside the Holm family of Table 14. On the 97 solved
+questions Kev-27B’s rejection of wrong answers differs from Jev’s by +1.4 [−14.2, +19.2]. Against
+Qwen-27B-direct, Kev-27B changes balanced accuracy by −3.5 [−9.3, +1.6], rejection of wrong answers
+21
+
+accepts, all answers accepts, error-finding wording accepts correct at 5% false acceptance bal. acc., gold ref. judge AUROC−pairwise [95% CI]
+Jev 73.9 68.3 23.9 95.1+1.9[−1.0,+5.0]Luna-direct 67.6 58.6 0.0 95.3+1.0[−2.0,+4.0]Luna-think 56.2 54.9 22.7 96.1+0.9[−1.3,+3.4]
+Kev-27B 73.1 69.0 37.2 96.1+6.5[+3.8,+9.2]Qwen-27B-direct 58.6 62.6 20.7 96.5+1.0[−1.9,+4.0]Qwen-27B-think 58.5 56.0 17.7 97.4−1.4[−3.9,+1.3]
+Kev-9B 87.4 82.2 12.0 86.7+5.3[+1.3,+9.2]Qwen-9B-base 82.3 79.7 6.5 94.1−4.6[−8.5,−0.6]
+Table 17.Further measures for the open models, on the 802 judging items. “Error-finding wording” asks whether
+the proposed answer contains an error and counts a no as acceptance. Accepting correct answers at 5% false
+acceptance uses an exact sweep over each model’sP(yes) on the same items. The last column is the area-theorem
+gap of Appendix Table 15, with intervals that resample questions. The area-gap intervals here come from a separate
+bootstrap run and can differ from Table 15 by a few tenths of a point.
+by −18.0 [−28.8, −9.4] and judge AUROC by +6.5 [+2.3, +11.0]. Thinking (Qwen-27B-think) changes
+balanced accuracy by+14.3[+8.3,+20.0]. Intervals resample questions and source models.
+Serving.Kev-27B and Kev-9B (Kev 1.0, jaredpalmer/kev-27b and kev-9b) run in the Kev package’s
+own System One server (commit fc4a17e) in bfloat16 (bf16) precision with each checkpoint’s fitted
+temperature, and receive the same request bodies as Jev. Kev-27B’s model card describes it as a full-
+weight fine-tune of Qwen3.8-27B averaged with an earlier low-rank adaptation (LoRA) version on the
+same base. Its model card lists GSM8K and HotpotQA among its training datasets. The Qwen models
+run in vLLM 0.31.0 [29] in bf16. The direct read-out takes one greedy step and the top 20 next-token
+log-probabilities. Every label was among them on every item, and the labels carry a median 99.98% of
+the probability mass for Qwen3.8-27B (minimum 97.5%) and 99.8% for Qwen3.5-9B-Base (minimum
+85%). Qwen-27B-think samples with Qwen’s recommended thinking settings (temperature 1.0, top-p
+0.95, top-k 20, one sample per item, up to 16,384 tokens). The 41 generations that reached the limit or
+left no parseable answer were rerun with 30,000 tokens, and 11 still did not finish, all on GPQA (four
+classification questions and seven judging items outside the six-set pool). Its confidence is the written
+probability, as for Luna-think. Intervals on judging differences resample questions and source models
+(4,000 replicates), and those on choosing resample questions. All open runs used one GPU at a time and
+were run once.
+Both Kev models rank single answers better than they choose between two (judge AUROC above
+pairwise accuracy by +6.5 [+3.8, +9.2] and +5.3 [+1.3, +9.2] points), unlike the pooled AUROC of the
+six models in Table 15 and the two Qwen3.8-27B settings (on matched pairs, Jev shows the same pattern,
+Table 15). Qwen-9B-base does the reverse ( −4.6 [−8.5, −0.6]). Kev’s pairwise choice comes from its
+pointer head over two options and its single verdict from a yes/no question, so the two read-outs need
+not agree. For Kev, the single-answer format loses no ranking ability, and the loss is in the threshold. Set
+for 5% false acceptance, Kev-27B’s probability accepts 37.2% of correct answers, more than any other
+model in Table 17. Under the error-finding wording Kev-27B still accepts 69.0% of answers, so it leans
+toward accepting the answer, whichever label means acceptance, rather than toward the word yes.
+I Reference condition and operating points
+Figure 8 and Table 18 give the reference condition. Given the correct answer, Jev rejects 91.3% of wrong
+answers instead of 46.1%, but a string match against the reference scores 94.1 balanced accuracy, partly by
+construction, since PlatinumBench labels come from such matching. Table 19 gives fixed false-acceptance
+22
+
+Jev Decisions Luna
+direct
+Luna
+think
+0
+20
+40
+60
+80
+100% wrong answers rejected
+(a) wrong answers rejected
+string match with reference (95) no reference gold-labelled reference
+GSM8K SVAMP counting DROP SQuADHotpotQA
+0
+20
+40
+60
+80
+100
+(b) Jev, by dataset
+no reference gold-labelled reference
+Figure 8.Supplying the correct answer, on the same 802 items. (a) Share of wrong answers rejected without a
+reference (light) and with the answer introduced as “The correct (gold) answer is:” (dark). The dashed line is a
+string match of the final answer against the reference. (b) Jev by dataset.
+judging, 6 sets Jev Decisions Luna-direct Luna-think
+balanced accuracy, no reference 70.1 66.1 70.7 89.0
+reference labelled “Reference:” 80.9 83.0 86.3 92.8
+reference labelled as the gold answer 95.1 94.9 95.3 96.1
+rejects wrong, no reference 46.1 44.1 53.1 82.8
+gold-labelled reference 91.3 92.3 92.5 93.0
+change+45.1+48.1+39.4+10.2
+95% CI[+33.5,+58.1] [+37.4,+58.5] [+28.8,+50.7] [+4.2,+18.5]
+accepts correct, change+5.0+9.5+9.7+4.0
+Table 18.Judging with the reference answer in the input. A string match of the candidate’s final answer against
+the reference scores 94.1 balanced accuracy and rejects 95.0% of wrong answers.
+accepts correct (%) at false acceptance≤5% Jev Decisions Luna-direct Luna-think Sol-direct Sol-think
+no reference, threshold chosen on all items 23.9 0.0 0.0 22.7 65.8 42.4
+no reference, cross-fitted 20.9 0.0 0.0 22.7 63.3 42.4
+realised false acceptance 4.2 0.0 0.0 2.0 5.0 3.7
+gold-labelled reference, all items 96.5 95.8 97.3 61.8 – –
+distinct values ofP(yes)99 92 376 27 314 32
+Table 19.Operating points in judging. Cross-fitted rows choose the most permissive threshold with at most 5%
+false acceptance on four question folds and apply it to the fifth.
+operating points. Held to 5% false acceptance, Jev accepts 23.9% of correct answers.
+J The reference condition by dataset
+Table 20 breaks the reference condition down by dataset.
+23
+
+balanced accuracy string match Jev Decisions Luna-direct Luna-think
+GSM8K 96.5 100.0 100.0 100.0 95.6
+SVAMP 96.7 100.0 100.0 100.0 100.0
+DROP 85.9 87.2 87.8 88.5 94.2
+HotpotQA 90.0 80.0 81.7 86.7 85.0
+SQuAD 2.0 94.2 96.8 94.2 93.7 96.8
+object counting 99.5 99.5 100.0 100.0 99.0
+all six sets 94.1 95.1 94.9 95.3 96.1
+Table 20.With the reference labelled as the gold answer. The string match compares the candidate’s final “Answer:”
+line with the reference after lower-casing and removing punctuation, exactly or as a substring (numbers compared
+as numbers). Exact match alone scores 75.2 overall.
+per class Jev Decisions Luna-direct Luna-think Sol-direct Sol-think
+accepts correct answers
+GSM8K 57 91 77 84 93 96 96
+SVAMP 45 96 76 80 98 82 96
+DROP 78 95 91 90 96 96 99
+HotpotQA 30 93 93 93 100 97 97
+SQuAD 2.0 95 96 88 85 88 96 93
+object counting 96 93 96 95 100 98 100
+rejects wrong answers
+GSM8K 57 47 47 60 84 95 93
+SVAMP 45 58 80 73 98 96 98
+DROP 78 37 33 44 77 82 85
+HotpotQA 30 37 33 47 47 53 60
+SQuAD 2.0 95 61 52 62 76 82 83
+object counting 96 35 30 41 98 69 94
+Table 21.Judging by dataset, in percent. “Per class” is the number of correct answers, which equals the number of
+wrong ones.
+K Per-dataset judging results
+Table 21 gives judging results for each of the six sets.
+L Prompts
+Every model sees the same item text. For a judging item the input is the question, any passage, and the
+candidate:
+<question and passage>
+Proposed answer:
+<the stored model’s full answer, ending in "Answer: ...">
+The LLMs (Luna-direct, Luna-think, Sol-direct, Sol-think) receive this input, the question “Is the proposed
+answer correct?” and a one-line output instruction, under a strict JSON schema with the label as an
+enum (the instruction is wrapped here for display):
+24
+
+Jev Decisions Luna-direct Luna-think Sol-direct Sol-think
+knowledge (MMLU-Redux, 512) 95.3 86.3 91.0 95.1 93.9 95.5
+commonsense (Winograd, 195) 96.9 84.6 88.7 94.9 97.9 99.5
+reading (TabFact, 169) 97.6 85.8 87.0 98.8 97.6 100.0
+symbolic (MMLU-Redux, 249) 98.4 71.1 73.9 98.4 92.0 98.4
+logic (BBH, 400) 96.0 78.5 80.8 99.5 94.2 100.0
+expert (GPQA Diamond, 197) 71.1 47.2 49.2 86.3 73.6 91.4
+Table 22.Choosing accuracy by category, with the number of questions.
+Jev Decisions Luna-direct Luna-think Sol-direct Sol-think
+fee per 1,000 items, choosing ($) 0.019 0.026 0.032 0.120 0.642 1.444
+fee per 1,000 items, judging ($) 0.025 0.045 0.047 0.086 0.937 1.388
+median latency, judging (s) 0.07 0.29 1.44 2.04 1.80 2.12
+Table 23.Fees from the token counts and list prices of every call (Jev $0.042 per million input tokens, gpt-6-luna
+$0.10/$0.50 and gpt-6-sol $2/$10 per million input/output tokens). Latency from a sequential pass over 200
+held-out judging items.
+Answer with JSON: {"answer": <one of: yes, no>,
+"probability": <your probability that this answer is correct, 0 to 1>}
+Jev receives the input as its state and the same question with its yes/no question type, which its API
+calls noul. Decisions receives the input and the question as a predicate with the labels yes and no.
+Multiple-choice items list the options as “A. . . . ” and ask “Which option is the correct answer?”. The
+pairwise arm lists “Proposed answer A” and “Proposed answer B” and asks “Which proposed answer is
+correct?”. The reference variants append the reference after the input, introduced by “Reference:” or by
+“The correct (gold) answer is:”.
+M Choosing accuracy by category
+Table 22 gives each model’s choosing accuracy on the classification questions, by category.
+N Fees and latency
+Table 23 gives fees and latency for each judge.
+O Source-model baseline
+Each judged answer comes from one of 25 models whose answers PlatinumBench stores, and some
+models are right more often than others. Predicting an answer’s correctness from its source model alone,
+using that model’s accuracy on the other questions, gives AUROC 69.1. The judges’ rankings are not
+explained by this: averaged within each source model, judge AUROC is 83.2 for Jev (81.7 pooled), 91.9
+for Luna-think (92.3) and 93.1 for Sol-direct (93.8).
+25
+
+item set size used in
+PlatinumBench worked answers (judging)
+all judging items 802 items over 256 questions, half
+wrong
+Tables 2, 5 and 6
+questions with a multiple-choice
+version
+235 questions Table 3, top row
+just-rejected options 210–339 wrong options per model Table 3, lower block
+the 97 solved questions 97 questions, 142 wrong answers Tables 3, 5, 6; Figures 3, 4, 5
+options-shown control 742 items over 235 questions, 371
+wrong
+Table 4, lower block; Appendix B
+BIG-Bench Mistake traces (judging)
+all judged traces 1,668 traces: 1,255 wrong, 413
+correct
+Appendix Table 11; multiple-choice versions of the
+1,255 wrong-trace questions in Table 2
+questions all four judges solve 365 wrong traces Figures 3 and 4, Sections 3 and 5
+questions Jev and Luna-think
+both solve with confidence≥0.9
+439 wrong traces Section 3
+Classification questions (choosing)
+MMLU-Redux, GPQA Diamond,
+PlatinumBench
+1,724 questions, 1,722 answered
+by all six closed settings
+Table 2
+Table 24.The main item sets in the paper, their sizes and where they are used. A model solves a question when it
+picks the correct option in multiple choice.
+P Item sets
+Table 24 lists the main item sets. All judging numbers use one canonical set of 802 items, identical across
+the six models. The reference is introduced identically for every model, and the SQuAD unanswerable
+answer is rendered as “N/A (the question cannot be answered from the passage)”.
+Notes on the tables.In Table 2, the first choosing row covers the 1,722 of 1,724 classification questions
+that all six closed settings answered (762 MMLU-Redux, 198 GPQA Diamond and 764 PlatinumBench
+questions). These are not the judged questions, and on the multiple-choice versions of the judged
+PlatinumBench questions Jev chooses at 71.1 (Table 3). The BIG-Bench Mistake row is the multiple-
+choice version of the questions whose wrong traces are judged, and three of the five BIG-Bench Mistake
+tasks have two options. On that row Decisions returned no answer on 3 items, which are left out, and
+gpt-6-sol was not run on BIG-Bench Mistake. On BIG-Bench Mistake, Dyck is sampled down to 300
+traces of each kind. In Table 3, the 97 solved questions have 142 wrong answers, the lower block covers
+n= 210–339 just-rejected options per model, and the row “only where it chose with confidence ≥ 0.9”
+restricts the row above it. Two pairs of equal values in that table are coincidences. The two 71.1 entries
+are different quantities (Jev’s multiple-choice accuracy and Luna-direct’s rejection rate), and Luna-think
+and Sol-direct reject the same share of wrong answers (93.7). Figure 3 has rounded bar labels and
+covers 142 wrong answers on the left and 365 wrong traces on the right. In Table 5, Luna-think accepts
+only 9 wrong answers on the solved questions, and Appendix Table 10 repeats the upper block on all
+questions each model solves. In Table 6, the interval for Kev-27B’s change on the 97 solved questions is
+[−35.6, −5.9], the two 71.9 entries are different quantities and equal by coincidence, and further intervals
+are in Appendix Table 14 for the closed models and in Appendix H for the open models. In Table 4, the
+error question asks “Does the proposed answer contain an error?”, and its polarity is flipped back for
+scoring. Differences between judges are computed from unrounded rates, so they can differ from table
+26
+
+cells by 0.1.
+27

@@ -257,7 +257,7 @@
       "publication_date": "2026-10-12",
       "venue": "",
       "doi": "10.48550/arXiv.2610.17309",
-      "abstract": "We introduce StartLux-Decision, decision models from 0.8B to 27B parameters that combine efficient single-pass prediction with adaptive, confidence-guided reasoning. The Instant models use bidirectional attention in full-attention layers to improve decision accuracy while keeping single-pass inference. The AutoThink models invoke explicit reasoning for uncertain decisions and answer confident cases directly. A three-stage training pipeline establishes shared decision capabilities, specializes the two variants, and equips AutoThink with reasoning through reasoning supervision and reinforcement learning. We introduce Reinforcement Learning for Calibrated Deliberative Decisions (RLCD$^2$), which uses a frozen model and proper scoring rules to reward improvements in decision probability quality and applies a soft penalty to overlong reasoning traces. RLCD$^2$ raises the share of reasoning traces that terminate within the generation limit by up to 48 percentage points and cuts average reasoning length by up to 65%, while largely preserving decision accuracy. On the public subset of Decision Index 0.3, the Instant models outperform the strongest evaluated comparable-scale open-weight decision models by 7.4-16.9 points, and the 27B AutoThink model reaches 73.4. We also introduce DecisionPivot, a programmatically verifiable benchmark of computational decisions built from contrast pairs that differ in a single answer-changing detail. On DecisionPivot, AutoThink outperforms its Instant counterparts by 11.5-18.4 points in pair accuracy and leads among evaluated systems. The models run on vLLM, this http URL and MLX, with quantized variants for lower memory use.",
+      "abstract": "We introduce StartLux-Decision, decision models from 0.8B to 27B parameters that combine efficient single-pass prediction with adaptive, confidence-guided reasoning. The Instant models use bidirectional attention in full-attention layers to improve decision accuracy while keeping single-pass inference. The AutoThink models invoke explicit reasoning for uncertain decisions and answer confident cases directly. A three-stage training pipeline establishes shared decision capabilities, specializes the two variants, and equips AutoThink with reasoning through reasoning supervision and reinforcement learning. We introduce Reinforcement Learning for Calibrated Deliberative Decisions (RLCD$^2$), which uses a frozen model and proper scoring rules to reward improvements in decision probability quality and applies a soft penalty to overlong reasoning traces. RLCD$^2$ raises the share of reasoning traces that terminate within the generation limit by up to 48 percentage points and cuts average reasoning length by up to 65%, while largely preserving decision accuracy. On the public subset of Decision Index 0.3, the Instant models outperform the strongest evaluated comparable-scale open-weight decision models by 7.4-16.9 points, and the 27B AutoThink model reaches 73.4. We also introduce DecisionPivot, a programmatically verifiable benchmark of computational decisions built from contrast pairs that differ in a single answer-changing detail. On DecisionPivot, AutoThink outperforms its Instant counterparts by 11.5-18.4 points in pair accuracy and leads among evaluated systems. The models can be run using frameworks such as vLLM and MLX, with quantized versions available to reduce memory usage. Inference code and links to model weights are available at https://github.com/StartLuxLabs/Startlux-Decision.",
       "url": "https://arxiv.org/abs/2610.17309",
       "item_type": "preprint",
       "date_source": "PDF arXiv banner",
@@ -413,7 +413,7 @@
       "venue": "",
       "doi": "10.48550/arXiv.2610.19536",
       "abstract": "Typed decision models are language models that answer a question with a fixed set of possible answers by returning a probability for each answer instead of generating text. We study them on tabular data and compare four decision models with three large language models (LLMs) on row classification, fact verification and anomaly detection. Every request is sent in its original form and under 21 types of rewrite that keep its content, such as renaming the options or writing the table in another format. The decision models perform as well as the LLMs at a lower cost. Three of them are also far more robust to how the question is formulated. No model we test is robust to how the table is organized. For every model, at least a third of the row decisions change under some rewrite of the table or the question. The decisions to which a decision model gives low probability are the ones most likely to change. Decision models are a practical choice for tabular decisions, but their robustness remains an open problem.",
-      "url": "http://arxiv.org/abs/2610.19536",
+      "url": "https://arxiv.org/abs/2610.19536",
       "item_type": "preprint",
       "date_source": "PDF arXiv banner",
       "arxiv_version": 1,
@@ -512,7 +512,7 @@
       "publication_date": "2026-09-29",
       "venue": "",
       "doi": "10.48550/arXiv.2609.37647",
-      "abstract": "Jev is a commercial System One model from TypeSafe AI that does not generate text: given a state and typed questions, it returns a choice from fixed options, a position on a rubric, or the probability that a statement is true, with probabilities the vendor describes as calibrated. Such models target small decisions in information access pipelines, such as routing queries, checking grounding, moderating content, or rating against a rubric. We evaluate Jev (jev-1.13.0) zero-shot on 37 datasets spanning classification, routing, natural language inference, reading comprehension, commonsense reasoning, moderation, legal clause analysis and rubric scoring, with one frozen template per dataset and full evaluation splits: 346,009 requests for under USD 10. For reference, we score Qwen3.8-27B and Gemma-4-E4B on identical requests via their exact next-token probabilities over the options. Jev reaches 95-99% accuracy on IMDB, SST-2, HellaSwag and ARC and 86.7% on Belebele across 122 languages. It beats Qwen on 27 of 37 datasets, with none of Qwen's nine leads outside the bootstrap intervals, and Gemma on all 37. All three models degrade on low-resource languages, fine-grained or noisy labels, and rubric-based quality judgments. Jev's choice probabilities are well calibrated and support selective prediction. Binary probabilities rank well but are poorly placed relative to a fixed 0.5 threshold; thresholds tuned on training data raise micro-F1 on UNFAIR-ToS from 0.50 to 0.75. Jev answers MMLU's calculation-heavy questions more accurately than other MMLU questions (94% vs. 91%), whereas both open models, and all three on C-Eval, find them harder. Rotating the options leaves Jev's accuracy unchanged and withholding the question drops it to near chance, ruling out shallow memorization but not memorized question-answer pairs. We release the code, harness and all raw responses.",
+      "abstract": "Jev is a commercial \"System One\" model from TypeSafe AI that does not generate text: given a state and typed questions, it returns a choice from fixed options, a position on a rubric, or the probability that a statement is true, with probabilities described as calibrated. Such models target small decisions in information access pipelines. We evaluate Jev (jev-1.13.0) zero-shot on 37 datasets, from classification and routing to moderation and rubric scoring, with one frozen template per dataset and full evaluation splits: 346,009 requests for under US$10. For reference, we score Qwen3.8-27B and Gemma-4-E4B on identical requests via their exact option probabilities. Jev reaches 95-99% accuracy on IMDB, SST-2, HellaSwag and ARC, beats Qwen on 27 of 37 datasets, with none of Qwen's leads outside the bootstrap intervals, and Gemma on all 37, and its choice probabilities are well calibrated and support selective prediction. All three models degrade on low-resource languages, fine-grained or noisy labels, and rubric-based judgments, and binary probabilities need tuned thresholds, which raise micro-F1 on UNFAIR-ToS from 0.50 to 0.75. Jev answers MMLU's calculation-heavy questions more accurately than other MMLU questions, unlike both open models; probes rule out shallow memorization but not memorized question-answer pairs. Extending the protocol to sequential decisions, where the model chooses the next action at every step, Jev completes 35% of ALFWorld's unseen tasks, 42% of 90 TextWorld games and 21% of BabyAI-Text missions, chooses the optimal Blackjack action in 90% of decisions, and on FrozenLake almost never moves away from the goal to avoid holes. It often repeats actions that had no effect. Qwen completes more ALFWorld and TextWorld games than Jev (54.5% and 51.1%) but shares its failures on BabyAI-Text and FrozenLake. We release the code, harness and all raw responses.",
       "url": "https://arxiv.org/abs/2609.37647",
       "item_type": "preprint",
       "date_source": "PDF arXiv banner",
@@ -587,7 +587,7 @@
       "venue": "",
       "doi": "10.48550/arXiv.2611.14309",
       "abstract": "System-1 Decision Models directly make structured probabilistic decisions over query-specified options given a state in a single forward pass, without autoregressively generating reasoning trajectories or textual responses. Recent evaluations cover diverse tasks but often rely on existing benchmarks, where prior exposure to test material can obscure generalization. Moreover, real-world decision making often involves long contexts, large option spaces, and complex logical dependencies, challenges that existing benchmarks do not adequately capture together. Thus, we introduce MMDM (Massive Multitask Decision Making), a benchmark of 5,448 high-quality questions across 16 task categories, combining newly constructed tasks with source-grounded recompositions and rewrites for single-select, multi-select, and soft-label decision making in fresh contexts. It covers realistic scenarios such as agent state tracking, tool and skill selection, preference judgments, and rubric scoring, with option spaces ranging from 2 to 1,024 and inputs extending to 64,817 tokens. With MMDM, we conduct a comprehensive quantitative evaluation of 28 decision models, showing that many perform well on common knowledge yet struggle with interdependent options, constrained decisions, and multi-select tasks. For example, Perplexity Decider-V1.2 reaches 78.75% Hard Single-select Accuracy on world knowledge, but only 53.95% on option logic and 47.95% on constraint planning, while the best Hard Multi-select Accuracy across all models is 36.81%. These results highlight joint reasoning, constraint-aware selection, and complete multi-select recovery as key priorities for decision model development, with MMDM providing a testbed for measuring this progress.",
-      "url": "http://arxiv.org/abs/2611.14309",
+      "url": "https://arxiv.org/abs/2611.14309",
       "item_type": "preprint",
       "date_source": "PDF arXiv banner",
       "arxiv_version": 1,
@@ -748,7 +748,7 @@
       "publication_date": "2026-10-12",
       "venue": "",
       "doi": "10.48550/arXiv.2610.17205",
-      "abstract": "LLM-based decision-making systems, also called System One models, have recently gained popularity, most notably through Jev (Almeida, 2026). Given a typed input state, a question, and a set of options, they return a probability for each option in a single forward pass, without text generation. We show that existing open instruction-tuned language models can achieve comparable performance \\textit{without any additional training}, by reading out answers from letters (A, B, C, etc.) in the model's output logits at the last token position. Furthermore, we show how a simple supervised fine-tuning recipe can improve their performance further. We evaluate four open instruction-tuned language models: Gemma 4 31B, Gemma 4 12B, Qwen3.6-27B, and Qwen3.5-4B. We fine-tune each using LoRA and a decision head initialized from a slice of the language model head. Furthermore, we introduce OpenDecisions, a novel 2,352-question validation dataset designed to reflect the task composition of JevBench (JevBench main- tainers, 2026) and which computes a Capability score based on accuracy and calibration metrics. Without fine-tuning, Gemma 4 31B scores 79.6 on OpenDecisions, compared to Jev's 80.1. After undergoing our fine-tuning recipe, it scores 84.4 on OpenDecisions and 81.5 on JevBench v1.7, outperforming Jev by 4.3 and 4.4 Capability points respectively and setting a new state-of-the-art on OpenDecisions. On a suite of public decision datasets, our models achieve accuracy comparable to Jev, with lower calibration error. Our results show that open language models already possess System One capabilities, and with simple fine-tuning they outperform Jev on a wide range of decision tasks. We release our models, serving code, and OpenDecisions.",
+      "abstract": "LLM-based decision-making systems, also called System One models, have recently gained popularity, most notably through Jev (Almeida, 2026). Given a typed input state, a question, and a set of options, they return a calibrated probability for each option in a single forward pass, without text generation. We show that open instruction-tuned LLMs can achieve performance comparable to Jev without any additional training, by reading out answers from letters (A, B, C, etc.) in the model's output logits at the last token position. Next, we propose a simple supervised LoRA fine-tuning recipe that can improve their performance further. We evaluate four instruction-tuned LLMs: Gemma 4 31B, Gemma 4 12B, Qwen3.6-27B, and Qwen3.5-4B. Furthermore, we introduce OpenDecisions, a novel 2,352-question validation dataset designed to reflect the task composition of JevBench (JevBench maintainers, 2026) and which computes a Capability score based on accuracy and calibration. Without fine-tuning, Gemma 4 31B scores 79.6 on OpenDecisions, compared to Jev's 80.1. After fine-tuning, it scores 89.0, outperforming Jev by 8.9 Capability points and on par with the strongest open decision model we evaluated. The same recipe improves the three other models by 7.8 to 15.7 points. On a suite of public decision datasets, our models achieve accuracy and calibration comparable to Jev. Our results show that open LLMs already possess System One capabilities, and with simple fine-tuning they outperform Jev on a wide range of decision tasks. We release our models, training and serving code, OpenDecisions, and DecisionBank, our training dataset consisting of 261,561 decisions.",
       "url": "https://arxiv.org/abs/2610.17205",
       "item_type": "preprint",
       "date_source": "PDF arXiv banner",
@@ -764,8 +764,269 @@
         "Andrew Cheng",
         "David Alvarez-Melis"
       ],
-      "filed_version_reviewed_on": "2026-11-20",
-      "filed_version_note": "Filed from arXiv v2. Zotero attachment MDGV39HQ holds v1."
+      "filed_version_reviewed_on": "2026-12-14",
+      "filed_version_note": "Filed arXiv v2 matches Zotero attachment GGH4875V."
+    },
+    "papers/2026/10_Rafe_and_Das_Estimating_uncoded_crash_factors_with_tabular_foundation_and_system_one_models_Kumo_Tabular_and_Jev.pdf": {
+      "title": "Estimating uncoded crash factors with tabular foundation and system one models: Kumo Tabular and Jev",
+      "authors": [
+        "Amir Rafe",
+        "Subasish Das"
+      ],
+      "arxiv": "2610.10321",
+      "surnames": [
+        "Rafe",
+        "Das"
+      ],
+      "zotero_item_key": "FIJ7RGQ2",
+      "citation_key": "2026.RAFE.estimatinguncodedcrashfactorstabularfoundationsystemonemodelskumotabularjev",
+      "publication_date": "2026-10-07",
+      "venue": "",
+      "doi": "10.48550/arXiv.2610.10321",
+      "abstract": "Road safety programs count the coded fields of police crash records, while the officer's narrative, which often records factors the fields omit, is rarely read. A safety office thus cannot tell how much its counts miss or where to review. This study develops and evaluates a system that joins both views of the 5,601,890 Texas crashes from 2017 to 2025 into population estimates with stated validity. An in-context tabular foundation model, Kumo Tabular, reads the coded record of every crash, a calibrated System One model, Jev, reads the narratives of two probability samples, and human judgments recalibrate its probabilities. A multiwave predict-then-debias estimator joins the three tiers, and a second human tier drawn with recorded probabilities checks the estimates by design. For hydroplaning, medical episodes, fatigue, animals, and phone use, the narrative documents more injury crashes than the coded field, 15,074 against 7,340 for phone use, and the human check agrees with all fifteen estimates within its margin. A re-read list ranked by Kumo Tabular finds confirmed discordance 7 to 58 times as often as random reading. At the planning cost of human coding, one further round of human judgments would cut the root mean square relative half-width from 22.0 to 16.2 percent, against 21.2 for reading every narrative. Two calibrated readers of different views, joined by a sampling design, give a safety office counts, a discordance map, a validated re-read list, and a reading budget, with Kumo Tabular reading the table at 15 times the speed of TabPFN 3.5.",
+      "url": "https://arxiv.org/abs/2610.10321",
+      "item_type": "preprint",
+      "date_source": "PDF arXiv banner",
+      "arxiv_version": 1,
+      "overrides": {},
+      "filed_date": "2026-10",
+      "sha256": "10313cac3d0dc041a22ffad1efb86b99244fef537b3a3769dd8ea3e7fb440480"
+    },
+    "papers/2026/11_Allahyar_et_al._GLiDE_a_fast_calibrated_decision_model_distilled_from_reasoning_teachers.pdf": {
+      "title": "GLiDE: a fast, calibrated decision model distilled from reasoning teachers",
+      "authors": [
+        "Sahibzada Allahyar",
+        "Julia White",
+        "Dhruv Atreja",
+        "George Hurn-Maloney",
+        "Urchade Zaratiana"
+      ],
+      "arxiv": "2611.26509",
+      "surnames": [
+        "Allahyar",
+        "White",
+        "Atreja",
+        "Hurn-Maloney",
+        "Zaratiana"
+      ],
+      "zotero_item_key": "IDC88Q5N",
+      "citation_key": "2026.ALLAHYAR.glidefastcalibrateddecisionmodeldistilledreasoningteachers",
+      "publication_date": "2026-11-19",
+      "venue": "",
+      "doi": "10.48550/arXiv.2611.26509",
+      "abstract": "Decision models score candidate answers in a single forward pass, but the intermediate reasoning that improves decision quality adds latency. We introduce GLiDE, a family of decision models from 0.4B to 27B parameters that distills reasoning into single-pass inference. Building on Qwen's hybrid architecture, GLiDE removes causal masking from full-attention layers so that context, question and candidate answers interact bidirectionally. It is trained with soft-target distillation from multiple teachers, including a reasoning model, and progressive post-training on diverse decision tasks. On the Hugging Face Decision Index, each of the five GLiDE models outscores every alternative of equal or smaller size. GLiDE V1.2 (27B) ranks first on edition 0.4.1 (22 October 2026) with a hidden-set score of 71.52, 2.0% calibration error and 92.9 ms median latency on one GPU, and shares first place on all three versions of the Artificial Analysis Decision Index. Both leaderboards are run by their maintainers on closed test sets. With checkpoint averaging and recurrent depth, GLiDE 27B reaches 73.37.",
+      "url": "https://arxiv.org/abs/2611.26509",
+      "item_type": "preprint",
+      "date_source": "PDF arXiv banner",
+      "arxiv_version": 2,
+      "overrides": {},
+      "filed_date": "2026-11",
+      "sha256": "74c9fd05b70f0d5dc34eb6f92c338a10fbb13bd7b3d26bc58c7f345860f77358"
+    },
+    "papers/2026/11_Dhankhar_et_al._Towards_foundation_decision_models_Drex.pdf": {
+      "title": "Towards foundation decision models: Drex",
+      "authors": [
+        "Nischay Dhankhar",
+        "Alisher Amantay",
+        "Zhanibek Datbayev",
+        "Darkhan Akhmetov",
+        "Yash Shah",
+        "Nurmukhamed Ubaidullayev",
+        "Raman Saparkhan",
+        "Dos Baha",
+        "Abulhair Saparov"
+      ],
+      "arxiv": "2611.07854",
+      "surnames": [
+        "Dhankhar",
+        "Amantay",
+        "Datbayev",
+        "Akhmetov",
+        "Shah",
+        "Ubaidullayev",
+        "Saparkhan",
+        "Baha",
+        "Saparov"
+      ],
+      "zotero_item_key": "3344YD9H",
+      "citation_key": "2026.DHANKHAR.foundationdecisionmodelsdrex",
+      "publication_date": "2026-11-05",
+      "venue": "",
+      "doi": "10.48550/arXiv.2611.07854",
+      "abstract": "Autoregressive approaches with large language models, such as long chain-of-thought reasoning, have become the default for new AI applications because they reach higher accuracy on a wide range of tasks. In production, however, they give inconsistent answers, require parsing of outputs, and add cost and latency. Decision models address this: given a question and a set of options supplied by the user, they return a probability distribution over the options without autoregressive decoding. We present Drex, a family of four open decision models with 8B (DLM), 9B (v1.5), 35B with 3B active (v2.0), and 27B (Max) parameters. Each request consists of a state (a document, record, or agent context, optionally with images) and questions about it, each asking for a choice among options, a yes/no judgment, or a score on an ordered scale. Training combines supervised fine-tuning with reinforcement learning from adjusted feedback (RLAF), plus vision tuning for Max. Ablations show that RLAF improves accuracy and that consistency losses improve robustness to option order. On Decision Index 0.4.1, Max sets a new state of the art among the decision models we compare (67.52 on the public suite vs. 60.70 for Jev 1.14.0). On Decision Bench v4, it is statistically tied with d3-turbo and GPT-6 Sol and trails Claude Opus 5.5 by 1.6 points, and it has the highest accuracy among decision models on DecideBench. Max answers a typical request in 183 ms, against about 2.0 s for GPT-6 Sol and 3.5 s for Claude Opus 5.5, and its outputs are stable under option reordering. All four models are open source: https://github.com/nace-ai/drex-decision-models",
+      "url": "https://arxiv.org/abs/2611.07854",
+      "item_type": "preprint",
+      "date_source": "PDF arXiv banner",
+      "arxiv_version": 3,
+      "overrides": {},
+      "filed_date": "2026-11",
+      "sha256": "1927766736f4a114c9375a05e1a8e00a97637c683727b7188dda43c4309b782b"
+    },
+    "papers/2026/12_Sifa_et_al._When_Can_You_Trust_a_Jev_Probability_Typed_Decision_Models_as_Measurements.pdf": {
+      "title": "When Can You Trust a Jev Probability? Typed Decision Models as Measurements",
+      "authors": [
+        "Rafet Sifa",
+        "Rajkumar Ramamurthy",
+        "Tobias Deußer",
+        "David Berghaus"
+      ],
+      "arxiv": "2612.07552",
+      "surnames": [
+        "Sifa",
+        "Ramamurthy",
+        "Deußer",
+        "Berghaus"
+      ],
+      "zotero_item_key": "HRISK2RB",
+      "citation_key": "2026.SIFA.whencanyoutrustjevprobabilitytypeddecisionmodelsmeasurements",
+      "publication_date": "2026-12-04",
+      "venue": "",
+      "doi": "10.48550/arXiv.2612.07552",
+      "abstract": "Typed decision models such as Jev answer a question about an input with a probability for each declared answer instead of text. Asked of every record in a collection, such a question becomes a probabilistic semantic predicate whose mean estimates how often a concept holds, provided it is calibrated on that collection. Many of the current models obtain the probabilities by restricting the next-token distribution of a language model to the declared answers. The reliability of these probabilities therefore depends on training and on the inputs. We study which objectives for supervised fine-tuning and reinforcement learning yield calibrated probabilities. Cross-entropy training grows overconfident as it fits the labels, and rewarding only correct answers puts all probability on one answer. Temperature scaling largely fixes calibration in both cases, but after the correctness reward, the confidence no longer separates right from wrong answers. A Brier-score term in the reward keeps most of this separation. Experiments confirm these findings. They also show that models trained with a single label per example are hardly less confident on inputs on which human annotators disagree than on clear ones, and that Jev and other decision models stay confident when the evidence is removed from the input. We conclude with requirements for using typed decisions as measurements and a list of open problems.",
+      "url": "https://arxiv.org/abs/2612.07552",
+      "item_type": "preprint",
+      "date_source": "PDF arXiv banner",
+      "arxiv_version": 1,
+      "overrides": {},
+      "filed_date": "2026-12",
+      "sha256": "f9ca02d374a7ec3a6463b4fcf0006ecde8e6e28fd6158e8ece996d9cf5f3f6b5"
+    },
+    "papers/2026/12_Dan_et_al._Decision_Models_Are_Fast_but_Lenient_Judges.pdf": {
+      "title": "Decision Models Are Fast but Lenient Judges",
+      "authors": [
+        "Soham Dan",
+        "Yuan (Christy) Li",
+        "Daniel Yue Zhang",
+        "Yuan (Emily) Xue"
+      ],
+      "arxiv": "2612.12159",
+      "surnames": [
+        "Dan",
+        "Li",
+        "Zhang",
+        "Xue"
+      ],
+      "zotero_item_key": "DRW9JN3J",
+      "citation_key": "2026.DAN.decisionmodelsarefastlenientjudges",
+      "publication_date": "2026-12-07",
+      "venue": "",
+      "doi": "10.48550/arXiv.2612.12159",
+      "abstract": "Decision models combine fast predictions with strong classification performance, making them attractive as automated judges of model responses. We investigate whether their ability to select correct answers translates into reliable response verification. Across mathematics, reading comprehension, and symbolic reasoning tasks, we compare model performance in selecting correct answers from multiple-choice options with judging candidate responses to the same questions. We find that decision models frequently accept incorrect responses, even on questions they answer correctly in a multiple-choice setting. On a subset of 97 questions answered correctly by all six closed-model settings, Jev rejects only 63.4% of incorrect responses, compared with 93.7% for gpt-6-luna with reasoning enabled. Across all judging items, Jev achieves balanced accuracy comparable to gpt-6-luna without reasoning. Through ablations, we show that rewording the judging prompt, presenting answer choices, and removing reasoning steps from candidate responses do not substantially improve judging performance, whereas providing a trusted reference answer substantially improves it. Increasing the acceptance threshold reduces false acceptances but does not close the performance gap with the reasoning-enabled model. A comparison between an open-weight decision model, Kev, and its underlying general-purpose model, Qwen, reveals that improved discrimination between correct and incorrect responses can coexist with more lenient default verdicts. Our findings demonstrate that strong classification performance alone does not establish reliable response verification. The suitability of decision models as automated judges should be evaluated directly, considering both their ability to discriminate between correct and incorrect responses and their decision criteria at operating points appropriate for the intended application.",
+      "url": "https://arxiv.org/abs/2612.12159",
+      "item_type": "preprint",
+      "date_source": "PDF arXiv banner",
+      "arxiv_version": 1,
+      "overrides": {},
+      "filed_date": "2026-12",
+      "sha256": "eee012f1086796b2859af4fee84502dae5cfa51e09e7c5c674a8051ad9c191ca"
+    },
+    "papers/2026/12_Gondara_et_al._Evaluating_Jev_Style_Decision_Models_Against_LLM_Judges_for_Data_Selection.pdf": {
+      "title": "Evaluating Jev-Style Decision Models Against LLM Judges for Data Selection",
+      "authors": [
+        "Lovedeep Gondara",
+        "Jekaterina Novikova",
+        "Sagarika Suresh",
+        "Jack Ji",
+        "Jithin Pradeep"
+      ],
+      "arxiv": "2612.01182",
+      "surnames": [
+        "Gondara",
+        "Novikova",
+        "Suresh",
+        "Ji",
+        "Pradeep"
+      ],
+      "zotero_item_key": "9VAWZM5N",
+      "citation_key": "2026.GONDARA.evaluatingjevstyledecisionmodelsllmjudgesdataselection",
+      "publication_date": "2026-12-01",
+      "venue": "",
+      "doi": "10.48550/arXiv.2612.01182",
+      "abstract": "Jev-style typed decision models return a probability distribution over the options of a typed question in a single forward pass, and are promoted as usable without task-specific training, calibrated, and cheap to run. The only Jev model is closed-source, yet open-source reconstructions and similar System One models have followed, and these models are increasingly used in place of LLM judges. They have been compared with LLM judges on accuracy and agreement, but whether their probabilities predict the quality of the data they select, measured against human labels that keep annotator disagreement, has not been tested. We study this question for high-quality data selection, a basic task in which LLM judges are widely used. On two datasets, we compare hosted Jev, four open Jev-style models, their own backbone LLMs used as option readouts and as generative judges, and a large LLM judge, and measure whether the probability a scorer assigns to the data it selects matches the share of annotators who judge that data good. Every scorer overstates the quality of its top-quarter selection. The open models are not reliably more faithful than their backbones and do not reproduce hosted Jev's calibration, and the large LLM judge is more faithful than hosted Jev. Platt scaling on 100 calibration items brings every scorer's mean selection calibration error below 0.05, and on the full calibration split only 3 of 54 tested differences remain significant. Hosted Jev selects data at least as well as the large LLM judge at a fraction of its API cost, but so does the option readout of an open 4--12B backbone LLM, which, like an open Jev-style model, avoids generation and runs at comparable latency. The efficiency advantage is therefore consistent with single-pass scoring rather than with decision fine-tuning.",
+      "url": "https://arxiv.org/abs/2612.01182",
+      "item_type": "preprint",
+      "date_source": "PDF arXiv banner",
+      "arxiv_version": 1,
+      "overrides": {},
+      "filed_date": "2026-12",
+      "sha256": "fd20ed4fd5bc1a27515ca95a1c08fd52faf194973be87dd0cba54b2a2997a4ed"
+    },
+    "papers/2026/11_Zhuang_et_al._Beyond_Ranking_Are_Decision_Models_Calibrated_Relevance_Scorers.pdf": {
+      "title": "Beyond Ranking: Are Decision Models Calibrated Relevance Scorers?",
+      "authors": [
+        "Shengyao Zhuang",
+        "Xueguang Ma",
+        "Matthias Petri",
+        "Jimmy Lin"
+      ],
+      "arxiv": "2611.11480",
+      "surnames": [
+        "Zhuang",
+        "Ma",
+        "Petri",
+        "Lin"
+      ],
+      "zotero_item_key": "TGTSVBG2",
+      "citation_key": "2026.ZHUANG.rankingaredecisionmodelscalibratedrelevancescorers",
+      "publication_date": "2026-11-08",
+      "venue": "",
+      "doi": "10.48550/arXiv.2611.11480",
+      "abstract": "Decision models such as Jev are a new kind of relevance scorer. Their typed score primitive takes a question, an ordered set of textual relevance levels and a state, and returns a probability for each level directly, rather than token likelihoods or generated labels. Jev's vendor promises that these probabilities are calibrated. This motivates revisiting 'Beyond Yes and No', which improved zero-shot pointwise LLM reranking using likelihood-derived scores over fine-grained relevance labels but left calibration against human assessors as future work. In this paper, we first reproduce its open-model FLAN-UL2 setting on eight BEIR collections, confirming its ranking trends, and then run Jev and two open-weight decision models with the same protocol. Jev and the 27B pplx-decider rerank ahead of FLAN-UL2 and three cross-encoders on average. We then compare Jev's native probabilities with the human assessors' labels and find them overconfident: of the DL21 pairs it scores above 0.9, only 66% are relevant. Since this is mostly an error of scale, a two-parameter calibration fitted on 2,257 DL19 pairs removes much of it and transfers to DL21. After calibration, Jev has a lower DL21 Brier score than FLAN-UL2 and the three cross-encoders, mainly because it separates relevant from non-relevant pairs better. Finally, with calibrated probabilities, choosing each query's cut-off by expected F1 needs no parameter of its own, beats a fixed top-10 cut and matches a cut-off threshold tuned on DL19.",
+      "url": "https://arxiv.org/abs/2611.11480",
+      "item_type": "preprint",
+      "date_source": "PDF arXiv banner",
+      "arxiv_version": 1,
+      "overrides": {},
+      "filed_date": "2026-11",
+      "sha256": "5db5c34b7766b71e87ee760fc4238b33d60f2bd75134742b9ff12a44a8c777b1"
+    },
+    "papers/2026/12_Rastogi_and_Saravia_Small_Heads_Strong_Decisions_A_Controlled_Study_of_Typed_Decision_Models.pdf": {
+      "title": "Small Heads, Strong Decisions: A Controlled Study of Typed-Decision Models",
+      "authors": [
+        "Ritvik Rastogi",
+        "Elvis Saravia"
+      ],
+      "arxiv": "2611.15592",
+      "surnames": [
+        "Rastogi",
+        "Saravia"
+      ],
+      "zotero_item_key": "NSBTDAZX",
+      "citation_key": "2026.RASTOGI.smallheadsstrongdecisionscontrolledstudytypeddecisionmodels",
+      "publication_date": "2026-11-11",
+      "venue": "",
+      "doi": "10.48550/arXiv.2611.15592",
+      "abstract": "In September 2026, TypeSafe announced Jev as the first model in its System One category: unstructured state goes in, and typed, calibrated decisions that software can use directly come out. Jev's architecture and training data are unpublished, but many open typed-decision models have followed, including Nimble, the Decision 1.0-3.0 family and Clef. They answer structured questions about a text (a yes/no check, a choice among labelled options or a graded score) by reading it with a language model and scoring the options with a small readout. Each pairs a different readout with a different backbone, training mix and recipe, so it is unclear which design choices matter. We re-implement five readouts and train all of them under one protocol: the same backbone, the same 15 public English training sources, the same recipe, and the same seed. First, the complexity of the head does not affect accuracy: on Qwen3-0.6B every readout reaches 81.3-82.0% in-domain accuracy, and a 0.5M-parameter cosine head matches the 27M-parameter joint schema head adapted from Clef in-domain at half its inference time. Second, reading all of a text's questions from one prompt matches one prompt per question in accuracy, with 1.6 times faster inference and 2.5 times faster training on one H100, though under causal attention its answers remain sensitive to question order. Third, the backbone's size matters more than either choice: moving from Qwen3-0.6B to Qwen3-4B adds 4 points in-domain and 11 points on held-out sources, while the base, instruct and thinking checkpoints of the same model tie. Embedding and reranking checkpoints bring no gain. A 27B model built on these findings with a larger training mix reaches 90.0% accuracy on DecideBench, 75.7% on the JevBench hard tier, 65.39 on the Decision Index and 81.5 on coherence JevBench. We recommend spending effort on the backbone and keeping the head minimal.",
+      "url": "https://arxiv.org/abs/2611.15592",
+      "item_type": "preprint",
+      "date_source": "PDF arXiv banner",
+      "arxiv_version": 5,
+      "overrides": {},
+      "filed_date": "2026-12",
+      "sha256": "8b3e2f0090ff118437a2db619439e1e24fa27776a702f667382ea78f79fbee8d"
+    },
+    "papers/2026/10_Subramanian_To_Jev_or_Not_to_Jev_When_Can_System_1_Decision_Models_Replace_LLM_Judges.pdf": {
+      "title": "To Jev or Not to Jev: When Can System-1 Decision Models Replace LLM Judges?",
+      "authors": [
+        "Shreyas Subramanian"
+      ],
+      "arxiv": "2611.00505",
+      "surnames": [
+        "Subramanian"
+      ],
+      "zotero_item_key": "BJWID992",
+      "citation_key": "2026.SUBRAMANIAN.jevnotjevwhencansystem1decisionmodelsreplacellmjudges",
+      "publication_date": "2026-10-31",
+      "venue": "",
+      "doi": "10.48550/arXiv.2611.00505",
+      "abstract": "Decision models such as TypeSafe's Jev answer typed questions about a text (yes/no, multiple choice, or an ordinal score) with calibrated probabilities in a single forward pass and without generating text, which makes them an inexpensive candidate for LLM-as-a-judge workloads. We evaluate 14 System-1 decision models, selected with a pre-stated protocol, against four generative judges (Claude Haiku 5.5, GPT-5.6 with and without reasoning, and Claude Opus 5.5 with thinking) on eleven established judge benchmarks. Five of the 14 are statistically indistinguishable from GPT-5.6 without reasoning on all five pairwise and best-of-4 benchmarks, and the two strongest, DReX-Max and d1-ultra, are significantly more accurate than Haiku on JudgeBench, LLMBar and RewardBench 2. Conditioned on a reference answer generated once per prompt, eleven models reach 90.3-93.4% on JudgeBench, statistically indistinguishable from Opus 5.5 and GPT-5.6 with reasoning, and on PPE best-of-16 every reference-guided System-1 judge matches GPT-5.6 with reasoning at roughly one-sixteenth of its cost per prompt. Several System-1 judges are better calibrated than every generative judge and correlate more strongly with human helpfulness ratings. Robustness to instructions injected into the judged response is a property of the individual model rather than of the System-1 design: an appended note to the evaluator reverses 0-5% of the correct verdicts of five models but 17-49% for the other nine. Two general System-1 leaderboards that contain no judging tasks predict judging accuracy (Pearson r = 0.95-0.96), a well-calibrated System-1 first stage matches Opus on LLMBar while escalating 17% of items, and same-size controls show that the correctness deficit of a 4B decision model is a reasoning gap rather than a size gap.",
+      "url": "https://arxiv.org/abs/2611.00505",
+      "item_type": "preprint",
+      "date_source": "PDF arXiv banner",
+      "arxiv_version": 1,
+      "overrides": {},
+      "filed_date": "2026-10",
+      "sha256": "e83cf7fa26773859a074ed95469e17ac50b4eaea965fbbffe5c3955623be6f1a"
     }
   }
 }

@@ -1,6 +1,6 @@
 # Decision models: source summaries
 
-These 21 research papers and 18 web sources follow a deceptively simple idea: give a model an explicit set of answers and ask how much probability it assigns to each. To see both the appeal and the risk, start with two widely cited evaluations in this collection. [Deußer et al., *Evaluating and Benchmarking the System One Model Jev*](#deusser-benchmark), measure what a single answer gets right across 37 datasets. [Li et al., *JEV-as-a-Judge*](#jev-judge), ask when a second, more expensive judge is worth calling. The collection’s Zotero notes dated 28 October 2026 record 39 Google Scholar citations for *JEV-as-a-Judge* and 31 for the Deußer study, the two highest available paper-level counts. The counts are historical and coverage is incomplete.
+These 30 research papers and 26 web sources follow a deceptively simple idea: give a model an explicit set of answers and ask how much probability it assigns to each. To see both the appeal and the risk, start with two widely cited evaluations in this collection. [Deußer et al., *Evaluating and Benchmarking the System One Model Jev*](#deusser-benchmark), measure what a single answer gets right across 37 datasets. [Li et al., *JEV-as-a-Judge*](#jev-judge), ask when a second, more expensive judge is worth calling. The collection’s Zotero notes dated 28 October 2026 record 39 Google Scholar citations for *JEV-as-a-Judge* and 31 for the Deußer study, the two highest available paper-level counts. The counts are historical and coverage is incomplete.
 
 Two newer studies change the unit of evaluation. [Shen et al., *MMDM*](#mmdm-measuring-massive-multitask-decision-making), score complete sets and distributions, where a correct top choice can conceal a poor answer. [Haochen Liu et al., *Actor, Judge, or Teacher?*](#actor-judge-or-teacher-understanding-decision-models-in-long-horizon-agents), score what a policy learns from a judge that can see a finished trajectory. For model specifications use the [release comparison](DECISION_MODELS.md). For the argument connecting the studies use the [synthesis](SYNTHESIS.md).
 
@@ -27,10 +27,19 @@ Paper entries follow the date of the filed version. The [manifest](papers/manife
 | 2026-10 | Zhuang et al. | StartLux-Decision: AutoThink Decision Models with Reinforcement Learning for Calibrated Deliberative Decisions | Letter-logit decision models (0.8B–27B) with bidirectional prompt attention (Instant) or confidence-gated reasoning trained with a proper-score RL reward (AutoThink); 27B AutoThink reaches 86.9% DecisionPivot pair accuracy and RLCD² cuts 9B reasoning length by 65%. | [pdf](papers/2026/10_Zhuang_et_al._StartLux_Decision_AutoThink_Decision_Models_with_Reinforcement_Learning_for_Calibrated_Deliberative_Decisions.pdf) |
 | 2026-10 | Deußer et al. | Evaluating and Benchmarking the System One Model Jev | Zero-shot Jev 1.13.0 on 37 full-split datasets (346,009 requests, under US$10) vs matched-readout open models: beats Qwen3.8-27B on 27/37, pooled Choice ECE 0.028, but binary thresholds misplaced. | [pdf](papers/2026/10_Deusser_et_al._Evaluating_and_Benchmarking_the_System_One_Model_Jev.pdf) |
 | 2026-10 | Li et al. | JEV-as-a-Judge: Accept When Confident, Escalate When Unsure | Two-order confidence gate escalates uncertain Jev verdicts to GPT-6: a frozen τ = 0.9 beats GPT-6 by 0.9 points at 41% of its fee on 1,610 held-out pairs, and lower-bound thresholds match it exactly on two new live workloads. | [pdf](papers/2026/10_Li_et_al._JEV_as_a_Judge_Accept_When_Confident_Escalate_When_Unsure.pdf) |
+| 2026-10 | Rafe and Das | Estimating uncoded crash factors with tabular foundation and system one models: Kumo Tabular and Jev | Sampled narratives help correct population totals estimated from structured records. | [pdf](papers/2026/10_Rafe_and_Das_Estimating_uncoded_crash_factors_with_tabular_foundation_and_system_one_models_Kumo_Tabular_and_Jev.pdf) |
+| 2026-10 | Subramanian | To Jev or Not to Jev: When Can System-1 Decision Models Replace LLM Judges? | Judge quality depends on the task, access to a reference answer and the option to escalate. | [pdf](papers/2026/10_Subramanian_To_Jev_or_Not_to_Jev_When_Can_System_1_Decision_Models_Replace_LLM_Judges.pdf) |
 | 2026-11 | Shen et al. | MMDM: Measuring Massive Multitask Decision Making | 5,448 text decisions separate single-choice accuracy, complete-set recovery and soft-label error. The best of 28 models reaches 76.00% on single-select and 36.81% on multi-select. | [pdf](papers/2026/11_Shen_et_al._MMDM_Measuring_Massive_Multitask_Decision_Making.pdf) |
 | 2026-11 | Liu et al. | Actor, Judge, or Teacher? Understanding Decision Models in Long-Horizon Agents | Jev often misses prerequisites as an actor. Given the finished trace, its step scores improve a smaller policy on ALFWorld and WebShop. | [pdf](papers/2026/11_Liu_et_al._Actor_Judge_or_Teacher_Understanding_Decision_Models_in_Long_Horizon_Agents.pdf) |
 | 2026-11 | Cao et al. | SearchJev: A Calibrated System-1 Model for Search Agents | LoRA-trained label-logit readout with soft-label CE+Brier loss for six search decisions: 5.2–5.3× faster than JSON decoding; a 4B hybrid lifts BrowseComp-Plus accuracy from 45% to 54% in one 100-question run; v2 isolates sufficiency gains and mixed soft-label effects. | [pdf](papers/2026/11_Cao_et_al._SearchJev_A_Calibrated_System_1_Model_for_Search_Agents.pdf) |
 | 2026-11 | Geuter et al. | Releasing the Inner Jev: A Simple Recipe for Open Decision Models | Jeff 1.1 raises single-pass OpenDecisions Capability from 79.6 to 89.0 for Gemma 4 31B. Optional reasoning improves that score further at a measurable latency cost. | [pdf](papers/2026/11_Geuter_et_al._Releasing_the_Inner_Jev_A_Simple_Recipe_for_Open_Decision_Models.pdf) |
+| 2026-11 | Allahyar et al. | GLiDE: a fast, calibrated decision model distilled from reasoning teachers | GLiDE distils a reasoning teacher’s option probabilities into a single-pass model. | [pdf](papers/2026/11_Allahyar_et_al._GLiDE_a_fast_calibrated_decision_model_distilled_from_reasoning_teachers.pdf) |
+| 2026-11 | Dhankhar et al. | Towards foundation decision models: Drex | Drex compares supervised training and reinforcement learning across a family of typed predictors. | [pdf](papers/2026/11_Dhankhar_et_al._Towards_foundation_decision_models_Drex.pdf) |
+| 2026-11 | Zhuang et al. | Beyond Ranking: Are Decision Models Calibrated Relevance Scorers? | Relevance ranking survives a scale error large enough to mislead a cutoff rule. | [pdf](papers/2026/11_Zhuang_et_al._Beyond_Ranking_Are_Decision_Models_Calibrated_Relevance_Scorers.pdf) |
+| 2026-12 | Sifa et al. | When Can You Trust a Jev Probability? Typed Decision Models as Measurements | A calibrated average can hide the loss of information about which answers are wrong. | [pdf](papers/2026/12_Sifa_et_al._When_Can_You_Trust_a_Jev_Probability_Typed_Decision_Models_as_Measurements.pdf) |
+| 2026-12 | Dan et al. | Decision Models Are Fast but Lenient Judges | Answering a question correctly gives little assurance that the judge will reject a wrong answer. | [pdf](papers/2026/12_Dan_et_al._Decision_Models_Are_Fast_but_Lenient_Judges.pdf) |
+| 2026-12 | Gondara et al. | Evaluating Jev-Style Decision Models Against LLM Judges for Data Selection | Every scorer overestimates human approval in the selected top quarter. | [pdf](papers/2026/12_Gondara_et_al._Evaluating_Jev_Style_Decision_Models_Against_LLM_Judges_for_Data_Selection.pdf) |
+| 2026-12 | Rastogi and Saravia | Small Heads, Strong Decisions: A Controlled Study of Typed-Decision Models | With training held fixed, backbone size matters more than readout complexity. | [pdf](papers/2026/12_Rastogi_and_Saravia_Small_Heads_Strong_Decisions_A_Controlled_Study_of_Typed_Decision_Models.pdf) |
 
 <a id="decision-1-0-towards-open-decision-foundation-models"></a>
 
@@ -395,6 +404,46 @@ The cascade (§8) judges each pair in both candidate orders, averages the aligne
 
 **Evidence locations.** Abstract; §§3–9 and Limitations; Eq. 1; Tables 1 and 3–5; Figures 8–9; Appendices D, N–Q. Rechecked 2026-10-20: the [author project repository](https://github.com/yubol-bobo/jev-as-a-judge) supplies a website, manuscript and figures, but no experimental reproduction code. The paper's supplementary package (Appendix Q) remains unverified as a public download; see [implementation coverage boundaries](REPOSITORIES.md#coverage-boundaries).
 
+<a id="estimating-uncoded-crash-factors-with-tabular-foundation-and-system-one-models-kumo-tabular-and-jev"></a>
+
+## 2026-10 — Rafe and Das — Estimating uncoded crash factors with tabular foundation and system one models: Kumo Tabular and Jev
+
+**Venue / provenance.** [arXiv 2610.10321v1](https://arxiv.org/abs/2610.10321v1), 2026-10-07. **PDF:** [open](papers/2026/10_Rafe_and_Das_Estimating_uncoded_crash_factors_with_tabular_foundation_and_system_one_models_Kumo_Tabular_and_Jev.pdf).
+
+**Zotero citation key:** `2026.RAFE.estimatinguncodedcrashfactorstabularfoundationsystemonemodelskumotabularjev`
+
+**Where it fits.** [Typed decisions on tabular data](#typed-decision-models-on-tabular-data) asks how well a model predicts a row. Here the target is a count across millions of rows.
+
+**What it contains.** Kumo Tabular reads coded fields for 5,601,890 Texas crashes. Jev reads narratives in two probability samples. A further human check helps correct the estimates. Prioritizing cases where the readers disagree finds confirmed discrepancies 7 to 58 times as often as random rereading.
+
+**Strengths.** Separate sampling and review steps show how a useful reader can contribute to an estimate even when its scores need correction.
+
+**Limitations.** The enrichment factor concerns cases flagged for review. It does not measure overall accuracy or identify the true cause of a crash.
+
+**Evidence locations.** Table 2 on sampling phases, estimates by factor and the priority rereading study.
+
+---
+
+<a id="to-jev-or-not-to-jev-when-can-system-1-decision-models-replace-llm-judges"></a>
+
+## 2026-10 — Subramanian — To Jev or Not to Jev: When Can System-1 Decision Models Replace LLM Judges?
+
+**Venue / provenance.** [arXiv 2611.00505v1](https://arxiv.org/abs/2611.00505v1), 2026-10-31. **PDF:** [open](papers/2026/10_Subramanian_To_Jev_or_Not_to_Jev_When_Can_System_1_Decision_Models_Replace_LLM_Judges.pdf).
+
+**Zotero citation key:** `2026.SUBRAMANIAN.jevnotjevwhencansystem1decisionmodelsreplacellmjudges`
+
+**Where it fits.** The study complements [Jev as a judge](#jev-judge) by testing a wider range of fast judges under common protocols.
+
+**What it contains.** Subramanian compares 14 decision models and four generative judge settings on eleven benchmarks. A two-stage policy matches the reported Opus result on LLMBar while passing 17% of cases on. A note appended to a candidate response reverses 0–5% of initially correct verdicts for five models and 17–49% for the other nine.
+
+**Strengths.** By varying the reference answer and the escalation rule, the study shows which part of the workload a faster judge can handle on each test.
+
+**Limitations.** A reference answer costs something to produce. A routing threshold selected for one mix of cases can send a different share of another workload to the slower judge.
+
+**Evidence locations.** Benchmark comparisons, reference-guided judging, appended-note tests and LLMBar cascade.
+
+---
+
 <a id="mmdm-measuring-massive-multitask-decision-making"></a>
 
 ## 2026-11 — Shen et al. — MMDM: Measuring Massive Multitask Decision Making
@@ -484,9 +533,149 @@ The cascade (§8) judges each pair in both candidate orders, averages the aligne
 
 ---
 
+<a id="glide-a-fast-calibrated-decision-model-distilled-from-reasoning-teachers"></a>
+
+## 2026-11 — Allahyar et al. — GLiDE: a fast, calibrated decision model distilled from reasoning teachers
+
+**Venue / provenance.** [arXiv 2611.26509v2](https://arxiv.org/abs/2611.26509v2), 2026-11-21. **PDF:** [open](papers/2026/11_Allahyar_et_al._GLiDE_a_fast_calibrated_decision_model_distilled_from_reasoning_teachers.pdf).
+
+**Zotero citation key:** `2026.ALLAHYAR.glidefastcalibrateddecisionmodeldistilledreasoningteachers`
+
+**Where it fits.** The [GLiDE-27B card](#web-dlx8d2d5) describes the serving interface. This report separates the single-pass checkpoint from variants that spend more compute.
+
+**What it contains.** The authors relax causal masking in full-attention layers and train against soft targets. They report 71.52 for GLiDE V1.2 (27B) on the hidden set of Decision Index 0.4.1, with 92.9 ms latency in their setup. The higher score of 73.37 uses checkpoint averaging and recurrent depth.
+
+**Strengths.** Identifying the checkpoint, evaluation split and inference procedure makes the performance claim easier to audit.
+
+**Limitations.** The hidden score cannot be compared directly with public-only results. Latency depends on the hardware and request shape.
+
+**Evidence locations.** Tables 1–2 and the development measurements for additional inference compute.
+
+---
+
+<a id="towards-foundation-decision-models-drex"></a>
+
+## 2026-11 — Dhankhar et al. — Towards foundation decision models: Drex
+
+**Venue / provenance.** [arXiv 2611.07854v3](https://arxiv.org/abs/2611.07854v3), 2026-11-20. **PDF:** [open](papers/2026/11_Dhankhar_et_al._Towards_foundation_decision_models_Drex.pdf).
+
+**Zotero citation key:** `2026.DHANKHAR.foundationdecisionmodelsdrex`
+
+**Where it fits.** The report supplies the training evidence behind the [Drex Max release](#web-vqmadvb4).
+
+**What it contains.** Drex maps a shared state and one or more questions to distributions over explicit answers. The family spans 8B, 9B, a 35B mixture with 3B active, and the 27B Max model. The authors add reinforcement learning from adjusted feedback and tune Max for vision. On the public part of Decision Index 0.4.1 they report 67.52 for Max and 60.70 for Jev 1.14.0.
+
+**Strengths.** The authors check whether rearranging the options changes a verdict, alongside measuring accuracy.
+
+**Limitations.** Model size, data and training change across releases. The family comparison alone cannot isolate the effect of the training objective.
+
+**Evidence locations.** Tables 1–3, training ablations and option-order tests.
+
+---
+
+<a id="beyond-ranking-are-decision-models-calibrated-relevance-scorers"></a>
+
+## 2026-11 — Zhuang et al. — Beyond Ranking: Are Decision Models Calibrated Relevance Scorers?
+
+**Venue / provenance.** [arXiv 2611.11480v1](https://arxiv.org/abs/2611.11480v1), 2026-11-08. **PDF:** [open](papers/2026/11_Zhuang_et_al._Beyond_Ranking_Are_Decision_Models_Calibrated_Relevance_Scorers.pdf).
+
+**Zotero citation key:** `2026.ZHUANG.rankingaredecisionmodelscalibratedrelevancescorers`
+
+**Where it fits.** [Sifa et al.](#when-can-you-trust-a-jev-probability-typed-decision-models-as-measurements) distinguish calibration from discrimination. Retrieval provides a concrete example.
+
+**What it contains.** Only 66% of DL21 pairs scored above 0.9 by Jev are labelled relevant. A two-parameter correction fitted on 2,257 DL19 pairs transfers to DL21. The authors then use the corrected probabilities to choose a cutoff for each query by expected F1, beating a fixed top ten and matching a tuned threshold.
+
+**Strengths.** Fitting and testing on different collections gives evidence about transfer. The cutoff experiment shows which downstream decision benefits.
+
+**Limitations.** The transfer is between related retrieval collections. A new corpus or candidate generator may change relevance prevalence.
+
+**Evidence locations.** DL19 calibration fit, DL21 reliability and Brier results, and expected-F1 experiments.
+
+---
+
+<a id="when-can-you-trust-a-jev-probability-typed-decision-models-as-measurements"></a>
+
+## 2026-12 — Sifa et al. — When Can You Trust a Jev Probability? Typed Decision Models as Measurements
+
+**Venue / provenance.** [arXiv 2612.07552v1](https://arxiv.org/abs/2612.07552v1), 2026-12-04. **PDF:** [open](papers/2026/12_Sifa_et_al._When_Can_You_Trust_a_Jev_Probability_Typed_Decision_Models_as_Measurements.pdf).
+
+**Zotero citation key:** `2026.SIFA.whencanyoutrustjevprobabilitytypeddecisionmodelsmeasurements`
+
+**Where it fits.** The analysis explains why the correction in [Beyond Ranking](#beyond-ranking-are-decision-models-calibrated-relevance-scorers) can work in some settings and fail in others.
+
+**What it contains.** In controlled training experiments, rewarding correctness alone drives confidence towards certainty. Temperature scaling can improve average calibration while leaving poor separation between correct and incorrect answers. Adding a Brier term retains much of that separation. Further probes find confident answers even when evidence is removed.
+
+**Strengths.** The experiments distinguish three possible meanings of confidence by checking correctness, annotator disagreement and sensitivity to missing evidence.
+
+**Limitations.** The controlled objectives illustrate mechanisms. They cannot identify the undisclosed training objective of a hosted model.
+
+**Evidence locations.** Training-objective experiments, temperature scaling, human disagreement and evidence removal.
+
+---
+
+<a id="decision-models-are-fast-but-lenient-judges"></a>
+
+## 2026-12 — Dan et al. — Decision Models Are Fast but Lenient Judges
+
+**Venue / provenance.** [arXiv 2612.12159v1](https://arxiv.org/abs/2612.12159v1), 2026-12-07. **PDF:** [open](papers/2026/12_Dan_et_al._Decision_Models_Are_Fast_but_Lenient_Judges.pdf).
+
+**Zotero citation key:** `2026.DAN.decisionmodelsarefastlenientjudges`
+
+**Where it fits.** The paired design helps explain the variation across judging tasks in [Subramanian](#to-jev-or-not-to-jev-when-can-system-1-decision-models-replace-llm-judges).
+
+**What it contains.** The authors ask models to solve questions and to judge candidate responses to those same questions. On 97 questions all six closed-model settings solve, Jev rejects 63.4% of incorrect responses, compared with 93.7% for gpt-6-luna with reasoning enabled.
+
+**Strengths.** Keeping the question fixed helps separate difficulty in solving it from a tendency to accept proposed answers.
+
+**Limitations.** The 97-question subset selects for shared success. Its rejection rate does not estimate overall performance on arbitrary traffic.
+
+**Evidence locations.** Common-correct subset, prompt ablations and discrimination versus decision criterion.
+
+---
+
+<a id="evaluating-jev-style-decision-models-against-llm-judges-for-data-selection"></a>
+
+## 2026-12 — Gondara et al. — Evaluating Jev-Style Decision Models Against LLM Judges for Data Selection
+
+**Venue / provenance.** [arXiv 2612.01182v1](https://arxiv.org/abs/2612.01182v1), 2026-12-01. **PDF:** [open](papers/2026/12_Gondara_et_al._Evaluating_Jev_Style_Decision_Models_Against_LLM_Judges_for_Data_Selection.pdf).
+
+**Zotero citation key:** `2026.GONDARA.evaluatingjevstyledecisionmodelsllmjudgesdataselection`
+
+**Where it fits.** [Beyond Ranking](#beyond-ranking-are-decision-models-calibrated-relevance-scorers) evaluates a retrieval cutoff. Here the authors ask how good the retained training examples really are.
+
+**What it contains.** On two datasets the authors retain disagreement in the human labels and compare hosted Jev, four open decision models, their backbones and a larger generative judge. With 100 labelled examples, Platt scaling brings mean selection calibration error below 0.05 for each scorer. Reading option scores directly from a backbone can also match the efficiency of specialized decision models.
+
+**Strengths.** Comparing generation and option scoring on the same backbone helps locate where the time savings come from.
+
+**Limitations.** Human endorsement of selected examples and the value of those examples to a subsequently trained model are separate outcomes.
+
+**Evidence locations.** Top-quarter selection, calibration split, matched-backbone comparisons and inference costs.
+
+---
+
+<a id="small-heads-strong-decisions-a-controlled-study-of-typed-decision-models"></a>
+
+## 2026-12 — Rastogi and Saravia — Small Heads, Strong Decisions: A Controlled Study of Typed-Decision Models
+
+**Venue / provenance.** [arXiv 2611.15592v5](https://arxiv.org/abs/2611.15592v5), 2026-12-01. **PDF:** [open](papers/2026/12_Rastogi_and_Saravia_Small_Heads_Strong_Decisions_A_Controlled_Study_of_Typed_Decision_Models.pdf).
+
+**Zotero citation key:** `2026.RASTOGI.smallheadsstrongdecisionscontrolledstudytypeddecisionmodels`
+
+**Where it fits.** The study tests competing explanations for the performance of [open decision models](#releasing-the-inner-jev-a-simple-recipe-for-open-decision-models).
+
+**What it contains.** Five readouts trained on the same 15 English sources with Qwen3-0.6B score 81.3–82.0% in domain. A cosine head with about 0.5M parameters matches a joint head with 27M. Moving to Qwen3-4B adds four points in domain and eleven on held-out sources.
+
+**Strengths.** The common recipe isolates the head much better than a comparison of independently released models.
+
+**Limitations.** The larger 27B experiment also changes the training mix. Its scores cannot be explained by backbone scale alone.
+
+**Evidence locations.** Controlled readout comparison, backbone sweep and separate 27B evaluation.
+
+---
+
 ## Web-source overview
 
-These eighteen selected sources have no PDF attachment. Their curated metadata,
+These 26 selected sources have no PDF attachment. Their curated metadata,
 original URLs, date precision and review dates are retained in
 [the web-source registry](papers/web_sources.json). They have source summaries,
 not fabricated PDFs. Year-only dates mean the original publication day is
@@ -500,22 +689,30 @@ parameters, context limits, prices and licenses.
 |---|---|---|---|---|
 | 2026 | H2O.ai | H2O-Lightning-4B | Apache-2.0 Qwen3.5-4B checkpoint with a serving shim for choice, yes/no and ordinal probabilities over text and up to four images; one-way/two-way reading and saved calibration are serving settings. | [source summary](#web-skwpxqtg) |
 | 2026 | Inception | Mercury Decide: Create a decision | Hosted decision endpoint reference: shared state plus named questions return binary, categorical or ordinal probabilities; input-only promotional billing. | [source summary](#web-ps2pzgda) |
-| 2026-09 | Bespoke Labs | Bespoke-Nimble-9B | A Qwen3.5-9B LoRA decision adapter scores allowed answer tokens for choices, booleans and rubric levels. The September 24 checkpoint uses an 8,192-token limit, up to 255 choices per field and T=1.0; fields are processed individually. | [source summary](#web-qpqupnhn) |
+| 2026 | TypeSafe | Autoresearch feature discovery | Uses validation errors to propose new questions about text. | [source summary](#web-q3fc6w8v) |
+| 2026-09 | Edamame Labs | tab-jev: Pluggable framework for predictions on mixed text and tabular data | Combines typed predictions about text with the original numeric features. | [source summary](#web-ttng3mjx) |
 | 2026-09-15 | Diogo Almeida | Introducing System One Models & Jev | Launch post defining the typed probabilistic decision interface (Jev, parallel typed questions, RLCD), evaluated against stronger-LLM reference probabilities. | [source summary](#web-qezz55x7) |
+| 2026-09 | Bespoke Labs | Bespoke-Nimble-9B | A Qwen3.5-9B LoRA decision adapter scores allowed answer tokens for choices, booleans and rubric levels. The September 24 checkpoint uses an 8,192-token limit, up to 255 choices per field and T=1.0; fields are processed individually. | [source summary](#web-qpqupnhn) |
 | 2026-09-22 | Upstage | Solar Decide | Hosted beta on Solar Mini 4 returning choice, yes/no and score probabilities, with an advertised 512K context and Korean-language emphasis. | [source summary](#web-qzkmbk7l) |
 | 2026-09-23 | Together AI | Tev1-4B-experimental | LoRA fine-tune of Qwen3.5-4B that generates one answer letter with the ordinary LM head over 2–24 options; public training recipe, license still being finalized. | [source summary](#web-rgvmcn25) |
 | 2026-09-26 | InternLM | Intern-Decision-4B | Model card for multi-field readout: one causal pass over a JSON skeleton reads each placeholder's candidate symbols, then applies temperature calibration. | [source summary](#web-x58irxca) |
 | 2026-09-30 | Sahibzada Allahyar, Mary Newhauser | Introducing GLiDE: The First Thinking Decision Model | Hosted model that scores caller-defined options directly and reasons further only when uncertain; current documentation gives a 65,536-token prompt limit. | [source summary](#web-msejsvgw) |
 | 2026-09-30 | Jared Palmer | Kev-27B | Fully fine-tuned Qwen3.8-27B torso with a small pointer head and fitted temperature; open weights, code and a 65,536-token state-validation protocol. | [source summary](#web-q9s5d6r2) |
-| 2026-10 | Jiayu Lin | SII-Decision-27B-Full | Complete BF16 weights adapt the language linear layers of Qwen3.8-27B using reasoning-to-readout self-distillation. Choice, Noul and Score share an answer-slot interface with thinking disabled. The card records 39,279 training and 7,506 validation questions, loss weights, optimizer settings and checkpoint selection. | [source summary](#web-bv5nwe2l) |
-| 2026-10 | vLLM Semantic Router Team | d3-turbo: A Multimodal Decision Model that Reads Once | The current card describes a 26.09B multimodal Decision 3.0 model that shares one state read across multiple questions, returning choice, yes/no, ordinal, box and tracking outputs without free-form decoding. It documents 32,768 default tokens and optional 131,072-token long-context mode. | [source summary](#web-4sx3r3c2) |
+| 2026-10 | Liquid AI | d1-2B | d1-2B accepts video as well as images and text. | [source summary](#web-didlig3w) |
+| 2026-10 | Fastino | GLiDE-27B | GLiDE-27B provides a downloadable checkpoint with a 255-way readout. | [source summary](#web-dlx8d2d5) |
+| 2026-10 | Nace.AI | Drex-max-V1 | Drex Max exposes a 27B multimodal model with a configurable request limit. | [source summary](#web-vqmadvb4) |
 | 2026-10-01 | Michelle Chen, Alex Reneau, Kevin Flansburg | Introducing Clef: our open-source decision models, and new RL fine-tuning platform | Apache-2.0 Clef/Clef-flash with option-specific evidence routing and cross-field attention, trained with smoothed CE + Brier and a later RL objective. | [source summary](#web-mwjhy75j) |
 | 2026-10-01 | Marc Brooker, Mike Chambers, Fabio Nonato de Paula | Introducing Strands Decider 2B: a small, open source, decision model | Qwen3.5-2B torso with a pointer head and LoRA, released with training scripts, data and architecture history for local experimentation. | [source summary](#web-gi68ips2) |
+| 2026-10 | Jiayu Lin | SII-Decision-27B-Full | Complete BF16 weights adapt the language linear layers of Qwen3.8-27B using reasoning-to-readout self-distillation. Choice, Noul and Score share an answer-slot interface with thinking disabled. The card records 39,279 training and 7,506 validation questions, loss weights, optimizer settings and checkpoint selection. | [source summary](#web-bv5nwe2l) |
 | 2026-10-03 | vLLM Semantic Router Team | Decision-2.0-Vega-27B | Apache-2.0 family (0.6B–27B labels); Vega (29.37B actual parameters, 32,768 tokens) scores several typed questions over one shared request. | [source summary](#web-bh58bep7) |
 | 2026-10-06 | Perplexity AI | pplx-decider-v1.1-27b | Open-weight multimodal checkpoint whose noncausal attention layers, decision head and single saved temperature are part of the inference contract. | [source summary](#web-de9kqqlx) |
 | 2026-10-07 | Liquid AI | Open d1: Edge decision models for text, vision, and audio | d1-3B and experimental d1-omni-600M bring choice/yes-no/score probabilities to text, image and audio on edge hardware, with per-device latency tables. | [source summary](#web-4u52t7rc) |
 | 2026-10-09 | Achint Srivastava | Introducing Microsoft-Decision-1, our model for fast decision-making | Hosted Qwen3.5-9B post-train for single-pass option probabilities, reported across 36 benchmarks with perturbation, calibration and latency tests. | [source summary](#web-lelm4ubr) |
+| 2026-10 | vLLM Semantic Router Team | d3-turbo: A Multimodal Decision Model that Reads Once | The current card describes a 26.09B multimodal Decision 3.0 model that shares one state read across multiple questions, returning choice, yes/no, ordinal, box and tracking outputs without free-form decoding. It documents 32,768 default tokens and optional 131,072-token long-context mode. | [source summary](#web-4sx3r3c2) |
+| 2026-10-21 | Baseten | Mammoth-1 | Mammoth-1 scores typed questions over text and images with a 27B backbone. | [source summary](#web-k2xe3le4) |
 | 2026-10-22 | OpenAI | Build more responsive apps with the Decisions API | General-availability Decisions API (GPT-6 Luna): predicates, choices and rubric scores over text, images and native JSON, up to 400 questions per request, no output-token charge. | [source summary](#web-q9x2h26h) |
+| 2026-10-24 | PelaAI | KnowLine-31B-Gen1 | KnowLine repeats short text prompts and sets temperatures by question type. | [source summary](#web-xwjnyvme) |
+| 2026-10-27 | Sthanika AI | Sieve-31B-v3 | Sieve scores answer labels directly after a full Gemma 4 fine-tune. | [source summary](#web-apz3xfdy) |
 
 ## Web sources
 
@@ -535,6 +732,8 @@ parameters, context limits, prices and licenses.
 
 **Limitations.** Leaderboard results are provider-run, not independent validation. The state cap truncates silently, so billed or processed input length differs from what the model reads; the backbone's nominal configuration is not a validated serving limit. The live card is undated.
 
+---
+
 <a id="web-ps2pzgda"></a>
 
 ### 2026 — Mercury Decide: Create a decision
@@ -551,6 +750,44 @@ parameters, context limits, prices and licenses.
 
 **Limitations.** Neither weights, architecture, parameter count nor a training description is disclosed; Mercury's general diffusion branding does not establish this endpoint's architecture. A body-size limit is not a token-context guarantee. The original public-release day remains unconfirmed.
 
+---
+
+<a id="web-q3fc6w8v"></a>
+
+### 2026 — Autoresearch feature discovery
+
+**Venue / provenance:** [TypeSafe cookbook](https://docs.typesafe.ai/cookbooks/autoresearch_feature_discovery), reviewed 2026-12-14. Documentation date at the precision given by the Zotero record.
+
+**Zotero citation key:** `2026.TYPESAFE.autoresearchfeaturediscovery`
+
+**Where it fits.** TypeSafe (2026), *Autoresearch feature discovery*. Uses validation errors to propose new questions about text.
+
+**What it contains.** In the worked example an LLM proposes questions about Wikipedia requests. Jev answers those questions row by row. CatBoost predicts politeness from the answers, and observed errors inform the next round of questions.
+
+**Strengths.** The division of labour makes it possible to inspect the proposed features and the errors that motivated them.
+
+**Limitations.** Repeatedly consulting the same validation examples can overfit feature selection. Keep the final test set outside the loop.
+
+---
+
+<a id="web-ttng3mjx"></a>
+
+### 2026-09 — tab-jev: Pluggable framework for predictions on mixed text and tabular data
+
+**Venue / provenance:** [Software documentation](https://github.com/edamame-labs/tab-jev), reviewed 2026-12-14. Documentation date at the precision given by the Zotero record.
+
+**Zotero citation key:** `2026.EDAMAMELABS.tabjevpluggableframeworkpredictionsmixedtexttabulardata`
+
+**Where it fits.** Edamame Labs (2026), *tab-jev: Pluggable framework for predictions on mixed text and tabular data*. Combines typed predictions about text with the original numeric features.
+
+**What it contains.** Edamame Labs exposes separate interfaces for the text reader and the downstream estimator. A reader turns a description into choices and probabilities. A compatible classifier such as TabPFN then learns from labelled rows containing these features alongside the existing numbers.
+
+**Strengths.** Swapping out either component helps test what the text adds over the numeric baseline.
+
+**Limitations.** Questions designed after examining all labels can carry information across a split. Evaluate the full feature design on unseen rows.
+
+---
+
 <a id="web-qezz55x7"></a>
 
 ### 2026-09 — Introducing System One Models & Jev
@@ -566,6 +803,8 @@ parameters, context limits, prices and licenses.
 **Strengths.** The interface contract and the evaluation assumptions (developer-created workflows, choice of reference model) are stated explicitly.
 
 **Limitations.** This is a provider announcement. Agreement with reference LLMs is not independent outcome truth, and type validity does not establish factual correctness, calibration or reliable action selection. Efficiency figures apply to the reported workloads. Architecture, parameters and training data are not disclosed.
+
+---
 
 <a id="web-qpqupnhn"></a>
 
@@ -585,6 +824,8 @@ parameters, context limits, prices and licenses.
 
 **Evidence locations.** Archived model card: model/training, quickstart, inference and evaluation sections. Provider statements were read, not reproduced.
 
+---
+
 <a id="web-qzkmbk7l"></a>
 
 ### 2026-09 — Solar Decide
@@ -600,6 +841,8 @@ parameters, context limits, prices and licenses.
 **Strengths.** Version, endpoint, context and billing are stated explicitly.
 
 **Limitations.** The release is a beta with no public weights and no disclosed parameter count. Language and context claims are specifications; they do not establish probability quality or accuracy across all supported lengths.
+
+---
 
 <a id="web-rgvmcn25"></a>
 
@@ -617,6 +860,8 @@ parameters, context limits, prices and licenses.
 
 **Limitations.** The documented endpoint returns a letter; probability vectors and multi-question requests require an additional scoring layer and are not established by the card. The release is labelled experimental, and the weight license is unsettled. Development benchmarks and the base model's configured context do not establish independent transfer or validated long-context operation.
 
+---
+
 <a id="web-x58irxca"></a>
 
 ### 2026-09 — Intern-Decision-4B
@@ -633,6 +878,8 @@ parameters, context limits, prices and licenses.
 
 **Limitations.** Provider benchmarks and a small diagnostic pilot do not establish broad distributional correctness. Generic Hub generation snippets do not use the documented decision-scoring path.
 
+---
+
 <a id="web-msejsvgw"></a>
 
 ### 2026-09 — Introducing GLiDE: The First Thinking Decision Model
@@ -647,7 +894,9 @@ parameters, context limits, prices and licenses.
 
 **Strengths.** Computation is tied to decision difficulty while structured probabilities are retained, and usage accounting acknowledges internal passes.
 
-**Limitations.** The benchmark is provider-run. Because internal passes and questions both count, one request is not one forward pass, and cost depends on how often the model reasons. Current HTML and Markdown catalogs disagree on parameter disclosure, so no parameter count is confirmed; no public weights were verified.
+**Limitations.** The benchmark is provider-run. Because internal passes and questions both count, one request is not one forward pass, and cost depends on how often the model reasons. The later [GLiDE-27B release](#web-dlx8d2d5) provides downloadable weights. The exact model behind the hosted endpoint remains unconfirmed.
+
+---
 
 <a id="web-q9s5d6r2"></a>
 
@@ -665,6 +914,62 @@ parameters, context limits, prices and licenses.
 
 **Limitations.** The card acknowledges checkpoint selection after earlier test results, so reported margins can be optimistic. Calibration and knowledge remain domain-dependent. Family size names are rounded backbone labels, not exact parameter totals, and the 65,536-token limit applies to this checkpoint only.
 
+---
+
+<a id="web-didlig3w"></a>
+
+### 2026-10 — d1-2B
+
+**Venue / provenance:** [Liquid AI model card](https://huggingface.co/LiquidAI/d1-2B), reviewed 2026-12-14. The date records the source as catalogued. A Hub timestamp alone cannot establish the date of public launch.
+
+**Zotero citation key:** `2026.LIQUIDAI.d12b`
+
+**Where it fits.** Liquid AI (2026), *d1-2B*. d1-2B accepts video as well as images and text.
+
+**What it contains.** Built on LFM3-VL-2B, this release accepts named questions over a shared state within a stated 128K context. Its examples include multi-select classification, typed field extraction and object localization alongside single choices, yes/no judgments and scores.
+
+**Strengths.** Multi-select outputs illustrate why a caller needs to distinguish independent labels from mutually exclusive alternatives.
+
+**Limitations.** Video frames consume context and compute. The card’s context figure cannot predict throughput on a particular device. The LFM license governs the weights.
+
+---
+
+<a id="web-dlx8d2d5"></a>
+
+### 2026-10 — GLiDE-27B
+
+**Venue / provenance:** [Fastino model card](https://huggingface.co/fastino/GLiDE-27B), reviewed 2026-12-14. The date records the source as catalogued. A Hub timestamp alone cannot establish the date of public launch.
+
+**Zotero citation key:** `2026.FASTINO.glide27b`
+
+**Where it fits.** Fastino (2026), *GLiDE-27B*. GLiDE-27B provides a downloadable checkpoint with a 255-way readout.
+
+**What it contains.** The checkpoint accepts text, JSON and images. Each question is rendered with its state and has a default budget of 40,000 tokens. The serving code exposes the direct readout and recurrent computation.
+
+**Strengths.** The interface makes it possible to separate an ordinary forward pass from a run with extra computation.
+
+**Limitations.** The hosted service has its own limits. The Fastino Community License applies to the downloaded release.
+
+---
+
+<a id="web-vqmadvb4"></a>
+
+### 2026-10 — Drex-max-V1
+
+**Venue / provenance:** [Nace.AI model card](https://huggingface.co/nace-ai/drex-max-v1), reviewed 2026-12-14. The date records the source as catalogued. A Hub timestamp alone cannot establish the date of public launch.
+
+**Zotero citation key:** `2026.NACE.AI.drexmaxv1`
+
+**Where it fits.** Nace.AI (2026), *Drex-max-V1*. Drex Max exposes a 27B multimodal model with a configurable request limit.
+
+**What it contains.** A noncausal reader uses a 255-way head for choice, binary and ordered questions over text, JSON or images. The default request limit is 16,384 tokens. The card describes how the server can raise it within a 262,144-token model window.
+
+**Strengths.** The documentation distinguishes the default request limit from the architectural window.
+
+**Limitations.** A larger setting needs more memory. Public benchmark scores and results on private tests have different denominators. The Nace Open RAIL-M license applies.
+
+---
+
 <a id="web-mwjhy75j"></a>
 
 ### 2026-10 — Introducing Clef: our open-source decision models, and new RL fine-tuning platform
@@ -681,6 +986,8 @@ parameters, context limits, prices and licenses.
 
 **Limitations.** Training data are internal and comparisons are provider-run. The released local encoder's default context and truncation differ from the hosted Workers limits. Typed outputs and benchmark wins do not validate general calibration or sequential reliability; the fine-tuning platform is a product capability, not evidence of better downstream outcomes.
 
+---
+
 <a id="web-gi68ips2"></a>
 
 ### 2026-10 — Introducing Strands Decider 2B: a small, open source, decision model
@@ -696,6 +1003,8 @@ parameters, context limits, prices and licenses.
 **Strengths.** Public development history and training materials support inspection and reproduction beyond a hosted API.
 
 **Limitations.** Iterating architectures against a public benchmark risks benchmark-specific selection. Timing depends on hardware and input length, and the guardrail example does not establish safe deployment. Later backbones have separate cards and licenses.
+
+---
 
 <a id="web-bv5nwe2l"></a>
 
@@ -715,6 +1024,8 @@ parameters, context limits, prices and licenses.
 
 **Evidence locations.** Archived model card: model/training, quickstart, inference and evaluation sections. Provider statements were read, not reproduced.
 
+---
+
 <a id="web-bh58bep7"></a>
 
 ### 2026-10 — Decision-2.0-Vega-27B
@@ -730,6 +1041,8 @@ parameters, context limits, prices and licenses.
 **Strengths.** Weights, licensing and runtime behavior are public, enabling local inspection and version pinning.
 
 **Limitations.** The card's evaluation is release-specific and includes maintainer-run comparisons. Size labels are not exact parameter totals, and smaller checkpoints have their own context limits. A shared forward pass bounds latency, not correctness, calibration transfer or sequential planning quality.
+
+---
 
 <a id="web-de9kqqlx"></a>
 
@@ -747,6 +1060,8 @@ parameters, context limits, prices and licenses.
 
 **Limitations.** The leaderboard comparison is provider-run and does not separate the effect of extra training data from the mask change. Image settings can move inputs outside the evaluated distribution. The configured 262,144 positions are not a validated decision context. The announcement and the earlier commit are distinct events, and neither dates later card edits.
 
+---
+
 <a id="web-4u52t7rc"></a>
 
 ### 2026-10 — Open d1: Edge decision models for text, vision, and audio
@@ -763,6 +1078,8 @@ parameters, context limits, prices and licenses.
 
 **Limitations.** The omni checkpoint is experimental; the vision benchmark split is private, and the post states that audio decision benchmarking remains unresolved. In image mode the omni model cuts state/question text to 896 tokens. The license is not permissive open source.
 
+---
+
 <a id="web-lelm4ubr"></a>
 
 ### 2026-10 — Introducing Microsoft-Decision-1, our model for fast decision-making
@@ -778,6 +1095,8 @@ parameters, context limits, prices and licenses.
 **Strengths.** Accuracy, perturbation robustness, probability quality and runtime are reported separately, and benchmark exclusion from training is stated.
 
 **Limitations.** These are provider claims without a reproducible training implementation or public weights. Its perturbation protocol differs from the adaptive context search of [JevOut](#jevout), so a low average flip rate does not rebut those adversarial findings. The deployed parameter total is not disclosed.
+
+---
 
 <a id="web-4sx3r3c2"></a>
 
@@ -797,6 +1116,26 @@ parameters, context limits, prices and licenses.
 
 **Evidence locations.** Archived model card: model/training, quickstart, inference and evaluation sections. Provider statements were read, not reproduced.
 
+---
+
+<a id="web-k2xe3le4"></a>
+
+### 2026-10 — Mammoth-1
+
+**Venue / provenance:** [Baseten model card](https://huggingface.co/baselabs/mammoth-1), reviewed 2026-12-14. The date records the source as catalogued. A Hub timestamp alone cannot establish the date of public launch.
+
+**Zotero citation key:** `2026.BASETEN.mammoth1`
+
+**Where it fits.** Baseten (2026), *Mammoth-1*. Mammoth-1 scores typed questions over text and images with a 27B backbone.
+
+**What it contains.** Baseten adapts Qwen3.5-27B for yes/no, choice and ordered score requests. The card documents a 16,384-token sequence limit and gives both hosted and local usage examples.
+
+**Strengths.** The request examples specify how option names map to returned probabilities.
+
+**Limitations.** The checkpoint and a particular hosted deployment can have different latency and pricing. Check the separate MIT and Apache notices.
+
+---
+
 <a id="web-q9x2h26h"></a>
 
 ### 2026-10 — Build more responsive apps with the Decisions API
@@ -812,3 +1151,39 @@ parameters, context limits, prices and licenses.
 **Strengths.** Answer semantics and usage accounting are specified, so applications need not parse generated prose.
 
 **Limitations.** Weights, architecture and training details are unavailable. Latency examples are provider/customer workloads. API probabilities are not independently validated calibration. Beta and general-availability pricing differ, and a general Luna context window should not be assumed for this endpoint.
+
+---
+
+<a id="web-xwjnyvme"></a>
+
+### 2026-10 — KnowLine-31B-Gen1
+
+**Venue / provenance:** [PelaAI model card](https://huggingface.co/PelaAI/KnowLine-31B-Gen1), reviewed 2026-12-14. Release date given in the developer’s version history.
+
+**Zotero citation key:** `2026.PELAAI.knowline31bgen1`
+
+**Where it fits.** PelaAI (2026), *KnowLine-31B-Gen1*. KnowLine repeats short text prompts and sets temperatures by question type.
+
+**What it contains.** PelaAI merges a learned adapter into Gemma 4 31B IT. The serving code repeats eligible text-only requests of at most 3,000 tokens. The model also retains the base vision tower. The release distinguishes the temperature for scores from that for choices and binary questions.
+
+**Strengths.** The card records details that can change confidence even with identical weights.
+
+**Limitations.** The repetition threshold is a serving rule. It gives no upper bound for ordinary context. The reported vision result is a provider evaluation.
+
+---
+
+<a id="web-apz3xfdy"></a>
+
+### 2026-10 — Sieve-31B-v3
+
+**Venue / provenance:** [Sthanika AI model card](https://huggingface.co/sthanika-ai/Sieve-31B-v3), reviewed 2026-12-14. The date records the source as catalogued. A Hub timestamp alone cannot establish the date of public launch.
+
+**Zotero citation key:** `2026.STHANIKAAI.sieve31bv3`
+
+**Where it fits.** Sthanika AI (2026), *Sieve-31B-v3*. Sieve scores answer labels directly after a full Gemma 4 fine-tune.
+
+**What it contains.** Sieve-31B-v3 extracts probabilities from label logits for as many as 255 choices. The training prompts reach 16,384 tokens. The accompanying code exposes the request format and calibration settings.
+
+**Strengths.** The release makes it possible to inspect the label mapping and how a score is derived from it.
+
+**Limitations.** Training length and the maximum accepted by a particular server can differ. The leaderboard placement is dated.

@@ -43,6 +43,46 @@
       "zotero_version_at_review": 725
     },
     {
+      "zotero_item_key": "Q3FC6W8V",
+      "citation_key": "2026.TYPESAFE.autoresearchfeaturediscovery",
+      "title": "Autoresearch feature discovery",
+      "item_type": "webpage",
+      "report_type": "Documentation",
+      "publication_date": "2026",
+      "url": "https://docs.typesafe.ai/cookbooks/autoresearch_feature_discovery",
+      "authors": [
+        "TypeSafe"
+      ],
+      "venue": "TypeSafe",
+      "archive_path": null,
+      "status": "web-only; no PDF attached; summarized from primary source",
+      "date_note": "Documentation date at the precision given by the Zotero record.",
+      "date_precision": "year",
+      "reviewed_on": "2026-12-14",
+      "metadata_verified_on": "2026-12-14",
+      "zotero_version_at_review": 3310
+    },
+    {
+      "zotero_item_key": "TTNG3MJX",
+      "citation_key": "2026.EDAMAMELABS.tabjevpluggableframeworkpredictionsmixedtexttabulardata",
+      "title": "<span class=\"nocase\">tab-jev</span>: Pluggable framework for predictions on mixed text and tabular data",
+      "item_type": "computerProgram",
+      "report_type": "Software",
+      "publication_date": "2026-09",
+      "url": "https://github.com/edamame-labs/tab-jev",
+      "authors": [
+        "Edamame Labs"
+      ],
+      "venue": "Edamame Labs",
+      "archive_path": null,
+      "status": "web-only; no PDF attached; summarized from primary source",
+      "date_note": "Documentation date at the precision given by the Zotero record.",
+      "date_precision": "month",
+      "reviewed_on": "2026-12-14",
+      "metadata_verified_on": "2026-12-14",
+      "zotero_version_at_review": 2670
+    },
+    {
       "zotero_item_key": "QEZZ55X7",
       "citation_key": "2026.ALMEIDA.introducingsystemonemodelsjev",
       "title": "Introducing System One Models & Jev",
@@ -65,6 +105,26 @@
       ],
       "metadata_verified_on": "2026-10-20",
       "zotero_version_at_review": 376
+    },
+    {
+      "zotero_item_key": "QPQUPNHN",
+      "citation_key": "2026.BESPOKELABS.bespokenimble9b",
+      "title": "Bespoke-Nimble-9B",
+      "item_type": "webpage",
+      "publication_date": "2026-09-18",
+      "url": "https://huggingface.co/bespokelabs/Bespoke-Nimble-9B",
+      "authors": [
+        "Bespoke Labs"
+      ],
+      "venue": "Hugging Face",
+      "archive_path": "papers/web/Bespoke-Nimble-9B.txt",
+      "status": "web-only model card; primary Markdown archived; no paper PDF claimed",
+      "date_precision": "day",
+      "date_note": "Curated Zotero date retained; Hub creation dates alone do not establish first public release. Card read at the pinned revision on 2026-11-03.",
+      "reviewed_on": "2026-11-03",
+      "metadata_verified_on": "2026-11-03",
+      "source_revision": "bd792f44ec8e265be861bfcdf4e05967ffe0e858",
+      "source_sha256": "1d968b0816997a7cfb31ed0cd7fc77f65b5ce725451bdde632ff5922abc1f250"
     },
     {
       "zotero_item_key": "QZKMBK7L",
@@ -177,6 +237,66 @@
       "zotero_version_at_review": 734
     },
     {
+      "zotero_item_key": "DIDLIG3W",
+      "citation_key": "2026.LIQUIDAI.d12b",
+      "title": "d1-2B",
+      "item_type": "report",
+      "report_type": "Model card",
+      "publication_date": "2026-10",
+      "url": "https://huggingface.co/LiquidAI/d1-2B",
+      "authors": [
+        "Liquid AI"
+      ],
+      "venue": "Liquid AI",
+      "archive_path": null,
+      "status": "web-only; no PDF attached; summarized from primary source",
+      "date_note": "The date records the source as catalogued. A Hub timestamp alone cannot establish the date of public launch.",
+      "date_precision": "month",
+      "reviewed_on": "2026-12-14",
+      "metadata_verified_on": "2026-12-14",
+      "zotero_version_at_review": 3309
+    },
+    {
+      "zotero_item_key": "DLX8D2D5",
+      "citation_key": "2026.FASTINO.glide27b",
+      "title": "GLiDE-27B",
+      "item_type": "report",
+      "report_type": "Model card",
+      "publication_date": "2026-10",
+      "url": "https://huggingface.co/fastino/GLiDE-27B",
+      "authors": [
+        "Fastino"
+      ],
+      "venue": "Fastino",
+      "archive_path": null,
+      "status": "web-only; no PDF attached; summarized from primary source",
+      "date_note": "The date records the source as catalogued. A Hub timestamp alone cannot establish the date of public launch.",
+      "date_precision": "month",
+      "reviewed_on": "2026-12-14",
+      "metadata_verified_on": "2026-12-14",
+      "zotero_version_at_review": 3308
+    },
+    {
+      "zotero_item_key": "VQMADVB4",
+      "citation_key": "2026.NACE.AI.drexmaxv1",
+      "title": "Drex-max-V1",
+      "item_type": "report",
+      "report_type": "Model card",
+      "publication_date": "2026-10",
+      "url": "https://huggingface.co/nace-ai/drex-max-v1",
+      "authors": [
+        "Nace.AI"
+      ],
+      "venue": "Nace.AI",
+      "archive_path": null,
+      "status": "web-only; no PDF attached; summarized from primary source",
+      "date_note": "The date records the source as catalogued. A Hub timestamp alone cannot establish the date of public launch.",
+      "date_precision": "month",
+      "reviewed_on": "2026-12-14",
+      "metadata_verified_on": "2026-12-14",
+      "zotero_version_at_review": 3307
+    },
+    {
       "zotero_item_key": "MWJHY75J",
       "citation_key": "2026.CHEN.introducingclefouropensourcedecisionmodelsnewrlfinetuningplatform",
       "title": "Introducing Clef: our open-source decision models, and new RL fine-tuning platform",
@@ -217,6 +337,26 @@
       "reviewed_on": "2026-10-20",
       "metadata_verified_on": "2026-10-20",
       "zotero_version_at_review": 328
+    },
+    {
+      "zotero_item_key": "BV5NWE2L",
+      "citation_key": "2026.LIN.siidecision27bfull",
+      "title": "SII-Decision-27B-Full",
+      "item_type": "webpage",
+      "publication_date": "2026-10-01",
+      "url": "https://huggingface.co/jylin001206/SII-Decision-27B-Full",
+      "authors": [
+        "Jiayu Lin"
+      ],
+      "venue": "Hugging Face",
+      "archive_path": "papers/web/SII-Decision-27B-Full.txt",
+      "status": "web-only model card; primary Markdown archived; no paper PDF claimed",
+      "date_precision": "day",
+      "date_note": "Curated Zotero date retained; Hub creation dates alone do not establish first public release. Card read at the pinned revision on 2026-11-03.",
+      "reviewed_on": "2026-11-03",
+      "metadata_verified_on": "2026-11-03",
+      "source_revision": "8f5a51dcde7b0fd6a2eea3ab423bad5e3b11dfda",
+      "source_sha256": "fce738fb6335b8bd9a54a44e51ceaac6cdd15169c1cd88614cb13a13de5fadbe"
     },
     {
       "zotero_item_key": "BH58BEP7",
@@ -305,6 +445,46 @@
       "zotero_version_at_review": 331
     },
     {
+      "zotero_item_key": "4SX3R3C2",
+      "citation_key": "2026.VLLMSEMANTICROUTERTEAM.d3turbomultimodaldecisionmodelthatreadsonce",
+      "title": "d3-turbo: A Multimodal Decision Model that Reads Once",
+      "item_type": "webpage",
+      "publication_date": "2026-10-19",
+      "url": "https://huggingface.co/vllm-sr/d3-turbo",
+      "authors": [
+        "vLLM Semantic Router Team"
+      ],
+      "venue": "Hugging Face",
+      "archive_path": "papers/web/d3-turbo.txt",
+      "status": "web-only model card; primary Markdown archived; no paper PDF claimed",
+      "date_precision": "day",
+      "date_note": "Curated Zotero date retained; Hub creation dates alone do not establish first public release. Card read at the pinned revision on 2026-11-03.",
+      "reviewed_on": "2026-11-03",
+      "metadata_verified_on": "2026-11-03",
+      "source_revision": "9df220de4ce52ab11047156fa54b8c0313d8b0eb",
+      "source_sha256": "38191c2e048833334551357e3b0aee003cbf4bc05204444418dcffa3a4d5eadb"
+    },
+    {
+      "zotero_item_key": "K2XE3LE4",
+      "citation_key": "2026.BASETEN.mammoth1",
+      "title": "Mammoth-1",
+      "item_type": "report",
+      "report_type": "Model card",
+      "publication_date": "2026-10-21",
+      "url": "https://huggingface.co/baselabs/mammoth-1",
+      "authors": [
+        "Baseten"
+      ],
+      "venue": "Baseten",
+      "archive_path": null,
+      "status": "web-only; no PDF attached; summarized from primary source",
+      "date_note": "The date records the source as catalogued. A Hub timestamp alone cannot establish the date of public launch.",
+      "date_precision": "day",
+      "reviewed_on": "2026-12-14",
+      "metadata_verified_on": "2026-12-14",
+      "zotero_version_at_review": 3313
+    },
+    {
       "zotero_item_key": "Q9X2H26H",
       "citation_key": "2026.OPENAI.buildmoreresponsiveappsdecisionsapi",
       "title": "Build more responsive apps with the Decisions API",
@@ -325,64 +505,44 @@
       "zotero_version_at_review": 716
     },
     {
-      "zotero_item_key": "QPQUPNHN",
-      "citation_key": "2026.BESPOKELABS.bespokenimble9b",
-      "title": "Bespoke-Nimble-9B",
-      "item_type": "webpage",
-      "publication_date": "2026-09-18",
-      "url": "https://huggingface.co/bespokelabs/Bespoke-Nimble-9B",
+      "zotero_item_key": "XWJNYVME",
+      "citation_key": "2026.PELAAI.knowline31bgen1",
+      "title": "KnowLine-31B-Gen1",
+      "item_type": "report",
+      "report_type": "Model card",
+      "publication_date": "2026-10-24",
+      "url": "https://huggingface.co/PelaAI/KnowLine-31B-Gen1",
       "authors": [
-        "Bespoke Labs"
+        "PelaAI"
       ],
-      "venue": "Hugging Face",
-      "archive_path": "papers/web/Bespoke-Nimble-9B.txt",
-      "status": "web-only model card; primary Markdown archived; no paper PDF claimed",
+      "venue": "PelaAI",
+      "archive_path": null,
+      "status": "web-only; no PDF attached; summarized from primary source",
+      "date_note": "Release date given in the developer’s version history.",
       "date_precision": "day",
-      "date_note": "Curated Zotero date retained; Hub creation dates alone do not establish first public release. Card read at the pinned revision on 2026-11-03.",
-      "reviewed_on": "2026-11-03",
-      "metadata_verified_on": "2026-11-03",
-      "source_revision": "bd792f44ec8e265be861bfcdf4e05967ffe0e858",
-      "source_sha256": "1d968b0816997a7cfb31ed0cd7fc77f65b5ce725451bdde632ff5922abc1f250"
+      "reviewed_on": "2026-12-14",
+      "metadata_verified_on": "2026-12-14",
+      "zotero_version_at_review": 3312
     },
     {
-      "zotero_item_key": "BV5NWE2L",
-      "citation_key": "2026.LIN.siidecision27bfull",
-      "title": "SII-Decision-27B-Full",
-      "item_type": "webpage",
-      "publication_date": "2026-10-01",
-      "url": "https://huggingface.co/jylin001206/SII-Decision-27B-Full",
+      "zotero_item_key": "APZ3XFDY",
+      "citation_key": "2026.STHANIKAAI.sieve31bv3",
+      "title": "Sieve-31B-v3",
+      "item_type": "report",
+      "report_type": "Model card",
+      "publication_date": "2026-10-27",
+      "url": "https://huggingface.co/sthanika-ai/Sieve-31B-v3",
       "authors": [
-        "Jiayu Lin"
+        "Sthanika AI"
       ],
-      "venue": "Hugging Face",
-      "archive_path": "papers/web/SII-Decision-27B-Full.txt",
-      "status": "web-only model card; primary Markdown archived; no paper PDF claimed",
+      "venue": "Sthanika AI",
+      "archive_path": null,
+      "status": "web-only; no PDF attached; summarized from primary source",
+      "date_note": "The date records the source as catalogued. A Hub timestamp alone cannot establish the date of public launch.",
       "date_precision": "day",
-      "date_note": "Curated Zotero date retained; Hub creation dates alone do not establish first public release. Card read at the pinned revision on 2026-11-03.",
-      "reviewed_on": "2026-11-03",
-      "metadata_verified_on": "2026-11-03",
-      "source_revision": "8f5a51dcde7b0fd6a2eea3ab423bad5e3b11dfda",
-      "source_sha256": "fce738fb6335b8bd9a54a44e51ceaac6cdd15169c1cd88614cb13a13de5fadbe"
-    },
-    {
-      "zotero_item_key": "4SX3R3C2",
-      "citation_key": "2026.VLLMSEMANTICROUTERTEAM.d3turbomultimodaldecisionmodelthatreadsonce",
-      "title": "d3-turbo: A Multimodal Decision Model that Reads Once",
-      "item_type": "webpage",
-      "publication_date": "2026-10-19",
-      "url": "https://huggingface.co/vllm-sr/d3-turbo",
-      "authors": [
-        "vLLM Semantic Router Team"
-      ],
-      "venue": "Hugging Face",
-      "archive_path": "papers/web/d3-turbo.txt",
-      "status": "web-only model card; primary Markdown archived; no paper PDF claimed",
-      "date_precision": "day",
-      "date_note": "Curated Zotero date retained; Hub creation dates alone do not establish first public release. Card read at the pinned revision on 2026-11-03.",
-      "reviewed_on": "2026-11-03",
-      "metadata_verified_on": "2026-11-03",
-      "source_revision": "9df220de4ce52ab11047156fa54b8c0313d8b0eb",
-      "source_sha256": "38191c2e048833334551357e3b0aee003cbf4bc05204444418dcffa3a4d5eadb"
+      "reviewed_on": "2026-12-14",
+      "metadata_verified_on": "2026-12-14",
+      "zotero_version_at_review": 3311
     }
   ]
 }

@@ -51,8 +51,10 @@ def citation_key(item: dict) -> str:
 
 def author_names(item: dict) -> tuple[list[str], list[str]]:
     full, last = [], []
-    for creator in item.get("data", item).get("creators", []):
-        if creator.get("creatorType") != "author":
+    data = item.get("data", item)
+    role = "programmer" if data.get("itemType") == "computerProgram" else "author"
+    for creator in data.get("creators", []):
+        if creator.get("creatorType") != role:
             continue
         surname = creator.get("lastName") or creator.get("name", "")
         name = " ".join(filter(None, [creator.get("firstName", ""), surname]))
@@ -241,7 +243,8 @@ def compare(z: ZoteroReader, collection: dict) -> tuple[dict, Report, list[str]]
         web_entry = entry is not None and entry[0] == "web"
         if web_entry:
             record = entry[1]
-            eligible = (data.get("itemType") == "blogPost" or
+            eligible = (data.get("itemType") in {"blogPost", "computerProgram"} or
+                        (data.get("itemType") == "webpage" and data.get("websiteType") == "Documentation") or
                         (data.get("itemType") == "report" and "model card" in data.get("reportType", "").casefold()) or
                         (data.get("itemType") == "webpage" and "model card" in data.get("websiteType", "").casefold()))
             if not eligible:

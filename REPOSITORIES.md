@@ -16,24 +16,31 @@ code snapshots and need not equal the dates of the filed papers.
 | [DecisionAgents.txt](repositories/DecisionAgents.txt) | [official source](https://github.com/ZJU-REAL/decision-agents) | Actor, hindsight and progress prompts, judgment and policy-training integration | 824b394878f2 | 69 | Apache-2.0 |
 | [MMDM.txt](repositories/MMDM.txt) | [mmdm-benchmark/mmdm](https://github.com/mmdm-benchmark/mmdm) | Static decision evaluation, context budgets and complete-set scoring | eedc865ef730 | 20 | MIT |
 | [VLLMDecision2.txt](repositories/VLLMDecision2.txt) | [official source](https://huggingface.co/vllm-sr/Decision-2.0-Vega-27B) | Decision 2.0 Vega renderer, readout and model wrapper | 71d6ae1db4a7 | 26 | Apache-2.0 |
-| [Kev.txt](repositories/Kev.txt) | [official source](https://github.com/jaredpalmer/kev) | Kev pointer-head models, training and serving | 051142bf849c | 253 | Apache-2.0; per-source data terms retained |
-| [H2OLightning.txt](repositories/H2OLightning.txt) | [official source](https://huggingface.co/h2oai/h2o-lightning-4b) | H2O decision shim, calibration and attention-mode configuration | 659fc412de84 | 27 | Apache-2.0 |
+| [Kev.txt](repositories/Kev.txt) | [official source](https://github.com/jaredpalmer/kev) | Kev pointer-head models, training and serving | 3293aa87b21a | 254 | Apache-2.0; per-source data terms retained |
+| [H2OLightning.txt](repositories/H2OLightning.txt) | [official source](https://huggingface.co/h2oai/h2o-lightning-4b) | H2O decision shim, calibration and attention-mode configuration | 0035e3cf8c99 | 39 | Apache-2.0 |
 | [Tev1.txt](repositories/Tev1.txt) | [official source](https://github.com/togethercomputer/tev1) | Together answer-token training recipe and inference examples | 1dde7782382c | 43 | MIT code; fine-tuned weight license pending |
 | [System1Arena.txt](repositories/System1Arena.txt) | [TianyuCodings/S1-Arena](https://github.com/TianyuCodings/S1-Arena) | Common decision requests, metrics and closed-loop environment protocols | 28e16b16cdf6 | 265 | Apache-2.0 |
-| [Jeff.txt](repositories/Jeff.txt) | [j-geuter/Jeff](https://github.com/j-geuter/Jeff) | Jeff 1.1 decision heads, training and optional reasoning | 938ac5a03c6a | 38 | Apache-2.0 |
+| [Jeff.txt](repositories/Jeff.txt) | [j-geuter/Jeff](https://github.com/j-geuter/Jeff) | Jeff 1.1 decision heads, training and optional reasoning | 73b01cf1eff2 | 38 | Apache-2.0 |
 | [JevOut.txt](repositories/JevOut.txt) | [xzx34/JevOut](https://github.com/xzx34/JevOut) | Context sensitivity and targeted decision flips | c8ab231728ab | 47 | Apache-2.0 |
 | [SearchJev.txt](repositories/SearchJev.txt) | [EvoScientist/SearchJev](https://github.com/EvoScientist/SearchJev) | Search decision training, restricted scoring and calibration | 054ea81d4307 | 22 | Apache-2.0 |
 | [SIIDecision.txt](repositories/SIIDecision.txt) | [amazingljy1206/SII-Decision](https://github.com/amazingljy1206/SII-Decision) | General decision training and JEVal evaluation | 1723d83cbda6 | 29 | Apache-2.0 |
 | [JevBenchmarking.txt](repositories/JevBenchmarking.txt) | [AppliedMachineLearning-Lab/jev-benchmarking](https://github.com/AppliedMachineLearning-Lab/jev-benchmarking) | Benchmark tasks, response caching and probability metrics | b8e825b44fb8 | 74 | MIT; response-specific notices retained |
-| [StrandsDecider.txt](repositories/StrandsDecider.txt) | [strands-labs/strands-decider](https://github.com/strands-labs/strands-decider) | Pointer-head architecture, training recipes and calibration | 7e8380ca6460 | 280 | Apache-2.0; third-party notices retained |
+| [StrandsDecider.txt](repositories/StrandsDecider.txt) | [strands-labs/strands-decider](https://github.com/strands-labs/strands-decider) | Pointer-head architecture, training recipes and calibration | db0a7bdf8276 | 363 | Apache-2.0; third-party notices retained |
 | [InternDecision.txt](repositories/InternDecision.txt) | [InternLM/Intern-Decision](https://github.com/InternLM/Intern-Decision) | Masked decision training, inference and calibration pilot | a7b01e276cd5 | 69 | Apache-2.0; benchmark notices retained |
 | [TypeSafeSystemOneAdapter.txt](repositories/TypeSafeSystemOneAdapter.txt) | [typesafe-ai/system-one-adapter-python](https://github.com/typesafe-ai/system-one-adapter-python) | LLM baseline adapter for the TypeSafe decision interface | e1d4cc938204 | 40 | MIT |
 | [Clef.txt](repositories/Clef.txt) | [Cloudflare/clef](https://huggingface.co/Cloudflare/clef) | Joint-schema decision head and inference | 171287b25710 | 11 | Apache-2.0 |
 | [LiquidD1_3B.txt](repositories/LiquidD1_3B.txt) | [LiquidAI/d1-3B](https://huggingface.co/LiquidAI/d1-3B) | Text/image decision inference | 05b80faf5553 | 12 | LFM Open License v1.0 |
 | [LiquidD1_Omni600M.txt](repositories/LiquidD1_Omni600M.txt) | [LiquidAI/d1-omni-600M](https://huggingface.co/LiquidAI/d1-omni-600M) | Encoder-based text/image/audio decisions | 02b55d7076f1 | 9 | LFM Open License v1.0 |
-| [PerplexityDecider.txt](repositories/PerplexityDecider.txt) | [perplexity-ai/pplx-decider-v1.1-27b](https://huggingface.co/perplexity-ai/pplx-decider-v1.1-27b) | Decision readout, training and data construction | 14c9d9013796 | 33 | Apache-2.0; NOTICE retained |
+| [PerplexityDecider.txt](repositories/PerplexityDecider.txt) | [perplexity-ai/pplx-decider-v1.1-27b](https://huggingface.co/perplexity-ai/pplx-decider-v1.1-27b) | Decision readout, training and data construction | 61eca6f0005b | 33 | Apache-2.0; NOTICE retained |
 | [AnyJev.txt](repositories/AnyJev.txt) | [nokia-applied-research/AnyJev](https://github.com/nokia-applied-research/AnyJev) | Training-free typed readout, order marginalization and selective prediction | 35311c589557 | 66 | Apache-2.0; third-party notices retained |
-| [StartLuxDecision.txt](repositories/StartLuxDecision.txt) | [StartLuxLabs/StartLux-Decision](https://github.com/StartLuxLabs/StartLux-Decision) | Instant/deliberative inference, readout controls and adaptation | a99977d9332d | 136 | Apache-2.0 |
+| [StartLuxDecision.txt](repositories/StartLuxDecision.txt) | [StartLuxLabs/StartLux-Decision](https://github.com/StartLuxLabs/StartLux-Decision) | Instant/deliberative inference, readout controls and adaptation | f081ff143392 | 136 | Apache-2.0 |
+| [TabJev.txt](repositories/TabJev.txt) | [official source](https://github.com/edamame-labs/tab-jev) | Feature extraction and tabular prediction | 5ee5d3bc929f | 20 | Apache-2.0 |
+| [Drex.txt](repositories/Drex.txt) | [official source](https://github.com/nace-ai/drex-decision-models) | Drex request specification and inference | 112f75b54e32 | 36 | See individual model licenses |
+| [Sieve.txt](repositories/Sieve.txt) | [official source](https://github.com/sthanika-ai/Sieve) | Sieve inference and evaluation | 3fbe1ddb78ac | 49 | Apache-2.0 |
+| [GLiDE.txt](repositories/GLiDE.txt) | [official source](https://huggingface.co/fastino/GLiDE-27B) | GLiDE readout and inference settings | 061c7d431267 | 17 | Fastino Community |
+| [Mammoth.txt](repositories/Mammoth.txt) | [official source](https://huggingface.co/baselabs/mammoth-1) | Mammoth multimodal decision interface | 858aab610d4d | 13 | MIT and Apache-2.0 |
+| [KnowLine.txt](repositories/KnowLine.txt) | [official source](https://huggingface.co/PelaAI/KnowLine-31B-Gen1) | KnowLine prompt handling and readout | 7d21f7832d0d | 14 | Apache-2.0 |
+| [LiquidD1_2B.txt](repositories/LiquidD1_2B.txt) | [official source](https://huggingface.co/LiquidAI/d1-2B) | Liquid d1-2B multimodal inference | 8d1a2371d746 | 34 | LFM 1.0 for weights |
 
 ## Decision 1.0 and decision-agents
 
@@ -415,11 +422,11 @@ The filed Typed Decision Models on Tabular Data PDF does not identify an author-
 
 ## `Tev1.txt`
 
-Together answer-token training recipe and inference examples. Identity is verified from the owner-selected primary record; exact source revision `1dde7782382c9f49d627153759b8d1deab426ce0`. Read `README.md`, `DATA_SOURCES.md`, `examples/decide.py` and `examples/train_together.py`. The code recipe uses an ordinary language-model output head. Source-code licensing does not finalize the separate Hub weight license.
+Together answer-token training recipe and inference examples. Identity is verified from the owner-selected primary record; the overview gives the filed revision. Read `README.md`, `DATA_SOURCES.md`, `examples/decide.py` and `examples/train_together.py`. The code recipe uses an ordinary language-model output head. Source-code licensing does not finalize the separate Hub weight license.
 
 ## `H2OLightning.txt`
 
-H2O decision shim, calibration and attention-mode configuration. Identity is verified from the owner-selected primary record; exact source revision `e7b32490c9d2a994bd75a4d1ea7e45716080175e`. Read `h2o_lightning_shim.py`, `pooled_readout.py`, `serve_config.json` and `serve.sh`. Saved temperatures, the yes/no adjustment, state truncation and the selected one-way/two-way engine are part of reproduction. Weights, vision assets and generated evaluation results are excluded.
+The [H2O-Lightning card](SUMMARIES.md#web-skwpxqtg) describes the interface. In this snapshot, start at `h2o_lightning_shim.py` and follow the optional calibration head in `calhead_head.py`. Check `state_cut.py` for truncation and `serve_config.json` for serving defaults. The selected engine and saved calibration parameters affect reproducibility. The overview records the filed revision.
 
 ## `Kev.txt`
 
@@ -427,4 +434,32 @@ Kev pointer-head models, training and serving. Identity is verified from the own
 
 ## `VLLMDecision2.txt`
 
-Decision 2.0 Vega renderer, readout and model wrapper. Identity is verified from the owner-selected primary record; exact source revision `71d6ae1db4a786d98775d65c68c41be0e39bfe7c`. Read `modeling_decision2.py`, `decision_config.json`, `decision2/api.py` and `decision2/shared_ctx.py`. This is the released Vega artifact implementation rather than a snapshot of the entire semantic-router project. Model tensors are excluded.
+Decision 2.0 Vega renderer, readout and model wrapper. Identity is verified from the owner-selected primary record; the overview gives the filed revision. Read `modeling_decision2.py`, `decision_config.json`, `decision2/api.py` and `decision2/shared_ctx.py`. This is the released Vega artifact implementation rather than a snapshot of the entire semantic-router project. Model tensors are excluded.
+
+## `TabJev.txt`
+
+[Feature extraction and tabular prediction](SUMMARIES.md#web-ttng3mjx). Follow `src/tab_jev/pipeline.py` for the transformation of text and numeric inputs, then `src/tab_jev/backends.py` for the choice of reader and downstream estimator. The snapshot header records the exact revision and file hashes.
+
+## `Drex.txt`
+
+[Drex request specification and inference](SUMMARIES.md#web-vqmadvb4). Compare the types in `drex_max/types.py` with the implementation in `drex_max/model.py`. The family contains several distinct checkpoints, so match the request format to the release. The snapshot header records the exact revision and file hashes.
+
+## `Sieve.txt`
+
+[Sieve inference and evaluation](SUMMARIES.md#web-apz3xfdy). Start with `sieve/api.py` and `sieve/calibration.py` to trace the path from an option list to adjusted probabilities. The snapshot header records the exact revision and file hashes.
+
+## `GLiDE.txt`
+
+[GLiDE readout and inference settings](SUMMARIES.md#web-dlx8d2d5). Compare the prompt in `glide/prompt.py` with the direct readout in `glide/model.py` and the additional computation in `glide/recurrent.py`. The snapshot header records the exact revision and file hashes.
+
+## `Mammoth.txt`
+
+[Mammoth multimodal decision interface](SUMMARIES.md#web-k2xe3le4). Read `engine.py` alongside the request examples. Keep the sequence limit and the image preprocessing settings with any timing measurement. The snapshot header records the exact revision and file hashes.
+
+## `KnowLine.txt`
+
+[KnowLine prompt handling and readout](SUMMARIES.md#web-xwjnyvme). Compare `knowline_layout.py` and `knowline_engine.py` to see which prompts are repeated and how the server scores the output. The snapshot header records the exact revision and file hashes.
+
+## `LiquidD1_2B.txt`
+
+[Liquid d1-2B multimodal inference](SUMMARIES.md#web-didlig3w). Start with `api.py` for accepted question types, then read `calibration.py` and `attention.py` for the score transformation and attention implementation. The snapshot header records the exact revision and file hashes.

@@ -2,7 +2,7 @@
 
 Consider a search agent deciding whether it has enough evidence to stop. The expensive part may be writing a defensible answer. The immediate question, however, has only two outcomes. A decision model lets an application describe the current state, supply the allowed responses and read a score for each. The application can use those scores to stop, keep searching or call a more capable model. Whether that choice saves time depends on what happens to the final answer.
 
-The collection contains 21 research papers and 18 release posts, model cards and API references. The [source summaries](SUMMARIES.md) locate the evidence, the [model comparison](DECISION_MODELS.md) records release contracts, and the [implementation guide](REPOSITORIES.md) identifies the code available for inspection. Results below are attributed to the studies that measured them. A provider’s specification answers a different question from an independent evaluation of the system using it.
+The collection contains 30 research papers and 26 online sources. The [source summaries](SUMMARIES.md) locate the evidence, the [model comparison](DECISION_MODELS.md) records release contracts, and the [implementation guide](REPOSITORIES.md) identifies the code available for inspection. Results below are attributed to the studies that measured them. A provider’s specification answers a different question from an independent evaluation of the system using it.
 
 ## TL;DR
 
@@ -112,7 +112,11 @@ Provider records are linked by title in the first column; "card" denotes that re
 | H2O-Lightning-4B ([*H2O-Lightning-4B*](SUMMARIES.md#web-skwpxqtg)) | Qwen3.5-4B | Serving shim over choice, yes/no and score | One-way or two-way reading mode | n.d. | Open | Saved calibration plus yes/no adjustment | Model card + code |
 | d1-3B / d1-omni-600M (Liquid AI; [*Open d1: Edge decision models for text, vision, and audio*](SUMMARIES.md#web-4u52t7rc)) | Distinct backbones; omni is a 587M encoder | Decision head | Omni: encoder | n.d. | Downloadable, commercial-use condition | n.d. | Provider claim + inference code |
 | Microsoft-Decision-1 ([*Introducing Microsoft-Decision-1, our model for fast decision-making*](SUMMARIES.md#web-lelm4ubr)) | Qwen3.5-9B post-trained | Single-pass option probabilities | n.d. | n.d. | Hosted only | n.d. (provider reports calibration) | Provider claim; evaluated in [S1A] |
-| GLiDE (Fastino; [*Introducing GLiDE: The First Thinking Decision Model*](SUMMARIES.md#web-msejsvgw)) | Unconfirmed | Direct option scoring, extra reasoning when uncertain | n.d. | Several questions; usage counts internal passes | Hosted only | n.d. | Provider claim |
+| GLiDE ([hosted](SUMMARIES.md#web-msejsvgw) and [checkpoint](SUMMARIES.md#web-dlx8d2d5)) | 27B checkpoint, hosted size unconfirmed | Option scoring with optional extra computation | Bidirectional in full-attention layers of the reported model | Several questions, separate rendered prompts | Community license for 27B | Soft teacher targets | [Technical report](SUMMARIES.md#glide-a-fast-calibrated-decision-model-distilled-from-reasoning-teachers) and card |
+| Drex Max ([Nace.AI](SUMMARIES.md#web-vqmadvb4)) | 27B dense | 255-way decision head | Noncausal | Multiple questions per state | Open RAIL-M | Adjusted feedback during training | [Drex report](SUMMARIES.md#towards-foundation-decision-models-drex) and card |
+| [Sieve-31B-v3](SUMMARIES.md#web-apz3xfdy) and [KnowLine-31B-Gen1](SUMMARIES.md#web-xwjnyvme) | Gemma 4 31B IT | Sieve uses label logits, KnowLine repeats short text prompts | See serving code | Several questions supported | Apache-2.0 | KnowLine uses question-specific temperatures | Developer cards |
+| [Mammoth-1](SUMMARIES.md#web-k2xe3le4) | Qwen3.5-27B | Typed option scores | n.d. | Several questions per request | MIT and Apache-2.0 | n.d. | Baseten card |
+| [d1-2B](SUMMARIES.md#web-didlig3w) | LFM3-VL-2B | Named typed answers, including extraction | Hybrid attention | Several questions per state | LFM 1.0 | See serving code | Liquid AI card |
 | Solar Decide (Upstage; [*Solar Decide*](SUMMARIES.md#web-qzkmbk7l)) | Built on Solar Mini 4 | n.d. | n.d. | n.d. | Hosted beta | n.d. | Provider claim |
 | Mercury Decide (Inception; [*Mercury Decide: Create a decision*](SUMMARIES.md#web-ps2pzgda)) | n.d. | n.d. | n.d. | Shared state, named questions | Hosted only | n.d. | Provider API reference |
 | Decisions API, GPT-6 Luna (OpenAI; [*Build more responsive apps with the Decisions API*](SUMMARIES.md#web-q9x2h26h)) | n.d. | n.d. | n.d. | Up to 400 questions per request; pass structure n.d. | Hosted only | n.d. | Provider claim; evaluated in [S1A] |
@@ -148,14 +152,23 @@ are not claims about training-data inheritance or priority.
 | 2026-10 | Zhuang et al. (2026), [StartLux-Decision: AutoThink Decision Models with Reinforcement Learning for Calibrated Deliberative Decisions](SUMMARIES.md#startlux-decision-autothink-decision-models-with-reinforcement-learning-for-calibrated-deliberative-decisions) | Instant and AutoThink models combine bidirectional readout, selective reasoning and decision-weighted probability rewards. | Direct option scoring, reasoning supervision and proper scoring rules |
 | 2026-10 | Deußer et al. (2026), [Evaluating and Benchmarking the System One Model Jev](SUMMARIES.md#deusser-benchmark) | v2 combines the 37-dataset static benchmark with sequential environments: static confidence and near-optimal one-step actions do not ensure effective multi-step control | Typed choice, binary and ordinal interfaces |
 | 2026-10 | Li et al. (2026), [JEV-as-a-Judge: Accept When Confident, Escalate When Unsure](SUMMARIES.md#jev-judge) | Frozen and prospective escalation tests; filed 29 October | Selective prediction and cascaded judging |
+| 2026-10 | Rafe and Das (2026), [Estimating uncoded crash factors with tabular foundation and system one models: Kumo Tabular and Jev](SUMMARIES.md#estimating-uncoded-crash-factors-with-tabular-foundation-and-system-one-models-kumo-tabular-and-jev) | Sampled narratives help correct population totals estimated from structured records. | Survey sampling and human validation |
+| 2026-10 | Subramanian (2026), [To Jev or Not to Jev: When Can System-1 Decision Models Replace LLM Judges?](SUMMARIES.md#to-jev-or-not-to-jev-when-can-system-1-decision-models-replace-llm-judges) | Judge quality depends on the task, access to a reference answer and the option to escalate. | Pairwise judging and selective escalation |
 | 2026-11 | Shen et al. (2026), [MMDM: Measuring Massive Multitask Decision Making](SUMMARIES.md#mmdm-measuring-massive-multitask-decision-making) | Static benchmark separates complete valid-set recovery and soft-label fidelity from single-select accuracy on long inputs and large option sets. | Typed probability outputs, constrained selection and source-grounded task construction |
 | 2026-11 | Liu et al. (2026), [Actor, Judge, or Teacher? Understanding Decision Models in Long-Horizon Agents](SUMMARIES.md#actor-judge-or-teacher-understanding-decision-models-in-long-horizon-agents) | Retrospective progress judgments improve policy training on two environments | Jev, GPT Decisions, Decider and GRPO |
 | 2026-11 | Cao et al. (2026), [SearchJev: A Calibrated System-1 Model for Search Agents](SUMMARIES.md#searchjev) | Six search decisions, matched one-hot supervision and peer comparisons in v3 | Direct readout and hybrid search control |
 | 2026-11 | Geuter et al. 2026 — [Releasing the Inner Jev: A Simple Recipe for Open Decision Models](SUMMARIES.md#releasing-the-inner-jev-a-simple-recipe-for-open-decision-models) | Jeff 1.1 measures the gains from supervised adaptation and the cost of reasoning on low-confidence questions. | Frozen instruction-tuned LMs, temperature calibration and supervised LoRA |
+| 2026-11 | Allahyar et al. (2026), [GLiDE: a fast, calibrated decision model distilled from reasoning teachers](SUMMARIES.md#glide-a-fast-calibrated-decision-model-distilled-from-reasoning-teachers) | GLiDE distils a reasoning teacher’s option probabilities into a single-pass model. | Teacher distillation |
+| 2026-11 | Dhankhar et al. (2026), [Towards foundation decision models: Drex](SUMMARIES.md#towards-foundation-decision-models-drex) | Drex compares supervised training and reinforcement learning across a family of typed predictors. | Adjusted feedback and consistency |
+| 2026-11 | Zhuang et al. (2026), [Beyond Ranking: Are Decision Models Calibrated Relevance Scorers?](SUMMARIES.md#beyond-ranking-are-decision-models-calibrated-relevance-scorers) | Relevance ranking survives a scale error large enough to mislead a cutoff rule. | Retrieval and calibration |
+| 2026-12 | Sifa et al. (2026), [When Can You Trust a Jev Probability? Typed Decision Models as Measurements](SUMMARIES.md#when-can-you-trust-a-jev-probability-typed-decision-models-as-measurements) | A calibrated average can hide the loss of information about which answers are wrong. | Proper scoring rules |
+| 2026-12 | Dan et al. (2026), [Decision Models Are Fast but Lenient Judges](SUMMARIES.md#decision-models-are-fast-but-lenient-judges) | Answering a question correctly gives little assurance that the judge will reject a wrong answer. | Matched solving and verification |
+| 2026-12 | Gondara et al. (2026), [Evaluating Jev-Style Decision Models Against LLM Judges for Data Selection](SUMMARIES.md#evaluating-jev-style-decision-models-against-llm-judges-for-data-selection) | Every scorer overestimates human approval in the selected top quarter. | Human labels and matched backbones |
+| 2026-12 | Rastogi and Saravia (2026), [Small Heads, Strong Decisions: A Controlled Study of Typed-Decision Models](SUMMARIES.md#small-heads-strong-decisions-a-controlled-study-of-typed-decision-models) | With training held fixed, backbone size matters more than readout complexity. | Controlled readout ablations |
 
 ## Web-source timeline
 
-These eighteen selected records have no PDFs. Verified announcement dates and
+These 26 selected records have no PDFs. Verified announcement dates and
 year-only undated cards are distinguished in the [web registry](papers/web_sources.json).
 A checkpoint upload is not automatically a public release. Source dates and
 current model specifications are separate; see [DECISION_MODELS.md](DECISION_MODELS.md).
@@ -164,6 +177,8 @@ current model specifications are separate; see [DECISION_MODELS.md](DECISION_MOD
 |---|---|---|
 | 2026 | H2O.ai 2026 — [H2O-Lightning-4B](SUMMARIES.md#web-skwpxqtg) | Open-weight probability readout with a concrete serving contract |
 | 2026 | Inception 2026 — [Mercury Decide: Create a decision](SUMMARIES.md#web-ps2pzgda) | Hosted decision contract and modality/request-size boundaries |
+| 2026 | TypeSafe 2026 — [Autoresearch feature discovery](SUMMARIES.md#web-q3fc6w8v) | Uses validation errors to propose new questions about text. |
+| 2026-09 | Edamame Labs 2026 — [tab-jev: Pluggable framework for predictions on mixed text and tabular data](SUMMARIES.md#web-ttng3mjx) | Combines typed predictions about text with the original numeric features. |
 | 2026-09-15 | Almeida 2026 — [Introducing System One Models & Jev](SUMMARIES.md#web-qezz55x7) | Provider interface and motivation |
 | 2026-09-18 | Bespoke-Nimble-9B — [model card](SUMMARIES.md#web-qpqupnhn) | A compact adaptation baseline with an explicit prompt builder and probability calculation. It is an adapter requiring the separately licensed base checkpoint, not a standalone merged model. |
 | 2026-09-22 | Upstage 2026 — [Solar Decide](SUMMARIES.md#web-qzkmbk7l) | Hosted long-context typed scoring and Korean-language deployment |
@@ -171,6 +186,9 @@ current model specifications are separate; see [DECISION_MODELS.md](DECISION_MOD
 | 2026-09-26 | InternLM 2026 — [Intern-Decision-4B](SUMMARIES.md#web-x58irxca) | Multi-field readout and calibration; 26 September upload and public demo |
 | 2026-09-30 | Sahibzada Allahyar, Mary Newhauser 2026 — [Introducing GLiDE: The First Thinking Decision Model](SUMMARIES.md#web-msejsvgw) | Variable inference effort behind a typed decision interface |
 | 2026-09-30 | Jared Palmer 2026 — [Kev-27B](SUMMARIES.md#web-q9s5d6r2) | Open-source candidate readout, adaptation and context validation |
+| 2026-10 | Liquid AI 2026 — [d1-2B](SUMMARIES.md#web-didlig3w) | d1-2B accepts video as well as images and text. |
+| 2026-10 | Fastino 2026 — [GLiDE-27B](SUMMARIES.md#web-dlx8d2d5) | GLiDE-27B provides a downloadable checkpoint with a 255-way readout. |
+| 2026-10 | Nace.AI 2026 — [Drex-max-V1](SUMMARIES.md#web-vqmadvb4) | Drex Max exposes a 27B multimodal model with a configurable request limit. |
 | 2026-10-01 | Chen et al. 2026 — [Introducing Clef: our open-source decision models, and new RL fine-tuning platform](SUMMARIES.md#web-mwjhy75j) | Open architecture and adaptation |
 | 2026-10-01 | Brooker et al. 2026 — [Introducing Strands Decider 2B: a small, open source, decision model](SUMMARIES.md#web-gi68ips2) | Local model and public development materials |
 | 2026-10-01 | SII-Decision-27B-Full — [model card](SUMMARIES.md#web-bv5nwe2l) | A checkpoint-specific companion to Duan et al., General Decision Models: Benchmarking and Insights Beyond Jev. It separates full-rank adaptation from the related LoRA variants and provides training/inference provenance. |
@@ -179,7 +197,10 @@ current model specifications are separate; see [DECISION_MODELS.md](DECISION_MOD
 | 2026-10-07 | Liquid AI 2026 — [Open d1: Edge decision models for text, vision, and audio](SUMMARIES.md#web-4u52t7rc) | Edge and modality expansion |
 | 2026-10-09 | Srivastava 2026 — [Introducing Microsoft-Decision-1, our model for fast decision-making](SUMMARIES.md#web-lelm4ubr) | Hosted release and provider evaluation |
 | 2026-10-19 | d3-turbo: A Multimodal Decision Model that Reads Once — [model card](SUMMARIES.md#web-4sx3r3c2) | A later serving and multimodal extension of the Decision 2.0 family already covered here. It distinguishes shared-state multi-question processing from field-by-field scoring. |
+| 2026-10-21 | Baseten 2026 — [Mammoth-1](SUMMARIES.md#web-k2xe3le4) | Mammoth-1 scores typed questions over text and images with a 27B backbone. |
 | 2026-10-22 | OpenAI 2026 — [Build more responsive apps with the Decisions API](SUMMARIES.md#web-q9x2h26h) | Hosted typed decisions, shared-input caching and explicit endpoint billing |
+| 2026-10-24 | PelaAI 2026 — [KnowLine-31B-Gen1](SUMMARIES.md#web-xwjnyvme) | KnowLine repeats short text prompts and sets temperatures by question type. |
+| 2026-10-27 | Sthanika AI 2026 — [Sieve-31B-v3](SUMMARIES.md#web-apz3xfdy) | Sieve scores answer labels directly after a full Gemma 4 fine-tune. |
 
 ## Decisions and available information
 
@@ -219,6 +240,10 @@ environment control are different tests. These are task-specific observations,
 not a universal claim that direct decision models cannot act sequentially.
 
 Haochen Liu et al. (2026, [*Actor, Judge, or Teacher?*](SUMMARIES.md#actor-judge-or-teacher-understanding-decision-models-in-long-horizon-agents)) test what changes when the outcome becomes visible. On ALFWorld, Jev succeeds as an actor on 42.9% of tasks. The smaller Qwen policy trained with its hindsight progress scores succeeds on 82.9%, against 72.8% for the reported GRPO baseline. Simply asking the hindsight judge about eventual success yields 69.3%. Hindsight helps when the question distinguishes the contribution of a single step. Only the teacher gets the completed trajectory during training.
+
+A practical example shows why the unit of analysis matters. In [Estimating uncoded crash factors with tabular foundation and system one models: Kumo Tabular and Jev](SUMMARIES.md#estimating-uncoded-crash-factors-with-tabular-foundation-and-system-one-models-kumo-tabular-and-jev), Rafe and Das (2026) give the structured fields of every crash to Kumo Tabular and selected narratives to Jev. Reading the cases where the two disagree finds discrepancies much more often than reading at random. Estimating prevalence calls for a different sample. The authors use known sampling probabilities and human judgments to correct the population totals. Counting positive verdicts on the priority list would exaggerate disagreement.
+
+The same distinction applies when a model creates features. [Edamame Labs’ tab-jev](SUMMARIES.md#web-ttng3mjx) combines typed probabilities with numeric fields. [TypeSafe’s feature discovery example](SUMMARIES.md#web-q3fc6w8v) goes further and lets a language model propose new questions after seeing errors. A test set for this procedure has to remain unseen during question design as well as classifier fitting.
 
 ## Readout, adaptation and selective computation
 
@@ -260,6 +285,10 @@ the longest computations. *Interpretation:* supervision, temperature scaling,
 attention changes, reasoning budgets and backbone choice should each be
 reported separately; none of these papers isolates "the typed interface" as the
 cause of a gain.
+
+What does a specialized head buy? In [Small Heads, Strong Decisions: A Controlled Study of Typed-Decision Models](SUMMARIES.md#small-heads-strong-decisions-a-controlled-study-of-typed-decision-models), Rastogi and Saravia (2026) hold the backbone and training data fixed. All five readouts land within 0.7 percentage points in domain. Moving from Qwen3-0.6B to Qwen3-4B buys eleven points on held-out sources. Reading several questions together also saves time, though under causal attention a later question can use an earlier one. This suggests two inexpensive controls for a new model. Score the same options directly with the backbone and reverse the order of the questions.
+
+Two larger systems show why release scores cannot isolate the head. In [GLiDE: a fast, calibrated decision model distilled from reasoning teachers](SUMMARIES.md#glide-a-fast-calibrated-decision-model-distilled-from-reasoning-teachers), Allahyar et al. (2026) train on soft targets from reasoning teachers and relax causal masking in full-attention layers. In [Towards foundation decision models: Drex](SUMMARIES.md#towards-foundation-decision-models-drex), Dhankhar et al. (2026) add reinforcement learning from adjusted feedback and test consistency under option reordering. Both report Decision Index 0.4.1 results. GLiDE’s 71.52 refers to the hidden set and Drex Max’s 67.52 to the public suite. Subtracting the two would give a misleading estimate of the performance gap.
 
 ## Calibration has several meanings
 
@@ -307,6 +336,12 @@ label prevalence and calibration split. Evaluate frozen thresholds on disjoint
 data with coverage and error. For expected-value uses, test the full distribution
 and its coherence across question forms; argmax accuracy cannot validate
 probability-weighted scores or population estimates.
+
+Consider two systems that each report 90% confidence. One may be systematically too optimistic, yet still rank the safest decisions first. The other may report almost the same confidence for every case. The first system can direct reviewers to likely errors. The second gives them little guidance about which cases to read first.
+
+In [Beyond Ranking: Are Decision Models Calibrated Relevance Scorers?](SUMMARIES.md#beyond-ranking-are-decision-models-calibrated-relevance-scorers), Zhuang et al. (2026) find a clear example of the first pattern. Of the DL21 pairs that Jev scores above 0.9, just 66% are labelled relevant. A two-parameter correction fitted on DL19 improves the scale enough to support query-specific cutoffs. In [When Can You Trust a Jev Probability? Typed Decision Models as Measurements](SUMMARIES.md#when-can-you-trust-a-jev-probability-typed-decision-models-as-measurements), Sifa et al. (2026) show why that remedy has limits. In their controlled training runs a correctness-only reward can drive confidence towards certainty. Temperature scaling can improve average calibration without restoring the missing separation between right and wrong answers. Adding a Brier term helps preserve it.
+
+A third test asks which cases the user actually keeps. In [Evaluating Jev-Style Decision Models Against LLM Judges for Data Selection](SUMMARIES.md#evaluating-jev-style-decision-models-against-llm-judges-for-data-selection), Gondara et al. (2026) compare predicted quality with human approval in the top quarter selected by each scorer. Every scorer is too optimistic there. On their two datasets even 100 labelled examples for recalibration bring mean selection calibration error below 0.05 for every scorer. A useful audit therefore reports reliability over all cases, how well confidence ranks errors, and the error rate among decisions that pass the deployed threshold.
 
 ## Robustness and input sensitivity
 
@@ -394,6 +429,8 @@ and Jev with the best System-1 Brier scores. *Interpretation:* each ranking is o
 a benchmark built or selected by the winning team, or with different protocols,
 so no overall ordering follows. See [which evidence to trust](#which-evidence-to-trust).
 
+**A good answerer can be a lenient judge.** In [To Jev or Not to Jev: When Can System-1 Decision Models Replace LLM Judges?](SUMMARIES.md#to-jev-or-not-to-jev-when-can-system-1-decision-models-replace-llm-judges), Subramanian (2026) compares 14 fast judges with four generative settings on eleven benchmarks. On LLMBar a cascade matches the reported Opus result while escalating 17% of cases. In [Decision Models Are Fast but Lenient Judges](SUMMARIES.md#decision-models-are-fast-but-lenient-judges), Dan et al. (2026) hold the underlying question fixed and change the task from solving it to checking someone else’s answer. Even on 97 questions solved by all six closed-model settings, Jev rejects only 63.4% of wrong responses. Those results can coexist. Picking the better of two candidates, accepting a single candidate and deciding when to escalate each impose a different cost for a false positive. Measure that cost at the intended threshold and include the work of generating any reference answer.
+
 ## Which evidence to trust
 
 Evidence types, from strongest to weakest for a general claim
@@ -462,7 +499,7 @@ the evidence and its limits.
 
 ## Released model contracts and deployment cost
 
-The eighteen release records widen deployment choices without making interfaces
+The 26 online records widen deployment choices without making interfaces
 equivalent. Together AI 2026 (*Tev1-4B-experimental*) generates an answer letter
 through an ordinary LM head; OpenAI 2026 (*Build more responsive apps with the
 Decisions API*), Upstage 2026 (*Solar Decide*) and Inception 2026 (*Mercury

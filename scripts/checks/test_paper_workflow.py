@@ -380,6 +380,16 @@ class WorkflowCase(unittest.TestCase):
 
 
 class ReaderCase(unittest.TestCase):
+    def test_software_credit_uses_programmer_without_changing_paper_authorship(self):
+        data = {"itemType": "computerProgram", "creators": [
+            {"creatorType": "programmer", "name": "Example Lab"},
+            {"creatorType": "author", "lastName": "Lee"},
+        ]}
+        self.assertEqual(sync.author_names({"data": data}), (["Example Lab"], ["Example Lab"]))
+        data["itemType"] = "preprint"
+        self.assertEqual(sync.author_names(data), (["Lee"], ["Lee"]))
+
+
     def test_primary_submission_history_uses_latest_version_not_first_date(self):
         page = '''<meta name="citation_title" content="A &amp; B">
         <div class="submission-history">

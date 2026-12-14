@@ -2,8 +2,8 @@
 
 A standalone knowledge repository for **models and methods for choosing actions**.
 The owner's Zotero collection matching **Decision Models** defines the exact corpus.
-Its selection concerns fast, schema-conditioned decision models: twenty-one
-research papers and eighteen web-only release posts/model cards. It is maintained
+Its selection concerns fast, schema-conditioned decision models: 30 research papers
+and 26 web sources, including release posts, software and model cards. It is maintained
 here and consumed elsewhere as a pinned, read-only Git submodule.
 
 ## The commands that matter
@@ -141,7 +141,7 @@ replace the requirement that the canonical corpus match the selected collection;
 prefer `--zotero ITEM_KEY` together with a supplied PDF path when resolving a missing
 attachment. The tool records overrides and refuses to move a Zotero-owned attachment.
 
-The eighteen selected blog posts/model cards are represented explicitly in the web
+The 26 selected online sources are represented explicitly in the web
 registry and summaries, with source URLs and review dates. No PDF or publication
 month is fabricated. TypeSafe's launch is dated 15 September 2026. Intern-Decision-4B
 is dated 26 September 2026: its first substantive model-card/checkpoint upload is

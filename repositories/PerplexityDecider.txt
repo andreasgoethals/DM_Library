@@ -2,10 +2,10 @@ DM Library source snapshot
 Do not edit: regenerate with scripts/dumps/refresh_repositories.py
 {
   "upstream": "https://huggingface.co/perplexity-ai/pplx-decider-v1.1-27b",
-  "revision": "14c9d90137962d300f3de95633f7b6535e80c5ce",
-  "revision_date": "2026-10-12T07:26:21.000Z",
+  "revision": "61eca6f0005b60e4b5f673c51fa2fd0035071314",
+  "revision_date": "2026-11-25T16:49:36.000Z",
   "slug": "perplexity-ai/pplx-decider-v1.1-27b",
-  "retrieved_utc": "2026-10-23T08:25:00+00:00",
+  "retrieved_utc": "2026-12-14T15:16:33+00:00",
   "identity_source": "https://huggingface.co/perplexity-ai/pplx-decider-v1.1-27b",
   "included_files": 33,
   "excluded_files": 15,

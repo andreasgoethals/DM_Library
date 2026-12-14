@@ -1,0 +1,2609 @@
+DM Library source snapshot
+Do not edit: regenerate with scripts/dumps/refresh_repositories.py
+{
+  "upstream": "https://huggingface.co/fastino/GLiDE-27B",
+  "revision": "061c7d4312670f98261c007f5fd24851a64124dc",
+  "revision_date": "2026-11-20T18:47:36.000Z",
+  "slug": "fastino/GLiDE-27B",
+  "retrieved_utc": "2026-12-14T15:36:15+00:00",
+  "identity_source": "https://huggingface.co/fastino/GLiDE-27B",
+  "included_files": 17,
+  "excluded_files": 13,
+  "file_sha256": [
+    {
+      "path": "LICENSE",
+      "bytes": 5177,
+      "sha256": "07baba666b4a986185f850912e85c679825599d4b13ee8a868e220ab1a2a5d3e"
+    },
+    {
+      "path": "NOTICE",
+      "bytes": 495,
+      "sha256": "9a3e5ac1b76b35de70ed32f9977045370f673278bc4cf9c1d0ba62f7ffbc4656"
+    },
+    {
+      "path": "README.md",
+      "bytes": 16631,
+      "sha256": "4d87c76597bc4bb18c6b9cc68598958a72239b59862bdae6347797e4350188b4"
+    },
+    {
+      "path": "chat_template.jinja",
+      "bytes": 8952,
+      "sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041"
+    },
+    {
+      "path": "config.json",
+      "bytes": 3298,
+      "sha256": "0792f5f0fca346147e010bc9196f87d19ca0df3bb4937d9c85f8cf383aa7b04f"
+    },
+    {
+      "path": "decision_config.json",
+      "bytes": 4751,
+      "sha256": "be2e8cb90cc901a1da176eef884f97d87c03b77ebc261517d902e272d7039d42"
+    },
+    {
+      "path": "generation_config.json",
+      "bytes": 214,
+      "sha256": "df6f86c3fdce573ecdb55cec35f502ddda70e70abe78288a78164aef120232e7"
+    },
+    {
+      "path": "glide/__init__.py",
+      "bytes": 255,
+      "sha256": "7e807d7d94895d436c43c2b2add0521608e208c5dde7e0016549c5b8ee5d7192"
+    },
+    {
+      "path": "glide/images.py",
+      "bytes": 2785,
+      "sha256": "4858f30b92819abe463d845886f3240145c532fd0dfc725f5a08586e7591c616"
+    },
+    {
+      "path": "glide/model.py",
+      "bytes": 18676,
+      "sha256": "202b865933cd2c8282e9363e80e9e2d76a84a4f0247d886753d9fdd67a7dc5cd"
+    },
+    {
+      "path": "glide/prompt.py",
+      "bytes": 6434,
+      "sha256": "e47149ac980fe12c3cb24ea0ee63822d5bcde71f32d4a5cc9f37499853948338"
+    },
+    {
+      "path": "glide/recurrent.py",
+      "bytes": 6034,
+      "sha256": "5814edb8404f4b9199f12a65033dbe979054b3b7eec398cdc02e3aa376cc2d71"
+    },
+    {
+      "path": "glide/server.py",
+      "bytes": 8420,
+      "sha256": "6fcf1ee8847ee52f3697d5d8baecbcd7df93a7da85b63b96feed41a2160a265b"
+    },
+    {
+      "path": "licenses/Qwen3.8-27B-LICENSE",
+      "bytes": 11544,
+      "sha256": "bbedc3fda3305820b977265f01b8619d87570a6739de3a5582c3464840f1e57a"
+    },
+    {
+      "path": "preprocessor_config.json",
+      "bytes": 390,
+      "sha256": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516"
+    },
+    {
+      "path": "requirements.txt",
+      "bytes": 390,
+      "sha256": "a75af0bae5435ce58fbc3e33f7dac5b8d158054c883458c4dc4d1b5a61661351"
+    },
+    {
+      "path": "tokenizer_config.json",
+      "bytes": 1124,
+      "sha256": "66e427c470fe580fe8c7b5725d857af23d8417e37fae62667ec698306a19987b"
+    }
+  ]
+}
+
+================================================
+FILE: README.md
+================================================
+---
+model_name: GLiDE-27B
+license: other
+library_name: transformers
+tags:
+- arxiv:2611.26509
+- decision-model
+- classification
+- multimodal
+license_name: fastino-community
+license_link: https://huggingface.co/fastino/GLiDE/blob/main/LICENSE
+---
+
+<a href="https://fastino.ai" target="_blank" rel="noopener noreferrer">
+  <img src="assets/fastino-glide-banner.svg" alt="Fastino Labs — GLiDE: decisions in a single forward pass" width="100%" />
+</a>
+
+# GLiDE 27B
+
+**Paper:** [GLiDE: A Fast, Calibrated Decision Model Distilled from Reasoning Teachers](https://arxiv.org/abs/2611.26509) (arXiv:2611.26509). If you use GLiDE, please [cite the paper](#citation).
+
+**Inference provider: [Fastino](https://fastino.ai)** — use GLiDE through Fastino's hosted API (`POST https://api.fastino.ai/v1/systemone`, model `fastino/GLiDE`). [Get an API key](https://agent.fastino.ai) · [API documentation](https://docs.fastino.ai/inference/systemone)
+
+GLiDE 27B is a 27B GLiDE decision model. It scores 72.49 on the Decision Index 0.3.1 public suite, measured with the
+official kit on one RTX PRO 6000, with a median latency of 112 ms per request on that GPU. Weights and compute are bf16.
+
+GLiDE is a decision model from <a href="https://fastino.ai" target="_blank" rel="noopener noreferrer">Fastino</a>. Given a state (text or JSON, optionally with images) and one or more typed questions, it returns a
+probability for every option of every question.
+
+## Fastino API
+
+Use GLiDE through <a href="https://docs.fastino.ai/inference/systemone" target="_blank" rel="noopener noreferrer">Fastino’s hosted API</a> for classification, routing, and scoring.
+Send decision requests to `POST https://api.fastino.ai/v1/systemone` with model `fastino/GLiDE`.
+<a href="https://agent.fastino.ai" target="_blank" rel="noopener noreferrer">Create an account and get an API key</a>, or follow the <a href="https://docs.fastino.ai/quickstart" target="_blank" rel="noopener noreferrer">API quickstart</a>.
+The instructions below cover running this repository locally.
+
+## Overview
+
+- **Typed decisions:** `choice` (one of up to 255 named options), `noul` (yes / no, returns P(yes)) and `score` (ordered levels).
+- **Probabilities for every option,** read from a 255-way decision readout. Nothing is generated.
+- **One forward pass per question.** All questions of a request (and of concurrent requests) are scored together in micro-batches.
+- **Text, JSON and images:** the state can be a string, any JSON value, or a list of text and image parts.
+- **Long contexts:** up to 40,000 tokens per question prompt by default (state, question, options and image tokens).
+- **Interfaces:** a Python API and an HTTP server speaking the System One format (`POST /v1/systemone`).
+
+## Hardware and memory
+
+| | |
+|---|---|
+| Weights | bf16, 52.2 GB on disk: 51.2 GB language model, 0.92 GB vision encoder, 2.6 MB readout |
+| GPU | one GPU with 80 GB or more |
+| GPU memory | 52.2 GB after loading; 56.4 GB peak over the 750-request latency sample below |
+| Tested GPU | NVIDIA RTX PRO 6000 Blackwell Server Edition (96 GB) |
+| Load time | 10 s from a warm local cache; longer from network storage |
+
+Weights are copied to the GPU tensor by tensor, so host memory use during loading stays low. Image preprocessing runs on the CPU.
+
+## Install
+
+```bash
+pip install huggingface_hub
+hf download fastino/GLiDE --local-dir GLiDE-27B
+cd GLiDE-27B
+pip install -r requirements.txt
+```
+
+- Tested with Python 3.12, `torch==2.14.0` and `transformers==5.17.0` (all pins are in `requirements.txt`).
+- `flash-linear-attention==0.5.2` is optional but recommended: it provides fast kernels for the linear-attention layers. Without it
+  transformers falls back to a much slower PyTorch implementation, which was not part of the validation. All numbers below were
+  measured with it installed.
+- At load, transformers logs that `causal_conv1d` is not installed and uses its PyTorch path. This is expected: the validated setup
+  does not use that package.
+- The `glide/` package lives at the repository root: run from the repository directory or add it to `PYTHONPATH`.
+
+## Quickstart
+
+### Python
+
+```python
+from glide import Glide
+
+model = Glide.from_pretrained("GLiDE-27B")   # local directory, or the Hub repo id "fastino/GLiDE"
+
+result = model.decide(
+    state={"ticket": "I was charged twice for order #4821 and the second charge is still pending.", "customer_tier": "gold"},
+    questions={
+        "intent": {"type": "choice", "instructions": "What does the customer want?",
+                   "criteria": {"refund": "Get money back", "cancel": "Cancel the order",
+                                "track": "Track a delivery", "other": "Something else"}},
+        "urgent": {"type": "noul", "instructions": "Should this ticket be escalated today?"},
+        "priority": {"type": "score", "instructions": "What support priority should this ticket get?",
+                     "criteria": ["low: no impact on the customer", "medium: the customer is inconvenienced",
+                                  "high: the customer has lost money or cannot use the service"]},
+    },
+)
+```
+
+Result on an RTX PRO 6000 (rounded):
+
+```json
+{
+  "model": "glide-27b",
+  "answers": {
+    "intent": {"type": "choice", "choice": "refund", "confidence": 0.9639, "probabilities": {"refund": 0.9808, "cancel": 0.0019, "track": 0.0005, "other": 0.0169}},
+    "urgent": {"type": "noul", "noul": 0.852, "confidence": 0.7039},
+    "priority": {"type": "score", "score": 2, "expected_level": 1.9465, "confidence": 0.9023, "probabilities": {"0": 0.0031, "1": 0.0473, "2": 0.9496}}
+  },
+  "usage": {"input_tokens": 316, "output_tokens": 0}
+}
+```
+
+With images (PIL images, file paths, bytes, base64 strings or data URLs):
+
+```python
+from PIL import Image, ImageDraw
+
+img = Image.new("RGB", (512, 512), "white")
+ImageDraw.Draw(img).ellipse((128, 128, 384, 384), fill="red")
+
+result = model.decide(
+    state="A product photo from the catalogue.",
+    questions={
+        "color": {"type": "choice", "instructions": "What color is the shape in the image?",
+                  "criteria": {"red": "Red", "green": "Green", "blue": "Blue"}},
+        "circle": {"type": "noul", "instructions": "Is the shape a circle?"},
+    },
+    images=[img],
+)
+```
+
+```json
+{
+  "model": "glide-27b",
+  "answers": {
+    "color": {"type": "choice", "choice": "red", "confidence": 0.9998, "probabilities": {"red": 0.9998, "green": 0.0001, "blue": 0.0001}},
+    "circle": {"type": "noul", "noul": 0.9981, "confidence": 0.9961}
+  },
+  "usage": {"input_tokens": 653, "output_tokens": 0}
+}
+```
+
+`model.decide_batch([{"state": ..., "questions": ...}, ...])` scores several requests together and returns one item per request: a
+response dict, or a `glide.RequestError` for a request that cannot be served (`decide` raises it instead).
+
+### HTTP server
+
+```bash
+GLIDE_MODEL=/models/GLiDE-27B uvicorn glide.server:app --host 0.0.0.0 --port 8000
+# or
+python -m glide.server --model /models/GLiDE-27B --port 8000
+```
+
+The model loads at startup; `GET /health` answers once it is ready.
+
+```bash
+curl -s localhost:8000/v1/systemone -H 'Content-Type: application/json' -d '{
+  "model": "glide-27b",
+  "state": "Order #4821 was delivered to the wrong address and the customer wants it re-sent today.",
+  "questions": {
+    "action": {"type": "choice", "instructions": "What should support do next?",
+               "criteria": {"resend": "Re-ship the order", "refund": "Refund the order", "investigate": "Open a carrier investigation"}},
+    "urgent": {"type": "noul", "instructions": "Is the request time-sensitive?"}
+  }
+}'
+```
+
+With an image, the state is a list of parts:
+
+```bash
+IMG=$(base64 < photo.png | tr -d '\n')
+curl -s localhost:8000/v1/systemone -H 'Content-Type: application/json' -d '{
+  "model": "glide-27b",
+  "state": ["Inspection photo from line 3.", {"type": "image_url", "image_url": {"url": "data:image/png;base64,'"$IMG"'"}}],
+  "questions": {"damaged": {"type": "noul", "instructions": "Is there visible damage on the part?"}}
+}'
+```
+
+#### Request
+
+| Field | Type | Description |
+|---|---|---|
+| `model` | string | Optional. Ignored; the response reports the served model name (`GLIDE_MODEL_NAME`). |
+| `state` | string, JSON value, or list of parts | The context to decide on. A list that contains image parts is multimodal: text parts are strings or `{"type": "text", "text": "..."}`, image parts are `{"type": "image_url", "image_url": {"url": "data:image/png;base64,..."}}`. Text parts are joined with newlines; images are placed before the text. Any other value is used as is (JSON values are serialized). |
+| `questions` | object | `{key: question}`. Every question is answered independently, one forward pass each. |
+
+Question fields:
+
+| Field | Description |
+|---|---|
+| `type` | `choice`, `noul` or `score`. |
+| `instructions` | The question. A string; objects are rendered as `key: value` lines. |
+| `criteria` | **choice:** object `{option_key: description}`, 1 to 255 options, shown in the given order; descriptions may be strings or JSON (an empty description shows only the key). **noul:** optional `{"true": "...", "false": "..."}` descriptions (default Yes / No). **score:** a list of level descriptions (level *i* is index *i*), or an object keyed by numeric level (sorted ascending and re-indexed from 0). |
+
+Images must be inline (data URLs or raw base64); remote URLs are not fetched. Each image is resized to at most
+`GLIDE_MAX_PIXELS` pixels (default 1024 x 1024, i.e. at most 1,024 image tokens).
+
+#### Response
+
+For the first curl request above (RTX PRO 6000, rounded; the HTTP response also carries `latency_ms`):
+
+```json
+{
+  "model": "glide-27b",
+  "answers": {
+    "action": {"type": "choice", "choice": "investigate", "confidence": 0.6127, "probabilities": {"resend": 0.1909, "refund": 0.0056, "investigate": 0.8036}},
+    "urgent": {"type": "noul", "noul": 0.9937, "confidence": 0.9874}
+  },
+  "usage": {"input_tokens": 172, "output_tokens": 0}
+}
+```
+
+| Answer type | Fields |
+|---|---|
+| `choice` | `choice`: most probable key. `probabilities`: `{key: p}` over all options, summing to 1. `confidence`: top minus second probability. |
+| `noul` | `noul`: P(true). `confidence`: \|2 P(true) - 1\|. |
+| `score` | `score`: most probable level index. `expected_level`: sum of index x probability. `probabilities`: `{"0": p, "1": p, ...}`. `confidence`: top minus second probability. |
+
+`usage.input_tokens` is the prompt length summed over the request's questions (image tokens included). `latency_ms` is the server-side
+time for the request (queueing plus inference).
+
+Errors return `{"error": "..."}`: 422 for requests the model cannot serve (see below), 401 for a missing or wrong API key, 503 when the
+queue is full, 504 on timeout, 500 for an internal error.
+
+## Production notes
+
+**Process model.** Run one server process per GPU (`workers=1`) and scale out with replicas behind a load balancer. A single worker
+thread owns the GPU; HTTP handler threads only queue requests and wait for results.
+
+**Batching and concurrency** (environment variables):
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `GLIDE_MODEL` | required | Model directory or Hub repo id. |
+| `GLIDE_MODEL_NAME` | `glide-27b` | `model` field in responses. |
+| `GLIDE_DEVICE` | `cuda` | Torch device, e.g. `cuda:1`. |
+| `GLIDE_MAX_BATCH` | 16 | Max requests scored together in one micro-batch. |
+| `GLIDE_BATCH_WAIT_MS` | 5 | How long the worker waits to fill a micro-batch. |
+| `GLIDE_TOKEN_BUDGET` | 16384 | Max padded tokens per forward pass; question prompts are length-sorted and packed under it (a longer prompt runs alone). |
+| `GLIDE_MAX_LEN` | 40000 | Max tokens per question prompt, image tokens included. |
+| `GLIDE_MAX_QUEUE` | 1024 | Queued requests before new ones get 503. |
+| `GLIDE_REQUEST_TIMEOUT_S` | 600 | Max wait for a result before 504. |
+| `GLIDE_THREADS` | 1024 | HTTP handler threads (concurrent open requests). |
+| `GLIDE_API_KEY` | unset | If set, require `Authorization: Bearer <key>`. |
+| `GLIDE_MIN_PIXELS` / `GLIDE_MAX_PIXELS` | 65536 / 1048576 | Image resize bounds. |
+
+**Max context.** 40,000 tokens per question prompt by default. Full-attention cost grows quadratically with length, so long
+prompts dominate a micro-batch; set client timeouts with headroom (for example
+60 s). Raising `GLIDE_MAX_LEN` is possible but untested.
+
+**Health.** `GET /health` returns `{"status": "ok", ...}` with the queue length and batch counters once the model is loaded.
+
+**Latency** (bf16, warm, one request at a time; 750 requests of mixed length with 2.3 questions per request on average):
+
+| Path | Median | Mean | p80 | p90 | p99 |
+|---|---|---|---|---|---|
+| Python API, RTX PRO 6000 Blackwell (96 GB) | 112 ms | 356 ms | 328 ms | 1,093 ms | 3,702 ms |
+| HTTP server, same GPU (client wall time) | 113 ms | 357 ms | 328 ms | 1,093 ms | 3,695 ms |
+
+Latency grows with prompt length and the number of questions. HTTP adds about 2 ms per request on localhost (server-side
+`latency_ms` vs client wall time). Requests with one small image (50 requests, 1.3 questions each) took 122 ms median. On this
+mix one request already keeps the GPU busy, so add replicas for throughput.
+
+**Cold start and the kernel cache.** The linear-attention kernels are compiled and autotuned by Triton on first use of each new
+shape, so the first requests of a fresh process take seconds longer. Compiled kernels and autotuning results are cached on disk
+(`TRITON_CACHE_DIR`, default `~/.triton/cache`) and reused by a restarted process. In production:
+
+1. point `TRITON_CACHE_DIR` at persistent storage shared by replicas with the same GPU type and software versions;
+2. after the first deployment (or an upgrade), replay a few hundred representative requests through one replica to fill the cache;
+3. keep a replica out of rotation until `/health` is up and its first warm-up requests have returned.
+
+**Unsupported requests** get HTTP 422 with a message:
+
+- more than 255 options: `options per choice exceeds the label set (N > 255)`
+- a question prompt over `GLIDE_MAX_LEN`: `prompt exceeds the maximum context length`
+- an image that cannot be decoded: `invalid image: ...`
+- an unknown question type, missing `state`, or malformed `questions` / `criteria`
+
+A request with an empty `questions` object returns 200 with empty `answers`.
+
+**Determinism.** There is no sampling. The same request scored alone gives bit-identical results on the same GPU type and
+software stack. The questions of one request always share forward passes; when concurrent requests are also micro-batched,
+padding changes the shape of the bf16 computation and probabilities move slightly; separate processes or machines can also differ
+in the last bits (different kernel autotuning). Set `GLIDE_MAX_BATCH=1` when results must not depend on other traffic.
+
+**Precision.** Weights and compute are bf16 with PyTorch SDPA attention (`Glide.from_pretrained` disables the cuDNN SDPA backend
+process-wide, so the memory-efficient kernel is used).
+
+**Logging.** Request contents are not logged.
+
+## Performance
+
+Decision Index 0.3.1 public suite: 72.49, measured with the official kit on one RTX PRO 6000.
+
+## Limitations
+
+- It chooses among the options it is given; it does not generate text or explanations.
+- Probabilities are model estimates; set decision thresholds on your own data.
+- At most 255 options per question and 40,000 tokens per question prompt (default); larger requests are rejected with 422.
+- Images: still images supplied inline only; no video and no remote URLs.
+- Cost grows with the number of questions: each question is a separate forward pass over the full state.
+
+## Citation
+
+If you use GLiDE, please cite our paper, [arXiv:2611.26509](https://arxiv.org/abs/2611.26509):
+
+```bibtex
+@misc{allahyar2026glide,
+  title         = {GLiDE: A Fast, Calibrated Decision Model Distilled from Reasoning Teachers},
+  author        = {Allahyar, Sahibzada and White, Julia and Atreja, Dhruv and Hurn-Maloney, George and Zaratiana, Urchade},
+  year          = {2026},
+  eprint        = {2611.26509},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.AI},
+  url           = {https://arxiv.org/abs/2611.26509}
+}
+```
+
+## License
+
+GLiDE’s Fastino contributions are licensed under the <a href="https://huggingface.co/fastino/GLiDE/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Fastino Community License</a>. Third-party components retain their original licenses; see the <a href="https://huggingface.co/fastino/GLiDE/blob/main/NOTICE" target="_blank" rel="noopener noreferrer">NOTICE</a> in the public GLiDE repository for attribution.
+
+
+
+================================================
+FILE: chat_template.jinja
+================================================
+{%- set image_count = namespace(value=0) %}
+{%- set video_count = namespace(value=0) %}
+{%- macro render_content(content, do_vision_count, is_system_content=false) %}
+    {%- if content is string %}
+        {{- content }}
+    {%- elif content is iterable and content is not mapping %}
+        {%- for item in content %}
+            {%- if 'image' in item or 'image_url' in item or item.type == 'image' %}
+                {%- if is_system_content %}
+                    {{- raise_exception('System message cannot contain images.') }}
+                {%- endif %}
+                {%- if do_vision_count %}
+                    {%- set image_count.value = image_count.value + 1 %}
+                {%- endif %}
+                {%- if add_vision_id %}
+                    {{- 'Picture ' ~ image_count.value ~ ': ' }}
+                {%- endif %}
+                {{- '<|vision_start|><|image_pad|><|vision_end|>' }}
+            {%- elif 'video' in item or item.type == 'video' %}
+                {%- if is_system_content %}
+                    {{- raise_exception('System message cannot contain videos.') }}
+                {%- endif %}
+                {%- if do_vision_count %}
+                    {%- set video_count.value = video_count.value + 1 %}
+                {%- endif %}
+                {%- if add_vision_id %}
+                    {{- 'Video ' ~ video_count.value ~ ': ' }}
+                {%- endif %}
+                {{- '<|vision_start|><|video_pad|><|vision_end|>' }}
+            {%- elif 'text' in item %}
+                {{- item.text }}
+            {%- else %}
+                {{- raise_exception('Unexpected item type in content.') }}
+            {%- endif %}
+        {%- endfor %}
+    {%- elif content is none or content is undefined %}
+        {{- '' }}
+    {%- else %}
+        {{- raise_exception('Unexpected content type.') }}
+    {%- endif %}
+{%- endmacro %}
+{%- if not messages %}
+    {{- raise_exception('No messages provided.') }}
+{%- endif %}
+{%- set reasoning_instructions = '' %}
+{%- if enable_thinking is undefined or enable_thinking is true %}
+    {%- set resolved_reasoning_effort = reasoning_effort|default('xhigh') %}
+    {%- if resolved_reasoning_effort not in ('xhigh', 'medium', 'low') %}
+        {{- raise_exception('Unexpected reasoning effort ' ~ reasoning_effort ~ '. Supported types are xhigh (default), medium, and low.') }}
+    {%- endif %}
+    {%- if resolved_reasoning_effort == 'xhigh' %}
+        {%- set reasoning_instructions = 'Reasoning effort is set to xhigh. Please think carefully through the task, validate key assumptions, consider plausible alternatives, and prioritize correctness, consistency, and clarity in the final answer.' %}
+    {%- elif resolved_reasoning_effort == 'low' %}
+        {%- set reasoning_instructions = 'Reasoning effort is set to low. Keep your thinking brief and focused, moving directly to the conclusion without unnecessary elaboration.' %}
+    {%- endif %}
+{%- endif %}
+{%- if tools and tools is iterable and tools is not mapping %}
+    {{- '<|im_start|>system\n' }}
+    {%- if reasoning_instructions %}
+        {{- reasoning_instructions + '\n\n' }}
+    {%- endif %}
+    {{- "# Tools\n\nYou have access to the following functions:\n\n<tools>" }}
+    {%- for tool in tools %}
+        {{- "\n" }}
+        {{- tool | tojson }}
+    {%- endfor %}
+    {{- "\n</tools>" }}
+    {{- '\n\nIf you choose to call a function ONLY reply in the following format with NO suffix:\n\n<tool_call>\n<function=example_function_name>\n<parameter=example_parameter_1>\nvalue_1\n</parameter>\n<parameter=example_parameter_2>\nThis is the value for the second parameter\nthat can span\nmultiple lines\n</parameter>\n</function>\n</tool_call>\n\n<IMPORTANT>\nReminder:\n- Function calls MUST follow the specified format: an inner <function=...></function> block must be nested within <tool_call></tool_call> XML tags\n- Required parameters MUST be specified\n- You may provide optional reasoning for your function call in natural language BEFORE the function call, but NOT after\n- If there is no function call available, answer the question like normal with your current knowledge and do not tell the user about function calls\n</IMPORTANT>' }}
+    {%- if messages[0].role == 'system' %}
+        {%- set content = render_content(messages[0].content, false, true)|trim %}
+        {%- if content %}
+            {{- '\n\n' + content }}
+        {%- endif %}
+    {%- endif %}
+    {{- '<|im_end|>\n' }}
+{%- else %}
+    {%- if messages[0].role == 'system' %}
+        {%- set content = render_content(messages[0].content, false, true)|trim %}
+        {%- if content %}
+            {{- '<|im_start|>system\n' + (reasoning_instructions + '\n\n' if reasoning_instructions else '')  + content + '<|im_end|>\n' }}
+        {%- elif reasoning_instructions %}
+            {{- '<|im_start|>system\n' + reasoning_instructions + '<|im_end|>\n' }}
+        {%- endif %}
+    {%- elif reasoning_instructions %}
+        {{- '<|im_start|>system\n' + reasoning_instructions + '<|im_end|>\n' }}
+    {%- endif %}
+{%- endif %}
+{%- set ns = namespace(multi_step_tool=true, last_query_index=messages|length - 1) %}
+{%- for message in messages[::-1] %}
+    {%- set index = (messages|length - 1) - loop.index0 %}
+    {%- if ns.multi_step_tool and message.role == "user" %}
+        {%- set content = render_content(message.content, false)|trim %}
+        {%- if not(content.startswith('<tool_response>') and content.endswith('</tool_response>')) %}
+            {%- set ns.multi_step_tool = false %}
+            {%- set ns.last_query_index = index %}
+        {%- endif %}
+    {%- endif %}
+{%- endfor %}
+{%- if ns.multi_step_tool %}
+    {{- raise_exception('No user query found in messages.') }}
+{%- endif %}
+{%- for message in messages %}
+    {%- set content = render_content(message.content, true)|trim %}
+    {%- if message.role == "system" %}
+        {%- if not loop.first %}
+            {{- raise_exception('System message must be at the beginning.') }}
+        {%- endif %}
+    {%- elif message.role == "user" %}
+        {{- '<|im_start|>' + message.role + '\n' + content + '<|im_end|>' + '\n' }}
+    {%- elif message.role == "assistant" %}
+        {%- set reasoning_content = '' %}
+        {%- if message.reasoning_content is string %}
+            {%- set reasoning_content = message.reasoning_content %}
+        {%- endif %}
+        {%- set reasoning_content = reasoning_content|trim %}
+        {%- if preserve_thinking is undefined or preserve_thinking is true or loop.index0 > ns.last_query_index %}
+            {{- '<|im_start|>' + message.role + '\n<think>\n' + reasoning_content + '\n</think>\n\n' + content }}
+        {%- else %}
+            {{- '<|im_start|>' + message.role + '\n' + content }}
+        {%- endif %}
+        {%- if message.tool_calls and message.tool_calls is iterable and message.tool_calls is not mapping %}
+            {%- for tool_call in message.tool_calls %}
+                {%- if tool_call.function is defined %}
+                    {%- set tool_call = tool_call.function %}
+                {%- endif %}
+                {%- if loop.first %}
+                    {%- if content|trim %}
+                        {{- '\n\n<tool_call>\n<function=' + tool_call.name + '>\n' }}
+                    {%- else %}
+                        {{- '<tool_call>\n<function=' + tool_call.name + '>\n' }}
+                    {%- endif %}
+                {%- else %}
+                    {{- '\n<tool_call>\n<function=' + tool_call.name + '>\n' }}
+                {%- endif %}
+                {%- if tool_call.arguments is defined and tool_call.arguments != '' %}
+                    {%- for args_name, args_value in tool_call.arguments|items %}
+                        {{- '<parameter=' + args_name + '>\n' }}
+                        {%- set args_value = args_value | string if args_value is string else args_value | tojson | safe %}
+                        {{- args_value }}
+                        {{- '\n</parameter>\n' }}
+                    {%- endfor %}
+                {%- endif %}
+                {{- '</function>\n</tool_call>' }}
+            {%- endfor %}
+        {%- endif %}
+        {{- '<|im_end|>\n' }}
+    {%- elif message.role == "tool" %}
+        {%- if loop.previtem and loop.previtem.role != "tool" %}
+            {{- '<|im_start|>user' }}
+        {%- endif %}
+        {{- '\n<tool_response>\n' }}
+        {{- content }}
+        {{- '\n</tool_response>' }}
+        {%- if not loop.last and loop.nextitem.role != "tool" %}
+            {{- '<|im_end|>\n' }}
+        {%- elif loop.last %}
+            {{- '<|im_end|>\n' }}
+        {%- endif %}
+    {%- else %}
+        {{- raise_exception('Unexpected message role.') }}
+    {%- endif %}
+{%- endfor %}
+{%- if add_generation_prompt %}
+    {{- '<|im_start|>assistant\n' }}
+    {%- if enable_thinking is defined and enable_thinking is false %}
+        {{- '<think>\n\n</think>\n\n' }}
+    {%- else %}
+        {{- '<think>\n' }}
+    {%- endif %}
+{%- endif %}
+
+
+================================================
+FILE: config.json
+================================================
+{
+ "architectures": [
+  "Qwen3_5ForConditionalGeneration"
+ ],
+ "image_token_id": 248056,
+ "language_model_only": false,
+ "model_type": "qwen3_5",
+ "text_config": {
+  "attention_bias": false,
+  "attention_dropout": 0.0,
+  "attn_output_gate": true,
+  "bos_token_id": 248044,
+  "dtype": "bfloat16",
+  "eos_token_id": 248044,
+  "full_attention_interval": 4,
+  "head_dim": 256,
+  "hidden_act": "silu",
+  "hidden_size": 5120,
+  "initializer_range": 0.02,
+  "intermediate_size": 17408,
+  "layer_types": [
+   "linear_attention",
+   "linear_attention",
+   "linear_attention",
+   "full_attention",
+   "linear_attention",
+   "linear_attention",
+   "linear_attention",
+   "full_attention",
+   "linear_attention",
+   "linear_attention",
+   "linear_attention",
+   "full_attention",
+   "linear_attention",
+   "linear_attention",
+   "linear_attention",
+   "full_attention",
+   "linear_attention",
+   "linear_attention",
+   "linear_attention",
+   "full_attention",
+   "linear_attention",
+   "linear_attention",
+   "linear_attention",
+   "full_attention",
+   "linear_attention",
+   "linear_attention",
+   "linear_attention",
+   "full_attention",
+   "linear_attention",
+   "linear_attention",
+   "linear_attention",
+   "full_attention",
+   "linear_attention",
+   "linear_attention",
+   "linear_attention",
+   "full_attention",
+   "linear_attention",
+   "linear_attention",
+   "linear_attention",
+   "full_attention",
+   "linear_attention",
+   "linear_attention",
+   "linear_attention",
+   "full_attention",
+   "linear_attention",
+   "linear_attention",
+   "linear_attention",
+   "full_attention",
+   "linear_attention",
+   "linear_attention",
+   "linear_attention",
+   "full_attention",
+   "linear_attention",
+   "linear_attention",
+   "linear_attention",
+   "full_attention",
+   "linear_attention",
+   "linear_attention",
+   "linear_attention",
+   "full_attention",
+   "linear_attention",
+   "linear_attention",
+   "linear_attention",
+   "full_attention"
+  ],
+  "linear_conv_kernel_dim": 4,
+  "linear_key_head_dim": 128,
+  "linear_num_key_heads": 16,
+  "linear_num_value_heads": 48,
+  "linear_value_head_dim": 128,
+  "mamba_ssm_dtype": "float32",
+  "max_position_embeddings": 262144,
+  "model_type": "qwen3_5_text",
+  "mtp_num_hidden_layers": 1,
+  "mtp_use_dedicated_embeddings": false,
+  "num_attention_heads": 24,
+  "num_hidden_layers": 64,
+  "num_key_value_heads": 4,
+  "output_gate_type": "swish",
+  "pad_token_id": null,
+  "partial_rotary_factor": 0.25,
+  "rms_norm_eps": 1e-06,
+  "rope_parameters": {
+   "mrope_interleaved": true,
+   "mrope_section": [
+    11,
+    11,
+    10
+   ],
+   "partial_rotary_factor": 0.25,
+   "rope_theta": 10000000,
+   "rope_type": "default"
+  },
+  "tie_word_embeddings": false,
+  "use_cache": true,
+  "vocab_size": 248320
+ },
+ "tie_word_embeddings": false,
+ "transformers_version": "5.8.0.dev0",
+ "video_token_id": 248057,
+ "vision_config": {
+  "deepstack_visual_indexes": [],
+  "depth": 27,
+  "hidden_act": "gelu_pytorch_tanh",
+  "hidden_size": 1152,
+  "in_channels": 3,
+  "initializer_range": 0.02,
+  "intermediate_size": 4304,
+  "model_type": "qwen3_5",
+  "num_heads": 16,
+  "num_position_embeddings": 2304,
+  "out_hidden_size": 5120,
+  "patch_size": 16,
+  "spatial_merge_size": 2,
+  "temporal_patch_size": 2
+ },
+ "vision_end_token_id": 248054,
+ "vision_start_token_id": 248053
+}
+
+
+================================================
+FILE: decision_config.json
+================================================
+{
+ "format_version": 1,
+ "attention_mode": "noncausal_full_attention",
+ "pooling": "last",
+ "prompt_format": "glide-v1",
+ "temperature": 1.0,
+ "image_inputs": "Images are given as state parts of type image_url (data URLs). Each image becomes <|vision_start|><|image_pad|> x n<|vision_end|> before the state text, with multimodal rotary positions, in the same single forward pass.",
+ "codes": [
+  "A",
+  "B",
+  "C",
+  "D",
+  "E",
+  "F",
+  "G",
+  "H",
+  "I",
+  "J",
+  "K",
+  "L",
+  "M",
+  "N",
+  "O",
+  "P",
+  "Q",
+  "R",
+  "S",
+  "T",
+  "U",
+  "V",
+  "W",
+  "X",
+  "Y",
+  "Z",
+  "AA",
+  "AB",
+  "AC",
+  "AD",
+  "AE",
+  "AF",
+  "AG",
+  "AH",
+  "AI",
+  "AJ",
+  "AK",
+  "AL",
+  "AM",
+  "AN",
+  "AO",
+  "AP",
+  "AQ",
+  "AR",
+  "AS",
+  "AT",
+  "AU",
+  "AV",
+  "AW",
+  "AX",
+  "AY",
+  "AZ",
+  "BA",
+  "BB",
+  "BC",
+  "BD",
+  "BE",
+  "BF",
+  "BG",
+  "BH",
+  "BI",
+  "BJ",
+  "BK",
+  "BL",
+  "BM",
+  "BN",
+  "BO",
+  "BP",
+  "BR",
+  "BS",
+  "BT",
+  "BU",
+  "BV",
+  "BW",
+  "BX",
+  "BY",
+  "CA",
+  "CB",
+  "CC",
+  "CD",
+  "CE",
+  "CF",
+  "CG",
+  "CH",
+  "CI",
+  "CK",
+  "CL",
+  "CM",
+  "CN",
+  "CO",
+  "CP",
+  "CR",
+  "CS",
+  "CT",
+  "CU",
+  "CV",
+  "CW",
+  "CX",
+  "CY",
+  "DA",
+  "DB",
+  "DC",
+  "DD",
+  "DE",
+  "DF",
+  "DG",
+  "DH",
+  "DI",
+  "DJ",
+  "DK",
+  "DL",
+  "DM",
+  "DN",
+  "DO",
+  "DP",
+  "DR",
+  "DS",
+  "DT",
+  "DU",
+  "DV",
+  "DW",
+  "DX",
+  "DY",
+  "EA",
+  "EB",
+  "EC",
+  "ED",
+  "EE",
+  "EF",
+  "EG",
+  "EH",
+  "EI",
+  "EK",
+  "EL",
+  "EM",
+  "EN",
+  "EO",
+  "EP",
+  "EQ",
+  "ER",
+  "ES",
+  "ET",
+  "EU",
+  "EV",
+  "EW",
+  "EX",
+  "EZ",
+  "FA",
+  "FB",
+  "FC",
+  "FD",
+  "FE",
+  "FF",
+  "FG",
+  "FH",
+  "FI",
+  "FK",
+  "FL",
+  "FM",
+  "FN",
+  "FO",
+  "FP",
+  "FR",
+  "FS",
+  "FT",
+  "FU",
+  "FW",
+  "FX",
+  "FY",
+  "GA",
+  "GB",
+  "GC",
+  "GD",
+  "GE",
+  "GF",
+  "GG",
+  "GH",
+  "GI",
+  "GL",
+  "GM",
+  "GN",
+  "GO",
+  "GP",
+  "GR",
+  "GS",
+  "GT",
+  "GU",
+  "GV",
+  "GW",
+  "GX",
+  "GY",
+  "HA",
+  "HB",
+  "HC",
+  "HD",
+  "HE",
+  "HF",
+  "HG",
+  "HH",
+  "HI",
+  "HK",
+  "HL",
+  "HM",
+  "HN",
+  "HO",
+  "HP",
+  "HQ",
+  "HR",
+  "HS",
+  "HT",
+  "HU",
+  "HV",
+  "HW",
+  "HX",
+  "HY",
+  "HZ",
+  "IA",
+  "IB",
+  "IC",
+  "ID",
+  "IE",
+  "IF",
+  "IG",
+  "IH",
+  "II",
+  "IJ",
+  "IK",
+  "IL",
+  "IM",
+  "IN",
+  "IO",
+  "IP",
+  "IQ",
+  "IR",
+  "IS",
+  "IT",
+  "IU",
+  "IV",
+  "IW",
+  "IX",
+  "IZ",
+  "JA",
+  "JB",
+  "JC",
+  "JD",
+  "JE",
+  "JI",
+  "JJ",
+  "JK",
+  "JM",
+  "JO",
+  "JP",
+  "JR",
+  "JS",
+  "JT"
+ ],
+ "token_ids": [
+  32,
+  33,
+  34,
+  35,
+  36,
+  37,
+  38,
+  39,
+  40,
+  41,
+  42,
+  43,
+  44,
+  45,
+  46,
+  47,
+  48,
+  49,
+  50,
+  51,
+  52,
+  53,
+  54,
+  55,
+  56,
+  57,
+  5840,
+  1803,
+  1646,
+  1745,
+  13276,
+  8018,
+  1825,
+  28946,
+  15015,
+  29595,
+  11568,
+  939,
+  1354,
+  1058,
+  18183,
+  2456,
+  88898,
+  905,
+  1846,
+  802,
+  33869,
+  7839,
+  14006,
+  2860,
+  2926,
+  22828,
+  6844,
+  9798,
+  4738,
+  9265,
+  11261,
+  19278,
+  36513,
+  93801,
+  8335,
+  14544,
+  85266,
+  9110,
+  28000,
+  15137,
+  4525,
+  25261,
+  12717,
+  7116,
+  17078,
+  14497,
+  57339,
+  74909,
+  52072,
+  19305,
+  4887,
+  12607,
+  3580,
+  6281,
+  2036,
+  9362,
+  8533,
+  2080,
+  10911,
+  2925,
+  3040,
+  9690,
+  27731,
+  8023,
+  6901,
+  8702,
+  6211,
+  1123,
+  16307,
+  18990,
+  64045,
+  63037,
+  33380,
+  6151,
+  3392,
+  5449,
+  3967,
+  1113,
+  5095,
+  51923,
+  49600,
+  17099,
+  51483,
+  17756,
+  16037,
+  8135,
+  30237,
+  5683,
+  9992,
+  7444,
+  5751,
+  10284,
+  20887,
+  59884,
+  52396,
+  16103,
+  67547,
+  18535,
+  8006,
+  7263,
+  1425,
+  6878,
+  14453,
+  9097,
+  44072,
+  76089,
+  68720,
+  2662,
+  2629,
+  923,
+  6548,
+  8924,
+  52194,
+  622,
+  1515,
+  1300,
+  37523,
+  44473,
+  36530,
+  3152,
+  93924,
+  3505,
+  15731,
+  6542,
+  14176,
+  11091,
+  1686,
+  11660,
+  80440,
+  18836,
+  26132,
+  5934,
+  24794,
+  40229,
+  3660,
+  11361,
+  10191,
+  8225,
+  3860,
+  78413,
+  17680,
+  15900,
+  78138,
+  15653,
+  5213,
+  22150,
+  39500,
+  10460,
+  35131,
+  21563,
+  43194,
+  27127,
+  3697,
+  20011,
+  24368,
+  15058,
+  23658,
+  8362,
+  16035,
+  24583,
+  52857,
+  38403,
+  60456,
+  81519,
+  40097,
+  16522,
+  29722,
+  21756,
+  18567,
+  1736,
+  48043,
+  87013,
+  22456,
+  23165,
+  55523,
+  13097,
+  50397,
+  41741,
+  23073,
+  6401,
+  86538,
+  16585,
+  11622,
+  2464,
+  84982,
+  75516,
+  36984,
+  58795,
+  47217,
+  59675,
+  5681,
+  3151,
+  1271,
+  887,
+  5203,
+  2685,
+  1849,
+  72470,
+  5370,
+  74063,
+  27629,
+  1655,
+  1728,
+  669,
+  3682,
+  3191,
+  59865,
+  2712,
+  1580,
+  922,
+  77243,
+  2990,
+  78493,
+  5228,
+  2750,
+  42711,
+  44568,
+  56402,
+  48236,
+  38993,
+  43559,
+  61250,
+  32942,
+  86302,
+  25310,
+  26313,
+  81770,
+  12185,
+  78382
+ ],
+ "midloop": {
+  "conv": "A",
+  "strategy": "euler",
+  "gamma": 1.0,
+  "a": 24,
+  "b": 47,
+  "blocks": [
+   [
+    24,
+    35
+   ],
+   [
+    36,
+    47
+   ]
+  ],
+  "n_gate": 0,
+  "n_lora": 0,
+  "passes": 2
+ }
+}
+
+
+================================================
+FILE: generation_config.json
+================================================
+{
+  "bos_token_id": 248044,
+  "do_sample": true,
+  "eos_token_id": [
+    248046,
+    248044
+  ],
+  "pad_token_id": 248044,
+  "temperature": 1.0,
+  "top_k": 20,
+  "top_p": 0.95,
+  "transformers_version": "5.17.0"
+}
+
+
+
+================================================
+FILE: LICENSE
+================================================
+Fastino Community License
+
+Copyright (c) 2026 Fastino Inc.
+
+GLiDE is a modified version of Qwen3.8-27B, developed by Alibaba Cloud and licensed under the Apache License, Version 2.0. Qwen3.8-27B and any other third-party components included with the Software remain subject to their original licenses, and nothing in this license limits any rights granted under those licenses. This license applies only to the modifications, model weights, and other contributions made by Fastino Inc.
+
+This license applies to versions of the Software first released by Fastino Inc. on or after September 30, 2026.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of the GLiDE model, including its weights and associated software and documentation (the "Software"), to deal in the Software, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or provide copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+1. The above copyright notice and this permission notice, together with a copy of the Apache License, Version 2.0 and all copyright and NOTICE files accompanying Qwen3.8-27B, shall be included in all copies or substantial portions of the Software.
+
+2. If the Software (or any Derivative Work thereof) is used in Production for any Commercial Use by an entity whose Annual Revenue exceeds 10,000,000 US dollars (or the equivalent in other currencies), such entity shall obtain a separate written commercial agreement from Fastino Inc. by contacting hello@fastino.ai with the subject line "GLiDE licensing: commercial agreement request".
+
+3. Annual Revenue is measured over the preceding twelve (12) months and reassessed at the end of each fiscal quarter. An entity that first exceeds the threshold in Section 2 while already using the Software in Production may continue such use for ninety (90) days after the end of the quarter in which the threshold was exceeded, during which it shall request a commercial agreement. If no commercial agreement is in place at the end of that period, the entity's right to use the Software in Production for Commercial Use terminates.
+
+4. If the Software (or any Derivative Work thereof) is used for any Commercial Use, you shall prominently display "Built with Fastino GLiDE" on a related website, user interface, about page, or product documentation.
+
+5. If you create, distribute, or otherwise make available any Derivative Work:
+
+   a. you shall include a copy of this license with such Derivative Work;
+
+   b. you shall distribute such Derivative Work only under the terms of this license, and any recipient or user of such Derivative Work shall be bound by Sections 2 through 4 as a condition of its use; and
+
+   c. Sections 2 through 4 shall apply to any use of a Derivative Work, regardless of whether such Derivative Work was created, modified, or hosted by you or by a third party.
+
+6. For purposes of this license:
+
+   a. "Commercial Use" means any use of the Software or any Derivative Work that is primarily intended for commercial advantage or monetary compensation, including without limitation: (i) offering products or services to third parties for a fee which utilize, incorporate, or rely on the Software or its Derivative Works; (ii) the commercial use of APIs provided by or for the Software or its Derivative Works, whether in a cloud-based, hosted, or other similar environment; and (iii) the use of the Software or its Derivative Works in the internal operations of a for-profit entity.
+
+   b. "Production" means any deployment of the Software or a Derivative Work that serves end users, customers, or employees, or supports business operations, whether offered for a fee or free of charge, including internal tools and customer-facing services. Production does not include evaluation, testing, benchmarking, or research, or a pilot lasting no more than ninety (90) days that does not serve paying customers.
+
+   c. "Annual Revenue" means the aggregate, consolidated gross revenue of an entity and all of its Affiliates over the preceding twelve (12) months.
+
+   d. "Affiliate" means any entity that directly or indirectly controls, is controlled by, or is under common control with another entity, where "control" means ownership of more than fifty percent (50%) of the voting interests of an entity or the power to direct its management and policies.
+
+   e. "Derivative Work" means any modification of, or work based on, the Software, including without limitation fine-tuned, instruction-tuned, merged, quantized, or pruned versions of its model weights, and any model distilled using its model weights.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+
+
+================================================
+FILE: NOTICE
+================================================
+GLiDE
+Developed by Fastino Inc.
+https://fastino.ai
+https://huggingface.co/fastino/GLiDE
+
+GLiDE is a modified version of Qwen3.8-27B developed by Alibaba Cloud.
+Fastino modified the base model for decision modeling. Fastino contributions
+are subject to the Fastino Community License in LICENSE.
+
+Qwen3.8-27B: Copyright 2026 Alibaba Cloud.
+The original upstream license is preserved in licenses/Qwen3.8-27B-LICENSE.
+Qwen and other third-party components remain subject to their original licenses.
+
+
+
+================================================
+FILE: preprocessor_config.json
+================================================
+{
+    "size": {
+        "longest_edge": 16777216,
+        "shortest_edge": 65536
+    },
+    "patch_size": 16,
+    "temporal_patch_size": 2,
+    "merge_size": 2,
+    "image_mean": [
+        0.5,
+        0.5,
+        0.5
+    ],
+    "image_std": [
+        0.5,
+        0.5,
+        0.5
+    ],
+    "processor_class": "Qwen3VLProcessor",
+    "image_processor_type": "Qwen2VLImageProcessorFast"
+}
+
+
+================================================
+FILE: requirements.txt
+================================================
+# Versions used for validation (Python 3.12).
+torch==2.14.0
+transformers==5.17.0
+tokenizers==0.23.2
+safetensors==0.8.0
+huggingface_hub==1.33.0
+jinja2==3.1.6
+numpy==2.5.3
+pillow==12.3.0
+# HTTP server
+fastapi==0.142.2
+uvicorn==0.54.0
+anyio==4.15.1
+# Optional (recommended): fast kernels for the linear-attention layers. Without it a slower PyTorch path is used.
+flash-linear-attention==0.5.2
+
+
+
+================================================
+FILE: tokenizer_config.json
+================================================
+{
+  "add_prefix_space": false,
+  "audio_bos_token": "<|audio_start|>",
+  "audio_eos_token": "<|audio_end|>",
+  "audio_token": "<|audio_pad|>",
+  "backend": "tokenizers",
+  "bos_token": null,
+  "clean_up_tokenization_spaces": false,
+  "eos_token": "<|im_end|>",
+  "errors": "replace",
+  "image_token": "<|image_pad|>",
+  "is_local": true,
+  "local_files_only": false,
+  "model_max_length": 262144,
+  "model_specific_special_tokens": {
+    "audio_bos_token": "<|audio_start|>",
+    "audio_eos_token": "<|audio_end|>",
+    "audio_token": "<|audio_pad|>",
+    "image_token": "<|image_pad|>",
+    "video_token": "<|video_pad|>",
+    "vision_bos_token": "<|vision_start|>",
+    "vision_eos_token": "<|vision_end|>"
+  },
+  "pad_token": "<|endoftext|>",
+  "pretokenize_regex": "(?i:'s|'t|'re|'ve|'m|'ll|'d)|[^\\r\\n\\p{L}\\p{N}]?[\\p{L}\\p{M}]+|\\p{N}| ?[^\\s\\p{L}\\p{M}\\p{N}]+[\\r\\n]*|\\s*[\\r\\n]+|\\s+(?!\\S)|\\s+",
+  "split_special_tokens": false,
+  "tokenizer_class": "Qwen2Tokenizer",
+  "unk_token": null,
+  "video_token": "<|video_pad|>",
+  "vision_bos_token": "<|vision_start|>",
+  "vision_eos_token": "<|vision_end|>"
+}
+
+
+
+================================================
+FILE: glide/__init__.py
+================================================
+"""Glide: typed decisions (choice / yes-no / score) with a probability for every option, one forward pass per question."""
+from .model import Glide
+from .prompt import RequestError
+
+__version__ = "1.2.0"
+__all__ = ["Glide", "RequestError", "__version__"]
+
+
+
+================================================
+FILE: glide/images.py
+================================================
+"""Image decoding and preprocessing for the vision encoder.
+
+Images are resized so both sides are multiples of 32 pixels with the pixel count kept inside [GLIDE_MIN_PIXELS, GLIDE_MAX_PIXELS]
+(aspect ratio preserved), normalised with mean = std = 0.5 and cut into 16 x 16 patches (2 x 2 patches merge into one visual token).
+With the default GLIDE_MAX_PIXELS = 1024 * 1024 an image uses at most 1,024 visual tokens.
+"""
+from __future__ import annotations
+
+import base64
+import io
+import math
+import os
+
+MIN_PIXELS = int(os.environ.get("GLIDE_MIN_PIXELS", str(256 * 256)))
+MAX_PIXELS = int(os.environ.get("GLIDE_MAX_PIXELS", str(1024 * 1024)))
+
+
+def load_image(x):
+    """PIL image, raw bytes, base64 string or data URL -> RGB PIL image."""
+    from PIL import Image
+    if isinstance(x, Image.Image):
+        return x.convert("RGB")
+    if isinstance(x, (bytes, bytearray)):
+        return Image.open(io.BytesIO(bytes(x))).convert("RGB")
+    if not isinstance(x, str):
+        raise ValueError("image must be a data URL or a base64 string")
+    if x.startswith("data:"):
+        x = x.split(",", 1)[1]
+    return Image.open(io.BytesIO(base64.b64decode(x))).convert("RGB")
+
+
+def smart_resize(h, w, factor=32, min_pixels=MIN_PIXELS, max_pixels=MAX_PIXELS):
+    """Both sides multiples of factor, pixel count inside [min_pixels, max_pixels], aspect ratio kept."""
+    hb, wb = max(factor, round(h / factor) * factor), max(factor, round(w / factor) * factor)
+    if hb * wb > max_pixels:
+        beta = math.sqrt(h * w / max_pixels)
+        hb, wb = max(factor, math.floor(h / beta / factor) * factor), max(factor, math.floor(w / beta / factor) * factor)
+    elif hb * wb < min_pixels:
+        beta = math.sqrt(min_pixels / (h * w))
+        hb, wb = math.ceil(h * beta / factor) * factor, math.ceil(w * beta / factor) * factor
+    return hb, wb
+
+
+def image_inputs(img, patch=16, temporal=2, merge=2, min_pixels=None, max_pixels=None):
+    """RGB PIL image -> (flattened patches [N, 3 * temporal * patch * patch] float16, (1, grid_h, grid_w), visual token count)."""
+    import numpy as np
+    from PIL import Image
+    w, h = img.size
+    hb, wb = smart_resize(h, w, patch * merge, min_pixels or MIN_PIXELS, max_pixels or MAX_PIXELS)
+    x = np.asarray(img.resize((wb, hb), Image.BICUBIC), dtype=np.float32) / 255.0
+    x = ((x - 0.5) / 0.5).transpose(2, 0, 1)[None]                      # (1, C, H, W)
+    x = np.repeat(x, temporal, axis=0)                                  # (temporal, C, H, W)
+    gh, gw = hb // patch, wb // patch
+    x = x.reshape(1, temporal, 3, gh // merge, merge, patch, gw // merge, merge, patch)
+    x = x.transpose(0, 3, 6, 4, 7, 2, 1, 5, 8).reshape(gh * gw, 3 * temporal * patch * patch)
+    return x.astype(np.float16), (1, gh, gw), gh * gw // (merge * merge)
+
+
+
+================================================
+FILE: glide/model.py
+================================================
+"""Glide model: loading, batching and the decision readout.
+
+One forward pass per question prompt. Full-attention layers attend bidirectionally over every non-pad token of the prompt;
+linear-attention layers keep their recurrence. The hidden state of the last token goes through a 255-way readout; a softmax over the
+question's options (scaled by the temperature in decision_config.json) gives the probabilities. Images are encoded by the vision
+encoder and placed into the same forward pass.
+"""
+from __future__ import annotations
+
+import collections
+import json
+import logging
+import math
+import os
+import time
+
+import numpy as np
+import torch
+
+from .images import image_inputs, load_image
+from .prompt import MAX_OPTIONS, Prompter, RequestError, options_for, split_state
+
+log = logging.getLogger("glide")
+
+LM_PREFIX = "model.language_model."
+VISION_PREFIX = "model.visual."
+DECISION_CONFIG = "decision_config.json"
+READOUT_FILE = "readout.safetensors"
+DEFAULT_NAME = "glide-27b"
+DEFAULT_MAX_LEN = 40000          # tokens per question prompt, image tokens included
+DEFAULT_TOKEN_BUDGET = 16384     # padded tokens per forward micro-batch
+
+
+# ----------------------------------------------------------------------------------------------------------------- tensors
+def attention_masks(padding):
+    """Per-layer-type attention masks for a left-padded batch: full-attention layers see every non-pad token (no causal mask);
+    linear-attention layers only zero pad positions."""
+    lin = None if bool(padding.all()) else padding
+    return {"full_attention": padding[:, None, None, :].bool(), "linear_attention": lin}
+
+
+def position_ids(padding):
+    return (padding.long().cumsum(-1) - 1).clamp_(min=0)
+
+
+def left_pad(seqs, pad_id, device):
+    T = max(len(s) for s in seqs)
+    x = torch.full((len(seqs), T), pad_id, dtype=torch.long)
+    m = torch.zeros((len(seqs), T), dtype=torch.long)
+    for i, s in enumerate(seqs):
+        x[i, T - len(s):] = torch.tensor(s, dtype=torch.long)
+        m[i, T - len(s):] = 1
+    return x.to(device, non_blocking=True), m.to(device, non_blocking=True)
+
+
+def mrope_positions(input_ids, padding, grid_thw, image_token_id, merge):
+    """[4, B, T] position ids (text position, t, h, w) for rows with images: text tokens advance all three axes together; an image's
+    merged tokens get (start, start + row, start + col) and the following text starts at start + max(rows, cols). Pads get 0."""
+    B, T = input_ids.shape
+    pos3 = torch.zeros(3, B, T, dtype=torch.long)
+    grids = [tuple(int(v) for v in g) for g in grid_thw.tolist()]
+    gi = 0
+    ids_all = input_ids.tolist()
+    pad_all = padding.bool().tolist()
+    for b in range(B):
+        ids = [t for t, ok in zip(ids_all[b], pad_all[b]) if ok]
+        parts, cur, i, n = [], 0, 0, len(ids)
+        while i < n:
+            if ids[i] == image_token_id:
+                t, gh, gw = grids[gi]
+                gi += 1
+                lh, lw = gh // merge, gw // merge
+                tt = torch.arange(t).view(-1, 1, 1).expand(t, lh, lw).flatten() + cur
+                hh = torch.arange(lh).view(1, -1, 1).expand(t, lh, lw).flatten() + cur
+                ww = torch.arange(lw).view(1, 1, -1).expand(t, lh, lw).flatten() + cur
+                parts.append(torch.stack([tt, hh, ww]))
+                cur += max(lh, lw)
+                i += t * lh * lw
+            else:
+                j = i
+                while j < n and ids[j] != image_token_id:
+                    j += 1
+                parts.append(torch.arange(cur, cur + j - i).view(1, -1).expand(3, -1))
+                cur += j - i
+                i = j
+        if parts:
+            pos3[:, b, torch.tensor(pad_all[b])] = torch.cat(parts, dim=1)
+    if gi != len(grids):
+        raise ValueError(f"{len(grids)} images but {gi} image-token runs")
+    return torch.cat([position_ids(padding).cpu()[None], pos3], dim=0).to(input_ids.device)
+
+
+class _Network(torch.nn.Module):
+    def __init__(self, text_config, vision_config=None, recurrence=None):
+        from transformers.models.qwen3_5.modeling_qwen3_5 import Qwen3_5TextModel
+        super().__init__()
+        self.backbone = Qwen3_5TextModel(text_config)
+        self.recurrence = None
+        if recurrence:                     # recurrent depth (decision_config "midloop"; no extra parameters), see recurrent.py
+            from .recurrent import attach
+            self.recurrence = attach(self.backbone, recurrence)
+        self.readout = torch.nn.Linear(text_config.hidden_size, MAX_OPTIONS, bias=False)
+        if vision_config is not None:
+            from transformers.models.qwen3_5.modeling_qwen3_5 import Qwen3_5VisionModel
+            self.visual = Qwen3_5VisionModel(vision_config)
+            self.image_token_id = int(vision_config.image_token_id)
+            self.merge = int(vision_config.spatial_merge_size)
+        else:
+            self.visual = None
+
+    def forward(self, input_ids, padding, pixel_values=None, image_grid_thw=None):
+        mask = attention_masks(padding)
+        if pixel_values is not None:
+            e = self.backbone.embed_tokens(input_ids)
+            v = self.visual(pixel_values, grid_thw=image_grid_thw).pooler_output
+            m = input_ids == self.image_token_id
+            if int(m.sum()) != v.shape[0]:
+                raise ValueError(f"image tokens {int(m.sum())} != image features {v.shape[0]}")
+            e = e.masked_scatter(m[..., None], v.to(e.dtype))
+            pos = mrope_positions(input_ids, padding, image_grid_thw, self.image_token_id, self.merge)
+            h = self.backbone(inputs_embeds=e, attention_mask=mask, position_ids=pos, use_cache=False).last_hidden_state
+        else:
+            h = self.backbone(input_ids=input_ids, attention_mask=mask, position_ids=position_ids(padding), use_cache=False).last_hidden_state
+        return self.readout(h[:, -1])          # left padding: the last position is every row's final "("
+
+
+def _restore_rotary(module, device):
+    """Rotary-embedding buffers are not stored in the checkpoint: recompute them after meta-device construction."""
+    for m in module.modules():
+        if hasattr(m, "inv_freq") and hasattr(m, "rope_type"):
+            if m.rope_type == "axial" and hasattr(m, "compute_axial_rope_parameters"):
+                inv, scale = m.compute_axial_rope_parameters(m.config)
+            else:
+                fn = m.compute_default_rope_parameters if m.rope_type == "default" else None
+                if fn is None:
+                    from transformers.modeling_rope_utils import ROPE_INIT_FUNCTIONS
+                    fn = ROPE_INIT_FUNCTIONS[m.rope_type]
+                inv, scale = fn(m.config)
+            m.inv_freq = inv.to(device, torch.float32)
+            m.original_inv_freq = inv.clone().to(device, torch.float32)
+            m.attention_scaling = scale
+
+
+class _WeightReader:
+    """Lazy reader over the sharded safetensors checkpoint listed in model.safetensors.index.json."""
+
+    def __init__(self, path):
+        from safetensors import safe_open
+        with open(os.path.join(path, "model.safetensors.index.json")) as f:
+            weight_map = json.load(f)["weight_map"]
+        self.files, self.where = {}, {}
+        for name in sorted(set(weight_map.values())):
+            h = safe_open(os.path.join(path, name), framework="pt", device="cpu")
+            self.files[name] = h
+            for k in h.keys():
+                self.where[k] = name
+
+    def has(self, k):
+        return k in self.where
+
+    def get(self, k):
+        return self.files[self.where[k]].get_tensor(k)
+
+
+def _softmax(logits, n, temperature):
+    v = [x / temperature for x in logits[:n]]
+    m = max(v)
+    e = [math.exp(x - m) for x in v]
+    z = sum(e)
+    return [x / z for x in e]
+
+
+def _answer(qtype, keys, probs):
+    pmap = dict(zip(keys, probs))
+    top = max(pmap, key=pmap.get)
+    conf = pmap[top] - sorted(pmap.values())[-2] if len(pmap) > 1 else pmap[top]
+    if qtype == "noul":
+        return {"type": "noul", "noul": pmap["true"], "confidence": abs(pmap["true"] - 0.5) * 2}
+    if qtype == "score":
+        return {"type": "score", "score": int(top), "expected_level": sum(float(k) * p for k, p in pmap.items()), "confidence": conf,
+                "probabilities": pmap}
+    return {"type": "choice", "choice": top, "confidence": conf, "probabilities": pmap}
+
+
+def _read_local_image(x):
+    """Python API convenience: a path to an image file is read from disk; anything else is passed through."""
+    if isinstance(x, os.PathLike) or (isinstance(x, str) and not x.startswith("data:") and len(x) < 4096 and os.path.isfile(x)):
+        with open(x, "rb") as f:
+            return f.read()
+    return x
+
+
+# ----------------------------------------------------------------------------------------------------------------- model
+class Glide:
+    """Decision model. Load with Glide.from_pretrained(path_or_repo_id); call decide() or decide_batch()."""
+
+    def __init__(self, network, tokenizer, config, device="cuda", max_len=DEFAULT_MAX_LEN, token_budget=DEFAULT_TOKEN_BUDGET, name=DEFAULT_NAME):
+        self.network, self.tokenizer, self.config, self.device = network, tokenizer, config, device
+        self.max_len, self.token_budget, self.name = int(max_len), int(token_budget), name
+        self.codes = list(config["codes"])
+        self.temperature = float(config.get("temperature", 1.0))
+        self.prompter = Prompter(tokenizer, self.codes)
+        self.pad_id = tokenizer.pad_token_id if tokenizer.pad_token_id is not None else 0
+        if self.network.visual is not None:
+            vc = self.network.visual.config
+            self._patch = (int(vc.patch_size), int(vc.temporal_patch_size), int(vc.spatial_merge_size))
+
+    @property
+    def vision(self):
+        return self.network.visual is not None
+
+    @classmethod
+    def from_pretrained(cls, path, device="cuda", dtype=None, vision=True, max_len=DEFAULT_MAX_LEN, token_budget=DEFAULT_TOKEN_BUDGET,
+                        name=DEFAULT_NAME, revision=None, token=None):
+        """path: a local model directory or a Hugging Face repo id. vision=False skips the vision encoder (text-only serving;
+        requests with images are then rejected)."""
+        from safetensors.torch import load_file
+        from transformers import AutoConfig, AutoTokenizer
+        t0 = time.time()
+        if not os.path.isdir(path):
+            from huggingface_hub import snapshot_download
+            path = snapshot_download(path, revision=revision, token=token)
+        torch.backends.cuda.enable_cudnn_sdp(False)          # masked SDPA runs on the memory-efficient kernel
+        dtype = dtype or torch.bfloat16
+        with open(os.path.join(path, DECISION_CONFIG)) as f:
+            config = json.load(f)
+        tokenizer = AutoTokenizer.from_pretrained(path)
+        _check_codes(tokenizer, config)
+        full = AutoConfig.from_pretrained(path)
+        text_config = getattr(full, "text_config", full)
+        text_config._attn_implementation = "sdpa"
+        text_config.use_cache = False
+        reader = _WeightReader(path)
+        vision_config = None
+        if vision and getattr(full, "vision_config", None) is not None and any(k.startswith(VISION_PREFIX) for k in reader.where):
+            vision_config = full.vision_config
+            vision_config._attn_implementation = "sdpa"
+            vision_config.image_token_id = int(full.image_token_id)
+        if config.get("loop"):
+            raise ValueError("decision_config 'loop' is not supported by this package")
+        with torch.device("meta"):
+            net = _Network(text_config, vision_config, config.get("midloop")).to(dtype)
+        net = net.to_empty(device=device)
+        missing = []
+        with torch.no_grad():
+            for prefix, module in ((LM_PREFIX, net.backbone), (VISION_PREFIX, net.visual)):
+                if module is None:
+                    continue
+                for n, p in module.named_parameters():
+                    k = prefix + n
+                    if not reader.has(k):
+                        missing.append(k)
+                        continue
+                    p.copy_(reader.get(k).to(device=device, dtype=dtype))
+            net.readout.weight.copy_(load_file(os.path.join(path, READOUT_FILE))["weight"].to(device=device, dtype=dtype))
+        if missing:
+            raise RuntimeError(f"missing weights: {missing[:5]} ({len(missing)} total)")
+        _restore_rotary(net, device)
+        net.eval().requires_grad_(False)
+        log.info("loaded %s in %.0f s (vision=%s)", path, time.time() - t0, vision_config is not None)
+        return cls(net, tokenizer, config, device=device, max_len=max_len, token_budget=token_budget, name=name)
+
+    # ------------------------------------------------------------------------------------------------------------- public API
+    def decide(self, state, questions, images=None):
+        """One request. state: string, JSON value, or a multimodal parts list; questions: {key: question};
+        images: optional list of PIL images, file paths, bytes, base64 strings or data URLs (placed before the state text).
+        Returns {"model", "answers", "usage"}; raises RequestError for requests the model cannot serve."""
+        req = {"state": state, "questions": questions}
+        if images:
+            req["images"] = [_read_local_image(x) for x in images]
+        r = self.decide_batch([req])[0]
+        if isinstance(r, RequestError):
+            raise r
+        return r
+
+    def decide_batch(self, requests):
+        """Several requests scored together. requests: list of {"state", "questions", optional "images"}.
+        Returns one item per request: a response dict, or a RequestError instance (not raised)."""
+        results = [None] * len(requests)
+        prepared = []
+        for ri, req in enumerate(requests):
+            try:
+                entries, vis = self._prepare(req)
+                prepared.append((ri, entries, vis))
+            except RequestError as e:
+                results[ri] = e
+        texts = [e[3] for _, entries, _ in prepared for e in entries]
+        ids = self.tokenizer(texts, add_special_tokens=False)["input_ids"] if texts else []
+        seqs, vis_list, slots, usage, k = [], [], [], {}, 0
+        for ri, entries, vis in prepared:
+            req_ids = ids[k:k + len(entries)]
+            k += len(entries)
+            if any(len(x) + 8 > self.max_len for x in req_ids):
+                results[ri] = RequestError("prompt exceeds the maximum context length")
+                continue
+            for e, x in zip(entries, req_ids):
+                slots.append((ri, e))
+                seqs.append(x)
+                vis_list.append(vis)
+            usage[ri] = sum(len(x) for x in req_ids)
+        logits = self._logits(seqs, vis_list) if seqs else []
+        answers = collections.defaultdict(dict)
+        for (ri, (qk, qtype, keys, _)), row in zip(slots, logits):
+            answers[ri][qk] = _answer(qtype, keys, _softmax(row, len(keys), self.temperature))
+        for ri in range(len(requests)):
+            if results[ri] is None:
+                results[ri] = {"model": self.name, "answers": answers[ri], "usage": {"input_tokens": usage.get(ri, 0), "output_tokens": 0}}
+        return results
+
+    # ------------------------------------------------------------------------------------------------------------- internals
+    def _prepare(self, req):
+        """-> ([(question key, type, option keys, prompt text)], image inputs or None)."""
+        if not isinstance(req, dict):
+            raise RequestError("request must be an object")
+        questions = req.get("questions")
+        if not isinstance(questions, dict):
+            raise RequestError("questions must be an object mapping keys to questions")
+        state, refs = split_state(req.get("state"))
+        refs = list(refs) + list(req.get("images") or [])
+        vis = None
+        if refs:
+            if not self.vision:
+                raise RequestError("images are not supported by this deployment")
+            patch, temporal, merge = self._patch
+            try:
+                vis = [image_inputs(load_image(u), patch=patch, temporal=temporal, merge=merge) for u in refs]
+            except Exception as e:  # noqa: BLE001
+                raise RequestError(f"invalid image: {type(e).__name__}: {str(e)[:120]}") from None
+        ntok = [v[2] for v in vis] if vis else None
+        entries = []
+        for qk, q in questions.items():
+            opts = options_for(q)
+            if len(opts) > MAX_OPTIONS:
+                raise RequestError(f"options per choice exceeds the label set ({len(opts)} > {MAX_OPTIONS})")
+            entries.append((qk, q["type"], [key for key, _ in opts], self.prompter.text(state, q, opts, ntok)))
+        return entries, vis
+
+    def _logits(self, seqs, vis):
+        """Token-id lists (+ per-sequence image inputs or None) -> [255] logits per sequence. Sequences are length-sorted and packed
+        into left-padded micro-batches under the padded-token budget; text-only and image sequences are batched separately."""
+        res = [None] * len(seqs)
+        with torch.inference_mode():
+            for group in ([k for k in range(len(seqs)) if not vis[k]], [k for k in range(len(seqs)) if vis[k]]):
+                order = sorted(group, key=lambda i: len(seqs[i]))
+                i = 0
+                while i < len(order):
+                    j = i + 1
+                    while j < len(order) and (j - i + 1) * len(seqs[order[j]]) <= self.token_budget:
+                        j += 1
+                    idx = order[i:j]
+                    x, m = left_pad([seqs[k] for k in idx], self.pad_id, self.device)
+                    if vis[idx[0]]:
+                        pv = torch.from_numpy(np.concatenate([p for k in idx for p, _, _ in vis[k]])).to(self.device)
+                        g = torch.tensor([gr for k in idx for _, gr, _ in vis[k]], device=self.device)
+                        out = self.network(x, m, pixel_values=pv, image_grid_thw=g)
+                    else:
+                        out = self.network(x, m)
+                    for k, v in zip(idx, out.float().cpu().tolist()):
+                        res[k] = v
+                    i = j
+        return res
+
+
+def _check_codes(tokenizer, config):
+    codes, ids = config.get("codes") or [], config.get("token_ids") or []
+    if len(codes) != MAX_OPTIONS or len(ids) != MAX_OPTIONS:
+        raise ValueError(f"{DECISION_CONFIG} must list {MAX_OPTIONS} codes and token ids")
+    for c, i in zip(codes, ids):
+        if tokenizer.encode(c, add_special_tokens=False) != [i]:
+            raise ValueError(f"label code {c!r} does not match the tokenizer")
+
+
+
+================================================
+FILE: glide/prompt.py
+================================================
+"""Prompt construction and request parsing.
+
+Every question becomes one prompt:
+
+    <chat template user turn>
+    Context:
+    <state>
+
+    Question: <instructions>
+
+    Options:
+    (A) key: description
+    (B) ...
+
+    Think it through briefly, then answer with the option letter only.
+    <assistant turn with an empty thought> Answer: (
+
+The answer is read from the decision readout at the final "(" token; nothing is generated.
+"""
+from __future__ import annotations
+
+import json
+
+MAX_OPTIONS = 255
+QUESTION_TYPES = ("choice", "noul", "score")
+REASONING_EFFORT = "medium"
+ANSWER_CUE = "Answer: ("
+BODY_TAIL = "\n\nThink it through briefly, then answer with the option letter only."
+
+IMAGE_TOKEN, VISION_START, VISION_END = "<|image_pad|>", "<|vision_start|>", "<|vision_end|>"
+IMAGE_PART_TYPES = ("image_url", "image", "input_image")
+TEXT_PART_TYPES = ("text", "input_text")
+
+
+class RequestError(ValueError):
+    """A request the model cannot serve. The HTTP server answers these with status 422."""
+
+
+def as_text(x):
+    """Instructions that are not strings are rendered as readable text."""
+    if isinstance(x, str):
+        return x
+    if isinstance(x, dict):
+        return "\n".join(f"{k}: {v if isinstance(v, str) else json.dumps(v, ensure_ascii=False)}" for k, v in x.items())
+    return json.dumps(x, ensure_ascii=False)
+
+
+def options_for(q):
+    """Question -> [(option key, description)] in prompt order.
+
+    choice: the criteria object's keys, in order; non-string descriptions are rendered as JSON.
+    noul:   ("true", criteria.true or "Yes"), ("false", criteria.false or "No").
+    score:  levels 0..n-1 from a list of descriptions, or from an object keyed by numeric level (ascending).
+    """
+    if not isinstance(q, dict):
+        raise RequestError("each question must be an object")
+    t = q.get("type")
+    if t not in QUESTION_TYPES:
+        raise RequestError(f"unsupported question type {t!r} (expected choice, noul or score)")
+    crit = q.get("criteria") or {}
+    if t == "noul":
+        c = crit if isinstance(crit, dict) else {}
+        return [("true", c.get("true") or "Yes"), ("false", c.get("false") or "No")]
+    if t == "score":
+        if isinstance(crit, list):
+            levels = crit
+        elif isinstance(crit, dict):
+            try:
+                levels = [crit[k] for k in sorted(crit, key=lambda x: float(x))]
+            except (TypeError, ValueError):
+                raise RequestError("score criteria keys must be numeric levels") from None
+        else:
+            raise RequestError("score criteria must be a list or an object keyed by numeric level")
+        if not levels:
+            raise RequestError("a score question needs at least one level")
+        return [(str(i), str(d)) for i, d in enumerate(levels)]
+    if not isinstance(crit, dict) or not crit:
+        raise RequestError("a choice question needs a non-empty criteria object")
+    return [(k, v if isinstance(v, str) and v else (json.dumps(v, ensure_ascii=False, separators=(", ", ": ")) if v not in (None, "") else k))
+            for k, v in crit.items()]
+
+
+def split_state(state):
+    """System One multimodal state -> (text state, [image references]).
+
+    A multimodal state is a list of parts: strings, {"type": "text", "text": ...} and
+    {"type": "image_url", "image_url": {"url": "data:image/png;base64,..."}} (also "image" / "input_image" with url / data).
+    Any other state (string, object, list without image parts) is returned unchanged with no images.
+    """
+    if not isinstance(state, list) or not any(isinstance(p, dict) and p.get("type") in IMAGE_PART_TYPES for p in state):
+        return state, []
+    texts, images = [], []
+    for p in state:
+        if isinstance(p, dict) and p.get("type") in IMAGE_PART_TYPES:
+            u = p.get("image_url", p.get("url", p.get("data", p.get("image"))))
+            images.append(u.get("url") if isinstance(u, dict) else u)
+        elif isinstance(p, dict) and p.get("type") in TEXT_PART_TYPES:
+            texts.append(str(p.get("text", "")))
+        elif isinstance(p, str):
+            texts.append(p)
+        else:
+            texts.append(json.dumps(p, ensure_ascii=False))
+    return (texts[0] if len(texts) == 1 else "\n".join(texts)), images
+
+
+class Prompter:
+    """Builds question prompts. The chat-template wrapper is rendered once and verified against a full template render on the
+    first prompts, so the per-question cost is string concatenation."""
+
+    def __init__(self, tokenizer, codes):
+        self.tokenizer, self.codes = tokenizer, list(codes)
+        mark = "\x00BODY\x00"
+        chat = self._chat(mark)
+        self.pre, post = chat.split(mark)
+        self.post = post + self._opener(chat) + "\n</think>\n\n" + ANSWER_CUE
+        self._checked = 0
+
+    def _chat(self, body):
+        return self.tokenizer.apply_chat_template([{"role": "user", "content": body}], add_generation_prompt=True, tokenize=False,
+                                                  enable_thinking=True, reasoning_effort=REASONING_EFFORT)
+
+    def _opener(self, chat):
+        if chat.rstrip().endswith("<think>"):
+            return ""
+        return "<think>\n" if "<think>" in self.tokenizer.get_vocab() else ""
+
+    def body(self, state_text, instructions, options):
+        lines = [f"({c}) {k}" if d == k else f"({c}) {k}: {d}" for c, (k, d) in zip(self.codes, options)]
+        text = f"Context:\n{state_text}\n\nQuestion: {instructions}\n\nOptions:\n" + "\n".join(lines)
+        return text.rstrip() + BODY_TAIL
+
+    def text(self, state, question, options, image_tokens=None):
+        """Full prompt for one question. image_tokens: per-image visual token counts; each image becomes
+        <|vision_start|><|image_pad|> x n<|vision_end|>, all placed before the state text."""
+        st = state if isinstance(state, str) else json.dumps(state, ensure_ascii=False)
+        if image_tokens:
+            st = "".join(VISION_START + IMAGE_TOKEN * int(n) + VISION_END for n in image_tokens) + "\n" + st
+        body = self.body(st, as_text(question.get("instructions", "")), options)
+        out = self.pre + body + self.post
+        if self._checked < 3:
+            chat = self._chat(body)
+            if out != chat + self._opener(chat) + "\n</think>\n\n" + ANSWER_CUE:
+                raise RuntimeError("cached chat-template wrapper differs from a full template render")
+            self._checked += 1
+        return out
+
+
+
+================================================
+FILE: glide/recurrent.py
+================================================
+"""Recurrent-depth inference: middle blocks of layers run more than once inside the single forward pass.
+
+Configured by the `midloop` field of decision_config.json:
+
+    {"strategy": "euler", "conv": "A", "blocks": [[24, 35], [36, 47]], "passes": 2, "n_gate": 0, "n_lora": 0, ...}
+
+Each block [a, b] (inclusive layer indices) is a function G made of those layers with their usual weights. With P passes, the block's
+input x_0 (the hidden states entering layer a) is updated with damped Euler steps:
+
+    x_k = (1 - 1/P) * x_{k-1} + (1/P) * G(x_{k-1}),   k = 1 .. P,
+
+and x_P is passed on to layer b + 1. The first G(x_0) is the normal pass through the block. Blocks run in order, so a later block starts
+from an earlier block's output. Every pass sees the whole sequence with the same masks and positions as the normal forward pass. The
+interpolation is computed in fp32 and cast back to the model dtype.
+
+There are no extra parameters and no generated tokens: the same weights, one call per question, P - 1 extra passes over each block.
+With passes = 1 the computation is the plain model.
+"""
+from __future__ import annotations
+
+import torch
+import transformers.models.qwen3_5.modeling_qwen3_5 as QM
+
+
+def resolve(cfg: dict) -> dict:
+    """Validate the `midloop` configuration (only the parameter-free damped-Euler form is supported)."""
+    c = dict(cfg or {})
+    if c.get("strategy", "euler") != "euler" or c.get("conv", "A") != "A":
+        raise ValueError(f"unsupported recurrence configuration: {c}")
+    if int(c.get("n_gate") or 0) or int(c.get("n_lora") or 0):
+        raise ValueError("this package supports the parameter-free recurrence only (n_gate = n_lora = 0)")
+    blocks = c.get("blocks") or [[int(c["a"]), int(c["b"])]]
+    c["blocks"] = sorted([(int(a), int(b)) for a, b in blocks], key=lambda w: w[1])
+    c["passes"] = int(c.get("passes") or 1)
+    if c["passes"] < 1 or any(not 0 <= a <= b for a, b in c["blocks"]):
+        raise ValueError(f"invalid recurrence configuration: {c}")
+    return c
+
+
+def _lerp(h, y, g):
+    """h + g * (y - h) in fp32, cast back to h's dtype."""
+    hf = h.float()
+    return (hf + g * (y.float() - hf)).to(h.dtype)
+
+
+class RecurrentTextModel(QM.Qwen3_5TextModel):
+    """Qwen3_5TextModel whose layer loop applies the block recurrence (module docstring). The code around the layer loop follows
+    transformers 5.17.0's Qwen3_5TextModel.forward without the cache paths (one-pass scoring only)."""
+
+    recurrence = None
+
+    def forward(self, input_ids=None, attention_mask=None, position_ids=None, past_key_values=None, inputs_embeds=None, use_cache=None,
+                **kwargs):
+        if past_key_values is not None or use_cache:
+            raise NotImplementedError("recurrent depth: no KV / recurrent cache (one-pass scoring only)")
+        if (input_ids is None) ^ (inputs_embeds is not None):
+            raise ValueError("You must specify exactly one of input_ids or inputs_embeds")
+        if inputs_embeds is None:
+            inputs_embeds = self.embed_tokens(input_ids)
+        if position_ids is None:
+            position_ids = torch.arange(inputs_embeds.shape[1], device=inputs_embeds.device)
+            position_ids = position_ids.view(1, 1, -1).expand(4, inputs_embeds.shape[0], -1)
+        elif position_ids.ndim == 2:
+            position_ids = position_ids[None, ...].expand(4, position_ids.shape[0], -1)
+        if position_ids.ndim == 3 and position_ids.shape[0] == 4:
+            text_position_ids = position_ids[0]
+            position_ids = position_ids[1:]
+        else:
+            text_position_ids = None
+        if not isinstance(causal_mask_mapping := attention_mask, dict):
+            mask_kwargs = {"config": self.config, "inputs_embeds": inputs_embeds, "attention_mask": attention_mask, "past_key_values": None,
+                           "position_ids": text_position_ids}
+            causal_mask_mapping = {"full_attention": QM.create_causal_mask(**mask_kwargs),
+                                   "linear_attention": QM.create_recurrent_attention_mask(**mask_kwargs)}
+        hidden_states = inputs_embeds
+        position_embeddings = self.rotary_emb(hidden_states, position_ids)
+        types = self.config.layer_types
+        n = self.config.num_hidden_layers
+        layers = self.layers[:n]
+        c = self.recurrence
+        P, blocks = c["passes"], c["blocks"]
+
+        def run(i, h):
+            return layers[i](h, position_embeddings=position_embeddings, attention_mask=causal_mask_mapping[types[i]],
+                             position_ids=text_position_ids, past_key_values=None, use_cache=use_cache, **kwargs)
+
+        def G(x, a, b):
+            for j in range(a, b + 1):
+                x = run(j, x)
+            return x
+
+        x0s = {}
+        for i in range(n):
+            if P > 1:
+                for k, (a, b) in enumerate(blocks):
+                    if i == a:
+                        x0s[k] = hidden_states            # the block's input
+            hidden_states = run(i, hidden_states)
+            if P > 1:
+                for k, (a, b) in enumerate(blocks):
+                    if i == b:                            # hidden_states = G(x_0), the normal pass through the block
+                        x = x0s[k]
+                        for step in range(1, P + 1):
+                            gx = hidden_states if step == 1 else G(x, a, b)
+                            x = _lerp(x, gx, 1.0 / P)
+                        hidden_states = x
+        hidden_states = self.norm(hidden_states)
+        return QM.Qwen3_5ModelOutputWithPast(last_hidden_state=hidden_states, past_key_values=None)
+
+
+def attach(backbone, cfg: dict) -> dict:
+    """Switch a Qwen3_5TextModel to the recurrent forward. No parameters are added. Returns the resolved configuration."""
+    c = resolve(cfg)
+    if max(b for _, b in c["blocks"]) >= backbone.config.num_hidden_layers:
+        raise ValueError("recurrence block beyond the last layer")
+    backbone.__class__ = RecurrentTextModel
+    backbone.recurrence = c
+    return c
+
+
+
+================================================
+FILE: glide/server.py
+================================================
+"""HTTP server: POST /v1/systemone and GET /health, with dynamic micro-batching on one GPU.
+
+    GLIDE_MODEL=/path/to/model uvicorn glide.server:app --host 0.0.0.0 --port 8000
+    python -m glide.server --model /path/to/model --port 8000
+
+Run one server process per GPU. The model is loaded once at startup; concurrent requests are queued and scored together in
+micro-batches by a single GPU worker thread.
+
+Environment (defaults in brackets):
+    GLIDE_MODEL               model directory or Hugging Face repo id (required)
+    GLIDE_MODEL_NAME          "model" field returned in responses [glide-27b]
+    GLIDE_DEVICE              torch device [cuda]
+    GLIDE_MAX_LEN             max tokens per question prompt, image tokens included [40000]
+    GLIDE_TOKEN_BUDGET        max padded tokens per forward micro-batch [16384]
+    GLIDE_MAX_BATCH           max requests per micro-batch [16]
+    GLIDE_BATCH_WAIT_MS       how long the worker waits to fill a micro-batch [5]
+    GLIDE_MAX_QUEUE           max queued requests before HTTP 503 [1024]
+    GLIDE_REQUEST_TIMEOUT_S   max time a request may wait for its result before HTTP 504 [600]
+    GLIDE_THREADS             request handler threads [1024]
+    GLIDE_API_KEY             if set, requests must send "Authorization: Bearer <key>"
+    GLIDE_MIN_PIXELS / GLIDE_MAX_PIXELS   image resize bounds [65536 / 1048576]
+"""
+from __future__ import annotations
+
+import argparse
+import logging
+import os
+import queue
+import threading
+import time
+from contextlib import asynccontextmanager
+
+from .prompt import RequestError
+
+log = logging.getLogger("glide.server")
+
+
+def _env(name, default, cast=str):
+    v = os.environ.get(name)
+    return cast(v) if v not in (None, "") else default
+
+
+class Settings:
+    def __init__(self):
+        self.model = _env("GLIDE_MODEL", "")
+        self.name = _env("GLIDE_MODEL_NAME", "glide-27b")
+        self.device = _env("GLIDE_DEVICE", "cuda")
+        self.max_len = _env("GLIDE_MAX_LEN", 40000, int)
+        self.token_budget = _env("GLIDE_TOKEN_BUDGET", 16384, int)
+        self.max_batch = _env("GLIDE_MAX_BATCH", 16, int)
+        self.batch_wait_ms = _env("GLIDE_BATCH_WAIT_MS", 5.0, float)
+        self.max_queue = _env("GLIDE_MAX_QUEUE", 1024, int)
+        self.request_timeout_s = _env("GLIDE_REQUEST_TIMEOUT_S", 600.0, float)
+        self.threads = _env("GLIDE_THREADS", 1024, int)
+        self.api_key = _env("GLIDE_API_KEY", "")
+
+
+class Busy(Exception):
+    pass
+
+
+class _Job:
+    __slots__ = ("request", "done", "result", "cancelled")
+
+    def __init__(self, request):
+        self.request, self.done, self.result, self.cancelled = request, threading.Event(), None, False
+
+
+class MicroBatcher:
+    """Collects concurrent requests for up to batch_wait_ms (at most max_batch of them) and scores them together."""
+
+    def __init__(self, model, max_batch=16, batch_wait_ms=5.0, max_queue=1024):
+        self.model = model
+        self.max_batch, self.wait_s = max(1, int(max_batch)), max(0.0, float(batch_wait_ms)) / 1000
+        self.queue = queue.Queue(maxsize=max(1, int(max_queue)))
+        self.stats = {"requests": 0, "batches": 0, "busy_s": 0.0, "started": time.time()}
+        threading.Thread(target=self._loop, name="glide-batcher", daemon=True).start()
+
+    def submit(self, request, timeout):
+        job = _Job(request)
+        try:
+            self.queue.put_nowait(job)
+        except queue.Full:
+            raise Busy() from None
+        if not job.done.wait(timeout):
+            job.cancelled = True
+            raise TimeoutError()
+        return job.result
+
+    def _loop(self):
+        while True:
+            batch = [self.queue.get()]
+            deadline = time.monotonic() + self.wait_s
+            while len(batch) < self.max_batch:
+                try:
+                    batch.append(self.queue.get(timeout=max(0.0, deadline - time.monotonic())))
+                except queue.Empty:
+                    break
+            batch = [j for j in batch if not j.cancelled]
+            if not batch:
+                continue
+            t0 = time.perf_counter()
+            results = self._run([j.request for j in batch])
+            self.stats["busy_s"] += time.perf_counter() - t0
+            self.stats["batches"] += 1
+            self.stats["requests"] += len(batch)
+            for j, r in zip(batch, results):
+                j.result = r
+                j.done.set()
+
+    def _run(self, requests):
+        try:
+            return self.model.decide_batch(requests)
+        except Exception as e:  # noqa: BLE001
+            log.exception("batch of %d failed", len(requests))
+            _empty_cache()
+            if len(requests) == 1:
+                return [e]
+        out = []                      # isolate the failing request: score the batch one request at a time
+        for r in requests:
+            try:
+                out.append(self.model.decide_batch([r])[0])
+            except Exception as e:  # noqa: BLE001
+                log.exception("request failed")
+                _empty_cache()
+                out.append(e)
+        return out
+
+
+def _empty_cache():
+    try:
+        import torch
+        torch.cuda.empty_cache()
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def create_app(model=None, settings=None):
+    """FastAPI app. model: an already loaded Glide instance; if None it is loaded from GLIDE_MODEL at startup."""
+    from fastapi import FastAPI, Header
+    from fastapi.responses import JSONResponse
+
+    s = settings or Settings()
+    ctx = {"model": model, "batcher": None}
+
+    @asynccontextmanager
+    async def lifespan(_app):
+        import anyio.to_thread
+        anyio.to_thread.current_default_thread_limiter().total_tokens = s.threads
+        if ctx["model"] is None:
+            if not s.model:
+                raise RuntimeError("set GLIDE_MODEL to a model directory or Hugging Face repo id")
+            from .model import Glide
+            ctx["model"] = Glide.from_pretrained(s.model, device=s.device, max_len=s.max_len, token_budget=s.token_budget, name=s.name)
+        ctx["batcher"] = MicroBatcher(ctx["model"], s.max_batch, s.batch_wait_ms, s.max_queue)
+        yield
+
+    app = FastAPI(title="Glide", lifespan=lifespan)
+
+    def error(status, message):
+        return JSONResponse(status_code=status, content={"error": message})
+
+    @app.get("/health")
+    def health():
+        m, b = ctx["model"], ctx["batcher"]
+        if m is None or b is None:
+            return error(503, "loading")
+        return {"status": "ok", "model": m.name, "vision": m.vision, "max_len": m.max_len, "token_budget": m.token_budget,
+                "max_batch": b.max_batch, "queued": b.queue.qsize(), "stats": dict(b.stats)}
+
+    @app.post("/v1/systemone")
+    def systemone(body: dict, authorization: str = Header(default="")):
+        if s.api_key and authorization != f"Bearer {s.api_key}":
+            return error(401, "unauthorized")
+        if "state" not in body:
+            return error(422, "state is required")
+        if not isinstance(body.get("questions"), dict):
+            return error(422, "questions must be an object mapping keys to questions")
+        t0 = time.perf_counter()
+        try:
+            r = ctx["batcher"].submit({"state": body["state"], "questions": body["questions"]}, s.request_timeout_s)
+        except Busy:
+            return error(503, "server busy: request queue is full")
+        except TimeoutError:
+            return error(504, "request timed out")
+        if isinstance(r, RequestError):
+            return error(422, str(r))
+        if isinstance(r, Exception):
+            return error(500, f"engine error: {type(r).__name__}")
+        return {**r, "latency_ms": round((time.perf_counter() - t0) * 1000, 2)}
+
+    return app
+
+
+app = create_app()
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Glide HTTP server (POST /v1/systemone, GET /health)")
+    ap.add_argument("--model", default=os.environ.get("GLIDE_MODEL", ""), help="model directory or Hugging Face repo id")
+    ap.add_argument("--host", default="0.0.0.0")
+    ap.add_argument("--port", type=int, default=8000)
+    args = ap.parse_args()
+    if args.model:
+        os.environ["GLIDE_MODEL"] = args.model
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    import uvicorn
+    uvicorn.run(create_app(), host=args.host, port=args.port, workers=1)
+
+
+if __name__ == "__main__":
+    main()
+
+
+
+================================================
+FILE: licenses/Qwen3.8-27B-LICENSE
+================================================
+
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright 2026 Alibaba Cloud
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+

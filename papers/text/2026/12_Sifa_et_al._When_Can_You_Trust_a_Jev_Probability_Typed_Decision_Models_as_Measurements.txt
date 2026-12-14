@@ -1,0 +1,1313 @@
+When Can You Trust a Jev Probability?
+Typed Decision Models as Measurements
+Rafet Sifa*1,3,4, Rajkumar Ramamurthy1,2,4, Tobias Deußer1,4 and David Berghaus3,4
+1University of Bonn, Bonn, Germany
+2Accura AI Labs, Düsseldorf, Germany
+3Fraunhofer IAIS, Sankt Augustin, Germany
+4Lamarr-Institute for Machine Learning and Artificial Intelligence, Bonn, Germany
+ABSTRACT
+Typed decision models such as Jev answer a question about an input with a probability for each
+declared answer instead of text. Asked of every record in a collection, such a question becomes
+a probabilistic semantic predicate whose mean estimates how often a concept holds, provided it
+is calibrated on that collection. Many of the current models obtain the probabilities by restricting
+the next-token distribution of a language model to the declared answers. The reliability of these
+probabilities therefore depends on training and on the inputs. We study which objectives for supervised
+fine-tuning and reinforcement learning yield calibrated probabilities. Cross-entropy training grows
+overconfident as it fits the labels, and rewarding only correct answers puts all probability on one
+answer. Temperature scaling largely fixes calibration in both cases, but after the correctness reward,
+the confidence no longer separates right from wrong answers. A Brier-score term in the reward
+keeps most of this separation. Experiments confirm these findings. They also show that models
+trained with a single label per example are hardly less confident on inputs on which human annotators
+disagree than on clear ones, and that Jev and other decision models stay confident when the evidence
+is removed from the input. We conclude with requirements for using typed decisions as measurements
+and a list of open problems.
+KeywordsTyped Decision Models·Probabilistic Semantic Predicates·Calibration·Discrimination·Proper Scoring
+Rules·Reinforcement Learning·Quantification·Semantic Measurement
+1 Introduction
+Software that uses a language model to make a decision typically requests text and converts it back into a decision. The
+output is parsed, validated against a schema and regenerated when the validation fails, and a threshold that the text itself
+does not supply has to be chosen. In September 2026, TypeSafe AI released Jev [1, 2], which it calls a System One
+model and which removes these steps. A request consists of a state, either a string or a JSON object, and a set of typed
+questions. For each question, the model returns a probability distribution over the answers declared by the caller and
+generates no text. Requests are therefore fast and inexpensive, and in a zero-shot evaluation on 37 public data sets, Jev
+was more accurate than two open-weight language models on most of them [3].
+At a cost of a fraction of a cent per decision, a probabilistic judgment about the meaning of a text becomes a value on
+which ordinary code can branch, and the same question can be posed for every record of a large collection. A translation
+provider, for instance, could ask for each delivered sentence whether the translation changes the meaning of the source,
+and estimate its rate of critical errors as the mean of the returned probabilities. This estimate is correct in expectation if
+the probabilities are calibrated, that is, if about 20% of the translations assigned a probability of 0.2 for a critical error
+indeed contain one. Accuracy on individual sentences does not ensure this property, and a model that classifies most
+sentences correctly can still misestimate the rate. We refer to a typed question that is applied in this way to every record
+of a collection as aprobabilistic semantic predicate.
+∗rafet.sifa@iais.fraunhofer.de
+arXiv:2612.07552v1  [cs.LG]  4 Dec 2026
+
+When Can You Trust a Jev Probability? Typed Decision Models as Measurements
+Within days of the release of Jev, open-source developers offered the same interface on top of open models [4, 5], and
+large technology companies followed within weeks [6–8]. Most of these systems rely on a mechanism with a long
+history, the restriction of the next-token distribution of a language model to a set of answer tokens [9–12]. Reported
+results on their calibration are mixed [ 3], and the first independent studies find systematic biases in the decisions
+themselves [13–15].
+In this paper, we describe what the probability returned by a typed decision model represents, relate the underlying
+mechanism to earlier work, and analyze which training objectives can make the probability calibrated. We argue that
+the probability can serve as a measurement only if it is calibrated on the collection to which it is applied. The new
+interface does not by itself make the probability calibrated, since the probability is read in the same way as in earlier
+work. The calibration of such models depends on how they were trained and on how closely the inputs resemble their
+training data. The contributions of this paper are as follows:
+• A common formalism that defines the restricted readout as the next-token distribution conditioned on the
+declared answer set and states the condition under which its average over a collection estimates how often a
+concept holds (Section 2).
+• A review of related work that identifies which components of typed decision models predate Jev, from
+label-token readouts and their known biases to calibration-oriented training, and which are new (Section 3).
+• An analysis of calibration-oriented training in terms of proper scoring rules and policy gradients, for full labels,
+bandit feedback and sequences of decisions with delayed feedback, including the limits of what a training
+objective and a fitted temperature can correct (Section 4).
+• Experiments that test these statements for single decisions. A correctness reward collapses the readout, and
+a fitted temperature largely restores its calibration but not its discrimination. Trained on single labels, the
+readout is hardly less certain on contested inputs than on clear ones, and its mean then misestimates the share
+of each answer among the votes of the annotators by as much as a uniform distribution. Released decision
+models, moreover, remain confident when the evidence is removed from the input (Section 5).
+• Requirements for using typed decisions as probabilistic semantic predicates that follow from these experiments,
+with applications in data mining and medicine and the problems that arise once a semantic variable is cheap to
+create (Section 6), followed by a list of open problems (Section 7).
+2 Setting the stage: A Common Formalism
+2.1 Notation
+We consider vectors as bold lower-case column vectors and matrices bold upper-case. For a given matrix B, bi denotes
+its i-th column, bj: its j-th row written as a column vector and bij an entry. 1 is the vector of ones and I is the identity
+matrix. Functions such aslogandexpare applied elementwise to vectors and we define the softmax function as
+softmax(z) = exp(z)
+1T exp(z) .
+We define a statex as a string or JSON object; in data processing, a state is typically one record of a collection. We further
+define atyped questionas Q= (τ,instr,O), with the type τ∈ {choice,score,noul}, instructions instr and a declared
+answer set O={o 0, . . . , oK−1 } with answer-set indices running from 0 to K−1 . A Choice question selects one of K
+unordered answers, such as the topic of a text, a Score question selects one of K ordered levels, such as the severity of
+a complaint, and a Noul question answers no or yes. The standard simplex is ∆K−1 =
+
+q∈R K :q≥0,1 T q= 1
+	
+.
+The binary primitive is the special case K= 2 . A Noul question has the answer set O={o 0, o1}={no,yes} , its
+simplex ∆1 ={(q 0, q1) :q 0, q1 ≥0, q 0 +q 1 = 1} is a line segment, and its distribution is described by the single
+number qyes =q 1 = 1−q 0 ∈[0,1] . With δij indicating the Kronecker delta, for class j, let vj = [δ0j, . . . , δK−1,j ]T
+denote the corresponding simplex vertex (i.e. as its one-hot representation). Adecision headmaps (x, Q) to a typed
+distribution
+q(x, Q)∈∆ K−1 .
+The realized outcome may be written either as its class index Y∈ {0, . . . , K−1} or equivalently as the one-hot target
+vY . When supervision itself is probabilistic, for example because of annotator disagreement or teacher probabilities,
+we instead write the target as a general distributiont∈∆ K−1.
+2
+
+When Can You Trust a Jev Probability? Typed Decision Models as Measurements
+2.2 The restricted readout
+In our formalism, the primary object of a typed decision is not the final hard answer but a probability distribution over
+the declared answer set. Section 3 reviews earlier work that uses this object.
+We now give a common abstraction. A language model produces scores over its full vocabulary, while a typed question
+declares only a finite set of admissible answers. The restricted readout selects the corresponding decision logits and
+converts them into a categorical distribution over those declared answers.
+Definition 1(Restricted readout, following Sparrenberg et al. [11]).Let z∈R V be the last-position logits of a language
+model over a vocabulary of size V , and let S={t 0, . . . , tK−1 } be an injective assignment of one vocabulary token to
+each declared answer. For temperatureT >0, write
+zS = [zt0 , . . . , ztK−1]T ∈R K
+for the corresponding decision logits. Therestricted readoutis
+q= softmax(z S/T),(1)
+or, equivalently,
+qj = exp(ztj /T)
+PK−1
+k=0 exp(ztk /T)
+.(2)
+The vectorq∈∆ K−1 is the model-implied categorical distribution over the declared answer set.
+The distribution q depends only on the K decision logits. It describes how the model weighs the declared answers
+against each other, and every typed decision is derived from it. Normalizing the logits does not make q calibrated;
+calibration is treated in Section 4.2.
+Renormalization discards how much probability the unrestricted language model assigned to the declared answer set.
+We retain this information in a separate diagnostic.
+Definition 2(Allowed-set and leakage mass).Let
+pv = exp(zv/T)PV
+u=1 exp(zu/T)
+be the temperature-adjusted unrestricted next-token distribution. Define
+Z=
+K−1X
+j=0
+ptj , L= 1−Z.
+We callZtheallowed-set massandLtheleakage mass.
+The quantities Z and L characterize how much probability mass the unrestricted language model assigns to the declared
+answer set and to its complement, respectively. Two full-vocabulary distributions may assign different total massZ to
+the declared answers while inducing the same restricted distributionq. Equivalently,
+ptj =Zq j.
+Thus q preserves the relative distribution of probability mass within the declared answer set, whereasZ records the total
+unrestricted probability mass assigned to that set. For an ordered answer set, the same distribution q can additionally be
+mapped to a scalar by taking the expectation of its level index. This is a task-specific functional of the readout rather
+than part of the readout itself.
+Definition 3(Normalized expected level).For an ordered answer set withK≥2, let
+ℓ= [0,1, . . . , K−1] T .
+Define the expected level
+s(q) =ℓ T q=
+K−1X
+j=0
+jqj,
+and its normalized form
+¯y= s(q)
+K−1 ∈[0,1].
+3
+
+When Can You Trust a Jev Probability? Typed Decision Models as Measurements
+Example.A typed question asks for the severity of a complaint with the ordered answers none, mild, moderate and
+severe, that is, levels 0 to 3. If the language model assigns their tokens the probabilities (0.05,0.15,0.30,0.10) , the
+allowed-set mass is Z= 0.60 and the leakage mass L= 0.40 . Renormalizing over the declared answers gives
+q= (0.083,0.250,0.500,0.167) T . The hard decision is level 2 (moderate), whereas the expected level is s(q)≈1.75
+and its normalized form ¯y≈0.58. The same distribution thus yields both a hard decision and a continuous ordinal
+summary, whileZrecords how much probability the language model placed on the declared answers.
+Proposition 1(Restricted readout as conditional renormalization).Let pv be the temperature-adjusted unrestricted
+next-token distribution from Definition 2, and let
+Z=
+K−1X
+k=0
+ptk .
+Then, for every declared answer tokent j,
+qj = ptj
+Z .(3)
+Consequently,
+q= softmax(z S/T),(4)
+and, writingP θ,T for the temperature-adjusted next-token distribution,
+qj =P θ,T
+
+next token=t j |prompt,next token∈S
+
+.(5)
+Thus the restricted readout is exactly the unrestricted next-token distribution conditioned on the event that the next
+token belongs to the declared answer set.
+Proof.By Definition 2,
+ptj
+Z = exp(ztj /T)
+PV
+u=1 exp(zu/T)
+P
+k exp(ztk /T)
+PV
+u=1 exp(zu/T)
+= exp(ztj /T)P
+k exp(ztk /T)
+=q j,
+because the full-vocabulary normalization factor cancels. This proves the restricted-softmax identity. For the conditional
+interpretation, let
+Aj ={next token=t j}, B={next token∈S}.
+SinceA j ⊆B,
+Pθ,T (Aj |B) = Pθ,T (Aj)
+Pθ,T (B)
+= ptj
+P
+k ptk
+=q j.
+2.3 Probabilistic semantic predicates as measurements
+Applied to many records, the same typed question yields one distribution per record, which can be treated as a numerical
+feature for downstream analysis. The simplest case is a binary Noul question, whose positive-answer probability defines
+aprobabilistic semantic predicate.
+Definition 4(Probabilistic semantic predicate).Let C denote a semantic criterion expressed by a fixed Noul question
+QC = (noul,instr C,{no,yes}).
+For a fixed model version and fixed inference settings, namely the prompt template, the answer tokens and the
+temperature, define
+ϕC(x) =q yes(x, QC)∈[0,1].(6)
+For an indexed collection of statesD= (x 1, . . . , xn), for example the records of a table, the values
+ϕC(D) = [ϕC(x1), . . . , ϕC(xn)]T
+form a numerical semantic variable.
+4
+
+When Can You Trust a Jev Probability? Typed Decision Models as Measurements
+For example, the critical error detection task [12, 16] asks whether a translation changes the meaning of its source and
+when we express it as a Noul question, the task yields a numerical probability for each translation pair rather than only a
+hard error label. The construction is not limited to binary questions. For a categorical Choice question, the distribution
+q(x, Q) provides one probability per declared answer, yielding a vector of related semantic variables. For an ordered
+Score question, the expected level s(q) of Definition 3 provides a numerical summary of a graded semantic property.
+Returning to our translation example, a Choice question could identify the primary error type, such as an omission,
+negation error, or entity error, while a separate Score question could assess error severity on an ordered scale.
+A numerical variable need not measure the intended semantic property: the typed question may capture a different
+property than the one of interest [17, 18]. The predictions of the model must therefore be evaluated against appropriate
+reference evidence, although agreement with reference labels supports measurement validity only to the extent that
+the labels themselves reflect the intended property. Additionally, since changing the model or question can change
+the resulting values, each semantic variable should retain information about how it was produced. We refer to this
+information as itslineage key, which records the model version, the question instructions, the answer set and the
+inference settings of Definition 4, so that a new model version or a revised question is recognized as a new instrument
+rather than as a new value of the old variable. We next examine when these variables can be aggregated to estimate
+population-level properties.
+2.4 Aggregation and validity of semantic measurements
+In the translation example of Section 2.3, where C asks whether a translation contains a critical error, we can average
+the probabilities ϕC(xi) of a positive answer over all translations, instead of counting hard labels, and so estimate the
+share of translations with a critical error as
+bµC = 1
+n
+nX
+i=1
+ϕC(xi).(7)
+To understand when this estimate is meaningful, let X denote a randomly drawn record from the target population and
+let YC ∈ {0,1} denote its reference outcome. Since YC is binary, its expectation equals the population prevalence
+P(YC = 1). If the semantic predicate is calibrated for this population, then
+E[YC |ϕ C(X)] =ϕ C(X).
+By the law of total expectation, we have
+P(YC = 1) =E[Y C]
+=E[E[Y C |ϕ C(X)]]
+=E[ϕ C(X)].
+(8)
+Thus, under calibration, the population mean of the predicted probabilities equals the prevalence of the reference
+outcome.
+The same principle extends to categorical and ordinal questions. For a fixed question Q with K answers, let r=
+[r0, . . . , rK−1]T assign a numerical value to each answer. If Y is the reference answer, rY denotes its assigned value,
+whiler T q(x, Q)is the probability-weighted mean predicted by the model. We can therefore define the aggregate
+bµr = 1
+n
+nX
+i=1
+rT q(xi, Q).(9)
+Proposition 2(Aggregation under calibration).Suppose that the predicted distribution is calibrated with respect to the
+reference outcomes in the target population, such that
+E[vY |q(X, Q)] =q(X, Q).(10)
+Then, for any fixed numerical supportr,
+E[rY ] =E[r T q(X, Q)].(11)
+Consequently, for independently and identically distributed records from the target population,bµr is an unbiased and
+consistent estimator ofE[r Y ].
+Proof.Using the one-hot representationv Y of the reference answer, we haver Y =r T vY . Hence,
+E[rY ] =E[r T vY ]
+=E
+
+rT E[vY |q(X, Q)]
+
+=E[r T q(X, Q)],
+5
+
+When Can You Trust a Jev Probability? Typed Decision Models as Measurements
+where the second equality follows from the law of total expectation and linearity and the last from the calibration
+assumption. Unbiasedness and consistency of the sample mean follow from linearity of expectation and the law of large
+numbers.
+The proposition covers all three typed primitives. For Noul, r= (0,1) T recovers the prevalence of the positive answer.
+For Choice, choosing r=v j yields the prevalence of category j. For Score, setting r=ℓ gives the population mean
+of the coded ordinal levels. Thus the same aggregation principle applies to binary, categorical and graded semantic
+variables.
+Proposition 2 does not make every such statistic reliable. Calibration is a sufficient, though not necessary, condition
+for agreement between the predicted and reference population means. For instance, a model may overestimate the
+prevalence of a semantic property in one group of records and underestimate it in another, with the errors cancelling in
+the overall average. Such agreement can be misleading, particularly when the composition of the population changes.
+A predicate calibrated on translations from one language pair or domain may not remain calibrated when applied to
+another.
+Aggregation is only one use of a semantic variable. A variable can also select records, for example by keeping those
+whose probability exceeds a threshold. Such uses depend on the ordering of the probabilities rather than on their
+average: records for which the property holds should receive higher values than records for which it does not. We refer
+to the first property as calibration and to the second as discrimination. Section 4.2.1 shows that a fitted temperature can
+largely correct the former but hardly the latter.
+3 Related Work
+3.1 Decisions read from language-model scores
+Scoring a fixed set of label words at one position predates typed decision models by several years. Pattern-exploiting
+training [9] maps each class to a verbalizer token and reads class probabilities at a masked position. Large language
+models answer multiple-choice questions in the same way when each option is labeled with a letter and the probabilities
+of the letter tokens are compared, which works only if the model binds each letter to its option, as Robinson et al.
+[19] show. Entailment models offer a second route: each candidate label becomes a hypothesis that is scored against
+the input [20]. For graded judgments, G-Eval [ 10] does not use the rating that the model generates. It averages the
+possible ratings, weighting each by its probability, so its score is the expected levels(q) of Definition 3. Generative
+verifiers [21] use the probability of the tokenYesas a reward, which is the binary case of the same readout.
+Several task-specific studies have used this readout or close variants before (Table 1). Chopra et al. [16] formulate
+critical error detection in machine translation as a binary decision over the answer set {ERR,NOT} , whereERR
+denotes a meaning-altering error andNOTpreserved meaning, and answer it by generating one of the two labels and
+taking a majority vote over several generations. Their on-device study [12] also reads the two answer logits and corrects
+their class-prior bias with an offset fitted on held-out data. Sparrenberg et al. [11] apply a temperature-scaled softmax
+over predefined decision-token logits, measure how much probability falls outside the allowed tokens, and aggregate
+ordered levels by their expectation. These studies apply the readout to pretrained or instruction-tuned models, used
+as they are or after supervised fine-tuning, and mainly evaluate the quality of the resulting decisions. Sparrenberg
+et al. [11] motivate their readout by calibration, but their experiments do not measure whether the probabilities match
+observed frequencies. Such a match is not guaranteed: next-token probabilities describe which token tends to follow in
+the training text, not how often an answer is correct, and for models tuned with human feedback they were found to be
+poorly calibrated [22].
+Earlier applied work outside machine translation also reduced a domain task to a decision over a fixed set of answers [23].
+ALiBERT [24] scores the relevance of each pair of a regulatory requirement and a report segment in financial auditing
+and recommends the top-ranked segments. VERITAS [ 25] frames hallucination detection as a binary consistency
+decision, answered either by an encoder classifier or by an instruction-tuned generative judge. Because the judge
+follows instructions, it can be told to answer with the label alone, and reading the probabilities of the two label tokens
+then yields the restricted readout of Definition 1 withK= 2.
+Since the release of Jev, open implementations have made the readout explicit. SemIf [ 4] applies a softmax to the
+candidate-answer logits of a frozen model. AnyJev [26] does the same with a pretrained instruction-tuned model and
+adds two corrections that need no training: it divides out a label prior estimated on unlabeled inputs, and it averages
+over cyclic rotations of the option list. LLM2Jev [27] reads decisions from bracketed numeric identifiers and fine-tunes
+with a listwise loss. Nimble [ 28] trains directly on the logits of the allowed candidates, and Laya [ 5] replaces the
+decoder by a bidirectional encoder with a decision head, which can also be looped to add computation [29]. Clef by
+6
+
+When Can You Trust a Jev Probability? Typed Decision Models as Measurements
+Table 1: Selected work that reads a decision from the scores of a language model over a declared answer set, or that
+restricts the policy of a language model to a subset of tokens.
+Work Relevant mechanism
+PET [9] Class probabilities from verbalizer tokens at a masked position.
+Robinson et al. [19] Multiple-choice answers from the probabilities of option letters.
+G-Eval [10] Probability-weighted mean over rating tokens.
+NLPO [30] Policy-gradient training of a policy restricted to the top-p tokens of a periodically updated masking policy.
+Chopra et al. [16] Binary semantic decision by label generation and majority voting.
+Chopra et al. [12] Direct use of the two answer logits with a held-out logit-bias correction.
+Sparrenberg et al. [11] Restricted softmax over decision-token logits, leakage check, and expected-level aggregation.
+SemIf [4] Restricted softmax over candidate-answer logits of a frozen model.
+AnyJev [26] Restricted readout with label-prior division and option-order averaging.
+Nimble [28] Restricted readout, trained directly on the allowed candidate logits.
+Cloudflare [6] scores all options of a question in parallel after a single pass over the input, and Strands Decider [ 7]
+replaces the language-model head with a pointer head that scores the listed options.
+3.2 Biases and calibration of label-token readouts
+Probabilities obtained this way are not calibrated by construction. In few-shot prompts, probability shifts toward
+labels that are frequent, recent or common in pretraining. Contextual calibration [ 31] corrects this by dividing out
+the probabilities the model assigns to a content-free input, and domain-context calibration [ 32] estimates the bias
+from random in-domain text instead. Different surface forms of the same answer compete for probability, so the most
+probable string need not be the most probable answer [33]. Models also prefer particular option identifiers and positions
+in multiple-choice prompts [34]. Pretrained models can estimate whether their own answers are correct [35], but for
+models fine-tuned with human feedback, the token probabilities of answers were found to be poorly calibrated [22]. The
+standard post-hoc repairs are temperature scaling and its multiclass generalizations [36, 37]. Studies of typed decision
+models find the same failures. In Jev and in several open models, answers follow the name of an option rather than the
+definition attached to it [13, 14]; Azizi et al. [14] trace this to how the options are written into the input rather than to
+the decision head. On ordinal scales, the models studied use only part of the declared levels [15].
+3.3 Constrained generation and semantic operators
+Restricting the readout to declared answers is the one-step case of constrained decoding. Informed decoding [ 38],
+proposed for generative named entity recognition, restricts the vocabulary at each step of generation to tokens that are
+consistent with the input and the output format. General-purpose libraries compile regular expressions and grammars
+into token masks [39, 40]. Token masks have also been applied during training: NLPO [30] restricts the policy of a
+language model in reinforcement learning to the top-p tokens of a periodically updated masking policy, which reduces
+the number of actions the policy explores. These methods guarantee that the output follows the specified format, which
+pipelines for structured extraction otherwise have to check after generation [41], but they usually return a generated
+string rather than a distribution over answers. SGLang [40] also offers a primitive that selects among a list of options by
+their probabilities, which comes close to a restricted readout. Semantic operators apply language-model decisions to
+every record of a table. LOTUS [42, 43] defines filters, joins, rankings and aggregations by natural-language criteria,
+and Palimpzest [44] optimizes pipelines of such operators. In both, an operator returns a hard decision for each record,
+whereas a probabilistic semantic predicate keeps the probability, so that counts, filters and thresholds can be computed
+after the query has run. Where LOTUS [ 43] uses probabilities, they decide which records a cheaper model handles
+and which a more expensive one, with accuracy guarantees relative to the expensive model. Estimating how often a
+property occurs in a collection is studied separately as quantification [45]. Counting the records that a classifier assigns
+to a class is biased whenever the classifier errs more often in one direction than in the other [46]. Averaging calibrated
+probabilities instead removes this bias on the population on which the probabilities are calibrated [ 47]; this is the
+estimator of Proposition 2. When the prevalence differs from that of the calibration data, the probabilities themselves
+have to be adjusted [48].
+3.4 Training for calibrated decisions
+A training loss is called a strictly proper scoring rule [49] if its expected value is smallest exactly when the predicted
+distribution equals the true distribution of the answers, so that a model gains nothing by reporting probabilities that
+7
+
+When Can You Trust a Jev Probability? Typed Decision Models as Measurements
+are too high or too low. Cross-entropy and the Brier score [ 50] are the standard examples. Accuracy is not, since
+it is maximized by putting all probability on the most likely answer. Reinforcement learning with such rewards has
+been used to train reasoning models to state calibrated confidence [ 51]. TypeSafe [ 1] calls its training procedure
+reinforcement learning for calibrated decisions without describing it, and OpenJev-RLCD [52] implements a version
+for models that reason before they answer. Section 4 discusses when such objectives lead to a different result than
+supervised training on the same targets.
+3.5 Evaluations
+JevBench [53] evaluates typed decision models and general language models on the same decision tasks. Its score
+combines accuracy with cost, latency and the quality of the returned probabilities, and part of its test items are kept
+private to limit overfitting. The typed-decisions data set [ 54] provides training and test cases from four decision
+workflows. Deußer et al. [3] test Jev zero-shot on 37 data sets and find its Choice probabilities well calibrated. Rafe
+and Das [55] use Jev to convert police crash narratives into probabilistic crash variables and check the results against
+independent human labels. Rao and Callison-Burch [56] compare Jev with LLM judges on rubric panels with human
+judgments and find that on ordinal criteria the two kinds of judge err alike, agreeing more with each other than with the
+human labels, and Li et al. [57] use its confidence to accept a judgment or to escalate it to a stronger model. An open
+Jev-style model has been applied to one-pass scam screening on CallScreenBench [ 58], and Yang et al. [59] let Jev
+evaluate candidate actions while code handles the simulation. Tang and Zheng [60] review early preprints on Jev. They
+find its clearest gains in latency and cost, and no independent accuracy advantage of the typed readout over comparable
+readouts of label probabilities.
+Reading a decision from the scores of declared answers, correcting the biases of such scores and averaging ratings by
+their probabilities all predate typed decision models. Few studies, however, have compared the resulting probabilities
+with observed frequencies or examined how the training objective affects them. Sections 4 and 5 address these questions.
+4 Training Objectives: What They Can and Cannot Guarantee
+The appropriate training objective for a typed decision model depends on the feedback available about its decisions.
+We distinguish three settings: full supervision, in which the correct answer is known (Section 4.1.1); bandit feedback,
+in which only the correctness of the chosen answer is observed (Section 4.1.2); and delayed feedback, in which the
+model makes a sequence of decisions and only the outcome of the task is observed (Section 4.1.3). For each setting, we
+examine whether the objective yields calibrated probabilities. Section 4.2 then discusses the calibration of a trained
+model, either after training or as part of the training signal. The experiments of Section 5 address the first two settings.
+4.1 Training decision models
+4.1.1 Supervised learning
+When the correct answer Yi is known for each training example (xi, Qi), the standard objective is the cross-entropy of
+the readoutqof Definition 1,
+LCE(θ) =− 1
+n
+nX
+i=1
+logq Yi(xi, Qi).(12)
+For soft targets ti, such as annotator votes or teacher probabilities, the loss becomes − 1
+n
+P
+i tT
+i logq(x i, Qi). Since
+cross-entropy is a strictly proper scoring rule (Section 3), its minimizer is calibrated if the training data are unlimited
+and the labels reflect the actual uncertainty of the outcomes. Neither condition holds in practice. A model that fits a
+finite training set closely becomes overconfident on new inputs [36], and labels from which ambiguous cases have been
+removed, or which have been replaced by majority votes, are more certain than the outcomes they describe; a model
+trained on them inherits this certainty. Overconfidence from fitting a finite training set is commonly corrected after
+training with a fitted temperature (Section 4.2.1). Labels that are more certain than the outcomes cannot be corrected in
+this way, since a temperature fitted on held-out data with the same kind of labels reproduces their certainty; they require
+targets that retain the uncertainty, such as the distribution of annotator votes.
+4.1.2 Contextual bandit feedback
+In many deployments, the correct answer is never observed. Only the consequence of the chosen answer is recorded,
+for instance whether a routed request was resolved or whether a suggestion was accepted. Each example then consists
+of a question, the answer ai given by the model and a reward ri ∈ {0,1} indicating whether ai was correct, which
+8
+
+When Can You Trust a Jev Probability? Typed Decision Models as Measurements
+constitutes a contextual bandit problem [61]. Let pj denote the probability that answer j is correct, so that p is the
+distribution a calibrated readout should report.
+The standard approach treatsqas a policy, samplesa i ∼qand maximizes the expected reward
+J(θ) =E a∼q[r] =
+X
+j
+qj pj (13)
+using the REINFORCE [62] estimator (ri −b)∇ θ logq ai, where the baseline b, for instance the average reward of the
+other answers sampled for the same question, reduces the variance of the estimate without changing its expectation.
+This objective improves the decisions but does not yield calibrated probabilities. The reward measures only whether
+the chosen answer is correct, not whether the probability assigned to it matches its chance of being correct. Since J is
+linear in q, moving probability from a less probable to a more probable answer always increases it, and J is maximized
+by placing all probability on the answer with the largest pj, whatever the values of p. For p= (0.6,0.3,0.1) , training
+drivesqtoward(1,0,0), although the top answer is incorrect in four of ten cases.
+A readout that places all probability on one answer is, moreover, a stationary point: the gradient of logq a vanishes
+for that answer and no other answer is sampled, so that training cannot leave it even when the answer is wrong. An
+entropy bonus with weight λ avoids the collapse but shifts the optimum to softmax(p/λ), so that the probabilities are
+determined by λ rather than by the probability of being correct. Calibrated probabilities require a proper score of q
+itself, such as the binary log loss of the chosen answer with respect to its reward (Section 4.2.1), treated as a supervised
+loss on the sampled answers without differentiating through the sampling distribution, and provided that every answer
+is sampled with nonzero probability.
+In this setting, the answer is sampled from the readout q over the declared answers rather than from the full vocabulary,
+so that the policy and the probabilities to be calibrated are the same object. Sampling is needed only because the correct
+answer is not observed: the model learns about an answer only by choosing it, so that every answer must be tried often
+enough for its probability to be estimated. When the correct answer is observed, a reward given by a proper scoring
+rule has the same gradient as the corresponding supervised loss, and reinforcement learning offers nothing beyond
+supervised training.
+4.1.3 Sequences of decisions with delayed feedback
+Within an agent, a typed decision model makes a sequence of decisions. At step t, it receives a state xt, comprising the
+task, the current observation and the history of the episode, together with a Choice question whose answers are the
+actions admissible in that state. Restricting the policy to admissible actions has a counterpart in reinforcement learning
+for text generation, where NLPO [30] masks the tokens outside the top-p set of a periodically updated masking policy
+to reduce the action space. The readout q(xt) acts as the policy, the chosen action determines the next state, and the
+outcome R∈ {0,1} , which indicates whether the task was completed, is observed only at the end of the episode. In
+contrast to the bandit setting, the feedback therefore refers to the entire sequence rather than to an individual decision.
+The policy gradient of the bandit setting extends to this case. For the expected outcomeJ(θ) =E[R],
+∇θJ=E
+hX
+t
+
+R−b(x t)
+
+∇θ logq at(xt)
+i
+,(14)
+where the baseline b(xt) plays the same role as in the bandit setting [61, 62]. Since all actions of an episode receive the
+same credit, the variance increases with the length of the episode. Learned baselines, group baselines as in GRPO [63]
+and clipped updates as in PPO [64] and its variants for language models [30] stabilize training but leave the optimum
+unchanged.
+However, this optimum is not calibrated. As in the bandit setting, the expected outcome is maximized by a policy that
+places all probability on an optimal action in every state [61]. In addition, an individual step has no correct answer of its
+own, since several actions may lead to success and the merit of an action depends on the subsequent decisions. The
+action probabilities of a policy are therefore not probabilities of an observable event, and their calibration cannot be
+assessed.
+Calibration can, however, be defined for a forecast of the outcome. A typed decision model can answer the Noul
+question “will the task be completed?” at every step, and each step of an episode, paired with the final outcome,
+provides a training example (xt, R). Since the expected value of a strictly proper scoring rule is optimized by the true
+probability [49], a forecast trained on these examples with the log loss or the Brier score converges to the probability of
+success from xt under the current policy. Such a forecast can be evaluated against observed outcomes, can serve as the
+baseline in Eq. (14), and can indicate in deployment when a task should be referred to a person.
+9
+
+When Can You Trust a Jev Probability? Typed Decision Models as Measurements
+If a reference action is available at every step, for instance from a planner with access to the full environment, the
+problem reduces to supervised learning with the cross-entropy of Eq. (12). The readout then estimates agreement with
+the reference rather than the probability of success, and it should be trained on the states reached by the model itself,
+since errors otherwise compound over the course of an episode [65].
+The same structure arises when a model samples a reasoning trace before its answer. The tokens of the trace are
+decisions whose merit is revealed only through the final readout, as in reinforcement learning for text generation, which
+treats each token as an action [30]. Gao et al. [52] reinforce such traces with a proper score on the answer distribution
+that follows them, and report better Brier scores and accuracy than with an outcome reward on MMLU-Pro [66], but
+lower accuracy on a task that verifies arithmetic solutions. Reinforcement learning can change the result of supervised
+training only where some step is not differentiable, such as sampled reasoning or a downstream utility, or where the
+training distribution depends on the policy, as for the states of an episode.
+4.2 Calibrating decision models
+4.2.1 Temperature scaling
+Each of the objectives above produces a readout computed from logits by Eq. (1), whose probabilities can be corrected
+after training by temperature scaling [36]. The weights are kept fixed, and T is chosen to minimize the log loss on a
+held-out setH. With full labels,
+T ⋆ = arg min
+T >0
+−
+X
+i∈H
+log
+
+softmax(zS,i/T)
+
+Yi
+.(15)
+A value T ⋆ >1 flattens the distribution of an overconfident model. Since dividing all logits by the same constant
+preserves their order, the predicted answer is unchanged. For the binary primitive, an additional offset also shifts the
+decision threshold [67], which corresponds to the logit-bias correction of Chopra et al. [12]. Most public decision
+models follow this procedure, combining supervised training with a fitted temperature [5, 28].
+Under bandit feedback, the held-out set contains only the given answer ai and its correctness ri. The temperature is
+then chosen such that the probability that the scaled readout softmax(zS,i/T) assigns to the given answer predicts
+its correctness, that is, it minimizes the binary log loss of this probability with respect to ri, summed over H. If ai
+is always the top answer, this fit calibrates only the confidence of the top answer; calibrating the remaining answers
+requires held-out answers sampled from q. Under delayed feedback, the same loss calibrates a forecast of success, with
+the outcomes of held-out episodes asr i.
+A temperature corrects the level of the confidence but not its order across inputs. For two answers, the probability of
+the top answer is a monotone function of the difference between the two logits, so a temperature leaves the ranking of
+inputs by this probability unchanged. For more answers, it can change the ranking, in our experiments only slightly
+(Table 2). A fitted temperature can therefore make the confidence correct on average, but it can hardly separate confident
+from uncertain decisions better than the trained model does, and differences between easy and hard inputs that training
+has removed cannot be restored afterwards. A correctness reward is the relevant case: it drives the readout of every
+input toward its top answer (Section 4.1.2), so that at its optimum all inputs receive the same confidence, and language
+models fine-tuned with human feedback have been found to report poorly calibrated probabilities [22]. Two properties
+of a trained readout should accordingly be distinguished. Its calibration describes whether the confidence equals the
+frequency of correct decisions on average; it is measured, for instance, by the expected calibration error (ECE), and a
+temperature can correct it. Its discrimination describes the ordering of the confidences rather than their size, namely
+whether correct decisions mostly receive a higher confidence than incorrect ones; it is measured, for instance, by
+the area under the ROC curve of the confidence for separating correct from incorrect decisions. Only a readout that
+discriminates allows its confidence to be used to decide which decisions to trust. Since a temperature preserves the
+ordering of the confidences for two answers and changes it little for more, the discrimination is determined essentially
+by the training signal.
+4.2.2 An auxiliary calibration reward for reinforcement learning
+Damani et al. [51] train reasoning models that select an answeraand state a confidencecwith the reward
+R(a, c) =r−(c−r) 2,(16)
+where r∈ {0,1} indicates whether the answer a is correct. The reward combines correctness with a Brier score of the
+confidence. If pa denotes the probability that a is correct, the expected reward is 2cpa −c 2, which is maximized at
+c=p a with value p2
+a. The reward is therefore maximized by selecting the most probable answer and reporting its true
+probability of being correct. The Brier score is preferable to the log loss in this construction, because under the log loss
+10
+
+When Can You Trust a Jev Probability? Typed Decision Models as Measurements
+the expected reward pa −H(p a), where H is the binary entropy, can be larger for an unlikely answer than for a likely
+one, for example forp a = 0.05than forp a = 0.4.
+The construction relies on the decision a and the confidence c being separate outputs. If the same readout serves both
+purposes, c=q a, the correctness term drives q toward the top answer while the calibration term counteracts this,
+and the optimum is a compromise rather than a calibrated distribution: for p= (0.6,0.3,0.1) , the expected reward
+is maximized at q≈(0.75,0.25,0) . Since the Brier term compares the confidence for each input with the outcome
+for that input, it penalizes a readout that assigns the same confidence to easy and hard inputs, and it can therefore be
+expected to preserve differences between inputs that the correctness reward alone removes, even where it does not
+calibrate the readout. A typed decision model can provide a separate confidence through a second readout for the Noul
+question whether the chosen answer is correct, through a separate head or, in the sequential setting, through a forecast
+of success.
+Sequential decisions.In the sequential setting of Section 4.1.3, the confidence corresponds to the forecast ct of success
+that the model gives at step t, and the outcome R∈ {0,1} is observed only at the end of the episode. A reward in the
+style of Eq. (16) adds a Brier term −(ct −R) 2 for every step to the outcome. As a loss for the forecast, this term is
+suitable, since it is minimized by the true probability of success. As part of the reward that trains the actions, however, it
+is not: the actions would then be rewarded not only for completing the task but also for reaching states whose outcome
+is no longer uncertain. Even a calibrated forecast incurs an expected penalty of v(1−v) per step, where v is the
+probability of success from the current state. The penalty is largest for uncertain outcomes and vanishes when success
+or failure is certain, so that the episode reward favors states whose outcome is already decided.
+Consider, for example, an agent that can either attempt a task with v= 0.3 , whose outcome is revealed after H= 10
+steps, or abandon it at once. Under the episode reward R− P
+t(ct −R) 2, attempting the task yields an expected
+reward of 0.3−10·0.21 =−1.8 , whereas abandoning it yields 0, so that training favors abandoning tasks that could
+be completed. Scaling the term by a constantβ >0does not remove this bias. Under the episode reward
+R−β
+X
+t
+(ct −R) 2,
+attempting the task yields 0.3−2.1β , which falls below the0 of abandoning it for every β >0.3/2.1≈0.14 . A smaller
+βthus only shifts the point at which abandoning is preferred, and this point decreases with the number of stepsH.
+The actions should therefore be trained on the outcome alone with Eq. (14), and the forecast separately, with its own
+proper score as a supervised loss. This analysis concerns the objective only. An empirical study of calibration in
+sequences of decisions, including the joint training of actions and forecasts, is left to future work.
+Taken together, the analysis makes three predictions for single decisions, which Section 5 tests. First, a correctness
+reward collapses the readout onto its top answer. Second, a temperature fitted after training restores the calibration
+of such a readout but not its discrimination; an auxiliary Brier term in the reward preserves part of the discrimination.
+Third, a readout trained on single labels remains confident on inputs on which human annotators disagree, whatever the
+training objective.
+5 Experiments
+The calibration of a typed decision model depends on two factors: the training of the model and the inputs to which it
+is applied. This section examines both. Sections 5.1 to 5.3 test the statements of Section 4 for single decisions. We
+train a small open model on two data sets, Bespoke Nimble [28] and MNLI [68], and compare three training objectives:
+supervised training with cross-entropy (Section 4.1.1), the correctness reward under bandit feedback (Section 4.1.2), and
+the correctness reward with the Brier term of Eq. (16), in which the readout serves as its own confidence (Section 4.2.2).
+For each objective, we evaluate the trained readout before and after temperature scaling (Section 4.2.1) and distinguish
+its calibration from its discrimination. Section 5.5 turns to the inputs and examines whether released decision models
+that are calibrated on intact text remain so when the evidence is removed from the input.
+5.1 Training objectives: setup
+All experiments fine-tune Qwen3-1.7B [69] in its non-thinking mode, with low-rank adapters (LoRA) [70] of rank 16
+on all attention and feed-forward projections. Each prompt presents the input, the question and the admissible answers,
+and each answer is coded by a single token. The readout of Definition 1 is then the softmax over the logits of these
+answer tokens at the last position of the prompt, and the remaining tokens of the vocabulary are not used.
+We use two data sets. The first is the training data of Bespoke Nimble [ 28], which contains 2,676 training and 324
+held-out questions with single labels for the Choice, Noul and Score primitives. Since Nimble separates its training and
+11
+
+When Can You Trust a Jev Probability? Typed Decision Models as Measurements
+Table 2: Calibration and discrimination of trained readouts on the test splits, mean over five seeds (standard deviation
+in small type). A temperature is fitted on the validation split, from full labels for supervised training and from bandit
+feedback alone for the bandit rewards; it does not change accuracy. ECE: expected calibration error of the top-answer
+probability (lower is better). AUROC: separation of correct from incorrect answers by the top-answer probability
+(higher is better).
+Nimble (324 questions) MNLI (2,000 pairs)
+Training Temperature fitted fromTAccuracy ECE AUROCTAccuracy ECE AUROC
+Base model, no training – 1 0.392 0.545 – 1 0.667 0.210 –
+Supervised (cross-entropy) – 1 0.567±0.1460.182±0.0770.74±0.071 0.907±0.0050.056±0.0290.87±0.03
+full labels 3.6 0.567±0.1460.114±0.0410.77±0.082.0 0.907±0.0050.030±0.0130.88±0.02
+Correctness reward – 1 0.686±0.0350.308±0.0340.73±0.041 0.897±0.0060.102±0.0070.76±0.02
+bandit feedback 21.7 0.686±0.0350.118±0.0260.74±0.038.9 0.897±0.0060.028±0.0070.75±0.02
+Correctness + Brier onqa – 1 0.670±0.0130.272±0.0310.78±0.021 0.908±0.0030.086±0.0050.83±0.02
+bandit feedback 5.7 0.670±0.0130.088±0.0210.80±0.035.0 0.908±0.0030.024±0.0080.82±0.03
+held-out data by source family, we form the validation split in the same way from three source families of the training
+file (290 questions) and use the held-out file as the test split. The second data set is MNLI [ 68], in which each pair
+of sentences is classified as entailment, neutral or contradiction. We sample 10,000 training pairs from its training
+set, and 1,000 validation and 2,000 test pairs from its matched development set. The 1,599 development pairs that
+ChaosNLI [71] annotated with 100 labels each are excluded from these splits and serve as an additional evaluation set.1
+Supervised training minimizes the cross-entropy of Eq. (12). For bandit training, we simulate bandit feedback from
+the labels: for each question, the model samples 64 answers, each answer receives the reward one if it equals the
+label and zero otherwise, and no further information is provided. The policy gradient of Eq. (13) is estimated with
+a leave-one-out baseline [72]. Because the base model assigns almost no probability to the correct answer of many
+questions that it answers incorrectly, sampling from q alone would rarely reveal the correct answer. We therefore add
+uniform exploration to the policy, as in the EXP3 [ 73] algorithm for bandit problems: answers are drawn from the
+mixture (1−ε)q+ε/K with ε= 0.2 , so that every answer is sampled with probability at least ε/K. Unlike ε-greedy
+exploration, which mixes the uniform distribution with the top answer, this mixture retains the probabilities of q. Since
+the answers are no longer drawn from q itself, each answer is weighted by the ratio of its probabilities under q and
+under the mixture (importance sampling), which leaves the expected gradient unchanged. In the configuration with the
+Brier term, the reward of Eq. (16) with c=q a depends on the parameters not only through the sampled answer but
+also through qa. We use the full gradient of the expected reward: the estimator above, with the reward of each sampled
+answer treated as a constant, plus the derivative of the Brier term with respect to qa, weighted with the same importance
+weights. The optimum discussed in Section 4.2.2 refers to this full gradient. All runs use AdamW with a learning rate
+of 5×10 −5, a linear warm-up over the first 10% of the steps and a linear decay thereafter, following the training recipe
+of Nimble. We train for eight epochs on Nimble and for four epochs on MNLI, and we repeat every configuration with
+five random seeds.
+For each run, we select the checkpoint of the epoch with the highest validation accuracy, which bandit feedback also
+provides, since it is the mean reward of answering with the top answer, and fit a temperature on the validation split,
+with Eq. (15) for supervised runs. For bandit runs, we sample eight answers per validation question from the readout
+and fit the temperature to their correctness with the binary log loss of Section 4.2.1. All metrics are computed once
+on the test split. We report the accuracy, the expected calibration error (ECE) [36, 74] of the top-answer probability
+with 15 equal-width bins, the difference between the mean top-answer probability and the accuracy, and the area under
+the ROC curve (AUROC) of the top-answer probability for separating correct from incorrect answers [75]. The ECE
+measures whether the confidence is correct on average, whereas the AUROC measures whether correct answers receive
+a higher confidence than incorrect ones and hence whether the confidence can be used to decide which answers to trust
+(Section 4.2.1). The discrimination between correct and incorrect answers matters when a decision is escalated to a
+stronger model or a person. A predicate that selects records by qyes instead requires discrimination between records
+for which the property holds and records for which it does not, and Proposition 2 requires calibration of every answer
+rather than of the top answer only. Neither of these two properties is measured by these metrics; Section 5.4 tests the
+averages to which Proposition 2 applies.
+1The original download of ChaosNLI is no longer available. We therefore used a public copy and verified that all of its pairs
+occur in the MNLI development set with their original labels.
+12
+
+When Can You Trust a Jev Probability? Typed Decision Models as Measurements
+1 2 3 4
+epoch
+0.000
+0.025
+0.050
+0.075
+confidence − accuracy
+(a) MNLI, supervised
+1 3 5 7
+epoch
+0.0
+0.2
+0.4
+(b) Nimble, supervised
+1 2 3 4
+epoch
+0.00
+0.05
+0.10
+0.15
+(c) MNLI, bandit
+1 3 5 7
+epoch
+−0.2
+0.0
+0.2
+0.4
+(d) Nimble, bandit
+supervised, T = 1
+supervised, fitted T
+correctness
+correctness, fitted T
+correctness + Brier
+correctness + Brier, fitted T
+Figure 1: Overconfidence during training: mean top-answer probability minus accuracy on the test split after every
+epoch, mean over five seeds (bands: range). (a, b) Supervised training. (c, d) Bandit training with the correctness reward
+and with the additional Brier term on qa. Solid lines: T= 1 . Dotted lines with open markers: temperature fitted on the
+validation split after every epoch, from full labels for supervised training and from bandit feedback for bandit training.
+5.2 Training objectives: results
+Supervised training.The readout trained with Eq. (12) becomes increasingly overconfident as training proceeds, while
+its accuracy remains nearly constant (Fig. 1a, b). A temperature fitted on the validation split removes most of this
+overconfidence on MNLI. On Nimble, it overcorrects and leaves the readout slightly underconfident, because the
+validation questions, drawn from held-out source families of the training file, are harder than the test questions; a
+temperature calibrates the distribution on which it is fitted. Supervised accuracy on Nimble varies strongly between
+seeds.
+Correctness reward.Bandit training with the correctness reward alone collapses the readout onto its top answer. Already
+after the first epoch, nearly the entire probability mass lies on the top answer, so that the confidence exceeds the accuracy
+by a wide margin on both data sets (Fig. 1c, d) and the ECE is the highest of all configurations (Table 2). The accuracy
+is nevertheless comparable to that of supervised training on MNLI and higher on Nimble, where supervised training
+varies strongly between seeds.
+Brier term on the readout.With the Brier term of Eq. (16) and c=q a, the readout is less overconfident than with the
+correctness reward alone but remains overconfident at every epoch (Fig. 1c, d). On Nimble, the reduction is large early
+in training and vanishes as training proceeds. The additional term does not reduce the accuracy. This is consistent with
+the compromise of Section 4.2.2, which holds for inputs whose answer is uncertain. With a single label per training
+question, the probability that an answer is correct is one or zero on every training input, and for such inputs the optimum
+of the combined reward is again the readout that places all probability on the label. The Brier term therefore slows the
+growth of overconfidence but does not bound it once the training labels are fitted.
+Temperature from bandit feedback.A temperature fitted from bandit feedback alone largely restores the calibration of
+the collapsed readout. After temperature scaling, the ECE of the correctness reward is comparable to that of supervised
+training with a temperature fitted from full labels, and with the Brier term it is at least as low (Table 2). This holds after
+every epoch (Fig. 1c, d). On MNLI, the gap between confidence and accuracy stays close to zero for both rewards. On
+Nimble, the temperature overcorrects, as in supervised training, and leaves the readout underconfident, more strongly
+after the correctness reward than with the Brier term. The fitted temperatures are large, in accordance with the degree of
+the collapse, and considerably smaller with the Brier term, whose readout has collapsed less (Table 2). The temperature
+does not, however, restore discrimination (Table 2). On MNLI, the correctness reward yields a clearly lower AUROC
+than supervised training, the Brier term recovers most of the difference, and temperature scaling leaves all three values
+unchanged. On Nimble, the ordering of the three configurations is the same, but the differences are within the variation
+between seeds. After the correctness reward, the confidence is therefore correct on average but distinguishes poorly
+between the decisions that are likely to be right and those that are not, as anticipated in Section 4.2.1; the Brier term
+in the training signal retains most of this distinction. For a semantic predicate that selects records, which requires
+discrimination (Section 2.4), a readout trained with the correctness reward is therefore a poor choice even after rescaling.
+These experiments measure the calibration of the top answer, which Proposition 2 does not require; whether the averages
+of the full distributions are unbiased is tested in Section 5.4.
+13
+
+When Can You Trust a Jev Probability? Typed Decision Models as Measurements
+Table 3: Calibration of the MNLI readouts on the MNLI test split and on the contested pairs of ChaosNLI, mean ±
+standard deviation over five seeds, with the temperatures fitted on the MNLI validation split (Table 2). On ChaosNLI,
+each pair is counted once for each of its 100 votes, so that the accuracy of an answer on a pair is the share of the votes
+for it; the confidence is the mean top-answer probability. The last four columns give the mean confidence on the pairs
+grouped by the share of the votes for the majority answer, from the most contested to the clearest pairs.
+MNLI test ChaosNLI Confidence by share of the majority answer
+Training ECE Accuracy Confidence ECE<0.5 0.5–0.6 0.6–0.8≥0.8
+Supervised (cross-entropy)0.030±0.013 0.52±0.01 0.85±0.02 0.33±0.02 0.81±0.03 0.84±0.03 0.85±0.02 0.87±0.01
+Correctness reward0.028±0.007 0.52±0.01 0.88±0.01 0.36±0.01 0.87±0.01 0.88±0.01 0.88±0.01 0.89±0.01
+Correctness+Brier onqa 0.024±0.008 0.52±0.00 0.85±0.01 0.34±0.01 0.82±0.01 0.85±0.01 0.85±0.01 0.87±0.01
+Pairs 2,000 1,599 191 413 706 289
+5.3 Calibration on contested inputs
+Calibration is a property of a population of inputs: among all inputs that receive a confidence of 0.8, the top answer
+should be correct in four of five cases. A readout can meet this requirement on one population and fail it on another.
+We therefore apply the MNLI readouts, with the temperatures fitted on the MNLI validation split, to the 1,599 pairs
+of ChaosNLI. Each of these pairs was labeled by 100 annotators, and the pairs were selected because the annotators
+disagree on them. Since the pairs have no single correct answer, we count each pair once for each of its 100 votes, so
+that the same input appears with different labels, and compute the ECE as in Section 5.1 on the resulting population.
+The accuracy of an answer on a pair is then the share of the votes for it.2
+On the MNLI test split, every configuration is calibrated after temperature scaling. On ChaosNLI, the accuracy falls
+to about one half, whereas the mean confidence remains above 0.8, and the ECE is more than ten times larger than
+on MNLI for every configuration (Table 3). The temperature that calibrates the readouts on MNLI thus leaves them
+strongly overconfident on contested inputs. The ordering of the configurations follows the analysis of Section 4: the
+correctness reward is the most overconfident, and supervised training and the Brier term reduce the overconfidence
+without coming close to removing it.
+A readout that matched the distribution of the answers for each individual input would be calibrated on every population,
+including the contested pairs. Calibration on a single population does not require this property, since it is also met
+by a readout that assigns similar confidences to clear and to contested inputs, provided that the confidence matches
+the accuracy on average. To distinguish the two cases, we group the pairs of ChaosNLI by the share of the votes for
+the majority answer and compare the mean confidence across the groups. From the most contested to the clearest
+pairs, the share of the majority answer rises from below one half to above four fifths, whereas the confidence of every
+configuration rises by less than 0.07. The readouts are thus hardly less confident on the pairs on which people disagree
+most, and their calibration on MNLI rests on the mixture of inputs in that population rather than on an estimate of the
+uncertainty of each input.
+We attribute the flat confidence to the training data rather than to the objective. All configurations were trained with a
+single label per pair, from which disagreement can be learned only indirectly, through similar pairs with different labels
+(Section 4.1.1), and a temperature, which rescales the confidence of all inputs alike, cannot lower the confidence on
+particular inputs. Training on the votes of the annotators as soft targets, which is equivalent to training on the same
+expanded population, is the corresponding remedy and is not evaluated here. For semantic predicates, the result implies
+that a calibration check on typical records does not establish calibration on records for which the concept is ambiguous.
+5.4 Prevalence estimates
+Proposition 2 states that the mean of a calibrated readout over a collection of inputs estimates the share of each answer
+in that collection. We test this by comparing, for every answer j, the mean of qj(xi) over an evaluation set with the
+share of answer j in that set (Table 4). On ChaosNLI, the share is taken over the expanded population of Section 5.3
+and thus equals the share of the votes for the answer. On the MNLI test split, all configurations estimate the shares to
+within two and a half percentage points. Temperature scaling, which reduces the ECE substantially (Table 2), does not
+reduce these errors. On ChaosNLI, whose pairs come from the same source but were selected for the disagreement of
+the annotators, the errors grow to between ten and thirteen percentage points, as large as those of a uniform distribution.
+Every configuration underestimates the share of entailment, since the readouts choose entailment less often than the
+annotators do. The error thus lies in the choice of the answer and not only in the confidence, and a temperature, which
+2Counting the answer of the majority of the annotators as the correct one leads to the same conclusion.
+14
+
+When Can You Trust a Jev Probability? Typed Decision Models as Measurements
+Table 4: Prevalence error in percentage points, mean± standard deviation over five seeds: the largest absolute difference
+over the three answers between the mean of qj over the evaluation set and the share of answer j, which on MNLI is the
+share of the labels of the 2,000 test pairs and on ChaosNLI the share of the votes of the annotators on the 1,599 pairs.
+On MNLI, which is nearly balanced, counting the top answers instead of averaging the probabilities gives almost the
+same errors.
+TrainingTMNLI test ChaosNLI
+Supervised1 1.1±0.7 10.3±2.6
+fitted1.6±1.2 10.2±2.6
+Correctness1 2.0±1.2 10.8±3.0
+fitted1.5±0.7 10.9±1.9
+Corr.+Brier1 2.4±0.6 12.2±0.6
+fitted2.5±0.7 13.0±0.6
+Uniformq–3.3 12.9
+changes the confidence but not the chosen answer, cannot remove it: no temperature, even one fitted on ChaosNLI
+itself, brings the error below about eight percentage points. An estimate of a share is therefore only as reliable as the
+calibration of the readout on the collection to which it is applied, and calibration on a population does not carry over to
+a subpopulation selected by difficulty.
+5.5 Confidence without evidence
+The experiments so far evaluate each readout on inputs that resemble its training data. A semantic predicate, however, is
+applied to whatever collection it is given, and such collections contain records without evidence. Image classifiers often
+remain confident on inputs that carry no information about the class [76]. We test whether typed decision models do the
+same when the evidence is removed from a text. For 400 texts each from SST-2 [77], SUBJ [78] and AG News [79], we
+replace a growing share of the words by a placeholder, in a fixed random order, and record the accuracy and the mean
+confidence of the top answer at each step. We also ask each question about 13 inputs that contain no evidence at all,
+such as an empty string, a row of placeholders or filler text, with the options in every cyclic order; unlike the redacted
+texts, these inputs do not preserve the length of the original. We compare four models built on Qwen3.5-9B [ 80],
+namely the post-trained model with the restricted readout of Definition 1, Nimble [28], Kev [81] and Clef-Flash [6], as
+well as the 27B versions of Kev and Clef and Jev [1].
+All questions are Choice questions. Once the evidence is removed, the input no longer identifies the label, so on these
+inputs an answer is correct exactly as often as its label occurs in the task, and a calibrated model must report the class
+prior. Our tasks are balanced, so this is the uniform answer. For a zero-shot model, which cannot know the prior of the
+collection it is applied to, the uniform answer is also the natural default since a model that assumes another prior is not
+miscalibrated in general, only on collections whose prior differs. Yes-or-no questions are not suited to this test, because
+for them a confident answer can be correct without evidence: an empty review does not express a positive opinion, so
+“no” is the right answer. Most models indeed answer “no” both when asked whether an empty review is positive and
+when asked whether it is negative (Section 7).
+Several models keep a strong preference after the evidence is gone. Clef-Flash stays confident while its accuracy falls
+to chance, and Clef-Flash and Jev even become more confident again once the last words are removed; on SUBJ, so
+does Nimble (Fig. 2a,b). On the evidence-free inputs, Jev and both Clef models almost always choose the same label: a
+review is “negative” and a text is “objective”. Jev also assigns almost every empty news article to the same topic. On
+AG News, confidence falls together with accuracy but remains above the uniform answer, most clearly for Jev (Fig. 2c).
+Nimble comes close to the uniform answer on the reviews but not on SUBJ.
+Good calibration on intact text does not prevent this behavior. On intact reviews, all models are close to perfectly
+calibrated (open markers in Fig. 2a), but without evidence they differ widely, and a temperature fitted on intact text (for
+Jev, on the logarithms of the probabilities returned by its interface) does not bring their confidence down to the uniform
+answer. A larger model does not help either: Clef-27B stays as confident as Clef-Flash, and Kev-27B comes close to
+the uniform answer on the reviews but not on SUBJ.
+The behavior depends on the training data (Fig. 2d). We fine-tune the Qwen readout with low-rank adapters of rank
+16 on 4,000 AG News articles for two epochs, with one seed. After fine-tuning on intact articles, the readout is more
+confident without evidence than before, and a temperature fitted on intact data does not change this. If we turn a quarter
+of the training records into records in which 90 to 100% of the words are deleted and the class prior is the target, the
+confidence on fully redacted text drops to the prior, although training only deletes words and never replaces them by a
+15
+
+When Can You Trust a Jev Probability? Typed Decision Models as Measurements
+0.4 0.6 0.8 1.0
+0.4
+0.6
+0.8
+1.0mean confidence
+(a) SST-2
+0.4 0.6 0.8 1.0
+(b) SUBJ
+0.2 0.4 0.6 0.8 1.0
+accuracy
+0.2
+0.4
+0.6
+0.8
+1.0mean confidence
+(c) AG News
+0.2 0.4 0.6 0.8 1.0
+accuracy
+(d) AG News, fine-tuned
+zero-shot
+SFT
+SFT + null
+SFT + mix
+Qwen readout Nimble Kev Clef-Flash Jev
+intact text all redacted ideal end point calibrated
+Figure 2: Mean confidence of the top answer against accuracy as a growing share of the words is replaced by a
+placeholder, from the intact text (open marker) to the fully redacted text (filled marker). The star marks the uniform
+answer at chance accuracy, where a model without evidence should end; in (d), where the model is trained on the data,
+it marks the class prior. Dotted: perfect calibration. (d) Qwen readout fine-tuned on AG News on intact articles (SFT),
+with added records that are nearly fully deleted and have the class prior as target (null), and with these and partially
+deleted records (mix).
+placeholder. The model then becomes underconfident, however, on texts that still contain evidence. If we turn a further
+quarter into records with up to 80% of the words deleted that keep their label, the model stays close to calibrated over
+the whole sweep.
+For a semantic predicate, this behavior biases the estimate of Proposition 2 on collections that contain records without
+evidence, such as empty fields or off-topic texts. If a fifth of the reviews in a balanced collection are empty and a model
+calls every empty review negative, the estimated share of negative reviews rises from one half toward 0.6, although the
+model is close to calibrated on every intact review.
+5.6 Outlook
+The experiments leave several directions open. Training on the votes of the annotators as soft targets would show
+whether the failure on ChaosNLI is caused by the single labels. A separate readout for the confidence, trained with a
+proper score on whether the chosen answer is correct, would decouple the confidence from the choice of the answer. A
+readout that collects the probability of every form of an answer, instead of a single token per answer, would show how
+much of the miscalibration comes from probability that the restricted readout ignores. Finally, the training objectives
+for sequences of decisions in Section 4.1.3 remain to be tested.
+6 Probabilistic Semantic Predicates in Practice
+The results of Section 5 turn the condition of Proposition 2 into requirements for practice. The predicate must be
+calibrated on the collection to which it is applied, including records that carry no evidence, since calibration on intact
+text does not carry over to them (Section 5.5) and a temperature fitted on other sources can overcorrect (Section 5.2).
+For an estimated share, what matters is the calibration of every answer rather than that of the top answer, which
+the ECE of Section 5.1 measures; a temperature that lowered this ECE substantially did not reduce the error of the
+estimated shares (Section 5.4). Where the concept is ambiguous, the predicate must be trained on targets that retain the
+16
+
+When Can You Trust a Jev Probability? Typed Decision Models as Measurements
+disagreement, since in our experiments predicates trained on single labels were hardly less certain on contested than
+on clear records (Section 5.3) and misestimated the shares of the answers on such records by as much as a uniform
+distribution (Section 5.4). Where it selects records rather than estimating averages, its discrimination must be reported
+along with its calibration and it should not be trained with a correctness reward alone, whose loss of discrimination no
+temperature restores (Section 5.2). Finally, every value must carry its lineage key (Section 2.3).
+6.1 Two domains
+Data mining.As columns computed from natural-language concepts, semantic variables can serve as labeling functions
+for weak supervision [82], as candidate features in feature engineering with language models [83] and as variables for
+clustering, association mining and anomaly detection at the level of concepts rather than words. In exploratory analysis,
+a semantic column can be created, tested and discarded at little cost.
+Medicine.Clinical natural language processing has long derived phenotypes from notes [ 84, 85]. Predicates make such
+variables cheap to define, which opens uses such as prescreening for clinical trials, the detection of pharmacovigilance
+signals across notes, the search for candidates with rare multisystem disorders, and the monitoring of care processes,
+for example for results that were not acted upon. In all of these, a predicate surfaces cases for people to review and does
+not make clinical decisions: a detected signal is not a clinical conclusion. A medical semantic variable therefore needs
+validation comparable to that of a laboratory test, with sensitivity, specificity, calibration, validation in subgroups and at
+external sites, and monitoring over its lifecycle [86].
+6.2 The new bottleneck
+When a semantic variable costs little to create, the bottleneck moves from whether a concept can be extracted to
+whether it is well defined, reliably measured and scientifically useful. Beyond construct validity (Section 2.3) and the
+requirements above, three problems arise when such variables are used in analysis. First, screening many variables
+invites false discoveries. Testing p variables at level α yields about pα of them when no effect exists, for example
+about 25 of 500 at level 0.05, which calls for control of the false discovery rate [87] and replication on held-out data.
+Second, a variable used to predict an event at time t must be computed only from data available at t, or it leaks the
+outcome. Third, downstream estimates must account for the errors of the measurements [88–90]. Prediction-powered
+inference [89], for instance, corrects the mean of Eq. (7) by the average error on a small labeled sample from the same
+collection, which removes its bias without requiring calibration.
+7 Open Problems
+7.1 What the probabilities mean
+No answer for missing evidence.A typed question puts all probability on the declared answers, even when the state
+contains no evidence for any of them. The restricted readout then reports a preference among answers the model has no
+basis to choose between. The allowed-set mass Z of Definition 2 measures how much of the unrestricted distribution
+falls on the declared answers, and some open models add an explicit unknown answer [91]. Consistency checks for
+financial reports have been formalized in the same way: a check returnsundecidablewhen the evidence available at
+audit time contains nothing against which the statement can be checked, whereas a checker abstains when its confidence
+is too low [92]. Section 5.5 shows that several released models remain confident when the evidence is removed. It is
+open under which conditions either of these signals reliably indicates missing evidence, and how a model that does not
+know the class prior of a collection should answer without evidence.
+Which calibration.Calibration can refer to the probability of the top answer, to the full distribution over answers, or to
+each answer on its own, and the three can disagree. Reported results for the commercial model differ between question
+types [3], and the confidence value it returns describes the shape of the distribution rather than the probability of being
+correct [2]. Which notion a given use requires, and how it should be reported, has not been settled.
+Coherence across questions.Questions about the same state are answered independently. Nothing ensures that the
+probabilities of a statement and of its negation sum to one, or that a Choice agrees with the corresponding yes-or-no
+questions, and first measurements find deviations [93]. Which notion of joint calibration can be checked from outside a
+closed model is open.
+Calibration for a new question.A benchmark measures calibration on its own questions. A developer who writes a new
+question, for example whether a refund request is fraudulent, with the answers defined in their own words, learns little
+from that measurement about their own question. In addition, the answers of Jev and of several open typed decision
+models have been shown to depend more on the names of the options than on the definitions attached to them [13, 14],
+17
+
+When Can You Trust a Jev Probability? Typed Decision Models as Measurements
+so the model may in effect answer a different question than the one the developer defined. No procedure is known that
+lets a developer check calibration for a new question from a small number of labeled examples.
+Other forms of an answer.The restricted readout only looks at the tokens of the declared answers. A language model,
+however, can put probability on other ways of writing the same answer, such as a different capitalization or a synonym,
+and on tokens that belong to none of the answers [33]. The leakage mass L of Definition 2 tells how much probability
+lies outside the declared tokens, but not to which answer it belongs. If one answer loses more probability in this way
+than another, the readout misrepresents what the model prefers. The effect of this on calibration has not been measured.
+7.2 Training
+Where the targets come from.Some open models are trained on soft targets produced by other language models [91].
+TypeSafe evaluates Jev in a similar way: its workflow evaluations use no ground-truth labels and score each model by
+how closely it matches the average probabilities of two frontier models [1]. Such a score measures how well a model
+reproduces the reference models, not whether its answers are correct or its probabilities calibrated. If the reference
+models are miscalibrated, a model that matches them closely inherits their errors. The distance between such reference
+probabilities and the observed frequencies of the answers is rarely measured.
+7.3 Deployment
+Thresholds.Most uses act on a probability by comparing it with a threshold: a request is accepted, blocked or passed on
+depending on which side of the threshold its probability falls. Two questions arise for every such use. How should
+the threshold be chosen from a limited number of labeled cases? And how should decisions close to the threshold be
+handled, where a small change to the input moves the probability across it and reverses the action [94]?
+Agents.In agentic deployments, typed decision models can make the decisions that have a fixed set of possible answers,
+for example whether a tool call needs the approval of a person, whether a workflow should pause, or which element of
+a web page to click next [2]. Two questions are specific to this setting. How does the calibration of single decisions
+relate to the reliability of a task that involves hundreds of them? And how reliable is such a decision when its state
+contains untrusted text, given that injected instructions can shift its probabilities [ 95]? First evaluations of Jev as a
+step-by-step policy find informative probabilities where the best action follows from the visible state, as in Blackjack,
+but overconfident ones where success depends on keeping track of the episode [3].
+Cascades and routers.In a cascade or a router, the confidence of the model decides which inputs it handles itself and
+which go to a larger model or a person [57, 96–99]. This works only if the confidence is reliable on the inputs where
+the decision is hard, and when that holds is open.
+Judges for post-training.Rubric-based post-training needs one judgment per criterion and response [ 100, 101], which
+makes cheap judges attractive. In one comparison, Jev and LLM judges erred alike on ordinal criteria, agreeing more
+with each other than with human labels [56]. The size and bias of their errors, and hence their suitability as a training
+reward, have not been established.
+7.4 Gaps in the current evidence
+Several claims made for typed decision models are stated without the evidence that would support them. A schema
+guarantees that every answer is valid, not that it is correct, so it does not rule out hallucination in the usual sense.
+Calibration is claimed without reliability diagrams or a stated calibration metric. Reinforcement-learning objectives
+are credited with calibration without a comparison to supervised training on the same targets. Benchmarks report
+accuracy alone for systems whose main output is a probability. Section 5 bears on the third claim for single decisions: a
+correctness reward alone does not yield calibrated probabilities, and a fitted temperature largely restores their calibration
+but not their discrimination. The other claims can be tested with standard methods as well.
+8 Conclusion
+Typed decision models return a probability over declared answers, and this probability, not the answer, is what makes
+them useful as probabilistic semantic predicates: averaged over a collection, it estimates how often a concept holds,
+provided that it is calibrated on that collection. The readout of most of these models is the next-token distribution
+conditioned on the declared answers and was used long before these models. Whether its probabilities can be trusted
+therefore depends on training and on the inputs to which the model is applied. A correctness reward collapses the
+readout, and a fitted temperature largely restores its calibration but not its discrimination. Trained on single labels, the
+18
+
+When Can You Trust a Jev Probability? Typed Decision Models as Measurements
+readout was hardly less certain on contested than on clear inputs, and released models stay confident on inputs without
+evidence, although they are well calibrated on intact text. Treating a typed decision as a measurement accordingly
+requires what any measurement requires: validation on the population to which it is applied, a record of how it was
+produced, and a statement of what it does not capture.
+Acknowledgments
+This research has been partially funded by the Federal Ministry of Research, Technology and Space of Germany and
+the state of North-Rhine Westphalia as part of the Lamarr-Institute for Machine Learning and Artificial Intelligence.
+References
+[1] Diogo Almeida and TypeSafe AI. Introducing System One models & Jev. Blog post, 2026. URL https:
+//typesafe.ai/blog/introducing-system-one-models-and-jev.
+[2] TypeSafe AI. Jev documentation: Primitives (Choice, Score, Noul), confidence, and the AI primer. Documenta-
+tion, 2026. URLhttps://docs.typesafe.ai.
+[3] Tobias Deußer, Rajkumar Ramamurthy, Lorenz Sparrenberg, and Rafet Sifa. Evaluating and benchmarking the
+System One model Jev.arXiv preprint arXiv:2609.37647, 2026. URL https://arxiv.org/abs/2609.37647.
+[4] Theodore Lee. SemIf / OpenJev: Semantic ifs from open models, on a 3090 at home. GitHub repository, 2026.
+URLhttps://github.com/TheoLeeCJ/SemIf-OpenJev.
+[5] Nandha Kishor M. Laya: Multilingual, non-autoregressive System 1 decision engine. GitHub repository and
+model card, 2026. URLhttps://github.com/NandhaKishorM/laya.
+[6] Cloudflare. Introducing Clef: Our open-source decision models, and new RL fine-tuning platform. Blog post,
+2026. URLhttps://blog.cloudflare.com/clef-decision-models/.
+[7] Marc Brooker, Mike Chambers, and Fabio Nonato de Paula. Introducing Strands Decider 2B: A small, open
+source, decision model. Blog post, 2026. URL https://strandsagents.com/blog/introducing-stran
+ds-decider/.
+[8] OpenAI. DevDay 2026 recap. Blog post, 2026. URL https://openai.com/index/devday-2026-recap/.
+[9] Timo Schick and Hinrich Schütze. Exploiting cloze-questions for few-shot text classification and natural language
+inference. InProceedings of the 16th Conference of the European Chapter of the Association for Computational
+Linguistics (EACL), pages 255–269, 2021.
+[10] Yang Liu, Dan Iter, Yichong Xu, Shuohang Wang, Ruochen Xu, and Chenguang Zhu. G-Eval: NLG evaluation
+using GPT-4 with better human alignment. InProceedings of the 2023 Conference on Empirical Methods in
+Natural Language Processing (EMNLP), pages 2511–2522, 2023.
+[11] Lorenz Sparrenberg, Tobias Schneider, Tobias Deußer, Armin Berger, and Rafet Sifa. Towards uncertainty-aware
+low-bit quantized LLMs for on-device inference. In2025 IEEE International Conference on Big Data (BigData),
+pages 5930–5939, 2025.
+[12] Muskaan Chopra, Lorenz Sparrenberg, Sarthak Khanna, and Rafet Sifa. How small can you go? compact
+language models for on-device critical error detection in machine translation. In2025 IEEE International
+Conference on Big Data (BigData), pages 5410–5417, 2025.
+[13] Yu Sun, Junhao Xu, Jiajia Shi, and Zijin Yang. Type-safe is not error-free: Typed decision models follow the
+option name, not the definition bound to it.arXiv preprint arXiv:2609.26758, 2026. URL https://arxiv.or
+g/abs/2609.26758.
+[14] Seyedarmin Azizi, Erfan Baghaei Potraghloo, and Massoud Pedram. Labels override definitions in Jev-style
+typed decision models.arXiv preprint arXiv:2610.02586, 2026. URL https://arxiv.org/abs/2610.02586.
+[15] Tianxiang Gao, Jinzhe Li, Zhiyuan Li, Yi Chang, and Yuan Wu. More choices, fewer decisions: Ordinal-scale
+bias in JEV-like direct-decision models.arXiv preprint arXiv:2609.38827, 2026. URL https://arxiv.org/
+abs/2609.38827.
+[16] Muskaan Chopra, Lorenz Sparrenberg, and Rafet Sifa. Towards reliable machine translation: Scaling LLMs for
+critical error detection and safety. InProceedings of the European Conference on Information Retrieval (ECIR),
+pages 241–255, 2026.
+[17] Lee J. Cronbach and Paul E. Meehl. Construct validity in psychological tests.Psychological Bulletin, 52(4):
+281–302, 1955.
+19
+
+When Can You Trust a Jev Probability? Typed Decision Models as Measurements
+[18] Abigail Z. Jacobs and Hanna Wallach. Measurement and fairness. InProceedings of the 2021 ACM conference
+on fairness, accountability, and transparency, pages 375–385, 2021.
+[19] Joshua Robinson, Christopher Michael Rytting, and David Wingate. Leveraging large language models for
+multiple choice question answering. InInternational Conference on Learning Representations, 2023.
+[20] Wenpeng Yin, Jamaal Hay, and Dan Roth. Benchmarking zero-shot text classification: Datasets, evaluation
+and entailment approach. InProceedings of the 2019 Conference on Empirical Methods in Natural Language
+Processing and the 9th International Joint Conference on Natural Language Processing (EMNLP-IJCNLP),
+pages 3914–3923, 2019.
+[21] Lunjun Zhang, Arian Hosseini, Hritik Bansal, Mehran Kazemi, Aviral Kumar, and Rishabh Agarwal. Generative
+verifiers: Reward modeling as next-token prediction. InInternational Conference on Learning Representations,
+2025.
+[22] Katherine Tian, Eric Mitchell, Allan Zhou, Archit Sharma, Rafael Rafailov, Huaxiu Yao, Chelsea Finn, and
+Christopher D. Manning. Just ask for calibration: Strategies for eliciting calibrated confidence scores from
+language models fine-tuned with human feedback. InProceedings of the 2023 Conference on Empirical Methods
+in Natural Language Processing (EMNLP), pages 5433–5442, 2023.
+[23] Thiago Bell, David Leonhard, Ali Hamza Bashir, Tim Dilmaghani, Mohamed Khaled, Ulrich Warning, Rüdi-
+ger Loitz, Sandra Halscheidt, Jana Birr, Armin Berger, et al. Fine-tuning large language models for com-
+pliance checks. In2024 IEEE International Conference on Big Data (BigData), pages 8790–8792, 2024.
+doi:10.1109/BigData62323.2024.10825159.
+[24] Rajkumar Ramamurthy, Maren Pielka, Robin Stenzel, Christian Bauckhage, Rafet Sifa, et al. ALiBERT:
+Improved automated list inspection (ALI) with BERT. InProceedings of the 21st ACM Symposium on Document
+Engineering (DocEng), 2021. doi:10.1145/3469096.3474928.
+[25] Rajkumar Ramamurthy, Meghana Arakkal Rajeev, Oliver Molenschot, James Zou, and Nazneen Rajani.
+VERITAS: A unified approach to reliability evaluation.arXiv preprint arXiv:2411.03300, 2024. URL
+https://arxiv.org/abs/2411.03300.
+[26] Jiamu Zhang, Tianze Yang, Yucheng Shi, Evan Chen, Zixiang Nie, Kelly Wan, Liangjie Hong, Ninghao Liu, and
+Liang Wu. AnyJev technical report.arXiv preprint arXiv:2610.00831, 2026. URL https://arxiv.org/abs/
+2610.00831.
+[27] Yinheng Li and Justin Wagle. LLM2Jev: LLMs are already Jev-style decision models – when and how to
+fine-tune them.arXiv preprint arXiv:2610.02076, 2026. URLhttps://arxiv.org/abs/2610.02076.
+[28] Bespoke Labs. Bespoke Nimble: Data, model, recipe for an open Jev. GitHub repository and model card, 2026.
+URLhttps://github.com/bespokelabsai/nimble.
+[29] David Berghaus, Arber Zela, Behzad Shomali, Markus Frey, Mehdi Ali, Rafet Sifa, and V olkan Cevher.
+Extending reasoning in typed decision models via looping.arXiv preprint arXiv:2611.07736, 2026. URL
+https://arxiv.org/abs/2611.07736.
+[30] Rajkumar Ramamurthy, Prithviraj Ammanabrolu, Kianté Brantley, Jack Hessel, Rafet Sifa, Christian Bauckhage,
+Hannaneh Hajishirzi, and Yejin Choi. Is reinforcement learning (not) for natural language processing: Bench-
+marks, baselines, and building blocks for natural language policy optimization. InInternational Conference on
+Learning Representations, 2023.
+[31] Tony Z. Zhao, Eric Wallace, Shi Feng, Dan Klein, and Sameer Singh. Calibrate before use: Improving few-shot
+performance of language models. InProceedings of the 38th International Conference on Machine Learning
+(ICML), volume 139 ofPMLR, pages 12697–12706, 2021.
+[32] Yu Fei, Yifan Hou, Zeming Chen, and Antoine Bosselut. Mitigating label biases for in-context learning. In
+Proceedings of the 61st Annual Meeting of the Association for Computational Linguistics (Volume 1: Long
+Papers), pages 14014–14031, 2023.
+[33] Ari Holtzman, Peter West, Vered Shwartz, Yejin Choi, and Luke Zettlemoyer. Surface form competition: Why
+the highest probability answer isn’t always right. InProceedings of the 2021 Conference on Empirical Methods
+in Natural Language Processing (EMNLP), pages 7038–7051, 2021.
+[34] Chujie Zheng, Hao Zhou, Fandong Meng, Jie Zhou, and Minlie Huang. Large language models are not robust
+multiple choice selectors. InInternational Conference on Learning Representations, 2024.
+[35] Saurav Kadavath, Tom Conerly, Amanda Askell, Tom Henighan, Dawn Drain, Ethan Perez, Nicholas Schiefer,
+Zac Hatfield-Dodds, Nova DasSarma, Eli Tran-Johnson, et al. Language models (mostly) know what they know.
+arXiv preprint arXiv:2207.05221, 2022. URLhttps://arxiv.org/abs/2207.05221.
+20
+
+When Can You Trust a Jev Probability? Typed Decision Models as Measurements
+[36] Chuan Guo, Geoff Pleiss, Yu Sun, and Kilian Q. Weinberger. On calibration of modern neural networks. In
+Proceedings of the 34th International Conference on Machine Learning, pages 1321–1330, 2017.
+[37] Meelis Kull, Miquel Perello-Nieto, Markus Kängsepp, Telmo Silva Filho, Hao Song, and Peter Flach. Beyond
+temperature scaling: Obtaining well-calibrated multiclass probabilities with Dirichlet calibration. InAdvances in
+Neural Information Processing Systems, 2019.
+[38] Tobias Deußer, Lars Hillebrand, Christian Bauckhage, and Rafet Sifa. Informed named entity recognition
+decoding for generative language models. In2024 IEEE International Conference on Big Data (BigData), pages
+6001–6010, 2024. doi:10.1109/BigData62323.2024.10825603.
+[39] Brandon T. Willard and Rémi Louf. Efficient guided generation for large language models.arXiv preprint
+arXiv:2307.09702, 2023. URLhttps://arxiv.org/abs/2307.09702.
+[40] Lianmin Zheng, Liangsheng Yin, Zhiqiang Xie, Chuyue Sun, Jeff Huang, Cody Hao Yu, Shiyi Cao, Christos
+Kozyrakis, Ion Stoica, Joseph E. Gonzalez, et al. SGLang: Efficient execution of structured language model
+programs. InAdvances in Neural Information Processing Systems, 2024.
+[41] David Berghaus, Armin Berger, Lars Hillebrand, Kostadin Cvejoski, and Rafet Sifa. Multi-modal vision vs.
+text-based parsing: Benchmarking LLM strategies for invoice processing. In2025 IEEE International Conference
+on Big Data (BigData), pages 2519–2526, 2025. doi:10.1109/BigData66926.2025.11402581.
+[42] Liana Patel, Siddharth Jha, Melissa Pan, Harshit Gupta, Parth Asawa, Carlos Guestrin, and Matei Zaharia.
+Semantic operators: A declarative model for rich, AI-based data processing.arXiv preprint arXiv:2407.11418,
+2024. URLhttps://arxiv.org/abs/2407.11418.
+[43] Liana Patel, Siddharth Jha, Melissa Pan, Harshit Gupta, Parth Asawa, Carlos Guestrin, and Matei Zaharia.
+Semantic operators and their optimization: Enabling LLM-based data processing with accuracy guarantees in
+LOTUS.Proceedings of the VLDB Endowment, 2025. doi:10.14778/3749646.3749685.
+[44] Chunwei Liu, Matthew Russo, Michael Cafarella, Lei Cao, Peter Baile Chen, Zui Chen, Michael Franklin, Tim
+Kraska, Samuel Madden, Rana Shahout, et al. Palimpzest: Optimizing AI-powered analytics with declarative
+query processing. InConference on Innovative Data Systems Research (CIDR), 2025.
+[45] Pablo González, Alberto Castaño, Nitesh V . Chawla, and Juan José del Coz. A review on quantification learning.
+ACM Computing Surveys, 50(5):74:1–74:40, 2017.
+[46] George Forman. Quantifying counts and costs via classification.Data Mining and Knowledge Discovery, 17(2):
+164–206, 2008.
+[47] Antonio Bella, Cèsar Ferri, José Hernández-Orallo, and María José Ramírez-Quintana. Quantification via
+probability estimators. InProceedings of the 2010 IEEE International Conference on Data Mining, pages
+737–742, 2010.
+[48] Marco Saerens, Patrice Latinne, and Christine Decaestecker. Adjusting the outputs of a classifier to new a priori
+probabilities: A simple procedure.Neural Computation, 14(1):21–41, 2002.
+[49] Tilmann Gneiting and Adrian E. Raftery. Strictly proper scoring rules, prediction, and estimation.Journal of the
+American Statistical Association, 102(477):359–378, 2007.
+[50] Glenn W. Brier. Verification of forecasts expressed in terms of probability.Monthly Weather Review, 78(1):1–3,
+1950.
+[51] Mehul Damani, Isha Puri, Stewart Slocum, Idan Shenfeld, Leshem Choshen, Yoon Kim, and Jacob Andreas.
+Beyond binary rewards: Training LMs to reason about their uncertainty.arXiv preprint arXiv:2507.16806, 2025.
+URLhttps://arxiv.org/abs/2507.16806.
+[52] Zhimin Gao, Meibo Hu, Jiamian Wang, Zhiqiang Tao, and Pichao Wang. Beyond outcome rewards: Post-
+rationale distribution optimization for selective prediction in reasoning models.arXiv preprint arXiv:2609.38850,
+2026. URLhttps://arxiv.org/abs/2609.38850.
+[53] Florian Standhartinger and Benchmark Heaven. JevBench v1: A benchmark for Jev-class typed decision models.
+Benchmark, version 1.4.1, 2026. URLhttps://github.com/fstandhartinger/jevbench.
+[54] LocalLLaMA. typed-decisions: A System One decision benchmark. Hugging Face dataset, 2026. URL
+https://huggingface.co/datasets/LocalLLaMA/typed-decisions.
+[55] Amir Rafe and Subasish Das. Calibrated decisions at scale: Converting police crash narratives into probabilistic
+crash variables with a System One model (Jev).arXiv preprint arXiv:2609.24052, 2026. URL https:
+//arxiv.org/abs/2609.24052.
+[56] Delip Rao and Chris Callison-Burch. Decision models vs. LLMs as rubric judges: Cheaper, faster, and wrong in
+the same places.arXiv preprint arXiv:2609.29769, 2026. URLhttps://arxiv.org/abs/2609.29769.
+21
+
+When Can You Trust a Jev Probability? Typed Decision Models as Measurements
+[57] Yubo Li, Yidi Miao, Ramayya Krishnan, and Rema Padman. JEV-as-a-judge: Accept when confident, escalate
+when unsure.arXiv preprint arXiv:2609.26550, 2026. URLhttps://arxiv.org/abs/2609.26550.
+[58] Simiao Ren, Kidus Zewde, Xingyu Shen, Yuchen Zhou, Dennis Ng, Ankit Raj, Tommy Duong, Yuxin Zhang,
+and Neo Tiangratanakul. Open-Jev judgments on CallScreenBench: Calibrated one-pass scam screening with a
+small language model.arXiv preprint arXiv:2609.23959, 2026. URL https://arxiv.org/abs/2609.23959.
+[59] Yaodong Yang, Hongyao Tang, Yi Ma, Xingyu Fan, Weixun Wang, Jinpeng Li, and Tianpei Yang. Code owns
+the simulation, Jev owns the evaluation.arXiv preprint arXiv:2610.01834, 2026. URL https://arxiv.org/
+abs/2610.01834.
+[60] Lijuan Tang and Yuemeng Zheng. Typed decision models: An early evidence audit and evaluation checklist.
+arXiv preprint arXiv:2609.32160, 2026. URLhttps://arxiv.org/abs/2609.32160.
+[61] Richard S. Sutton and Andrew G. Barto.Reinforcement Learning: An Introduction. MIT Press, 2nd edition,
+2018.
+[62] Ronald J. Williams. Simple statistical gradient-following algorithms for connectionist reinforcement learning.
+Machine Learning, 8:229–256, 1992.
+[63] Zhihong Shao, Peiyi Wang, Qihao Zhu, Runxin Xu, Junxiao Song, Xiao Bi, Haowei Zhang, Mingchuan Zhang,
+Y . K. Li, Y . Wu, et al. DeepSeekMath: Pushing the limits of mathematical reasoning in open language models.
+arXiv preprint arXiv:2402.03300, 2024. URLhttps://arxiv.org/abs/2402.03300.
+[64] John Schulman, Filip Wolski, Prafulla Dhariwal, Alec Radford, and Oleg Klimov. Proximal policy optimization
+algorithms.arXiv preprint arXiv:1707.06347, 2017. URLhttps://arxiv.org/abs/1707.06347.
+[65] Stéphane Ross, Geoffrey J. Gordon, and J. Andrew Bagnell. A reduction of imitation learning and structured
+prediction to no-regret online learning. InProceedings of the Fourteenth International Conference on Artificial
+Intelligence and Statistics (AISTATS), pages 627–635, 2011.
+[66] Yubo Wang, Xueguang Ma, Ge Zhang, Yuansheng Ni, Abhranil Chandra, Shiguang Guo, Weiming Ren,
+Aaran Arulraj, Xuan He, Ziyan Jiang, et al. MMLU-Pro: A more robust and challenging multi-task language
+understanding benchmark. InAdvances in Neural Information Processing Systems, Datasets and Benchmarks
+Track, 2024.
+[67] John C. Platt. Probabilistic outputs for support vector machines and comparisons to regularized likelihood
+methods. In Alexander J. Smola, Peter Bartlett, Bernhard Schölkopf, and Dale Schuurmans, editors,Advances in
+Large Margin Classifiers, pages 61–74. MIT Press, 1999.
+[68] Adina Williams, Nikita Nangia, and Samuel Bowman. A broad-coverage challenge corpus for sentence
+understanding through inference. InProceedings of the 2018 Conference of the North American Chapter of the
+Association for Computational Linguistics: Human Language Technologies, Volume 1 (Long Papers), pages
+1112–1122, 2018.
+[69] An Yang et al. Qwen3 technical report.arXiv preprint arXiv:2505.09388, 2025. URL https://arxiv.org/
+abs/2505.09388.
+[70] Edward J. Hu, Yelong Shen, Phillip Wallis, Zeyuan Allen-Zhu, Yuanzhi Li, Shean Wang, Lu Wang, and
+Weizhu Chen. LoRA: Low-rank adaptation of large language models. InInternational Conference on Learning
+Representations, 2022.
+[71] Yixin Nie, Xiang Zhou, and Mohit Bansal. What can we learn from collective human opinions on natural
+language inference data? InProceedings of the 2020 Conference on Empirical Methods in Natural Language
+Processing (EMNLP), pages 9131–9143, 2020.
+[72] Wouter Kool, Herke van Hoof, and Max Welling. Buy 4 REINFORCE samples, get a baseline for free! InICLR
+Workshop on Deep Reinforcement Learning Meets Structured Prediction, 2019.
+[73] Peter Auer, Nicolò Cesa-Bianchi, Yoav Freund, and Robert E. Schapire. The nonstochastic multiarmed bandit
+problem.SIAM Journal on Computing, 32(1):48–77, 2002.
+[74] Mahdi Pakdaman Naeini, Gregory F. Cooper, and Milos Hauskrecht. Obtaining well calibrated probabilities
+using Bayesian binning. InProceedings of the AAAI Conference on Artificial Intelligence, pages 2901–2907,
+2015.
+[75] Dan Hendrycks and Kevin Gimpel. A baseline for detecting misclassified and out-of-distribution examples in
+neural networks. InInternational Conference on Learning Representations, 2017.
+[76] Matthias Hein, Maksym Andriushchenko, and Julian Bitterwolf. Why ReLU networks yield high-confidence
+predictions far away from the training data and how to mitigate the problem. InProceedings of the IEEE/CVF
+Conference on Computer Vision and Pattern Recognition (CVPR), pages 41–50, 2019.
+22
+
+When Can You Trust a Jev Probability? Typed Decision Models as Measurements
+[77] Richard Socher, Alex Perelygin, Jean Wu, Jason Chuang, Christopher D. Manning, Andrew Ng, and Christopher
+Potts. Recursive deep models for semantic compositionality over a sentiment treebank. InProceedings of the
+2013 Conference on Empirical Methods in Natural Language Processing (EMNLP), pages 1631–1642, 2013.
+[78] Bo Pang and Lillian Lee. A sentimental education: Sentiment analysis using subjectivity summarization based
+on minimum cuts. InProceedings of the 42nd Annual Meeting of the Association for Computational Linguistics
+(ACL), pages 271–278, 2004.
+[79] Xiang Zhang, Junbo Zhao, and Yann LeCun. Character-level convolutional networks for text classification. In
+Advances in Neural Information Processing Systems, volume 28, pages 649–657, 2015.
+[80] Qwen Team. Qwen3.5. Model card, 2026. URLhttps://huggingface.co/Qwen/Qwen3.5-9B.
+[81] Jared Palmer. Kev: Jev-like decision models built on Qwen. GitHub repository and model card, 2026. URL
+https://github.com/jaredpalmer/kev.
+[82] Alexander Ratner, Stephen H. Bach, Henry Ehrenberg, Jason Fries, Sen Wu, and Christopher Ré. Snorkel: Rapid
+training data creation with weak supervision.Proceedings of the VLDB Endowment, 11(3):269–282, 2017.
+[83] Noah Hollmann, Samuel Müller, and Frank Hutter. Large language models for automated data science: Introduc-
+ing CAAFE for context-aware automated feature engineering. InAdvances in Neural Information Processing
+Systems, 2023.
+[84] Guergana K. Savova, James J. Masanz, Philip V . Ogren, Jiaping Zheng, Sunghwan Sohn, Karin C. Kipper-
+Schuler, and Christopher G. Chute. Mayo clinical text analysis and knowledge extraction system (cTAKES):
+Architecture, component evaluation and applications.Journal of the American Medical Informatics Association,
+17(5):507–513, 2010.
+[85] Monica Agrawal, Stefan Hegselmann, Hunter Lang, Yoon Kim, and David Sontag. Large language models
+are few-shot clinical information extractors. InProceedings of the 2022 Conference on Empirical Methods in
+Natural Language Processing, 2022.
+[86] U.S. Food and Drug Administration and Health Canada and Medicines and Healthcare products Regulatory
+Agency. Good machine learning practice for medical device development: Guiding principles. Guiding principles,
+2021. URL https://www.fda.gov/medical-devices/software-medical-device-samd/good-mac
+hine-learning-practice-medical-device-development-guiding-principles.
+[87] Yoav Benjamini and Yosef Hochberg. Controlling the false discovery rate: A practical and powerful approach to
+multiple testing.Journal of the Royal Statistical Society: Series B, 57(1):289–300, 1995.
+[88] Raymond J. Carroll, David Ruppert, Leonard A. Stefanski, and Ciprian M. Crainiceanu.Measurement Error in
+Nonlinear Models: A Modern Perspective. Chapman & Hall/CRC, 2nd edition, 2006.
+[89] Anastasios N. Angelopoulos, Stephen Bates, Clara Fannjiang, Michael I. Jordan, and Tijana Zrnic. Prediction-
+powered inference.Science, 382(6671):669–674, 2023.
+[90] Naoki Egami, Musashi Hinck, Brandon M. Stewart, and Hanying Wei. Using imperfect surrogates for downstream
+inference: Design-based supervised learning for social science applications of large language models. InAdvances
+in Neural Information Processing Systems, 2023.
+[91] Mohit Garg. Typed decisions from photos and app state. Technical report, 2026. URL https://mohit67890
+.github.io/imajev/report/.
+[92] Rafet Sifa and Bernd Kliem. From auditor expertise to verification regimes: Consistency checks for financial
+reports. In2026 IEEE International Conference on Big Data (BigData), 2026. To appear.
+[93] Keyi Li, Yihao He, and Quanyi Li. Beyond calibration: Do a typed-decision model’s probabilities obey the
+probability axioms?arXiv preprint arXiv:2609.33209, 2026. URLhttps://arxiv.org/abs/2609.33209.
+[94] Zixiang Xu, Zirui Song, Chiyu Zhang, Xiuying Chen, Xi Liu, Xiyang Hu, and Yue Zhao. JevOut: Natural
+context can flip decision models.arXiv preprint arXiv:2609.30243, 2026. URL https://arxiv.org/abs/26
+09.30243.
+[95] Tiantong Wu and Wei Yang Bryan Lim. Decision hijacking: Prompt injection attacks on Jev’s typed probabilistic
+decisions.arXiv preprint arXiv:2609.28613, 2026. URLhttps://arxiv.org/abs/2609.28613.
+[96] Paul Viola and Michael Jones. Rapid object detection using a boosted cascade of simple features. InProceedings
+of the 2001 IEEE Computer Society Conference on Computer Vision and Pattern Recognition (CVPR), 2001.
+[97] Lingjiao Chen, Matei Zaharia, and James Zou. FrugalGPT: How to use large language models while reducing
+cost and improving performance.arXiv preprint arXiv:2305.05176, 2023. URL https://arxiv.org/abs/23
+05.05176.
+23
+
+When Can You Trust a Jev Probability? Typed Decision Models as Measurements
+[98] Dujian Ding, Ankur Mallick, Chi Wang, Robert Sim, Subhabrata Mukherjee, Victor Rühle, Laks V . S. Lak-
+shmanan, and Ahmed Hassan Awadallah. Hybrid LLM: Cost-efficient and quality-aware query routing. In
+International Conference on Learning Representations, 2024.
+[99] Isaac Ong, Amjad Almahairi, Vincent Wu, Wei-Lin Chiang, Tianhao Wu, Joseph E. Gonzalez, M. Waleed
+Kadous, and Ion Stoica. RouteLLM: Learning to route LLMs from preference data. InInternational Conference
+on Learning Representations, 2025.
+[100] Anisha Gunjal, Anthony Wang, Elaine Lau, Vaskar Nath, Yunzhong He, Bing Liu, and Sean Hendryx. Rubrics
+as rewards: Reinforcement learning beyond verifiable domains.arXiv preprint arXiv:2507.17746, 2025. URL
+https://arxiv.org/abs/2507.17746.
+[101] Vijay Viswanathan, Yanchao Sun, Shuang Ma, Xiang Kong, Meng Cao, Graham Neubig, and Tongshuang Wu.
+Checklists are better than reward models for aligning language models. InAdvances in Neural Information
+Processing Systems, 2025.
+24

@@ -1,0 +1,1907 @@
+GLiDE: A Fast, Calibrated Decision Model Distilled from
+Reasoning Teachers
+Sahibzada Allahyar Julia White Dhruv Atreja
+George Hurn-Maloney Urchade Zaratiana
+Fastino Labs
+{sahibzada,jwhite,dhruv,g,uz}@fastino.ai
+Abstract
+Decision models score candidate answers in a
+single forward pass, but the intermediate rea-
+soning that improves decision quality adds la-
+tency. We introduceGLiDE, a family of de-
+cision models from 0.4B to 27B parameters
+that distills reasoning into single-pass infer-
+ence. Building on Qwen’s hybrid architec-
+ture, GLiDE removes causal masking from full-
+attention layers so that context, question and
+candidate answers interact bidirectionally. It is
+trained with soft-target distillation from mul-
+tiple teachers, including a reasoning model,
+and progressive post-training on diverse de-
+cision tasks. On the Hugging Face Deci-
+sion Index, each of the five GLiDE models
+outscores every alternative of equal or smaller
+size. GLiDE V1.2 (27B) ranks first on edition
+0.4.1 (22 October 2026) with a hidden-set score
+of 71.52, 2.0% calibration error and 92.9 ms
+median latency on one GPU, and shares first
+place on all three versions of the Artificial Anal-
+ysis Decision Index. Both leaderboards are
+run by their maintainers on closed test sets.
+With checkpoint averaging and recurrent depth,
+GLiDE 27B reaches 73.37.
+1 Introduction
+Decision models and the reasoning gap.Large
+language models are increasingly used not only to
+generate text, but also to make decisions: select-
+ing tools, routing requests, classifying inputs, and
+choosing among predefined actions. In these set-
+tings, generating an answer token by token is often
+unnecessary. Decision models instead score candi-
+date answers in a single forward pass, producing a
+probability distribution over the available choices.
+This approach has evolved from compact, schema-
+conditioned encoders such as GLiNER2 (Zaratiana
+et al., 2025) to larger systems including Jev (Type-
+Safe AI, 2026), Decider (Perplexity AI, 2026), and
+Mammoth (Kirkby et al., 2026). Yet a central ten-
+65
+65
+not yet released
+54
+48
+Version 1
+5 Nov 2026
+23 models
+GLiDE V1.2 (Fastino)
+Highest other model
+Google
+released 11 Nov 2026
+Microsoft
+released 9 Oct 2026
+OpenAI
+released 6 Oct 2026
+73
+73
+not yet released
+63
+62
+Version 2
+8 Nov 2026
+17 models
+73
+73
+66
+62
+60
+Version 2.1
+15 Nov 2026
+22 models
+Figure 1: GLiDE V1.2 remains within 0.6 points of the
+highest score across three versions of the Artificial Anal-
+ysis Decision Index.The model was not retrained between
+versions. Numbers are the scores the leaderboard showed on
+the date above each panel, in whole points. In unrounded
+scores GLiDE V1.2 is 0.2, 0.6 and 0.1 points below the high-
+est model (Table 5). Scored by Artificial Analysis itself; part
+of its test data is private.
+sion remains: multi-step reasoning can substan-
+tially improve decision quality, while generating
+that reasoning introduces precisely the sequential
+computation that decision models seek to avoid.
+The challenge is therefore to capture the benefits
+of reasoning while retaining the speed of direct
+prediction, without sacrificing calibration or gen-
+eralization (Tian et al., 2023; Xiong et al., 2024;
+Recht et al., 2019).
+Our approach.We introduceGLiDE, a family
+of single-pass decision models spanning 0.4B to
+27B parameters. Starting from Qwen hybrid lan-
+guage models, we remove causal masking from
+their full-attention layers, allowing the context,
+question, and candidate answers to interact bidirec-
+tionally while retaining causal Gated DeltaNet lay-
+ers (Figure 2). A dedicated readout then produces
+probabilities over the offered options. To trans-
+fer reasoning-informed supervision into this archi-
+tecture, we combine soft-target distillation from
+multiple teachers, including a model evaluated af-
+ter reasoning, with progressive post-training on
+diverse decision tasks. In this way, GLiDE learns
+1
+arXiv:2611.26509v2  [cs.AI]  21 Nov 2026
+
+prompt x: context first and once;
+one sequence per question, batched
+Qwen3.8-27B
+hybrid decoder, 64 layers
+Gated DeltaNet ×3
+causal, linear in length
+Full attention
+causal mask removed
+×16
+options see each other
+and the context
+h
+state of
+last token
+(
+Code readout W
+5,120
+ABCD
+E…
+255
+zk = wk⊤h
+rows init. from LM head
+zk softmax over K = 4
+A 2.1 0.64 refund
+B 1.0 0.21 replace
+C 0.3 0.11 escalate
+D −0.6 0.04 ask
+E… – not offered, dropped
+choiceA, with p = 0.64
+yes/nop(yes)
+scoremost likely, expected level
+Context: Order 1182. The parcel
+arrived damaged; two photos
+attached. …
+Question: What should the agent do
+next?
+Options:
+(A) refund  (B) replace
+(C) escalate (D) ask
+… option letter only.
+Answer: ( ← h is read here
+Figure 2: GLiDE V1.2 architecture.Each decision is encoded as a single sequence containing the context, question, coded
+candidate answers, and an answer prefix. Starting from a 64-layer Qwen hybrid decoder, GLiDE removes causal masking
+from its 16 full-attention layers, enabling bidirectional interactions while retaining causal recurrence in the 48 Gated DeltaNet
+layers. A dedicated 255-way readout scores the final hidden state, and a softmax over the offered options produces a normalized
+probability distribution. Decisions are computed in a single forward pass, without generating tokens or intermediate reasoning.
+Appendix C details the output semantics and deployment policies.
+from the distributions produced by reasoning with-
+out generating intermediate reasoning at inference
+time.
+Decision performance and calibration.We first
+evaluate GLiDE on the Hugging Face Decision In-
+dex (Passos, 2026a), which ranks models using in-
+dependently administered hidden test sets. On edi-
+tion 0.4.1 (22 October 2026), GLiDE V1.2 (27B)
+achieves a score of 71.52, ranking first among 225
+models and outperforming the runner-up by 1.77
+points (Figure 4). It also leads on both hidden
+components, covering unseen questions from estab-
+lished skills and decisions in new domains. This
+performance is accompanied by an expected cal-
+ibration error of 2.0% and a median latency of
+92.9 ms on a single RTX PRO 6000 GPU, demon-
+strating that strong decision accuracy can coexist
+with reliable confidence estimates and efficient in-
+ference.
+Hidden-set evaluation.The Hugging Face De-
+cision Index evaluates submitted models using pri-
+vate test sets administered by the benchmark main-
+tainers. As of November 15, 2026, GLiDE mod-
+els achieved competitive performance across mul-
+tiple leaderboard revisions, with GLiDE 27B scor-
+ing 73.37 on the hidden evaluation sets. All five
+model sizes also lie on the reported performance–
+parameter Pareto frontier.
+Scaling and recurrent depth.Finally, we inves-
+tigate how the approach extends across model sizes
+and inference-time computation budgets. We de-
+velop four smaller GLiDE models through progres-
+sive training and distillation from the 27B model.
+All five models lie on the performance–parameter
+Pareto frontier of the Hugging Face Decision In-
+dex, each outperforming every evaluated alterna-
+tive of equal or smaller size. We also investigate
+parameter-free recurrent depth, which increases
+computation by reapplying selected middle layers
+without introducing new weights or generating to-
+kens. Combined with further checkpoint averaging,
+this produces GLiDE 27B, which reaches 73.37 on
+the Hugging Face Decision Index with an expected
+calibration error of 2.1%. Together, these results
+establish GLiDE as a family of fast, calibrated deci-
+sion models that benefit from reasoning-informed
+training without requiring explicit reasoning gener-
+ation at inference time.
+Taken together, these findings show that strong,
+calibrated decision performance can be achieved
+across model scales without generating explicit rea-
+soning at inference time. More broadly, GLiDE
+demonstrates how reasoning-informed supervision
+and additional computation within the model can
+improve decision quality while preserving the effi-
+ciency of direct candidate scoring.
+2 Decision Model Architecture
+Readers new to decision models may prefer to start
+with Appendix A, which builds the model from the
+base language model step by step.
+2.1 Task Formulation
+We consider decision-making tasks in which a
+model selects an answer from a finite set of can-
+didates. A request consists of a context c and M
+questions:
+R=
+
+c,{(q j,A j)}M
+j=1
+
+,(1)
+2
+
+where Aj ={a j,1, . . . , aj,Kj } denotes the can-
+didate answers for question j. For brevity, let
+uj = (c, q j,A j). The model predicts a categor-
+ical distribution:
+pθ(· |u j)∈∆ Kj −1,
+KjX
+k=1
+pθ(k|u j) = 1.
+(2)
+The predicted decision and its confidence are
+ˆkj = arg max
+k∈[Kj]
+pθ(k|u j),
+ˆpj =p θ(ˆkj |u j).
+(3)
+Unlike autoregressive generation, decision infer-
+ence requires a single forward pass, without gener-
+ating intermediate reasoning or answer tokens. Ap-
+pendix C formalizes typed outputs, cost-sensitive
+decisions, confidence-based deferral, and the se-
+mantics of batched questions.
+2.2 Model Architecture
+Figure 2 illustrates the architecture ofGLiDE V1.2,
+from input encoding to single-pass decision proba-
+bilities.
+Input encoding.Each question is converted into
+a single sequence that concatenates the context,
+question, and candidate answers. The context ap-
+pears once in each sequence, while each candidate
+is assigned a unique single-token code γk. A final
+answer prefix marks the position from which the
+model predicts the decision distribution. Formally,
+the input sequence is defined as
+xj = Tok(c⊕q j
+⊕
+KjM
+k=1
+(γk ⊕a j,k)⊕s ans),
+(4)
+where ⊕ denotes concatenation and sans is the final
+answer prefix. Questions from the same request are
+processed as separate sequences in one batch.
+Hybrid decoder.We build on Qwen3.8-
+27B (Qwen Team, 2026), which contains 48
+Gated DeltaNet layers (Yang et al., 2025) and 16
+full-attention layers. Standard causal attention is
+defined by
+Attn(Q, K, V; Ω) = softmax
+ QK⊤
+√dk
++ Ω
+
+V,
+(5)
+with the causal mask
+Ωij =
+(
+0, j≤i,
+−∞, j > i. (6)
+We remove this mask from the 16 full-attention
+layers, setting Ω = 0 . This allows bidirectional
+interaction between the context, question, and can-
+didate answers. The Gated DeltaNet layers retain
+their causal recurrence and linear complexity in
+sequence length.
+Option readout.Let Fθ denote the hybrid de-
+coder and Lj the length of xj. We extract the final
+hidden state at the answer prefix:
+Hj =F θ(xj), h j =H j[Lj]∈R d.(7)
+A dedicated linear readout maps this representation
+to logits over 255 possible option codes:
+zj =W h j, W∈R 255×d.(8)
+Since each question may have a different number of
+candidate answers, we restrict the readout to theKj
+option codes present in the input, discarding logits
+associated with unused codes. A softmax over
+the remaining logits then produces a normalized
+probability distribution over the offered candidates:
+pθ(k|u j) = exp(zj,k)
+PKj
+ℓ=1 exp(zj,ℓ)
+(9)
+for k∈[K j]. The readout is initialized from
+the corresponding rows of the pretrained language-
+model head. Thus, a single evaluation of Fθ pro-
+duces a normalized distribution over all offered
+answers, without autoregressive decoding.
+3 Training
+We train GLiDE V1.2 through progressive post-
+training, transferring reasoning capabilities into
+single-pass inference and refining them with di-
+verse decision data and multi-teacher supervision.
+Figure 9 illustrates the evolution of the model
+across stages.
+3.1 Progressive Training and Distillation
+We train GLiDE through four successive stages,
+each building on the checkpoint produced by the
+preceding stage. The procedure first develops a
+reasoning-capable teacher, then converts it into a
+single-pass decision model before progressively
+refining its predictions.
+3
+
+Stage 1: Reasoning teacher.We first adapt
+Qwen3.8-27B using LoRA (Hu et al., 2022) in
+two steps. We begin by generating reasoning
+traces for training questions and retaining approxi-
+mately 6,400 examples whose reasoning leads to
+the correct answer. Rank-64 LoRA adapters are
+trained on these examples with the base weights
+frozen, using next-token prediction on the reason-
+ing traces and cross-entropy on the final answers.
+Next, the adapted model reasons over approxi-
+mately 135K additional questions, and we collect
+its post-thinking probability distributions over the
+candidate answers. A second LoRA round trains
+the model to predict these distributions directly,
+without producing written reasoning. The result-
+ing teacher can operate with or without explicit
+reasoning, providing both direct and post-thinking
+predictions for subsequent distillation. This is the
+only stage that uses LoRA.
+Stage 2: Single-pass conversion.Starting from
+the reasoning teacher, we remove causal masking
+from the full-attention layers and introduce the ded-
+icated option readout. We then distill soft probabil-
+ity distributions from multiple teachers, including
+the reasoning model’s post-thinking predictions, to
+train the architecture for direct decision scoring in
+a single forward pass.
+Stage 3: Short training rounds.We then con-
+tinue training through five short rounds. After each
+round, the updated checkpoint is averaged equally
+with its parent, yielding GLiDE V1.1. This re-
+cursive averaging gives the latest update half of
+the final weight, the preceding update one quarter,
+and progressively smaller contributions to earlier
+rounds, helping retain previously learned capabili-
+ties while incorporating new refinements.
+Stage 4: Final post-training.Finally, we con-
+tinue training GLiDE V1.1 on a rebuilt mixture of
+diverse decision tasks, using task-specific multi-
+teacher distributions as supervision. This stage
+consolidates the preceding improvements and pro-
+duces GLiDE V1.2, our final decision model.
+Distilling reasoning.The central challenge is to
+preserve the benefits of slow, multi-step reasoning
+without performing it at inference time. For inputx,
+let qthink and qdirect denote the reasoning teacher’s
+answer distributions with and without thinking, re-
+spectively. We construct the target distribution as
+q=
+(
+1
+2(qthink +q direct), κ(x)< η,
+qdirect, κ(x)≥η, (10)
+where κ(x) = max k qdirect(k|x) is the direct
+model’s confidence andη= 0.8 . In words: if the
+teacher is already at least 80% confident without
+thinking, we use its direct distribution. Otherwise,
+we average its direct and post-thinking distribu-
+tions. Averaging the distributions retains the di-
+rect model’s signal while incorporating changes
+induced by reasoning. This provides post-thinking
+supervision primarily when the direct model is un-
+certain. Given a gold answer y and teacher distri-
+butionq, the student minimizes
+L(θ) =−αlogp θ(y|x)
++ (1−α)D KL(q∥pθ), (11)
+with α= 0.3 . The first term rewards the correct
+answer. The second makes the student match the
+teacher’s full distribution. Soft targets convey not
+only the preferred answer but also the uncertainty
+remaining after reasoning, allowing the student to
+approximate the teacher’s decision distribution in a
+single pass.
+3.2 Training Data and Generation
+GLiDE is trained on a mixture of existing datasets
+and generated decision examples spanning clas-
+sification, extraction, knowledge, reasoning, tool
+use, and safety. We use procedural generation
+and language-model-based annotation to expand
+task coverage and introduce variation in question
+structure, candidate answers, and difficulty. The
+final post-training stage contains 374,720 examples.
+Across the training pipeline, we use more than 1.6
+million distinct questions from over 500 task fam-
+ilies, corresponding to approximately 2.3 billion
+training tokens. Table 2 summarizes the scale of
+the training data.
+3.3 Multi-Teacher Supervision
+The final training stage combines complementary
+teachers, including existing single-pass decision
+models, an earlier checkpoint of our model, and
+an annotator. Since teacher performance differs
+across tasks, we use task-specific log-linear pool-
+ing (Genest and Zidek, 1986). For task family f,
+the aggregated target is
+qf(k|x) = exp(sf,k(x))PKx
+ℓ=1 exp(sf,ℓ(x))
+,(12)
+4
+
+Model Full↑Same-skill↑New-domain↑Gen. gap ECE (%)↓Latency (ms)↓
+GLiDE V1.2 71.52 68.31 76.32−0.472.0 92.9
+Jeffan-31B 69.75 65.86 75.58−3.384.7 121.0
+mammoth-1 68.44 65.98 72.14−6.904.1 220.1
+Decider v1.2 67.98 63.99 73.98+0.245.5 144.4
+d3-turbo v1.1 67.31 63.98 72.31−4.315.2 190.5
+Jev 1.14 60.24 58.91 62.24−0.468.0 196.0 †
+Table 1:Decision Index comparison(edition 0.4.1, 22 October 2026). Full is the hidden-set ranking score; Same-skill and
+New-domain are its components. Gen. gap is Full minus public score; closer to zero means that public and hidden scores agree.
+ECE measures calibration; latency is measured on one RTX PRO 6000 GPU (†hosted API).
+Training characteristic Value
+Final-stage examples 374,720
+Distinct questions>1.6M
+Training tokens∼2.3B
+Task families>500
+Screened domains 267
+Table 2:GLiDE training data overview.Training combines
+existing datasets, procedural generation, and LLM-generated
+decision examples. Totals cover all training stages unless
+otherwise specified.
+where
+sf,k(x) =
+TX
+t=1
+λf,t logp t(k|x).(13)
+Here pt denotes teacher t and λf,t ∈[0,4] its task-
+specific weight. We optimize these weights by
+minimizing gold-label negative log-likelihood on
+a held-out 5% slice of the training data, using two-
+fold cross-fitting.
+Gold anchoring.To limit propagation of teacher
+errors, pooled targets are subject to gold-
+consistency checks and replaced by gold-anchored
+targets when necessary. The downstream student
+gain from this procedure remains within single-
+seed variability.
+Abstention.For knowledge tasks, “I don’t know”
+is treated as an ordinary candidate answer. Rather
+than imitating teacher uncertainty, we derive ab-
+stention targets from the starting student’s con-
+fidence, encouraging it to abstain when its own
+knowledge is insufficient.
+3.4 Optimization Details
+The final stage uses full-parameter fine-tuning with
+AdamW (Loshchilov and Hutter, 2019), a learn-
+ing rate of 10−6, batch size 128, and 2,928 steps
+over one epoch. Candidate options are shuffled
+during training to reduce position bias. Each seed
+55 60 65 70
+Full score, hidden sets only (axis starts at 55)
+Jev 1.14 (TypeSafe; reference)
+VisionJEV 1.0.0 (indep.)
+d3 (vLLM-SR)
+d3-turbo v1.1 (vLLM-SR)
+Lychee-27B (indep.)
+FlexDM (indep.)
+AJev lm6q (indep.)
+StartLux v1.1 (StartLux)
+AutoTrust-JEV v1.1 (AutoTrust)
+Decider v1.2 (Perplexity)
+mammoth-1 (Baseten)
+Jeffan-31B (indep.)
+GLiDE V1.2 (Fastino)
+60.24
+66.88=4
+67.15=4
+67.31=4
+67.35=4
+67.56=3
+67.57=3
+67.92=3
+67.95=3
+67.98=3
+68.44=3
+69.752
+71.521
+Figure 3:Hugging Face Decision Index, edition 0.4.1(22
+October 2026; Passos, 2026a). Full score on the hidden sets
+for the top 12 of 225 models, plus Jev 1.14 (TypeSafe AI,
+2026) as reference. =3 and =4 denote ranks shared under the
+board’s tie rule; “indep.” denotes an independent developer.
+The axis starts at 55. Scored by the board’s maintainers on
+hidden test sets.
+requires approximately six hours on eight B200
+GPUs. The released model averages the weights of
+two independently trained seeds (Wortsman et al.,
+2022).
+4 Experimental Setup
+We evaluate GLiDE V1.2 on decision-making
+benchmarks covering accuracy, generalization, cal-
+ibration, and inference efficiency. Our primary
+evaluation is the Hugging Face Decision Index,
+complemented by externally administered bench-
+marks and held-out internal evaluation sets.
+4.1 Benchmarks
+Decision Index.The Decision Index (Passos,
+2026a) evaluates decision models across 37 public
+benchmarks spanning five task categories. Since
+October 20, 2026, its official ranking has relied
+exclusively on two hidden evaluation sets adminis-
+tered by the benchmark maintainers: (i)same-skill,
+measuring generalization to unseen questions from
+5
+
+known task families, and (ii)new-domain, evalu-
+ating decisions in domains absent from the public
+benchmarks. Let S and O denote the normalized
+scores on the two hidden sets. The overall ranking
+score is Full = 0.6S+ 0.4O . Models must com-
+plete inference without intermediate reasoning and
+satisfy a one-second latency limit on a single RTX
+PRO 6000 GPU. We report results from edition
+0.4.1 (October 22, 2026).
+Artificial Analysis Decision Index.We also
+evaluate GLiDE on the Artificial Analysis Deci-
+sion Index (Artificial Analysis, 2026a), an exter-
+nally administered benchmark assessing decision-
+making capabilities across knowledge, reasoning,
+tool use, and safety. Artificial Analysis evaluates
+models through their public APIs using a standard-
+ized protocol and publishes the resulting scores
+independently of model developers. The origi-
+nal version combines four equally weighted eval-
+uations: AA-Omniscience-Decision, which mea-
+sures knowledge reliability and selective answering
+(Jackson et al., 2025); multiple-choice questions
+from Humanity’s Last Exam (Center for AI Safety
+et al., 2026); When2Call, which evaluates tool-use
+decisions (Ross et al., 2025); and WildGuardTest,
+which assesses safety classification (Han et al.,
+2024). We report the official scores published by
+Artificial Analysis. The index has been revised
+twice since. Version 2 (8 November 2026; Artifi-
+cial Analysis, 2026b) uses six evaluations. It adds
+decisions about documents and a test of whether
+a decision stays the same when the question is re-
+worded, and it draws 45% of its weight from private
+data, up from 25%. Version 2.1 followed within
+days. It revised the consistency test and rescored
+every model. We report all three versions.
+Hidden test sets.The Hugging Face ranking uses
+only hidden questions. The Artificial Analysis in-
+dex combines a private set with public ones. We
+have never had access to the hidden questions, their
+answers, or per-question results of either bench-
+mark; we see only the aggregate scores published
+by their maintainers.
+Complementary evaluations.To assess perfor-
+mance beyond the primary leaderboard, we also
+evaluate on JevBench, SciFact, a held-out clini-
+cal decision set, and an internal regression suite
+spanning eight real-world decision categories.
+Configuration Dev.↑Acc.↑Sens.↓
+Stage 1 (no training) 59.36 – 1.36
+Causal + gold labels 60.42 87.01 1.25
+Non-causal + gold 61.78 88.38 0.22
+Non-causal + soft targets62.59 89.16−0.18
++ 30% format augmentation 62.22 88.67 –
+Table 3:Single-pass conversion ablations.All trained vari-
+ants use 125K examples and one seed. Dev. is a composite
+development score; Acc. is held-out accuracy (%); Sens. mea-
+sures score loss under input-format perturbations. Negative
+Sens. means that the score improved under perturbation; –
+denotes not measured.
+4.2 Evaluation Metrics
+We evaluate three complementary properties of de-
+cision models: predictive accuracy, calibration, and
+inference efficiency.
+Decision performance.We report the official
+benchmark scores and the two hidden components
+S and O. For the Decision Index, public bench-
+marks are scored using chance-corrected skill and
+do not contribute to the official ranking.
+Calibration.We measure expected calibration
+error (ECE), which compares predicted confidence
+with empirical accuracy acrossBconfidence bins:
+ECE =
+BX
+b=1
+nb
+N |acc(b)−conf(b)|,(14)
+where nb is the number of predictions in bin b.
+Lower ECE indicates better calibration.
+Inference efficiency.We report median inference
+latency on a single RTX PRO 6000 GPU, follow-
+ing the leaderboard protocol. All decisions are pro-
+duced in one forward pass, without autoregressive
+decoding.
+4.3 Development Evaluation
+We evaluate candidate checkpoints on internal de-
+velopment sets covering accuracy on held-out task
+families and domains, input robustness, and regres-
+sion checks. Final benchmark scores are obtained
+through evaluations administered by the bench-
+mark maintainers. Appendix E provides additional
+methodological context.
+5 Results
+We evaluate GLiDE V1.2 in terms of decision ac-
+curacy, generalization, calibration, and inference
+efficiency. We further examine the contributions
+of non-causal attention and soft-target distillation.
+6
+
+Benchmark GLiDE V1.2 Best open Jev 1.13
+JevBench (accuracy) 93.0793.9486.58
+Clinical held-out97.0196.56 –
+SciFact (macro-F1)85.6384.05 –
+Regression watch84.8884.10 –
+Table 4:Complementary development measurements
+Each paragraph below opens with the question it
+answers.
+5.1 Main Results
+Decision performance.Does GLiDE V1.2 de-
+cide better than other models on questions it has
+never seen?Table 1 reports results on the Hug-
+ging Face Decision Index (edition 0.4.1, 22 Oc-
+tober 2026). GLiDE V1.2 achieves a Full score
+of 71.52, ranking first of 225 models, 1.77 points
+ahead of Jeffan-31B; this margin is about twice
+the board’s 0.9-point tie margin, while six mod-
+els share third place within 0.9 points of one an-
+other. GLiDE V1.2 is also first on each hidden
+component: 68.31 on same-skill (next best 65.98)
+and 76.32 on new-domain (next best 75.58). Fig-
+ure 4 shows that this lead does not come at the cost
+of calibration or speed. Every model with better
+calibration scores at most 61.3, and every faster
+model scores at most 68.0. A comparison with
+Drex Max (Dhankhar et al., 2026) helps isolate
+the effect of training. Drex Max starts from the
+same Qwen3.8-27B base and makes the same two
+architectural changes: non-causal attention and a
+255-way readout. It scores 66.60 on this board,
+4.92 points below GLiDE V1.2. The two models
+share a backbone and readout but differ in how they
+were trained.
+Generalization.Does the model do as
+well on hidden questions as on public ones?
+GLiDE V1.2’s Full score is 0.47 points below
+its public score. Across the 225 models, Full
+scores track public ones (slope 0.98, Spearman
+ρ= 0.95 ) but sit about 4 points lower; a model
+with GLiDE V1.2’s public score is expected to
+reach 67.3, and GLiDE V1.2’s 71.52 lies inside
+the 95% prediction interval [55.0, 79.5] of a fit
+that excludes it. The small gap is consistent with
+good generalization, although a single benchmark
+cannot establish distribution-wide robustness.
+Artificial Analysis evaluation.We additionally
+evaluate the frozen GLiDE V1.2 checkpoint on
+three successive versions of the Artificial Analysis
+Model Developer v1 v2 v2.1
+Drex Max v1.1 Nace.AI 63.78 73.39 72.62
+SubQ Snap 1.2 Subquadratic – – 72.58
+GLiDE V1.2Fastino 65.01 72.83 72.52
+Mammoth 27B Baseten – 72.45 71.36
+d1-ultra Liquid AI 65.25 70.45 70.58
+SubQ Snap 1.1 Subquadratic 65.00 69.17 67.92
+Elephant 9B Baseten 64.69 67.55 66.39
+Jev 1.14 TypeSafe 57.07 66.96 66.23
+Gemini Decision 1 Google – – 65.98
+Microsoft-Decision-1 Microsoft 53.76 62.80 62.07
+GPT-6 Luna (Decisions) OpenAI 48.49 61.73 60.25
+Highest score 65.25 73.39 72.62
+Highest displayed score 65 73 73
+Models listed 23 17 22
+Table 5:Artificial Analysis Decision Index, versions 1, 2
+and 2.1.Scores are those published by Artificial Analysis,
+retrieved on 5, 8 and 15 November 2026. The leaderboard
+displays them as whole numbers. An underlined score displays
+as the highest number on its version. Rows are ordered by
+version 2.1 score; a dash means the model was not listed on
+that version. Shown are every model within one point of
+the highest score on any version, plus Jev and the models of
+Google, Microsoft and OpenAI. Appendix F lists all models.
+Higher is better.
+Decision Index, administered through the model’s
+public API. Across these versions, GLiDE remains
+within 0.6 points of the highest unrounded score.
+The subsequent revisions introduce new tasks and
+provide complementary evidence of performance
+stability under changes to the benchmark. Table 5
+reports the results, and Appendix F lists all evalu-
+ated models.
+5.2 Calibration and Efficiency
+Probability calibration.When the model says
+it is 90% sure, is it right about 90% of the time?
+GLiDE V1.2 has an expected calibration error of
+2.0% (10 bins on the board’s sample; interval about
+[1.7, 2.4]), the lowest among the ten highest-ranked
+models (Table 7). Its mean confidence exceeds its
+accuracy by 1.1 points (82.6% vs. 81.5%), whereas
+the other nine are overconfident by 2.5 to 10.5
+points. The 56% of its answers given with con-
+fidence above 0.9 are correct 97.4% of the time. Its
+Brier score, which mixes calibration and accuracy,
+is slightly higher than those of three models that
+are 0.9–1.3 points more accurate on this sample.
+We apply no correction after training, such as a
+fitted temperature. The probabilities are the plain
+softmax of the readout, so the calibration is a result
+of training and not of a later fix. Calibration differs
+by task area: ECE is 1.8% on language tasks, 3.5%
+on retrieval, 3.9% on tools, 4.2% on arts and 7.5%
+on knowledge. Figure 4c plots confidence against
+7
+
+0.0 2.5 5.0 7.5 10.0 12.5
+Calibration error, ECE (%)
+50
+55
+60
+65
+70
+Full score
+a
+GLiDE V1.2
+← lower is better
+10 100 1k 10k
+Median latency per request (ms, one GPU)
+0
+20
+40
+60
+80
+Full score
+b
+GLiDE V1.2
+0 .5 1
+Confidence
+0
+.5
+1
+Accuracy
+c
+Figure 4: GLiDE V1.2 compared with the other models on the Hugging Face Decision Index, edition 0.4.1.Scored by
+the board’s maintainers on hidden test sets.a, Calibration error against Full score, for models scoring above 50.b, Full score
+against median latency on one GPU.c, Stated confidence against measured accuracy for GLiDE V1.2; larger markers hold more
+answers.
+Confidence at least Answers kept (%) Accuracy (%)
+0 (all answers) 100.0 81.5
+0.5 90.8 86.2
+0.6 82.9 89.5
+0.7 76.1 92.0
+0.8 67.9 95.0
+0.9 56.0 97.4
+Table 6:Accuracy when only confident answers are ac-
+cepted.Computed for GLiDE V1.2 from the board’s calibra-
+tion sample.
+accuracy.
+Acting only on confident answers.If an appli-
+cation acts only when the model is confident, how
+accurate are those answers?Table 6 answers this
+on the same sample. Accepting every answer gives
+81.5% accuracy. Accepting only answers with a
+confidence of at least 0.8 keeps 68% of them, and
+95.0% of those are correct. At 0.9, 56% are kept
+and 97.4% are correct. An application can therefore
+trade coverage for accuracy by setting a threshold,
+with no retraining (Appendix C).
+Inference latency.How fast is the model?
+GLiDE V1.2 has a median latency of 92.9 ms on
+a single RTX PRO 6000 GPU, 1.3× faster than
+Jeffan-31B, 2.4× faster than mammoth-1 and2.1×
+faster than d3-turbo v1.1; every faster model on the
+board scores at least 3.5 points lower. Figure 4b
+shows score against latency for all models.
+Complementary evaluations.How does
+the model perform on additional task sets?
+GLiDE V1.2 is best on three of four complemen-
+tary benchmarks in Table 4; on JevBench it trails
+the best open model by 0.87 points.
+Model ECE Conf.−acc. Wrong, conf.≥0.95 Brier
+GLiDE V1.22.0 +1.10.72 0.257
+StartLux v1.1 2.6 +2.5 1.28 0.239
+mammoth-1 4.1 +3.9 1.370.238
+Jeffan-31B 4.7 +4.7 1.64 0.249
+FlexDM 4.4 +3.50.250.355
+Jev 1.14 8.0 +7.3 2.65 0.357
+Table 7:Calibration on the board’s sampleLower is better,
+except for Conf.−acc., where closer to zero is better; a positive
+value means overconfidence. ECE and the fourth column are
+in %. The fourth column is the share of answers that are wrong
+despite a confidence of at least 0.95.
+5.3 Ablation Study
+Which part of the single-pass conversion helps: re-
+moving the causal mask, training on soft targets,
+or both?Table 3 changes one thing per row. The
+first row is the Stage 1 model before any conver-
+sion training. The second keeps the causal mask
+and trains on gold labels. The third removes the
+mask. The fourth replaces gold labels with soft tar-
+gets. The last also re-formats 30% of the examples.
+The table reports a composite development score,
+held-out accuracy, and sensitivity to input-format
+perturbations.
+Table 3 compares single-pass conversion vari-
+ants trained on the same 125K examples with one
+seed. Removing the causal mask raises the develop-
+ment score from 60.42 to 61.78 and reduces format
+sensitivity from 1.25 to 0.22 points; adding soft
+targets raises the development score to 62.59 and
+held-out accuracy to 89.16%. All three measures
+move in the same direction, but each step is within
+single-seed variability, so we treat these results as
+indicative rather than conclusive. Format augmen-
+tation did not help and was not retained.
+8
+
+Genealogy
+in
+weight
+space
+Base
+hybrid LLM
+Self-taught
+reasoning
+Thought distilled
+into one pass
+surgery
+bidirectional + readout
+Breadth
+1.6M decisions, 500+ families
+R1 R2 R3 R4 R5
+5 rounds: train, then average ½ with the start
+an exponential moving average over rounds
+V1.2
+#1 on DI 0.4.1
+2 diverse arms:
+each fails alone
+½ · ¼ · ¼
++0.86 held-out
+loop
+GLiDE
+27B
+73.37
+Down
+the
+scale
+Same recipe replayed on hybrid bases(identical tokenizer: every row and label transfers),
+then one epoch matching the 27B's full distribution
+on 3.4M questions (1.47B tokens).
+distil full
+distributions
+0.4B
+33.84
+bidirectional encoder,
+27B answers only
+0.8B
+36.36
+replay + distil
+2B
+43.72
+replay + distil
+9B
+62.48
+replay + distil + soup
++ loop
+Figure 5:Every GLiDE model descends from one lineage of weights.Filled circles are fine-tuned checkpoints, ⊕ marks a
+weight average, and the arc marks the recurrent loop, which needs no training. Dashed lines show where the output distributions
+of the 27B model are distilled into smaller models. Scores are Full scores on the Hugging Face Decision Index, scored by the
+board’s maintainers on hidden test sets. “#1 on DI 0.4.1” refers to the board of 22 October 2026.
+a GLiDE
+27B:
+one
+forward
+pass,
+recurrent
+middle
+State · context
+Question
+(A) option
+(B) option
+(C) option
+Answer: (
+×2 ×2
+recurrent middle: damped re-application, 0 new parameterslayer 1 64
+Gated DeltaNet (linear attention), causal recurrence
+Softmax attention, causal mask removed
+mask before after
+255-way
+readout A B C
+.81
+p(option)
+Autoregressive decider
+… N passes
+GLiDE
+1 pass
+b Depth
+as
+a
+damped
+ﬁxed-point
+iteration
+η = 1: overshoots
+x₀
+x₁
+x₂
+x*
+xk+1 = xk + η [ F(xk) − xk ], η = ½
+F = a block of trained layers, re-applied as a damped Euler step
+Held-out +0.69 (paired) 
+Figure 6:Recurrent depth. a, GLiDE 27B in one forward pass: the 64-layer hybrid decoder with the causal mask removed
+from its 16 full-attention layers, the 255-way readout, and two blocks of middle layers that are each applied twice at inference.
+b, The loop treats a block of layers F as a map and takes damped steps towards its fixed point (Equation 15). An undamped step
+(η= 1) overshoots.
+6 Recurrent Depth and Model Scaling
+We investigate two extensions of GLiDE V1.2: in-
+creasing inference-time computation without intro-
+ducing additional parameters, and transferring the
+training procedure to smaller model scales. Fig-
+ure 5 summarizes the resulting model lineage. Un-
+less stated otherwise, development uses internal
+evaluation data and reported comparisons use sep-
+arate held-out sets. Hugging Face Decision Index
+scores are externally administered measurements
+from edition 0.4.1 (Passos, 2026b).
+6.1 GLiDE 27B
+Parameter averaging.We train two additional
+checkpoints from the same lineage on broader mix-
+tures of approximately 1.7 million questions each.
+Individually, they change held-out performance
+by +0.21 and −0.20 points and do not satisfy the
+predefined improvement threshold of +0.5. We
+then form a convex parameter average assigning
+weight 1/2 to GLiDE V1.2 and 1/4 to each addi-
+tional checkpoint. The averaged model improves
+held-out performance by 0.86 points. This result is
+consistent with prior observations that checkpoints
+from a shared fine-tuning lineage can remain con-
+nected in weight space (Wortsman et al., 2022;
+Izmailov et al., 2018). Across the complete lineage,
+training uses approximately 3.9 billion tokens from
+3.4 million distinct questions.
+Parameter-free recurrent depth.GLiDE 27B
+uses the parameters of the averaged model without
+further training. At inference time, two middle
+blocks—layers 24–35 and 36–47 of the 64-layer
+network—are each applied twice. For a block map
+F, the recurrent update is
+xk+1 =x k +η[F(x k)−x k], k= 0,1, η= 1
+2 ,
+(15)
+where x0 is the block input and x2 is passed to the
+subsequent layer. Equation 15 defines a damped
+fixed-point iteration related to weight-tied and
+recurrent-depth networks (Dehghani et al., 2019;
+Bai et al., 2019; Geiping et al., 2025; Saunshi et al.,
+2025). It adds computation but no trainable parame-
+ters. The damping coefficient limits the distribution
+shift presented to downstream layers; in our exper-
+iments, the undamped update ( η= 1 ) performs
+worse. Figure 6 illustrates the procedure.
+Evaluation protocol.Candidate configurations
+vary the repeated layer blocks, recurrence count,
+9
+
+and damping schedule. Configuration choice uses
+internal development data. We compare the se-
+lected configuration with the averaged-model base-
+line on two separate held-out sets.
+Results.Recurrent depth improves the two held-
+out scores by 0.69 points (interval [0.02,1.42] )
+and 0.56 points ( [0.27,0.89] ), respectively.
+GLiDE 27B obtains a hidden-set score of 73.37,
+compared with 71.52 for GLiDE V1.2; this
+difference includes both parameter averaging
+and recurrent depth. Median latency increases
+from 92.9 to 122 ms because 24 of the 64 layers
+are evaluated twice. Calibration remains similar,
+with ECE increasing from 2.0% to 2.1%. On the
+benchmark calibration sample, 58% of predictions
+have confidence above 0.9, of which 97.3% are
+correct.
+Ablations.Applying each block three times per-
+forms worse than applying it twice, and introducing
+trainable loop parameters does not improve over
+the parameter-free update. High-learning-rate dis-
+tillation and alternative parameter averages also fail
+to improve held-out performance.
+6.2 Scaling Across Model Sizes
+Training procedure.We construct four smaller
+variants: GLiDE 9B, 2B, 0.8B, and 0.4B. The 9B,
+2B, and 0.8B variants use base models with the
+same hybrid architecture and tokenizer as Qwen3.8-
+27B, allowing the examples and option labels from
+Section 3 to transfer directly. A final distillation
+epoch trains each model to match the complete
+output distribution of GLiDE 27B over 3.4 mil-
+lion questions. This step improves held-out per-
+formance by 2.4 points at 0.8B parameters and 1.1
+points at 2B parameters. GLiDE 9B additionally
+uses low-learning-rate distillation, parameter av-
+eraging, and recurrent depth. GLiDE 0.4B uses
+a bidirectional encoder trained against the same
+27B output distributions. Generating labels for the
+3.4 million-question corpus required 4.5 hours on
+22 GPUs.
+Data screening.Before training, later data un-
+derwent repeated near-duplicate screening using
+n-gram overlap, MinHash similarity, and item-level
+rules. Matching questions were dropped and not re-
+placed. Appendix E.2 describes the corresponding
+controls for the final-stage mixture.
+Scaling results.Table 8 and Figure 8 report the
+externally administered measurements. All five
+Figure 7:The board’s own chart of model size against
+Full score, with its Pareto option switched on. Screenshot
+of the Hugging Face Decision Index website (Passos, 2026b),
+taken on 15 November 2026 and reproduced unchanged. High-
+lighted points are on the frontier. Figure 8a redraws the same
+data. Scored by the board’s maintainers on hidden test sets.
+Model Params Full∆Latency ECE
+GLiDE 27B 26.1B 73.37+3.19122 ms 2.1%
+GLiDE 9B 7.9B 62.48+6.4986 ms 1.7%
+GLiDE 2B 1.9B 43.72+10.9137 ms 6.6%
+GLiDE 0.8B 0.75B 36.36+3.8937 ms 7.6%
+GLiDE 0.4B 0.39B 33.84+4.5718 ms 4.9%
+Table 8:The GLiDE family on the Hugging Face Decision
+Index(board of 12 November 2026, 300 models). Full is the
+ranking score on the hidden sets. ∆ is the lead over the best
+other model of equal or smaller size. Latency is the board’s
+median on one RTX PRO 6000 GPU.
+GLiDE models lie on the score–parameter Pareto
+frontier and exceed every evaluated alternative of
+equal or smaller size by 3.2 to 10.9 points. Median
+latency ranges from 18 to 122 ms. GLiDE 27B has
+the second-highest score among 300 models, while
+GLiDE 9B is the smallest listed model that exceeds
+the Jev 1.14 reference score. The public weights
+for all five models are available online.1
+7 Conclusion
+We introduced GLiDE V1.2, a decision model that
+distills reasoning into a single forward pass. By
+combining non-causal full attention, a dedicated
+option readout, and multi-teacher distillation, the
+model produces calibrated probabilities over can-
+didate decisions without generating intermediate
+1https://huggingface.co/fastino
+10
+
+30M 100M 300M 1B 3B 10B 30B
+Parameters served (log scale)
+0
+20
+40
+60
+80
+Full score (hidden sets)
+a
+Jev 1.14 reference (60.2; size undisclosed)
+0.4B  33.8 0.8B  36.4
+2B  43.7
+9B  62.5
+27B  73.4
+Pareto frontier
+GLiDE (Fastino)
+Other models on the frontier
+Other models
+0.0 2.5 5.0 7.5 10.0 12.5
+Calibration error, ECE (%)
+50
+55
+60
+65
+70
+75
+Full score
+b
+9B
+27B
+← lower is better
+Figure 8:The GLiDE family on the Hugging Face Decision Index(board of 12 November 2026, 300 models). Scored by
+the board’s maintainers on hidden test sets.a, Full score on the hidden sets against parameters served, for every model with a
+declared size. The line is the Pareto frontier: a model is on it when no smaller model scores higher. The five GLiDE models
+(orange) are on it; open circles are the other models on it.b, Calibration error against Full score, for models scoring above 50.
+Figure 7 is the board’s own version of panel a.
+reasoning. On the Hugging Face Decision In-
+dex (edition 0.4.1, 22 October 2026), GLiDE V1.2
+achieves a score of 71.52, ranking first among
+225 models and leading on both hidden evaluation
+sets, with an expected calibration error of 2.0%
+and a median latency of 92.9 ms. These results
+extend beyond the initial model. Without retrain-
+ing, GLiDE V1.2 remains within 0.6 points of the
+highest score across three versions of the Artificial
+Analysis Decision Index. Further checkpoint av-
+eraging and parameter-free recurrent depth yield
+GLiDE 27B, which reaches 73.37 without introduc-
+ing additional parameters. Across five model sizes
+spanning 0.4B to 27B parameters, each GLiDE
+model outperforms all evaluated alternatives of
+equal or smaller size. Together, these findings
+demonstrate that reasoning-informed training can
+enable strong, calibrated decision-making across
+model scales while preserving the efficiency of di-
+rect inference.
+References
+Artificial Analysis. 2026a. Artificial Analysis Decision
+Index. https://artificialanalysis.ai/eval
+uations/artificial-analysis-decision-ind
+ex. Version 1.0 (October 2026). Accessed 2026-10-
+21.
+Artificial Analysis. 2026b. Introducing the Artificial
+Analysis Decision Index v2. https://artificial
+analysis.ai/articles/decision-index-v2 . 8
+November 2026. Accessed 2026-11-15.
+Shaojie Bai, J. Zico Kolter, and Vladlen Koltun. 2019.
+Deep equilibrium models. InAdvances in Neural
+Information Processing Systems.
+Parishad BehnamGhader, Vaibhav Adlakha, Marius
+Mosbach, Dzmitry Bahdanau, Nicolas Chapados, and
+Siva Reddy. 2024. LLM2Vec: Large language mod-
+els are secretly powerful text encoders. InFirst Con-
+ference on Language Modeling.
+Andrei Z. Broder. 1997. On the resemblance and con-
+tainment of documents. InProceedings. Compres-
+sion and Complexity of SEQUENCES 1997, pages
+21–29, Salerno, Italy. IEEE Computer Society.
+Center for AI Safety, Scale AI, and HLE Contributors
+Consortium. 2026. A benchmark of expert-level aca-
+demic questions to assess AI capabilities.Nature,
+649(8099):1139–1146.
+C. Chow. 1970. On optimum recognition error and
+reject tradeoff.IEEE Transactions on Information
+Theory, 16(1):41–46.
+Mostafa Dehghani, Stephan Gouws, Oriol Vinyals,
+Jakob Uszkoreit, and Łukasz Kaiser. 2019. Universal
+transformers. InInternational Conference on Learn-
+ing Representations.
+Yuntian Deng, Yejin Choi, and Stuart Shieber. 2024.
+From explicit CoT to implicit CoT: Learning to
+internalize CoT step by step.arXiv preprint
+arXiv:2405.14838.
+Nischay Dhankhar, Alisher Amantay, Zhanibek Dat-
+bayev, Darkhan Akhmetov, Yash Shah, Nur-
+mukhamed Ubaidullayev, Raman Saparkhan, Dos
+Baha, and Abulhair Saparov. 2026. Towards foun-
+dation decision models: Drex.arXiv preprint
+arXiv:2611.07854.
+11
+
+Yonatan Geifman and Ran El-Yaniv. 2017. Selec-
+tive classification for deep neural networks. InAd-
+vances in Neural Information Processing Systems,
+volume 30. Curran Associates, Inc.
+Jonas Geiping, Sean McLeish, Neel Jain, John Kirchen-
+bauer, Siddharth Singh, Brian R. Bartoldson, Bhavya
+Kailkhura, Abhinav Bhatele, and Tom Goldstein.
+2025. Scaling up test-time compute with latent rea-
+soning: A recurrent depth approach.arXiv preprint
+arXiv:2502.05171.
+Christian Genest and James V . Zidek. 1986. Combining
+probability distributions: A critique and an annotated
+bibliography.Statistical Science, 1(1):114–135.
+Sachin Goyal, Ziwei Ji, Ankit Singh Rawat, Aditya Kr-
+ishna Menon, Sanjiv Kumar, and Vaishnavh Nagara-
+jan. 2024. Think before you speak: Training lan-
+guage models with pause tokens. InThe Twelfth
+International Conference on Learning Representa-
+tions.
+Chuan Guo, Geoff Pleiss, Yu Sun, and Kilian Q. Wein-
+berger. 2017. On calibration of modern neural net-
+works. InProceedings of the 34th International Con-
+ference on Machine Learning, volume 70 ofPro-
+ceedings of Machine Learning Research, pages 1321–
+1330. PMLR.
+Seungju Han, Kavel Rao, Allyson Ettinger, Liwei Jiang,
+Bill Yuchen Lin, Nathan Lambert, Yejin Choi, and
+Nouha Dziri. 2024. WildGuard: Open one-stop mod-
+eration tools for safety risks, jailbreaks, and refusals
+of LLMs. InAdvances in Neural Information Pro-
+cessing Systems, volume 37, pages 8093–8131. Cur-
+ran Associates, Inc.
+Geoffrey Hinton, Oriol Vinyals, and Jeff Dean. 2015.
+Distilling the knowledge in a neural network.arXiv
+preprint arXiv:1503.02531. NIPS 2014 Deep Learn-
+ing Workshop.
+Cheng-Yu Hsieh, Chun-Liang Li, Chih-kuan Yeh,
+Hootan Nakhost, Yasuhisa Fujii, Alex Ratner, Ranjay
+Krishna, Chen-Yu Lee, and Tomas Pfister. 2023. Dis-
+tilling step-by-step! outperforming larger language
+models with less training data and smaller model
+sizes. InFindings of the Association for Computa-
+tional Linguistics: ACL 2023, pages 8003–8017.
+Edward J. Hu, Yelong Shen, Phillip Wallis, Zeyuan
+Allen-Zhu, Yuanzhi Li, Shean Wang, Lu Wang, and
+Weizhu Chen. 2022. LoRA: Low-rank adaptation of
+large language models. InInternational Conference
+on Learning Representations.
+Pavel Izmailov, Dmitrii Podoprikhin, Timur Garipov,
+Dmitry Vetrov, and Andrew Gordon Wilson. 2018.
+Averaging weights leads to wider optima and better
+generalization. InProceedings of the Thirty-Fourth
+Conference on Uncertainty in Artificial Intelligence
+(UAI).
+Declan Jackson, William Keating, George Cameron,
+and Micah Hill-Smith. 2025. AA-Omniscience:
+Evaluating cross-domain knowledge reliability
+in large language models.arXiv preprint
+arXiv:2511.13029.
+Amita Kamath, Robin Jia, and Percy Liang. 2020. Se-
+lective question answering under domain shift. In
+Proceedings of the 58th Annual Meeting of the Asso-
+ciation for Computational Linguistics, pages 5684–
+5696.
+Yoon Kim and Alexander M. Rush. 2016. Sequence-
+level knowledge distillation. InProceedings of the
+2016 Conference on Empirical Methods in Natu-
+ral Language Processing, pages 1317–1327, Austin,
+Texas. Association for Computational Linguistics.
+Max Kirkby, Michael Psenka, Thomas Villeneuve,
+Aaryam Sharma, Charles O’Neill, Chloe Florit, and
+Ardin Lo. 2026. The top ranked decision models in
+the world: mammoth-1 and elephant-1. https://ww
+w.baseten.co/blog/the-best-decision-model
+s-in-the-world-mammoth-1-and-elephant-1/ .
+Baseten blog, 21 October 2026. Accessed 2026-10-
+22.
+Chankyu Lee, Rajarshi Roy, Mengyao Xu, Jonathan
+Raiman, Mohammad Shoeybi, Bryan Catanzaro, and
+Wei Ping. 2025. NV-Embed: Improved techniques
+for training LLMs as generalist embedding models.
+InThe Thirteenth International Conference on Learn-
+ing Representations.
+Ilya Loshchilov and Frank Hutter. 2019. Decoupled
+weight decay regularization. InInternational Confer-
+ence on Learning Representations.
+Aditya K. Menon, Ankit Singh Rawat, Sashank Reddi,
+Seungyeon Kim, and Sanjiv Kumar. 2021. A statis-
+tical perspective on distillation. InProceedings of
+the 38th International Conference on Machine Learn-
+ing, volume 139 ofProceedings of Machine Learning
+Research, pages 7632–7642.
+Apolinário Passos. 2026a. Decision Index 0.4.1. Hug-
+ging Face Space, https://huggingface.co
+/spaces/multimodalart/jev- decision- i
+n d ex. Edition 0.4.1. Leaderboard data gener-
+ated 22 October 2026, 05:40 UTC; Space revision
+d9962113a1acc95c2d7522c2babfb989afbeb034. Ac-
+cessed 22 October 2026.
+Apolinário Passos. 2026b. Decision Index 0.4.1. Hug-
+ging Face Space, https://huggingface.co
+/spaces/multimodalart/jev- decision- i
+ndex. Edition 0.4.1. Leaderboard data generated
+12 November 2026, 12:34 UTC; Space revision
+44be00f395c5af148320e9781945fe6ef4351283. Ac-
+cessed 15 November 2026.
+Perplexity AI. 2026. pplx-decider-v1.1-27b. https:
+//huggingface.co/perplexity-ai/pplx-dec
+ider-v1.1-27b . Model card and released training
+and inference code (autojev), Apache-2.0. Accessed
+2026-10-21.
+12
+
+Qwen Team. 2026. Qwen3.8-27B. https://huggin
+gface.co/Qwen/Qwen3.8-27B.
+Benjamin Recht, Rebecca Roelofs, Ludwig Schmidt,
+and Vaishaal Shankar. 2019. Do ImageNet classi-
+fiers generalize to ImageNet? InProceedings of the
+36th International Conference on Machine Learn-
+ing, volume 97 ofProceedings of Machine Learning
+Research, pages 5389–5400. PMLR.
+Joshua Robinson, Christopher Michael Rytting, and
+David Wingate. 2023. Leveraging large language
+models for multiple choice question answering. In
+The Eleventh International Conference on Learning
+Representations.
+Hayley Ross, Ameya Sunil Mahabaleshwarkar, and
+Yoshi Suhara. 2025. When2Call: When (not) to call
+tools. InProceedings of the 2025 Conference of the
+Nations of the Americas Chapter of the Association
+for Computational Linguistics: Human Language
+Technologies (Volume 1: Long Papers), pages 3391–
+3409, Albuquerque, New Mexico. Association for
+Computational Linguistics.
+Nikunj Saunshi, Nishanth Dikkala, Zhiyuan Li, San-
+jiv Kumar, and Sashank J. Reddi. 2025. Reasoning
+with latent thoughts: On the power of looped trans-
+formers. InInternational Conference on Learning
+Representations.
+Katherine Tian, Eric Mitchell, Allan Zhou, Archit
+Sharma, Rafael Rafailov, Huaxiu Yao, Chelsea Finn,
+and Christopher Manning. 2023. Just ask for cali-
+bration: Strategies for eliciting calibrated confidence
+scores from language models fine-tuned with human
+feedback. InProceedings of the 2023 Conference on
+Empirical Methods in Natural Language Processing,
+pages 5433–5442.
+TypeSafe AI. 2026. Introducing system one models &
+Jev. TypeSafe AI blog, https://typesafe.ai/bl
+og/introducing-system-one-models-and-jev .
+15 September 2026. Accessed 2026-10-31.
+Mitchell Wortsman, Gabriel Ilharco, Samir Yitzhak
+Gadre, Rebecca Roelofs, Raphael Gontijo-Lopes,
+Ari S Morcos, Hongseok Namkoong, Ali Farhadi,
+Yair Carmon, Simon Kornblith, and Ludwig Schmidt.
+2022. Model soups: averaging weights of multiple
+fine-tuned models improves accuracy without increas-
+ing inference time. InProceedings of the 39th Inter-
+national Conference on Machine Learning, volume
+162 ofProceedings of Machine Learning Research,
+pages 23965–23998. PMLR.
+Miao Xiong, Zhiyuan Hu, Xinyang Lu, Yifei Li, Jie
+Fu, Junxian He, and Bryan Hooi. 2024. Can LLMs
+express their uncertainty? an empirical evaluation of
+confidence elicitation in LLMs. InThe Twelfth Inter-
+national Conference on Learning Representations.
+Songlin Yang, Jan Kautz, and Ali Hatamizadeh. 2025.
+Gated delta networks: Improving Mamba2 with delta
+rule. InThe Thirteenth International Conference on
+Learning Representations.
+Ping Yu, Jing Xu, Jason Weston, and Ilia Kulikov. 2024.
+Distilling system 2 into system 1.arXiv preprint
+arXiv:2407.06023.
+Urchade Zaratiana, Ash Lewis, and George Hurn-
+Maloney. 2026a. Gliner2-pii: A multilingual model
+for personally identifiable information extraction.
+Preprint, arXiv:2605.09973.
+Urchade Zaratiana, Mary Newhauser, George Hurn-
+Maloney, and Ash Lewis. 2026b. GLiGuard:
+Schema-conditioned classification for LLM safe-
+guard.arXiv preprint arXiv:2605.07982.
+Urchade Zaratiana, Gil Pasternak, Oliver Boyd, George
+Hurn-Maloney, and Ash Lewis. 2025. GLiNER2:
+Schema-driven multi-task learning for structured in-
+formation extraction. InProceedings of the 2025
+Conference on Empirical Methods in Natural Lan-
+guage Processing: System Demonstrations, pages
+130–140. ArXiv:2507.18546.
+Urchade Zaratiana, Nadi Tomeh, Pierre Holat, and
+Thierry Charnois. 2024. GLiNER: Generalist model
+for named entity recognition using bidirectional trans-
+former. InProceedings of the 2024 Conference of
+the North American Chapter of the Association for
+Computational Linguistics: Human Language Tech-
+nologies (Volume 1: Long Papers), pages 5364–5376.
+Chujie Zheng, Hao Zhou, Fandong Meng, Jie Zhou, and
+Minlie Huang. 2024. Large language models are not
+robust multiple choice selectors. InThe Twelfth Inter-
+national Conference on Learning Representations.
+A From a language model to a decision
+model, step by step
+This appendix explains in plain terms how
+GLiDE V1.2 is built from its base language model.
+It assumes only a basic knowledge of transform-
+ers. Sections 2 and 3 give the formal version, and
+Table 9 summarizes the changes.
+A.1 The starting point
+Qwen3.8-27B is an ordinary language model: it
+reads a sequence of tokens and predicts the next
+one. It has 64 layers and a hidden size of 5,120, and
+its last layer gives a score to each of about 248,000
+vocabulary tokens. The layers are of two kinds.
+• 16 self-attention layers.In each, every token
+looks back at the earlier tokens and combines
+what it finds.
+• 48 Gated DeltaNet layers.Each reads the se-
+quence from left to right and carries a running
+summary, much like a recurrent network. Its cost
+grows linearly with the length of the input, which
+keeps long documents cheap.
+13
+
+Both kinds arecausal: a token can use only what
+comes before it. A model that writes text one token
+at a time needs this, because the later tokens do not
+exist yet.
+A.2 The goal
+A decision model answers a different kind of re-
+quest. It receives a context, a question and a list of
+options, and returns one probability per option. For
+example:
+Context:Order 1182. The parcel arrived dam-
+aged; two photos attached.
+Question:What should the agent do next?
+Options:(A) refund (B) replace (C) escalate
+(D) ask for more information
+Wanted output:A 0.64, B 0.21, C 0.11, D 0.04
+A language model could answer this by writing
+text, but that has three drawbacks. Writing is slow,
+because every generated token needs another pass
+through the network. The text has to be parsed.
+And the probabilities of the options are not given
+directly. Letting the model reason step by step
+before it answers improves accuracy, but multiplies
+the cost.
+We want the accuracy of the reasoning model at
+the cost of a single pass. The six steps below get
+there.
+A.3 Step 1: write the request as one prompt
+The context, the question and the options are placed
+in a single prompt. Each option is given a one-
+token code (A, B, C, . . . ). The prompt ends with
+the prefix “ Answer: ( ”, so that the next token
+a language model would write is the code of its
+answer.
+A.4 Step 2: read the answer from one position
+The network turns the prompt into one vector per
+token. We keep only the vector at the last token, h,
+which has 5,120 numbers. A small matrix W with
+255 rows, one for each possible option code, turns
+h into 255 scores, z=W h . We keep the scores of
+the options that were actually offered (four in the
+example) and apply a softmax. The result is one
+probability per option, and the probabilities sum to
+one.
+This readout replaces the original output layer,
+which scored 248,000 tokens. W does not start
+from random values: each row is copied from the
+original output layer’s row for the same code token.
+So before any training, the readout scores option A
+exactly as the language model scored the token A.
+There are 255 rows because we use 255 single-
+token codes: the 26 letters, then two-letter codes.
+A question can therefore have at most 255 options.
+A.5 Step 3: let every token see the whole
+prompt
+In a language model, the attention mask lets token
+i attend only to tokens 1, . . . , i. For a decision,
+this restriction is unnecessary, because the whole
+prompt is known before the model starts. It is also
+harmful: the context is read before the question has
+been seen, and option A is read before options B,
+C and D.
+We remove the mask in the 16 self-attention lay-
+ers. Every token can then attend to every other
+token. The model can read the context knowing the
+question, and it can compare the options with each
+other. We leave the 48 Gated DeltaNet layers un-
+changed. They are recurrent by design, and leaving
+them alone keeps their linear cost.
+Two consequences follow. First, the model can
+no longer write text, because writing depends on
+the mask. Second, the pretrained weights have
+never seen “future” tokens, so the model has to be
+trained before it can use them. That is the job of
+the next step.
+A.6 Step 4: train on probabilities, not only on
+answers
+Each training example consists of a prompt, the
+correct option, and atarget distributionover the op-
+tions, supplied by one or more teacher models. The
+loss (Equation 11) adds two terms: 0.3 times the
+cross-entropy with the correct option, and 0.7 times
+the KL divergence from the target distribution.
+The second term is what separates this from ordi-
+nary classification training. A label says only that A
+is right. A target such as (0.70,0.05,0.25,0.00)
+also says that C is a plausible alternative and that D
+is not. A student trained on such targets learns how
+sure to be, not only what to answer. This is where
+the model’s calibration comes from. No tempera-
+ture or other correction is fitted after training.
+A.7 Step 5: move the thinking into training
+One teacher is a version of the base model itself
+that reasons before it answers (Stage 1 in Section 3).
+For each training question we let this teacher write
+out its reasoning, and then record the probability
+it gives to each option. The student never sees the
+reasoning text. It sees only the distribution that
+14
+
+the teacher reached after thinking, and learns to
+produce that distribution directly.
+The cost of thinking is therefore paid once, dur-
+ing training, and not on every request. Thinking
+does not help on every question. If the teacher is
+already confident without reasoning, we use its di-
+rect distribution. Otherwise, we average its direct
+and post-thinking distributions (Equation 10).
+A.8 Step 6: refine in rounds and average the
+weights
+After the conversion, five short training rounds fol-
+low. After every round, we average the new weights
+with the weights the round started from. This keeps
+what earlier rounds learned. A final stage retrains
+the model on a rebuilt data mixture, with targets
+pooled from several teachers (Section 3). The re-
+leased model is the average of two such runs with
+different random seeds.
+A.9 What comes out
+The finished model takes a prompt and returns one
+probability per option, in a single pass that takes
+a median of 92.9 ms. An application can take the
+most probable option. It can also act only when
+that probability is high enough, and pass the other
+cases to a person (Appendix C).
+A.10 After GLiDE V1.2
+Three later steps build on the finished model (Sec-
+tion 6). None changes the picture above: the model
+still returns one probability per option in a single
+pass.
+• Average in two more models.Two further mod-
+els were trained on broader data. Their weights
+were averaged with those of GLiDE V1.2.
+• Run some layers twice.GLiDE 27B applies two
+blocks of middle layers twice at inference, mov-
+ing half-way each time. The model computes
+more per question with no new weights and no
+generated tokens.
+• Teach smaller models.Smaller models of the
+same design repeat the recipe. They are then
+trained to match the output distributions of the
+27B model.
+B Related Work
+Distillation and one-pass reasoning.Knowl-
+edge distillation transfers a teacher’s soft distri-
+bution to a student (Hinton et al., 2015; Kim and
+Component Base LM GLiDE V1.2
+Input Text prefix Context, question,
+options
+Full attention
+(16)
+Causal Bidirectional
+Gated
+DeltaNet
+(48)
+Causal Causal
+Readout∼248K token logits 255 option logits
+Prediction Next token Option probabilities
+Forward
+passes
+One per token One per decision
+Supervision Next-token
+prediction
+Gold and soft targets
+Table 9:From a language model to GLiDE V1.2.The full-
+attention mask and readout change, while Gated DeltaNet
+layers retain causal recurrence.
+Rush, 2016), including information in the proba-
+bility mass assigned to incorrect answers (Menon
+et al., 2021). Prior work has compressed chain-
+of-thought reasoning through sampled rationales,
+final answers, removed reasoning steps, or latent
+tokens (Hsieh et al., 2023; Yu et al., 2024; Deng
+et al., 2024; Goyal et al., 2024). In contrast, we dis-
+till the complete post-thinking answer distribution,
+preserving the teacher’s residual uncertainty.
+Single-pass decision models.Schema-
+conditioned encoders such as GLiNER, GLiNER2,
+and GLiGuard support efficient prediction over
+natural-language labels or schemas (Zaratiana
+et al., 2024, 2025, 2026a,b). Work on non-causal
+decoders removes causal masks to produce strong
+representations (BehnamGhader et al., 2024;
+Lee et al., 2025); in our hybrid decoder, we
+unmask only the full-attention layers. Because
+option-symbol scoring can introduce order
+bias (Robinson et al., 2023; Zheng et al., 2024),
+we use a dedicated readout and shuffle options
+during training. Drex Max (Dhankhar et al., 2026),
+developed concurrently, uses the same backbone,
+also removes the causal mask, and also adds a
+255-way readout. Its training differs: it adds
+consistency losses and a reinforcement-learning
+stage.
+Calibration and abstention.Neural networks
+and language models are often overconfident (Guo
+et al., 2017; Tian et al., 2023; Xiong et al., 2024).
+Selective prediction therefore adds a reject mecha-
+nism (Chow, 1970; Geifman and El-Yaniv, 2017;
+Kamath et al., 2020); we train explicit abstention
+as an ordinary option and expose probabilities for
+15
+
+application-level deferral.
+C Decision-model output semantics
+Section 2 defines how GLiDE V1.2 maps a con-
+text, question, and finite answer set to a categorical
+distribution. This appendix specifies how that dis-
+tribution is interpreted by an application. It also
+makes explicit several operational properties that
+are separate from the network architecture: typed
+questions, cost-sensitive decisions, deferral, per-
+mutation equivariance, and the independence of
+batched questions.
+C.1 Typed questions
+For questionj, let
+pj = (pj,1, . . . , pj,Kj)∈∆ Kj −1
+be the distribution from Equation 9. The same
+distribution supports three output types.
+Choice.For an unordered set of named actions,
+the default decision and its confidence are
+ˆkj = arg max
+k∈[Kj]
+pj,k,ˆp j =p j,ˆkj
+.
+The option descriptions are part of the input, so
+the actions need not belong to a fixed global label
+vocabulary. The model can score at most 255 op-
+tions because its readout contains 255 single-token
+option codes.
+Yes/no.If the two options are “yes” and “no”, the
+useful scalar is
+sj =p j(yes), p j(no) = 1−s j.
+A threshold of 1/2 is optimal only when false pos-
+itives and false negatives have equal cost. If their
+costs are respectively CFP and CFN, the minimum-
+expected-cost rule predicts yes when
+sj ≥ CFP
+CFP +C FN
+.
+Thus an application can change its operating point
+without retraining the model.
+Ordered score.Suppose the options represent
+ordered numerical levels v1 <· · ·< v Kj. The
+modal and expected scores are
+ˆvmode
+j =v arg maxk pj,k ,ˆv mean
+j =
+KjX
+k=1
+pj,kvk.
+The full distribution also exposes ambiguity
+through
+Var(vj) =
+KjX
+k=1
+pj,k
+
+vk −ˆvmean
+j
+2 .
+For example, (0.05,0.10,0.20,0.45,0.20) over
+levels 0, . . . ,4 has mode 3, mean 2.65, and retains
+the information that adjacent levels remain plausi-
+ble.
+C.2 Automation, deferral, and abstention
+The model distribution and the application’s de-
+cision policy are distinct. A common selective
+policy (Chow, 1970; Geifman and El-Yaniv, 2017)
+automates only sufficiently confident predictions:
+δτ(uj) =
+(ˆkj,ˆp j ≥τ,
+defer,ˆp j < τ.
+On an evaluation set of N questions, this policy
+has coverage
+Cov(τ) = 1
+N
+NX
+j=1
+1[ˆpj ≥τ]
+and selective risk
+Risk(τ) =
+P
+j 1[ˆpj ≥τ]1[ ˆkj ̸=y j]P
+j 1[ˆpj ≥τ] .
+Increasing τ usually lowers coverage and aims to
+lower risk; calibration determines whether confi-
+dence has a stable operational meaning on the de-
+ployment population. Deferral is not the same as
+explicit abstention. Deferral is imposed by the
+caller after inference and can use any threshold.
+Explicit abstention instead adds an “I don’t know”
+option⊥to the candidate set, so that
+pj ∈∆ Kj , ˆkj ∈ {1, . . . , Kj,⊥}.
+It is therefore a behavior learned from training tar-
+gets, not a post-hoc confidence rule. An application
+may combine both mechanisms: accept ⊥ when the
+model selects it, and defer any remaining answer
+below a chosen confidence threshold.
+C.3 Batched questions and independence
+A request may contain M questions sharing a con-
+textc. Each is rendered as its own sequence,
+xj = Tok(c, qj,A j), j= 1, . . . , M,
+16
+
+and the sequences are padded and evaluated in one
+batch:
+(p1, . . . , pM) = BatchEvalθ(x1, . . . , xM).
+Batching shares a device call but does not cou-
+ple the answer distributions: the API exposes M
+marginals rather than a joint distribution. If an
+application interprets them independently, the in-
+duced joint distribution is
+p(ˆk1, . . . ,ˆkM | R) =
+MY
+j=1
+pj(ˆkj |c, q j,A j).
+Consequently, cross-question constraints—for ex-
+ample, requiring exactly one of several flags to
+be true—must be enforced by a downstream con-
+strained decoder or represented as one joint choice
+question. The context is included once within each
+question sequence, but is repeated across the M
+batched sequences.
+C.4 Option order and semantic equivariance
+Candidate order should not change the underlying
+decision. For a permutation π of the Kj options,
+the desired equivariance property is
+pθ(π(k)|c, q j, π(Aj)) =p θ(k|c, q j,A j).
+This property is not guaranteed by the architecture
+because each option is paired with an ordered code
+and occupies a different prompt position. Shuffling
+options during training, while applying the same
+permutation to the target distribution, encourages
+approximate equivariance. Keeping the full option
+descriptions in the prompt also makes the predic-
+tion depend on their semantics rather than on a
+fixed meaning for code A, B, and so on.
+D The pipeline
+Figure 9 gives the end-to-end lineage from the pre-
+trained base model to the released checkpoint, in-
+cluding staged post-training and the construction
+of supervision from routed teachers.
+D.1 Checkpoint lineage
+Let θ0 denote the Qwen3.8-27B parameters. The
+four stages form a directed checkpoint lineage
+rather than four independent training runs:
+θ1 =T reason(θ0;D reason),
+θ2 =T convert(θ1;D convert, Qteacher),
+θ3 =T (5)
+rounds(θ2) =θ V1.1,
+θ4,s =T final(θV1.1;D final, Qrouted, s), s∈ {1,2}.
+(16)
+Here Treason produces the thinking-enabled teacher;
+Tconvert introduces non-causal full attention and
+the 255-way option readout while distilling post-
+thinking behavior; and T (5)
+rounds denotes five short
+training rounds. In round r, the newly trained
+checkpoint eθ3,r is averaged with the parent that
+initialized it,
+θ3,r = 1
+2
+
+θ3,r−1 +eθ3,r
+
+, r= 1, . . . ,5,
+(17)
+which limits forgetting while accumulating the
+updates. Both final seeds start from the same
+GLiDE V1.1 checkpoint; they differ only through
+training stochasticity. The released parameters are
+their uniform average,
+θV1.2 = 1
+2 (θ4,1 +θ 4,2).(18)
+D.2 Supervision path
+The final stage does not train directly on raw la-
+bels alone. Its 374,720 questions first pass through
+format normalization and data-quality screening.
+Each retained row i contains an input xi, gold op-
+tion yi, task family fi, and routed soft target qi. For
+ordinary rows, qi is the cross-fitted, task-specific
+log-linear teacher pool of Equation 12; incorrect
+teacher consensus is replaced by a gold-anchored
+target. Knowledge rows instead use the starting
+student’s own correctness and confidence to decide
+whether the target should favor the answer or the
+explicit abstention option. At each optimization
+step, the candidate options, their codes, the gold
+index, and every coordinate of qi are permuted to-
+gether. The student then minimizes Equation 11.
+This ordering is important: teacher routing and gold
+anchoring define the targetbeforeoption shuffling,
+while the shared permutation preserves its seman-
+tics and prevents a code position from becoming a
+label shortcut.
+E Development Evaluation
+Internal development evaluation covered held-out
+task families and domains, input robustness, ab-
+stention, and regression checks. A composite de-
+velopment score summarized these measurements
+for checkpoint comparison. Official hidden eval-
+uations remained externally administered and re-
+turned only aggregate final-model results.
+E.1 Statistical analysis
+Unless stated otherwise, bracketed intervals com-
+pare two models on the same items using paired
+17
+
+BASE
+Qwen3.8-27B
+48 Gated DeltaNet
++ 16 full attention
+STAGE 1
+Reasoning model
+LoRA on its own
+verified traces
+STAGE 2
+One pass
+non-causal attention,
+code readout
+STAGE 3
+DM-1
+5 short rounds, each
+averaged with its parent
+STAGE 4
+DM-2
+rebuilt mixture,
+average of 2 seeds
+Mixture 374,720 questions
+existing datasets, procedural generation
+and language-model generated decision examples
+Soft targets routed per task family
+decision models
+earlier checkpoint
+annotator
+log-linear
+pool, gold-
+anchored
+q
+abstention targets: the student’s own confidence
+teacher: post-thinking p
+questions
+soft targets
+GLiDE V1.1 GLiDE V1.2
+Figure 9:How GLiDE V1.2 was made.Each stage continues from the weights of the one before; the Stage 1 reasoning model’s
+post-thinking answer distribution is one of the soft targets for the single-pass conversion. Stage 4 trains GLiDE V1.1 on the
+rebuilt mixture with routed, gold-anchored soft targets and releases the average of two seeds.
+percentile bootstrap resampling within each skill.
+The ECE interval is a parametric bootstrap from the
+board’s confidence bins, and the regression interval
+in §5 is a t prediction interval. Counts written with
+K or M are rounded; all other counts are exact.
+E.2 Data-quality screening
+Before final training, candidate rows were checked
+for exact and near duplicates across source and
+evaluation collections using question, passage, and
+option matching, shared eight-word sequences, and
+MinHash similarity (Broder, 1997). This removed
+3,222 of 377,942 candidate rows. We did not re-
+place them, leaving the 374,720-question final mix-
+ture reported in Table 2.
+F Artificial Analysis Decision Index, all
+versions
+Table 10 lists every decision model on versions 1,
+2 and 2.1 of the Artificial Analysis Decision In-
+dex. The scores are those published by Artificial
+Analysis. We retrieved version 1 on 5 November
+2026, version 2 on 8 November (archived copy of
+the page) and version 2.1 on 15 November. Some
+developers have more than one model. The chart
+on the leaderboard shows these scores as whole
+numbers.
+Model Developer v1 v2 v2.1
+Drex Max v1.1 Nace.AI 63.78 73.39 72.62
+SubQ Snap 1.2 Subquadratic – – 72.58
+GLiDE V1.2Fastino 65.01 72.83 72.52
+Mammoth 27B Baseten – 72.45 71.36
+d1-ultra Liquid AI 65.25 70.45 70.58
+Decider v1.3 Perplexity – – 70.41
+Decider v1.2 Perplexity 56.17 70.48 69.77
+SubQ Snap 1.1 Subquadratic 65.00 69.17 67.92
+d1.1 Liquid AI – – 66.49
+Elephant 9B Baseten 64.69 67.55 66.39
+Jev 1.14 TypeSafe 57.07 66.96 66.23
+Gemini Decision 1 Google – – 65.98
+Decider Flash v1.3 Perplexity – – 64.07
+Microsoft-Decision-1 Microsoft 53.76 62.80 62.07
+Mercury Decide Inception 52.72 62.96 62.07
+Celeris-1.1 Decision Celeris 60.93 63.53 61.98
+Drex 2.0 Nace.AI 57.89 63.43 61.56
+d1 Liquid AI 50.29 61.59 60.78
+Clef Cloudflare 48.61 60.21 60.33
+GPT-6 Luna (Decisions) OpenAI 48.49 61.73 60.25
+Decider Flash v1.2 Perplexity 50.15 61.59 60.08
+Clef-Omni Cloudflare 44.26 59.27 57.75
+Drex Max Nace.AI 63.74 – –
+Jev 1.13 TypeSafe 57.50 – –
+GLiDE v1 (earlier) Fastino 53.91 – –
+Decider v1.1 27B Perplexity 53.06 – –
+Celeris-1 Decision Celeris 52.29 – –
+Drex 1.5 Nace.AI 50.73 – –
+Clef-Flash Cloudflare 45.81 – –
+Table 10:Artificial Analysis Decision Index, versions 1, 2
+and 2.1:all decision models, ordered by their latest score.
+Our model is in bold. A dash means the model was not listed
+on that version.
+18
