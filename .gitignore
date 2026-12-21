@@ -8,4 +8,6 @@ Thumbs.db
 .DS_Store
 # Failed/interrupted atomic refresh scratch files.
 repositories/*.tmp
+# Local source snapshot. The FinJev code has no explicit redistribution license.
+repositories/FinJev.txt
 # Files above 95 MB must be listed explicitly below and documented as regenerable.

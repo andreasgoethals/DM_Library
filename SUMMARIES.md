@@ -1,6 +1,6 @@
 # Decision models: source summaries
 
-These 32 research papers and 26 web sources follow a deceptively simple idea: give a model an explicit set of answers and ask how much probability it assigns to each. To see both the appeal and the risk, start with two widely cited evaluations in this collection. [Deußer et al., *Evaluating and Benchmarking the System One Model Jev*](#deusser-benchmark), measure what a single answer gets right across 37 datasets. [Li et al., *JEV-as-a-Judge*](#jev-judge), ask when a second, more expensive judge is worth calling. The collection’s Zotero notes dated 28 October 2026 record 39 Google Scholar citations for *JEV-as-a-Judge* and 31 for the Deußer study, the two highest available paper-level counts. The counts are historical and coverage is incomplete.
+These 33 research papers and 26 web sources follow a deceptively simple idea: give a model an explicit set of answers and ask how much probability it assigns to each. To see both the appeal and the risk, start with two widely cited evaluations in this collection. [Deußer et al., *Evaluating and Benchmarking the System One Model Jev*](#deusser-benchmark), measure what a single answer gets right across 37 datasets. [Li et al., *JEV-as-a-Judge*](#jev-judge), ask when a second, more expensive judge is worth calling. The collection’s Zotero notes dated 28 October 2026 record 39 Google Scholar citations for *JEV-as-a-Judge* and 31 for the Deußer study, the two highest available paper-level counts. The counts are historical and coverage is incomplete.
 
 Two newer studies change the unit of evaluation. [Shen et al., *MMDM*](#mmdm-measuring-massive-multitask-decision-making), score complete sets and distributions, where a correct top choice can conceal a poor answer. [Haochen Liu et al., *Actor, Judge, or Teacher?*](#actor-judge-or-teacher-understanding-decision-models-in-long-horizon-agents), score what a policy learns from a judge that can see a finished trajectory. For model specifications use the [release comparison](DECISION_MODELS.md). For the argument connecting the studies use the [synthesis](SYNTHESIS.md).
 
@@ -36,10 +36,11 @@ Paper entries follow the date of the filed version. The [manifest](papers/manife
 | 2026-11 | Allahyar et al. | GLiDE: a fast, calibrated decision model distilled from reasoning teachers | GLiDE distils a reasoning teacher’s option probabilities into a single-pass model. | [pdf](papers/2026/11_Allahyar_et_al._GLiDE_a_fast_calibrated_decision_model_distilled_from_reasoning_teachers.pdf) |
 | 2026-11 | Dhankhar et al. | Towards foundation decision models: Drex | Drex compares supervised training and reinforcement learning across a family of typed predictors. | [pdf](papers/2026/11_Dhankhar_et_al._Towards_foundation_decision_models_Drex.pdf) |
 | 2026-11 | Zhuang et al. | Beyond Ranking: Are Decision Models Calibrated Relevance Scorers? | Relevance ranking survives a scale error large enough to mislead a cutoff rule. | [pdf](papers/2026/11_Zhuang_et_al._Beyond_Ranking_Are_Decision_Models_Calibrated_Relevance_Scorers.pdf) |
-| 2026-12 | Sifa et al. | When Can You Trust a Jev Probability? Typed Decision Models as Measurements | A calibrated average can hide the loss of information about which answers are wrong. | [pdf](papers/2026/12_Sifa_et_al._When_Can_You_Trust_a_Jev_Probability_Typed_Decision_Models_as_Measurements.pdf) |
-| 2026-12 | Dan et al. | Decision Models Are Fast but Lenient Judges | Answering a question correctly gives little assurance that the judge will reject a wrong answer. | [pdf](papers/2026/12_Dan_et_al._Decision_Models_Are_Fast_but_Lenient_Judges.pdf) |
 | 2026-12 | Gondara et al. | Evaluating Jev-Style Decision Models Against LLM Judges for Data Selection | Every scorer overestimates human approval in the selected top quarter. | [pdf](papers/2026/12_Gondara_et_al._Evaluating_Jev_Style_Decision_Models_Against_LLM_Judges_for_Data_Selection.pdf) |
 | 2026-12 | Rastogi and Saravia | Small Heads, Strong Decisions: A Controlled Study of Typed-Decision Models | With training held fixed, backbone size matters more than readout complexity. | [pdf](papers/2026/12_Rastogi_and_Saravia_Small_Heads_Strong_Decisions_A_Controlled_Study_of_Typed_Decision_Models.pdf) |
+| 2026-12 | Sifa et al. | When Can You Trust a Jev Probability? Typed Decision Models as Measurements | A calibrated average can hide the loss of information about which answers are wrong. | [pdf](papers/2026/12_Sifa_et_al._When_Can_You_Trust_a_Jev_Probability_Typed_Decision_Models_as_Measurements.pdf) |
+| 2026-12 | Yang et al. | FinJev: A System One Model for Multi-Task Financial Risk Scoring | A shared financial risk model leads on macro ROC-AUC, while the review budget changes which scorer catches more events. | [pdf](papers/2026/12_Yang_et_al._FinJev_A_System_One_Model_for_Multi_Task_Financial_Risk_Scoring.pdf) |
+| 2026-12 | Dan et al. | Decision Models Are Fast but Lenient Judges | Answering a question correctly gives little assurance that the judge will reject a wrong answer. | [pdf](papers/2026/12_Dan_et_al._Decision_Models_Are_Fast_but_Lenient_Judges.pdf) |
 | 2026-12 | Churilova and Sergazinov | Under Insufficient Evidence, Decision Models Become Confidently Wrong, and a Decision Sink Fixes It | An explicit abstention option reduces confident errors when evidence is missing, at a cost in coverage. | [pdf](papers/2026/12_Churilova_and_Sergazinov_Under_Insufficient_Evidence_Decision_Models_Become_Confidently_Wrong_and_a_Decision_Sink_Fixes_It.pdf) |
 | 2026-12 | Rao and Callison-Burch | Removing Position Bias in Decision Models | Rev isolates recurrent state across options to remove position effects in hybrid transformers. | [pdf](papers/2026/12_Rao_and_Callison_Burch_Removing_Position_Bias_in_Decision_Models.pdf) |
 
@@ -595,46 +596,6 @@ The cascade (§8) judges each pair in both candidate orders, averages the aligne
 
 ---
 
-<a id="when-can-you-trust-a-jev-probability-typed-decision-models-as-measurements"></a>
-
-## 2026-12 — Sifa et al. — When Can You Trust a Jev Probability? Typed Decision Models as Measurements
-
-**Venue / provenance.** [arXiv 2612.07552v1](https://arxiv.org/abs/2612.07552v1), 2026-12-04. **PDF:** [open](papers/2026/12_Sifa_et_al._When_Can_You_Trust_a_Jev_Probability_Typed_Decision_Models_as_Measurements.pdf).
-
-**Zotero citation key:** `2026.SIFA.whencanyoutrustjevprobabilitytypeddecisionmodelsmeasurements`
-
-**Where it fits.** The analysis explains why the correction in [Beyond Ranking](#beyond-ranking-are-decision-models-calibrated-relevance-scorers) can work in some settings and fail in others.
-
-**What it contains.** In controlled training experiments, rewarding correctness alone drives confidence towards certainty. Temperature scaling can improve average calibration while leaving poor separation between correct and incorrect answers. Adding a Brier term retains much of that separation. Further probes find confident answers even when evidence is removed.
-
-**Strengths.** The experiments distinguish three possible meanings of confidence by checking correctness, annotator disagreement and sensitivity to missing evidence.
-
-**Limitations.** The controlled objectives illustrate mechanisms. They cannot identify the undisclosed training objective of a hosted model.
-
-**Evidence locations.** Training-objective experiments, temperature scaling, human disagreement and evidence removal.
-
----
-
-<a id="decision-models-are-fast-but-lenient-judges"></a>
-
-## 2026-12 — Dan et al. — Decision Models Are Fast but Lenient Judges
-
-**Venue / provenance.** [arXiv 2612.12159v1](https://arxiv.org/abs/2612.12159v1), 2026-12-07. **PDF:** [open](papers/2026/12_Dan_et_al._Decision_Models_Are_Fast_but_Lenient_Judges.pdf).
-
-**Zotero citation key:** `2026.DAN.decisionmodelsarefastlenientjudges`
-
-**Where it fits.** The paired design helps explain the variation across judging tasks in [Subramanian](#to-jev-or-not-to-jev-when-can-system-1-decision-models-replace-llm-judges).
-
-**What it contains.** The authors ask models to solve questions and to judge candidate responses to those same questions. On 97 questions all six closed-model settings solve, Jev rejects 63.4% of incorrect responses, compared with 93.7% for gpt-6-luna with reasoning enabled.
-
-**Strengths.** Keeping the question fixed helps separate difficulty in solving it from a tendency to accept proposed answers.
-
-**Limitations.** The 97-question subset selects for shared success. Its rejection rate does not estimate overall performance on arbitrary traffic.
-
-**Evidence locations.** Common-correct subset, prompt ablations and discrimination versus decision criterion.
-
----
-
 <a id="evaluating-jev-style-decision-models-against-llm-judges-for-data-selection"></a>
 
 ## 2026-12 — Gondara et al. — Evaluating Jev-Style Decision Models Against LLM Judges for Data Selection
@@ -672,6 +633,66 @@ The cascade (§8) judges each pair in both candidate orders, averages the aligne
 **Limitations.** The larger 27B experiment also changes the training mix. Its scores cannot be explained by backbone scale alone.
 
 **Evidence locations.** Controlled readout comparison, backbone sweep and separate 27B evaluation.
+
+---
+
+<a id="when-can-you-trust-a-jev-probability-typed-decision-models-as-measurements"></a>
+
+## 2026-12 — Sifa et al. — When Can You Trust a Jev Probability? Typed Decision Models as Measurements
+
+**Venue / provenance.** [arXiv 2612.07552v1](https://arxiv.org/abs/2612.07552v1), 2026-12-04. **PDF:** [open](papers/2026/12_Sifa_et_al._When_Can_You_Trust_a_Jev_Probability_Typed_Decision_Models_as_Measurements.pdf).
+
+**Zotero citation key:** `2026.SIFA.whencanyoutrustjevprobabilitytypeddecisionmodelsmeasurements`
+
+**Where it fits.** The analysis explains why the correction in [Beyond Ranking](#beyond-ranking-are-decision-models-calibrated-relevance-scorers) can work in some settings and fail in others.
+
+**What it contains.** In controlled training experiments, rewarding correctness alone drives confidence towards certainty. Temperature scaling can improve average calibration while leaving poor separation between correct and incorrect answers. Adding a Brier term retains much of that separation. Further probes find confident answers even when evidence is removed.
+
+**Strengths.** The experiments distinguish three possible meanings of confidence by checking correctness, annotator disagreement and sensitivity to missing evidence.
+
+**Limitations.** The controlled objectives illustrate mechanisms. They cannot identify the undisclosed training objective of a hosted model.
+
+**Evidence locations.** Training-objective experiments, temperature scaling, human disagreement and evidence removal.
+
+---
+
+<a id="finjev-a-system-one-model-for-multi-task-financial-risk-scoring"></a>
+
+## 2026-12 — Yang et al. — FinJev: A System One Model for Multi-Task Financial Risk Scoring
+
+**Venue / provenance.** [arXiv 2612.07148v1](https://arxiv.org/abs/2612.07148v1), 2026-12-04. **PDF:** [open](papers/2026/12_Yang_et_al._FinJev_A_System_One_Model_for_Multi_Task_Financial_Risk_Scoring.pdf) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+**Zotero citation key:** `2026.YANG.finjevsystemonemodelmultitaskfinancialriskscoring`
+
+**Where it fits.** [Zhang et al., *Typed Decision Models on Tabular Data*](#typed-decision-models-on-tabular-data) test how reliably a model reads the same record in different formats. Yang et al. ask how much a shared scorer gains from training on the financial outcomes those records describe.
+
+**What it contains.** JevFinBench covers 39,914 test cases across 31 tasks. FinJev adapts Clef-Flash (9B) with LoRA. It combines cross-entropy and Brier loss for binary events and uses interval likelihood and ranked probability scores for ordered outcomes. Across 30 binary tasks, macro ROC-AUC rises from 0.6449 for Clef-Flash to 0.7805 and macro Brier score falls from 0.2043 to 0.0689. Reviewing the top tenth within each source captures 38.49% of positives on average, compared with 22.52% for Clef-Flash and 35.03% for task-specific XGBoost.
+
+**Strengths.** The authors test the tabular baselines on the same weighted cases and report recall at two review budgets. They also reserve two entire sources for transfer. At a 10% budget FinJev beats Clef-Flash on French motor claims (15.91% versus 12.12%) and simulated card fraud (43% versus 32%).
+
+**Limitations.** The paired intervals resample test cases for a fixed checkpoint. They omit training variability, and one capped fraud test has only three positives. The transfer comparison excludes the tree models and TabPFN. Cross-source identity and backbone pretraining exposure remain uncertain.
+
+**Evidence locations.** Sections 2–4, Tables 1 and 4–5, Appendices C and E and the [implementation guide](REPOSITORIES.md#finjev).
+
+---
+
+<a id="decision-models-are-fast-but-lenient-judges"></a>
+
+## 2026-12 — Dan et al. — Decision Models Are Fast but Lenient Judges
+
+**Venue / provenance.** [arXiv 2612.12159v1](https://arxiv.org/abs/2612.12159v1), 2026-12-07. **PDF:** [open](papers/2026/12_Dan_et_al._Decision_Models_Are_Fast_but_Lenient_Judges.pdf).
+
+**Zotero citation key:** `2026.DAN.decisionmodelsarefastlenientjudges`
+
+**Where it fits.** The paired design helps explain the variation across judging tasks in [Subramanian](#to-jev-or-not-to-jev-when-can-system-1-decision-models-replace-llm-judges).
+
+**What it contains.** The authors ask models to solve questions and to judge candidate responses to those same questions. On 97 questions all six closed-model settings solve, Jev rejects 63.4% of incorrect responses, compared with 93.7% for gpt-6-luna with reasoning enabled.
+
+**Strengths.** Keeping the question fixed helps separate difficulty in solving it from a tendency to accept proposed answers.
+
+**Limitations.** The 97-question subset selects for shared success. Its rejection rate does not estimate overall performance on arbitrary traffic.
+
+**Evidence locations.** Common-correct subset, prompt ablations and discrimination versus decision criterion.
 
 ---
 

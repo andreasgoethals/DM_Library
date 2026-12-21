@@ -16,6 +16,7 @@ code snapshots and need not equal the dates of the filed papers.
 | [DecisionAgents.txt](repositories/DecisionAgents.txt) | [official source](https://github.com/ZJU-REAL/decision-agents) | Actor, hindsight and progress prompts, judgment and policy-training integration | 824b394878f2 | 69 | Apache-2.0 |
 | [MMDM.txt](repositories/MMDM.txt) | [mmdm-benchmark/mmdm](https://github.com/mmdm-benchmark/mmdm) | Static decision evaluation, context budgets and complete-set scoring | eedc865ef730 | 20 | MIT |
 | [VLLMDecision2.txt](repositories/VLLMDecision2.txt) | [official source](https://huggingface.co/vllm-sr/Decision-2.0-Vega-27B) | Decision 2.0 Vega renderer, readout and model wrapper | 71d6ae1db4a7 | 26 | Apache-2.0 |
+| [FinJev (local)](#finjev) | [official source](https://github.com/CNDOTA/FinJev) | Multi-task losses and review-budget evaluation | 2f918f7d3aa1 | 25 | No explicit code license found at this revision |
 | [Rev.txt](repositories/Rev.txt) | [official source](https://huggingface.co/delip/Rev-gen1-mini) | Rev reference scorer and mini configuration | 66cb9dc753b9 | 6 | Apache-2.0 |
 | [Kev.txt](repositories/Kev.txt) | [official source](https://github.com/jaredpalmer/kev) | Kev pointer-head models, training and serving | 3293aa87b21a | 254 | Apache-2.0; per-source data terms retained |
 | [H2OLightning.txt](repositories/H2OLightning.txt) | [official source](https://huggingface.co/h2oai/h2o-lightning-4b) | H2O decision shim, calibration and attention-mode configuration | 0035e3cf8c99 | 39 | Apache-2.0 |
@@ -42,6 +43,16 @@ code snapshots and need not equal the dates of the filed papers.
 | [Mammoth.txt](repositories/Mammoth.txt) | [official source](https://huggingface.co/baselabs/mammoth-1) | Mammoth multimodal decision interface | 858aab610d4d | 13 | MIT and Apache-2.0 |
 | [KnowLine.txt](repositories/KnowLine.txt) | [official source](https://huggingface.co/PelaAI/KnowLine-31B-Gen1) | KnowLine prompt handling and readout | 7d21f7832d0d | 14 | Apache-2.0 |
 | [LiquidD1_2B.txt](repositories/LiquidD1_2B.txt) | [official source](https://huggingface.co/LiquidAI/d1-2B) | Liquid d1-2B multimodal inference | 8d1a2371d746 | 34 | LFM 1.0 for weights |
+
+## FinJev
+
+Yang et al. link the [official repository](https://github.com/CNDOTA/FinJev/tree/2f918f7d3aa1726860a78f4e58a19509ef22dd6f) in [*FinJev: A System One Model for Multi-Task Financial Risk Scoring*](SUMMARIES.md#finjev-a-system-one-model-for-multi-task-financial-risk-scoring). The snapshot stays local because the reviewed tree carries no explicit code license. Reproduce the reviewed selection without datasets or weights using
+
+    python scripts/dumps/refresh_repositories.py --only FinJev --revision 2f918f7d3aa1726860a78f4e58a19509ef22dd6f
+
+Start with [FinJev/training/losses.py](https://github.com/CNDOTA/FinJev/blob/2f918f7d3aa1726860a78f4e58a19509ef22dd6f/FinJev/training/losses.py). In `field_loss`, the first option carries the binary event probability. For partially observed ordinal outcomes, the likelihood sums probability across the permitted interval.
+
+In [FinJev/evaluation/evaluate_release.py](https://github.com/CNDOTA/FinJev/blob/2f918f7d3aa1726860a78f4e58a19509ef22dd6f/FinJev/evaluation/evaluate_release.py), `recall` gives tied cases a fractional share of the remaining review budget. The `score` function aggregates sources within a task before averaging tasks. Pooling all records into one review queue would answer a different question.
 
 ## `Rev.txt`
 

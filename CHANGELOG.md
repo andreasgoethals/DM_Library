@@ -2,6 +2,7 @@
 
 ## 2026-12-21
 
+- Added FinJev and compared recall at two review budgets against TabPFN v2. Registered the authors’ training and evaluation code for local extraction and ordered the December papers by filed date.
 - Added the decision sink and Rev papers from Zotero. Compared abstention costs on answerable questions with robustness to option order.
 - Registered the Rev reference scorer and documented how its separate inputs differ from the shared trie used for the paper’s timing results.
 

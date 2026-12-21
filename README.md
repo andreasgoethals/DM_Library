@@ -2,7 +2,7 @@
 
 A standalone knowledge repository for **models and methods for choosing actions**.
 The owner's Zotero collection matching **Decision Models** defines the exact corpus.
-Its selection concerns fast, schema-conditioned decision models: 32 research papers
+Its selection concerns fast, schema-conditioned decision models: 33 research papers
 and 26 web sources, including release posts, software and model cards. It is maintained
 here and consumed elsewhere as a pinned, read-only Git submodule.
 
@@ -212,7 +212,7 @@ Zotero or upstream services. `--uninstall` removes the hooks-path setting.
 
 ## Code snapshots
 
-The [implementation guide](REPOSITORIES.md) documents all 30 registered sources.
+The [implementation guide](REPOSITORIES.md) documents 31 registered sources. The [FinJev snapshot](REPOSITORIES.md#finjev) is generated locally.
 Refreshes preserve stable filenames, upstream commit revisions, licenses and useful
 configuration/scripts. Weights, checkpoints, large datasets and generated responses
 are excluded. Failed downloads leave the old snapshot intact; a replacement below

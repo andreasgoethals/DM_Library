@@ -46,6 +46,14 @@ _EXCLUDE = {"tokenizer.json", "*.safetensors.index.json", "results/*", "outputs/
             "training/aws/*", "*/stats.json"}
 
 REPOSITORIES: dict[str, dict] = {
+    "FinJev.txt": {
+        "url": "https://github.com/CNDOTA/FinJev",
+        "identity": "https://arxiv.org/abs/2612.07148",
+        "include": ["FinJev/*.py", "FinJev/configs/*.json", "FinJev/requirements-training.txt",
+                    "FinJev/experiments/clef_flash/CLEF_REFERENCE.json", "TRAINING_CODE.json",
+                    "README.md", "LICENSE*", "NOTICE*"],
+        "exclude": ["dataset/*", "datasets/*", "data/*", "assets/*"],
+    },
     "Rev.txt": {
         "url": "https://huggingface.co/delip/Rev-gen1-mini",
         "identity": "https://arxiv.org/abs/2612.17970",
