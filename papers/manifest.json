@@ -1027,6 +1027,56 @@
       "overrides": {},
       "filed_date": "2026-10",
       "sha256": "e83cf7fa26773859a074ed95469e17ac50b4eaea965fbbffe5c3955623be6f1a"
+    },
+    "papers/2026/12_Churilova_and_Sergazinov_Under_Insufficient_Evidence_Decision_Models_Become_Confidently_Wrong_and_a_Decision_Sink_Fixes_It.pdf": {
+      "title": "Under Insufficient Evidence, Decision Models Become Confidently Wrong, and a Decision Sink Fixes It",
+      "authors": [
+        "Mariia Churilova",
+        "Renat Sergazinov"
+      ],
+      "arxiv": "2612.16699",
+      "surnames": [
+        "Churilova",
+        "Sergazinov"
+      ],
+      "zotero_item_key": "YICFQZ5R",
+      "citation_key": "2026.CHURILOVA.insufficientevidencedecisionmodelsbecomeconfidentlywrongdecisionsinkfixesit",
+      "publication_date": "2026-12-10",
+      "venue": "",
+      "doi": "10.48550/arXiv.2612.16699",
+      "abstract": "Recently, foundational decision models have been proposed to be fast, cheap, and reliable alternatives to LLMs for cases requiring structured outputs. For any given question, decision models provide a probability score for each answer option, and it is claimed that these scores are calibrated. To the contrary, we find that when the supplied context is insufficient to answer the question, they become confidently wrong. We trace this issue back to the softmax over the options. Once the evidence in the context is dropped, even small differences can become decisive and tilt the output distribution. To address this, we propose a decision sink: one extra option whose score does not depend on the evidence in the context. Once the evidence is corrupted or dropped, the model allocates greater mass to this option, flagging potential issues. Empirically, across 3 models and 11 datasets, we find that adding such an option only mildly affects the cases with sufficient context (accuracy stays within 1%), while it drastically reduces the number of confidently wrong answers in the case of insufficient context (from 33-39% down to 2-4%).",
+      "url": "https://arxiv.org/abs/2612.16699",
+      "item_type": "preprint",
+      "date_source": "PDF arXiv banner",
+      "arxiv_version": 1,
+      "overrides": {},
+      "filed_date": "2026-12",
+      "sha256": "a587069e8cea73bcb130ad6cd3900fa5979efee1c15644ed3a586c17f2b1864a"
+    },
+    "papers/2026/12_Rao_and_Callison_Burch_Removing_Position_Bias_in_Decision_Models.pdf": {
+      "title": "Removing Position Bias in Decision Models",
+      "authors": [
+        "Delip Rao",
+        "Chris Callison-Burch"
+      ],
+      "arxiv": "2612.17970",
+      "surnames": [
+        "Rao",
+        "Callison-Burch"
+      ],
+      "zotero_item_key": "GLQH5TLJ",
+      "citation_key": "2026.RAO.removingpositionbiasdecisionmodels",
+      "publication_date": "2026-12-11",
+      "venue": "",
+      "doi": "10.48550/arXiv.2612.17970",
+      "abstract": "Decision models return a probability for each option in one forward pass, which makes them cheap judges and classifiers. On the 600 multiple-choice questions in the test split of the typed-decisions benchmark, cyclic shifts of the options changed about 10% to 41% of the answers of 4 of 5 deployed models. An accuracy measured at one ordering therefore need not hold at another, and removing the dependence by averaging over orderings takes dozens of passes per question. On attention-only transformers, scoring each option in its own masked branch of a shared prefix removes this dependence in one pass. In the hybrid model Qwen3.5, however, 3 of every 4 blocks are Gated DeltaNet (GDN) layers, whose recurrent state the attention mask does not reach. We introduce Rev, decision models fine-tuned from Qwen3.5. Rev places the options and questions of a request in one prefix trie but runs the GDN layers along each option's path from a fresh state, so in exact arithmetic no option's score depends on the others. We also ran Rev with the attention mask alone, an execution it was not trained under, and reordered only each question's own options. Counting the 400 multiple-choice questions that no other multiple-choice question precedes in the trie, the 4B model changed its answer on at least 189 and the 27B model on at least 126. That is about as often as matched-size models that read all options in one input, or more. With isolated GDN state, each Rev model changed 1 of those 400 answers. For the 4B model, the trie needed about 7 times fewer forward FLOPs than one input per option. With a canonical packing order and one nondeterministic kernel replaced, both Rev models returned bit-identical bf16 probabilities under every ordering on B200 GPUs with one software stack. Option-order invariance by construction is thus practical on hybrid architectures if prefix sharing also isolates the recurrent state.",
+      "url": "https://arxiv.org/abs/2612.17970",
+      "item_type": "preprint",
+      "date_source": "PDF arXiv banner",
+      "arxiv_version": 1,
+      "overrides": {},
+      "filed_date": "2026-12",
+      "sha256": "6a870bfee610a3d2488a8aa9a34378d5361ce5d5ade0464d40408698e0e66447"
     }
   }
 }

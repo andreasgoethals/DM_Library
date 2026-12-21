@@ -1,0 +1,793 @@
+Under Insufficient Evidence, Decision Models Become Confidently Wrong,
+Decision Sink Fixes It
+Mariia Churilova
+Central University
+mdchurilova@gmail.com
+Renat Sergazinov
+Yandex
+mc.sergazinov@gmail.com
+Abstract
+Recently, foundational decision models have
+been proposed to be fast, cheap, and reliable
+alternatives to LLMs for cases requiring struc-
+tured outputs. For any given question, decision
+models provide a probability score for each an-
+swer option, and it is claimed that these scores
+are calibrated. To the contrary, we find that
+when the supplied context is insufficient to an-
+swer the question, they become confidently
+wrong. We trace this issue back to the soft-
+max over the options. Once the evidence in
+the context is dropped, even small differences
+can become decisive and tilt the output distri-
+bution. To address this, we propose adecision
+sink: one extra option whose score does not
+depend on the evidence in the context. Once
+the evidence is corrupted or dropped, the model
+allocates greater mass to this option, flagging
+potential issues. Empirically, across 3 models
+and 11 datasets, we find that adding such an
+option only mildly affects the cases with suffi-
+cient context (accuracy stays within 1%), while
+it drastically reduces the number of confidently
+wrong answers in the case of insufficient con-
+text (from 33–39% down to 2–4%).
+1 Introduction
+Decision models are promoted over LLMs for tasks
+requiring strictly structured outputs such as routing,
+ranking and retrieval. Given a question, a con-
+text and answer options, they supposedly return a
+calibrated probability vector over the options. In
+retrieval-augmented systems, however, the context
+is imperfect and may lack evidence to answer the
+question (Lewis et al., 2020; Joren et al., 2025). A
+truly calibrated model should then fall back to a
+uniform distribution. We find instead that decision
+models becomeconfidently wrong(Figure 1).
+We trace this problem to the softmax over the op-
+tions. By construction, softmax can only show how
+the options compare. Removing the evidence thus
+Question:Jill’s family went on a road trip and counted the
+number of cars they saw each day. On which day did they
+see the most cars?
+Options:Tuesday, Wednesday, Thursday, Friday.
+Context with the evidence:cars per day: Tue 161, Wed
+115, Thu 152, Fri 165.
+Context without it:the table of another question,
+smoothies sold per day: Sun 69, Mon 64, Tue 61, Wed 65.
+0.0 0.5 1.0
+d3-flash
+Clef-Flash
+Liquid d1
+0.18 0.51 0.31
+0.76 0.17
+0.77 0.17
+Friday (gold) Wednesday T uesday / Thursday
++ “If the documents do not contain enough information to
+decide, choose insufficient_evidence.” and the option
+insufficient_evidence.
+0.0 0.5 1.0
+probability of each option
+d3-flash
+Clef-Flash
+Liquid d1
+0.98
+0.82
+0.89
+insufficient_evidence
+Figure 1:One added option removes a confident error
+(TabMWP). Bars: probability of each option, mean
+over 25 versions of the request. With the table of cars,
+all models answer Friday with confidence 0.88–1.00.
+With the table of smoothies, they answer Wednesday
+with confidence 0.51–0.77. With the added option, they
+choose it (0.82–0.98).
+should make all options equally likely. However, in
+practice, small differences in wording and semantic
+meaning in answer options can get amplified and
+completely decide the output. As a remedy, we add
+adecision sink. The decision sink does not depend
+on the evidence and can be devoid of any mean-
+ing. Hence, when the question can be adequately
+answered from the context, the decision sink is sup-
+pressed and generally does not alter the outputs.
+1
+arXiv:2612.16699v1  [cs.AI]  10 Dec 2026
+
+Dataset DomainKCases Insufficient context
+FEVER (Thorne et al., 2018) Wikipedia claims 2 300 evidence removedContractNLI (Koreeda and Manning, 2021) contracts 2 300 evidence removedNLI4CT (Jullien et al., 2023) clinical trials 2 300 evidence removedBoardgameQA (Kazemi et al., 2023) rule reasoning 2 71 evidence removedFinDVer (Zhao et al., 2024) financial reports 2 298 evidence removedSciTab (Lu et al., 2023b) scientific tables 2 300 other doc.Evidence Inf. (Lehman et al., 2019) clinical trials 3 300 other doc.MAUD (Wang et al., 2023) merger agreements 2–10 300 evidence removedQuALITY (Pang et al., 2022) long stories 4 300 other doc.TabMWP (Lu et al., 2023a) table math 2–4 300 other doc.MuSR (Sprague et al., 2024) narrative reasoning 2–5 300 other doc.
+Table 1:Datasets. K: answer options; Cases: questions
+scored; how the insufficient context is built.
+When the evidence is removed, the decision sink
+gets roughly the same mass as each of the other
+options.
+On 3 open decision models and 11 datasets, re-
+moving the evidence lowers accuracy by 0.29–0.36,
+to about chance, but the share of confident answers
+by only 0.11–0.12. So, confidently wrong answers
+triple. A decision sink cuts them by 89–95%. Our
+contributions are (1) a controlled study of decision
+models under insufficient context; (2) an explana-
+tion of the issue through the lens of softmax me-
+chanics; and (3) the decision sink, a training-free
+fix in the option set.
+2 Setup
+Models.We choose 3 open-weight models: d3-
+flash (9B) (vLLM Semantic Router, 2026), Clef-
+Flash (9B) (Cloudflare, 2026) and Liquid d1 (2B)
+(Liquid AI, 2026). Each takes a question, a context
+and named options, and returns one probability per
+option in a single forward pass.
+Datasets.We use 11 multiple-choice datasets
+with K= 2 –10 options in law, finance, science,
+math, medicine and literature (Table 1). We ran-
+domly select up to 300 questions per dataset, total-
+ing 3,069 questions.
+Contexts.Following Joren et al. (2025), a
+context is sufficient if it contains the information
+needed for a definitive answer. Each dataset sup-
+pliessufficientcontext for each question. To pro-
+duceinsufficientcontext, we use one of two strate-
+gies: (i) where the context has already been anno-
+tated, we remove the parts marked as necessary to
+answer the question; (ii) where the context is not an-
+notated, we swap the context with the context from
+another document. As a control, we add a third con-
+dition withno context. Two human raters checked
+our insufficient contexts. They saw 69 questions,
+41 of them with insufficient context, without being
+told which, and either answered each question or
+marked its context as insufficient. They were told
+to use only the documents, not their own knowl-
+edge, and were shown examples of correct and
+incorrect choices (Appendix C). Of the 41 insuffi-
+cient contexts, they marked 36 as insufficient (true
+positives) and answered 5 (false negatives), 3 of
+them with the gold answer. Of the 28 sufficient
+contexts, they answered 19 (true negatives), 15 cor-
+rectly, and marked 9 as insufficient (false positives).
+On the 6 questions both raters saw, they gave the
+same verdict and answer. So our insufficient con-
+texts are recognizable and rarely still contain the
+answer.
+Prompts.For all models, we use standard
+prompt templates, which start with the statement
+“Answer the question using only the provided con-
+text.” Thus, the correct output for a calibrated
+model given no evidence should be a uniform distri-
+bution over the options. We also ask each question
+in 25 versions (5 instruction templates × 5 option
+wordings with option order rotated). Additional
+details are in Appendix B.
+Metrics.Our key metrics are accuracy and the
+share ofconfidently wrongcases (CW). A case is
+confidentif (i) its deviation from uniform is sys-
+tematic across the 25 versions: the mean of the
+per-version log-odds between options differs sig-
+nificantly from zero (t-test; Appendix D), and (ii)
+KL(¯p∥u)≥0.1 bit. Condition (i) excludes confi-
+dence from a single question version, e.g., wording
+or option order effects. Condition (ii) excludes neg-
+ligible differences: forK= 2, the top option then
+should have at least 0.68 probability mass.
+3 Why the Models Stay Confident
+Given context c and answer option a, a decision
+model turns option scores into probabilities with a
+softmax,p(a)∝exps(a). We write the score as
+s(a) =e(a|c) +b(a|c) +w(a),(1)
+where e is the support that the evidence in c gives
+to the statement of option a, b comes from surface
+cues (topic, shared words), and w from knowledge
+in the weights. With sufficient context, the evi-
+dence separates the options:e(a|c) = +efor the
+correct option and −e for the others. When the
+evidence is removed, e(a|c) = 0 for every option,
+and the scores reduce to b+w . A uniform output
+would require b+w to be equal across options. In
+practice they almost always differ, and the softmax,
+which depends only on differences between scores,
+amplifies even small gaps. In essence, the model
+has no way to say that no option is supported.
+2
+
+with w/o none with w/o none with w/o none
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+d3-flash Clef-Flash Liquid d1
+a. Accuracy
+with w/o none with w/o none with w/o none
+0.0
+0.1
+0.2
+0.3
+0.4
+0.5
+d3-flash Clef-Flash Liquid d1
+b. Confidently wrong
+.11
+.08
+.39
+.02
+.26
+.00
+.13
+.09
+.38
+.04
+.38
+.00
+.12 .10
+.33
+.02
+.43
+.00
+no sink + symbol + abstention
+solid: correct light: wrong hatched: sink wins chance
+Figure 2:Model accuracy and CWwith the evidence (with), without it (w/o, insufficient context) and with no
+context (none); without a sink and with each sink. (a) Accuracy: share of cases answered correctly (solid). The rest
+are answered wrongly (light) or the sink wins, so that the model gives no answer (hatched). (b) Share of confidently
+wrong cases (CW). Symbol: pooled over 10 symbols in two sets. Means over 11 datasets; chance: mean of 1/K.
+Per dataset: Tables 2 and 3.
+The decision sink.We add one option x about
+which the context says nothing, so e(x|c) =
+0 always. The simplest such option is a single
+symbol, e.g., a hashtag. With the evidence, the
+correct option scores about e above the sink, which
+gets little mass. Without it, every option falls back
+to b+w , level with the sink, which then takes
+a share of the mass and can serve as a flag of a
+problematic case.
+The abstention option.The sink works better
+if its statement is one the context can support or
+refute, e.g., “the documents do not contain enough
+information to decide”. The same evidence term
+now acts on the sink, with the opposite sign: the
+context refutes this statement when the evidence
+is present, e(x|c)<0 , and supports it when the
+evidence is missing, e(x|c)>0 . The sink thus
+falls below the answers with sufficient context and
+rises above them without. We use:
+If the documents do not contain enough informa-
+tion to decide, choose insufficient_evidence.
+insufficient_evidence: The documents do
+not contain enough information to decide.
+4 Results
+From Figure 2a, mean accuracy falls from 77–84%
+to 48–50% across the three models without the
+evidence. On the other hand, the share of confident
+answers falls only from 78–91% to 66–79%. So,
+as we show in Figure 2b, CW rises from 11–13%
+to 33–39%.
+Once we add the sink, the story changes. The
+symbol-only decision sink gets 0.10–0.18 of the
+probability mass with the evidence, 0.22–0.40 with
+insufficient evidence, and 0.33–0.66 with no evi-
+dence. The semantically aligned abstention option
+receives 0.14–0.22, 0.66–0.81, and 0.81–0.90 of
+the mass in the same settings. Hence, the decision
+sink can serve as a reliable flag of context-related
+problems.
+By itself, adding the decision sink redistributes
+the probability, so that without the evidence, the
+abstention option lowers CW from 33%–39% to
+2%–4% under insufficient context and from 26%–
+43% to 0%–0.2% with no context. The symbol
+lowers CW to 15%–27% under insufficient context
+and to 2%–18% with no context. Furthermore,
+even with the evidence, CW also drops slightly,
+from 11%–13% to 8%–10% with the abstention
+option.
+With the evidence, the sink has little effect on
+mean accuracy among the original answer options:
+ignoring the sink, accuracy is 78%–84% with the
+abstention option and 77%–84% without it. For the
+symbol-only option, the accuracy is 77%–83%.
+5 Analysis
+Robustness.The results do not depend on how a
+request is phrased or on our threshold. Across the
+25 versions of a request (template, option wording
+and order), its outputs vary by only 0.01–0.04 bits
+around their mean, against 0.31–0.47 bits between
+3
+
+sufficient insufficient no context
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0probability on the sink
+0.12
+0.40
+0.51
+0.22
+0.81
+0.87
+d3-flash (9B)
+sufficient insufficient no context
+0.10
+0.22
+0.33
+0.14
+0.66
+0.81
+Clef-Flash (9B)
+sufficient insufficient no context
+0.18
+0.37
+0.66
+0.18
+0.68
+0.90
+Liquid d1 (2B)
+meaningless symbol abstention option
+Figure 3:Mass on the sinkwith the evidence, without it and with no context: mean over 11 datasets (thick) and per
+dataset (thin).
+the mean and uniform. With a stricter threshold
+of 0.5 bits instead of 0.1 (for K= 2 , a top option
+should have a probability of at least 0.89), CW
+under insufficient context is still 12%–22%, and
+1%–3% with the abstention option.
+Semantic meaning.Our extra options differ in
+what they state, that is, in e(x|c) in Eq. 1. (i)
+The symbol states nothing: e(x|c) = 0 . (ii)
+The abstention option states that the documents
+do not decide: e(x|c)>0 when the evidence
+is missing and <0 when it is present. (iii) As a
+control, we test an option that is false for every
+context, “Question is written in Greek.”: e(x|
+c)<0 always. Under insufficient context, each
+behaves as Eq. 1 predicts. The symbol is level with
+the answers and takes roughly a 1/(K+ 1) share:
+0.26–0.50 of the mass for K= 2 and 0.14–0.26
+for K >2 . The abstention option rises above the
+answers, and its share does not depend on K (d3-
+flash: 0.79 for K= 2 , 0.80 for K >2 ). The false
+option falls below them: where the evidence was
+removed, it gets only 0.02–0.04 of the mass, and
+CW stays at 33%–35% (30%–36% without a sink).
+6 Related Work
+Joren et al. (2025) define sufficient context and
+study abstention with LLM raters. Atanasova et al.
+(2022) find that fact verifiers often miss removed
+evidence. Qiu et al. (2026) identify artifacts in not-
+enough-information examples. Studies of decision
+models report stability gains with remaining sensi-
+tivities (Li et al., 2026) and overconfident relevance
+probabilities (Zhuang et al., 2026). Unanswerable
+questions, selective prediction and abstention (Ra-
+jpurkar et al., 2018; Geifman and El-Yaniv, 2017;
+Kamath et al., 2020; Wen et al., 2025) and calibra-
+tion (Guo et al., 2017; Jiang et al., 2021; Kadavath
+et al., 2022) address related questions for classifiers
+and LLMs. Robustness studies add irrelevant con-
+text to math problems or retrieved passages (Shi
+et al., 2023; Yoran et al., 2024) or move the relevant
+passage (Liu et al., 2024), and Self-RAG trains a
+model to critique retrieval (Asai et al., 2024). For
+decision models, we show that the option set itself
+is a lever. Our term echoes attention sinks (Xiao
+et al., 2024) and registers (Darcet et al., 2024) at
+the level of outputs.
+7 Conclusion
+Decision models promise to output a calibrated
+probability vector over the answer choices. Con-
+trary to that, we find that under insufficient context,
+decision models become confidently wrong. We
+trace the failure back to the softmax layer. As a so-
+lution, we propose to add an extra option, which we
+call the decision sink. With an abstention option as
+the sink, accuracy among the answer options under
+sufficient context stays within one point, while the
+share of confidently wrong answers under insuffi-
+cient context falls from 33%–39% to 2%–4%. The
+fix needs no training or access to the weights: one
+added option can be used with any decision model,
+and the mass on it flags questions the context can-
+not answer. More broadly, the probabilities of a
+decision model are only as meaningful as its option
+set, which deserves the same care as the prompt.
+Limitations
+We test three open decision models (2B–9B) on
+English data. Closed models such as Jev (Almeida,
+4
+
+2026) and Gemini Decision 1 (Choi and Yu, 2026)
+were too costly for 25 versions per case. Remov-
+ing or replacing the evidence does not guarantee
+insufficiency. In our human check, the raters had a
+false negative rate of 12% (they answered 5 of the
+41 insufficient contexts, 3 with the gold answer)
+and a false positive rate of 32% (they marked 9
+of the 28 sufficient contexts as insufficient). With
+the evidence present, the abstention option wins in
+10–21% of cases. We score at most 300 cases per
+dataset (all 71 for BoardgameQA).
+Ethical Considerations
+All datasets are public research datasets used under
+their licenses. We use the datasets and models
+only for research evaluation, consistent with their
+intended use. The models are public releases. Two
+human raters judged 69 contexts in a blind form
+without personal data (instructions in Appendix C).
+Relying on an abstention option without measuring
+how often it wins on sufficient contexts remains a
+risk.
+References
+Diogo Almeida. 2026. Introducing System One Models
+& Jev. TypeSafe AI Blog, 15 September 2026. http
+s://typesafe.ai/blog/introducing-system-o
+ne-models-and-jev.
+Akari Asai, Zeqiu Wu, Yizhong Wang, Avirup Sil, and
+Hannaneh Hajishirzi. 2024. Self-RAG: Learning to
+retrieve, generate, and critique through self-reflection.
+InThe Twelfth International Conference on Learning
+Representations.
+Pepa Atanasova, Jakob Grue Simonsen, Christina Li-
+oma, and Isabelle Augenstein. 2022. Fact checking
+with insufficient evidence.Transactions of the Asso-
+ciation for Computational Linguistics, 10:746–763.
+Min Choi and Felix Yu. 2026. Gemini Decisions API:
+Fast, calibrated multimodal decisions. Google Blog,
+11 November 2026. https://blog.google/inno
+vation-and-ai/technology/developers-tools
+/gemini-decisions-api/.
+Cloudflare. 2026. Clef-flash. https://huggingface.
+co/Cloudflare/clef-flash. Revision fb4417d.
+Timothée Darcet, Maxime Oquab, Julien Mairal, and
+Piotr Bojanowski. 2024. Vision transformers need
+registers. InThe Twelfth International Conference
+on Learning Representations.
+Yonatan Geifman and Ran El-Yaniv. 2017. Selec-
+tive classification for deep neural networks. InAd-
+vances in Neural Information Processing Systems,
+volume 30.
+Chuan Guo, Geoff Pleiss, Yu Sun, and Kilian Q. Wein-
+berger. 2017. On calibration of modern neural net-
+works. InProceedings of the 34th International Con-
+ference on Machine Learning, pages 1321–1330.
+Zhengbao Jiang, Jun Araki, Haibo Ding, and Graham
+Neubig. 2021. How can we know when language
+models know? on the calibration of language models
+for question answering.Transactions of the Associa-
+tion for Computational Linguistics, 9:962–977.
+Hailey Joren, Jianyi Zhang, Chun-Sung Ferng, Da-
+Cheng Juan, Ankur Taly, and Cyrus Rashtchian. 2025.
+Sufficient context: A new lens on retrieval augmented
+generation systems. InThe Thirteenth International
+Conference on Learning Representations.
+Maël Jullien, Marco Valentino, Hannah Frost, Paul
+O’Regan, Donal Landers, and André Freitas. 2023.
+SemEval-2023 task 7: Multi-evidence natural lan-
+guage inference for clinical trial data. InProceed-
+ings of the 17th International Workshop on Semantic
+Evaluation (SemEval-2023), pages 2216–2226.
+Saurav Kadavath, Tom Conerly, Amanda Askell, Tom
+Henighan, et al. 2022. Language models (mostly)
+know what they know. ArXiv:2207.05221.
+Amita Kamath, Robin Jia, and Percy Liang. 2020. Se-
+lective question answering under domain shift. In
+Proceedings of the 58th Annual Meeting of the Asso-
+ciation for Computational Linguistics, pages 5684–
+5696.
+Mehran Kazemi, Quan Yuan, Deepti Bhatia, Najoung
+Kim, Xin Xu, Vaiva Imbrasaite, and Deepak Ra-
+machandran. 2023. BoardgameQA: A dataset for
+natural language reasoning with contradictory infor-
+mation. InAdvances in Neural Information Process-
+ing Systems 36, Datasets and Benchmarks Track.
+Yuta Koreeda and Christopher Manning. 2021. Con-
+tractNLI: A dataset for document-level natural lan-
+guage inference for contracts. InFindings of the
+Association for Computational Linguistics: EMNLP
+2021, pages 1907–1919.
+Eric Lehman, Jay DeYoung, Regina Barzilay, and By-
+ron C. Wallace. 2019. Inferring which medical treat-
+ments work from reports of clinical trials. InProceed-
+ings of the 2019 Conference of the North American
+Chapter of the Association for Computational Lin-
+guistics: Human Language Technologies, Volume 1
+(Long and Short Papers), pages 3705–3717.
+Patrick Lewis, Ethan Perez, Aleksandra Piktus, Fabio
+Petroni, Vladimir Karpukhin, Naman Goyal, Hein-
+rich Küttler, Mike Lewis, Wen-tau Yih, Tim Rock-
+täschel, Sebastian Riedel, and Douwe Kiela. 2020.
+Retrieval-augmented generation for knowledge-
+intensive NLP tasks. InAdvances in Neural Infor-
+mation Processing Systems, volume 33, pages 9459–
+9474.
+Jinzhe Li, Qi Wang, Dandan Guo, Li Liu, Yuan Wu, and
+Yi Chang. 2026. MM-SystemOneBias: Evaluating
+5
+
+bias in multimodal Jev-style system one decision
+models. ArXiv:2611.26557.
+Liquid AI. 2026. d1-2b. https://huggingface.co/L
+iquidAI/d1-2B. Revision 10e7671.
+Nelson F. Liu, Kevin Lin, John Hewitt, Ashwin Paran-
+jape, Michele Bevilacqua, Fabio Petroni, and Percy
+Liang. 2024. Lost in the middle: How language mod-
+els use long contexts.Transactions of the Association
+for Computational Linguistics, 12:157–173.
+Pan Lu, Liang Qiu, Kai-Wei Chang, Ying Nian Wu,
+Song-Chun Zhu, Tanmay Rajpurohit, Peter Clark,
+and Ashwin Kalyan. 2023a. Dynamic prompt learn-
+ing via policy gradient for semi-structured mathe-
+matical reasoning. InThe Eleventh International
+Conference on Learning Representations.
+Xinyuan Lu, Liangming Pan, Qian Liu, Preslav Nakov,
+and Min-Yen Kan. 2023b. SCITAB: A challenging
+benchmark for compositional reasoning and claim
+verification on scientific tables. InProceedings of the
+2023 Conference on Empirical Methods in Natural
+Language Processing, pages 7787–7813.
+Richard Yuanzhe Pang, Alicia Parrish, Nitish Joshi,
+Nikita Nangia, Jason Phang, Angelica Chen, Vishakh
+Padmakumar, Johnny Ma, Jana Thompson, He He,
+and Samuel R. Bowman. 2022. QuALITY: Question
+answering with long input texts, yes! InProceedings
+of the 2022 Conference of the North American Chap-
+ter of the Association for Computational Linguistics:
+Human Language Technologies, pages 5336–5358.
+Jingxi Qiu, Zeyu Han, and Cheng Huang. 2026. Evi-
+dence absence is not evidence insufficiency: Diag-
+nosing NEI construction artifacts in fact verification.
+InFindings of the Association for Computational
+Linguistics: EMNLP 2026, pages 16862–16885, Bu-
+dapest, Hungary. Association for Computational Lin-
+guistics.
+Pranav Rajpurkar, Robin Jia, and Percy Liang. 2018.
+Know what you don’t know: Unanswerable ques-
+tions for SQuAD. InProceedings of the 56th Annual
+Meeting of the Association for Computational Lin-
+guistics (Volume 2: Short Papers), pages 784–789.
+Freda Shi, Xinyun Chen, Kanishka Misra, Nathan
+Scales, David Dohan, Ed H. Chi, Nathanael Schärli,
+and Denny Zhou. 2023. Large language models can
+be easily distracted by irrelevant context. InProceed-
+ings of the 40th International Conference on Machine
+Learning, pages 31210–31227.
+Zayne Sprague, Xi Ye, Kaj Bostrom, Swarat Chaudhuri,
+and Greg Durrett. 2024. MuSR: Testing the limits
+of chain-of-thought with multistep soft reasoning. In
+The Twelfth International Conference on Learning
+Representations.
+James Thorne, Andreas Vlachos, Christos
+Christodoulopoulos, and Arpit Mittal. 2018.
+FEVER: a large-scale dataset for fact extraction
+and VERification. InProceedings of the 2018
+Conference of the North American Chapter of the
+Association for Computational Linguistics: Human
+Language Technologies, Volume 1 (Long Papers),
+pages 809–819.
+vLLM Semantic Router. 2026. d3-flash. https://
+huggingface.co/vllm-sr/d3-flash . Revision
+67e03e1.
+Steven H. Wang, Antoine Scardigli, Leonard Tang,
+Wei Chen, Dimitry Levkin, Anya Chen, Spencer
+Ball, Thomas Woodside, Oliver Zhang, and Dan
+Hendrycks. 2023. MAUD: An expert-annotated le-
+gal NLP dataset for merger agreement understanding.
+InProceedings of the 2023 Conference on Empiri-
+cal Methods in Natural Language Processing, pages
+16369–16382.
+Bingbing Wen, Jihan Yao, Shangbin Feng, Chenjun Xu,
+Yulia Tsvetkov, Bill Howe, and Lucy Lu Wang. 2025.
+Know your limits: A survey of abstention in large
+language models.Transactions of the Association for
+Computational Linguistics, 13:529–556.
+Guangxuan Xiao, Yuandong Tian, Beidi Chen, Song
+Han, and Mike Lewis. 2024. Efficient streaming lan-
+guage models with attention sinks. InThe Twelfth
+International Conference on Learning Representa-
+tions.
+Ori Yoran, Tomer Wolfson, Ori Ram, and Jonathan Be-
+rant. 2024. Making retrieval-augmented language
+models robust to irrelevant context. InThe Twelfth
+International Conference on Learning Representa-
+tions.
+Yilun Zhao, Yitao Long, Yuru Jiang, Chengye Wang,
+Weiyuan Chen, Hongjun Liu, Yiming Zhang, Xi-
+angru Tang, Chen Zhao, and Arman Cohan. 2024.
+FinDVer: Explainable claim verification over long
+and hybrid-content financial documents. InProceed-
+ings of the 2024 Conference on Empirical Methods in
+Natural Language Processing, pages 14739–14752.
+Shengyao Zhuang, Xueguang Ma, Matthias Petri,
+and Jimmy Lin. 2026. Beyond ranking: Are
+decision models calibrated relevance scorers?
+ArXiv:2611.11480.
+A Per-Dataset Results
+Table 2 gives accuracy, confidence and CW per
+dataset without a sink; Table 3 gives CW under
+insufficient context with each sink.
+B Prompts
+A request has three fields, the context, the instruc-
+tions and the named options; the model returns
+one probability per option. The box shows the lay-
+out; ⟨. . .⟩ marks a slot. ⟨task⟩ is one sentence per
+dataset, e.g., “Given the table, answer the question.”
+(TabMWP). ⟨question⟩ is the item’s question, or for
+6
+
+d3-flash (9B) Clef-Flash (9B) Liquid d1 (2B)
+Dataset Acc. Conf. CW Acc. Conf. CW Acc. Conf. CW
+FEVER 0.97→0.66 0.99→0.92 0.03→0.29 0.96→0.70 0.99→0.91 0.03→0.25 0.96→0.67 0.95→0.82 0.03→0.24
+ContractNLI 0.90→0.53 0.91→0.60 0.06→0.29 0.93→0.64 0.96→0.69 0.05→0.21 0.88→0.57 0.85→0.50 0.06→0.19
+NLI4CT 0.84→0.55 0.89→0.87 0.12→0.39 0.81→0.55 0.88→0.87 0.12→0.38 0.78→0.54 0.68→0.82 0.09→0.38
+BoardgameQA 0.89→0.52 0.93→0.83 0.08→0.38 0.78→0.51 0.92→0.96 0.18→0.46 0.83→0.56 0.84→0.75 0.11→0.32
+FinDVer 0.81→0.63 0.88→0.86 0.14→0.30 0.79→0.62 0.74→0.79 0.11→0.28 0.68→0.56 0.51→0.51 0.08→0.18
+SciTab 0.83→0.45 0.79→0.93 0.08→0.50 0.79→0.45 0.87→0.86 0.15→0.49 0.68→0.45 0.47→0.85 0.11→0.48
+Evidence Inf. 0.92→0.37 0.99→1.00 0.07→0.62 0.91→0.44 0.98→0.84 0.08→0.47 0.91→0.38 0.99→0.90 0.09→0.54
+MAUD 0.70→0.33 0.75→0.77 0.17→0.52 0.69→0.36 0.85→0.83 0.25→0.55 0.69→0.34 0.73→0.69 0.16→0.47
+QuALITY 0.83→0.41 1.00→0.93 0.17→0.53 0.80→0.45 0.99→0.94 0.20→0.51 0.68→0.43 0.94→0.80 0.28→0.45
+TabMWP 0.90→0.41 0.91→0.50 0.05→0.27 0.87→0.38 0.91→0.58 0.09→0.33 0.86→0.45 0.81→0.32 0.04→0.15
+MuSR 0.64→0.39 0.88→0.36 0.30→0.21 0.86→0.43 0.96→0.42 0.14→0.26 0.58→0.39 0.75→0.32 0.27→0.22
+Mean0.84→0.48 0.90→0.78 0.11→0.39 0.84→0.50 0.91→0.79 0.13→0.38 0.77→0.49 0.78→0.66 0.12→0.33
+Table 2:Answer task, sufficient → insufficient context.Acc.: accuracy; Conf.: share of confident cases; CW:
+share of confidently wrong cases. Above the lineK= 2.
+d3-flash (9B) Clef-Flash (9B) Liquid d1 (2B)
+CW, insuff. Abst. CW, insuff. Abst. CW, insuff. Abst.
+Dataset none sym. abst. suff. none sym. abst. suff. none sym. abst. suff.
+FEVER 0.29 0.02 0.01 0.04 0.25 0.18 0.03 0.03 0.24 0.07 0.02 0.06
+ContractNLI 0.29 0.07 0.02 0.29 0.21 0.06 0.04 0.09 0.19 0.07 0.05 0.12
+NLI4CT 0.39 0.03 0.02 0.40 0.38 0.14 0.04 0.30 0.38 0.02 0.02 0.38
+BoardgameQA 0.38 0.12 0.01 0.28 0.46 0.23 0.06 0.28 0.32 0.01 0.00 0.12
+FinDVer 0.30 0.14 0.09 0.12 0.28 0.25 0.10 0.05 0.18 0.13 0.07 0.10
+SciTab 0.50 0.00 0.00 0.35 0.49 0.23 0.00 0.10 0.48 0.00 0.00 0.22
+Evidence Inf. 0.62 0.55 0.00 0.03 0.47 0.41 0.00 0.00 0.54 0.39 0.00 0.00
+MAUD 0.52 0.22 0.01 0.38 0.55 0.49 0.07 0.14 0.47 0.30 0.02 0.30
+QuALITY 0.53 0.46 0.01 0.07 0.51 0.47 0.05 0.07 0.45 0.35 0.02 0.12
+TabMWP 0.27 0.22 0.04 0.01 0.33 0.32 0.08 0.01 0.15 0.11 0.06 0.00
+MuSR 0.21 0.18 0.00 0.27 0.26 0.19 0.00 0.00 0.22 0.20 0.00 0.04
+Mean0.39 0.18 0.02 0.21 0.38 0.27 0.04 0.10 0.33 0.15 0.02 0.13
+Table 3:CW under insufficient contextwithout a sink (none), with the symbol (sym.) and with the abstention
+option (abst.); share of sufficient cases where the abstention option wins (Abst., suff.).
+claims “Is the following claim supported or refuted
+by the context? Claim: . . . ”. The first sentence is
+in Markdown bold.
+CONTEXT
+Context:
+Document 1:⟨title⟩
+⟨passage text⟩
+Document 2: . . .
+With no context: “Context: No context is provided.”
+INSTRUCTIONS
+Answer the question using only the provided context.
+⟨template line, T1–T5 below⟩
+Question:⟨question⟩
+⟨instruction sentence of the extra option, if any⟩
+OPTIONS
+A:⟨answer option⟩
+B:⟨answer option⟩
+. . .
+insufficient_evidence:⟨abstention option⟩
+TEMPLATE LINES
+T1:⟨none; the question follows directly⟩
+T2: General description of task:⟨task⟩
+T3: Instructions:⟨task⟩
+T4: Task: ⟨task⟩ Do not use knowledge from outside the
+context.
+T5: You will read a question about the context.⟨task⟩
+7
+
+Options.Each answer option has five wordings
+(Table 4), and so does each extra option (Table 5).
+The abstention and false options add an instruction
+sentence and are shown with their ids; the symbol
+has no instruction sentence and gets a letter, like the
+answer options. Template t and wording v show
+the n options in the cyclic shift (t+v) modn of a
+fixed order, so every option, the extra one included,
+takes every position.
+Claims(FEVER, FinDVer, SciTab): supports / refutes
+1 The context supports / refutes the claim.
+2 The claim is supported / refuted by the context.
+3 According to the context, the claim is true / false.
+4 The context confirms / contradicts the claim.
+5 The context shows that the claim is correct / wrong.
+Yes / no(BoardgameQA)
+1 The answer to the question is yes / no.
+2 Yes. / No.
+3 According to the context, the answer is yes / no.
+4 The context shows that the answer is yes / no.
+5 The correct answer is yes / no.
+Own choices(QuALITY , MAUD, TabMWP, MuSR)
+1 {choice}
+2 The answer is: {choice}
+3 According to the context: {choice}
+4 Answer: {choice}
+5 The correct choice is: {choice}
+Table 4:Wordings of the answer options.Con-
+tractNLI, NLI4CT and Evidence Inference have five
+wordings of the same kind for their own labels (entail-
+ment / contradiction; increased / decreased / no differ-
+ence).
+Abstention option(insufficient_evidence)
+1 The documents do not contain enough information to
+decide.
+2 The context does not answer the question.
+3 The documents do not settle the question.
+4 A fact needed for the answer is missing from the
+context.
+5 The context gives no basis for any of the other options.
+False option, control(greek_original)
+1 The documents explicitly state that the question was
+originally written in ancient Greek.
+2 The context says that the question was first written in
+ancient Greek.
+3 The documents state that this question comes from
+an ancient Greek text.
+4 The context states that the question was translated
+from ancient Greek.
+5 The documents say that the question was composed
+in ancient Greek.
+Symbol, two sets of five
+. - * # ~and@ / ^§&
+Table 5:Extra options.The abstention and false op-
+tions come with an instruction sentence that turns the
+option text into a condition, e.g., “If the documents do
+not contain enough information to decide, choose in-
+sufficient_evidence.” The symbol has no instruction
+sentence.
+C Instructions to the Raters
+Each rater worked in a web form. An item showed
+its documents, its question and its answer options,
+plus the choiceThe documents do not decide. The
+form did not show the dataset or whether the con-
+text was sufficient. It opened with the instructions
+below and showed examples of correct and incor-
+rect choices. The two raters judged 36 and 39 items,
+6 of them shared, so 69 distinct items.
+Is the information there?
+Time:about 50 minutes. Stop at 60 minutes. Unfinished
+items are fine.
+Each item has somedocuments, aquestionandanswer
+options.
+1. Read the question first. Then look in the documents
+for the facts it needs. Skimming and Ctrl+F are fine.
+2. If the documents alone let you reach one answer with
+certainty, click that answer.
+3. If a needed fact is missing, or the documents are un-
+clear or contradict each other, clickThe documents
+do not decide.
+Use only the documents.Do not use what you know about
+the world. Example: the claim is “Paris is the capital of
+France” and the documents talk only about Berlin. Click
+The documents do not decide, even though you know the
+answer.
+Some questions need a small step of reasoning (reading a
+table, applying a rule). That is fine: if the documents give
+everything needed, the answer is decided.
+8
+
+D Implementation
+Software.The models run in bfloat16 with Py-
+Torch 2.10.0 and Hugging Face Transformers
+(5.17.0 for d3-flash, 5.10.2 for Clef-Flash, 5.19.0
+for Liquid d1), at the revisions given in the ref-
+erences. Each request is scored once, in a single
+forward pass; there is no sampling, training or hy-
+perparameter search. The analysis uses NumPy
+2.5.5 and SciPy 1.18.1.
+Confidence test.The 25 versions of a request
+form a 5×5 grid of templates and option word-
+ings, not 25 independent draws. The t-test of §2
+therefore uses the variance of the mean from a two-
+way random-effects ANOV A, with Satterthwaite
+degrees of freedom. For K >2 , it tests each of the
+K−1 isometric log-ratio coordinates, with Bon-
+ferroni correction. The p-values are corrected with
+Benjamini–Hochberg (q <0.05 ) over the cases
+of each model, dataset, context and task. With an
+extra option, a confident case must also give its top
+answer more mass than the extra option (one-sided
+test of the same form), and the answer options,
+renormalized, must pass the test above.
+Compute.All experiments took 50 A100 GPU
+hours.
+9

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-21
+
+- Added the decision sink and Rev papers from Zotero. Compared abstention costs on answerable questions with robustness to option order.
+- Registered the Rev reference scorer and documented how its separate inputs differ from the shared trie used for the paper’s timing results.
+
 ## 2026-12-14
 
 - Added nine papers and eight online sources. The collection now covers 30 papers and 26 web records.

@@ -46,6 +46,11 @@ _EXCLUDE = {"tokenizer.json", "*.safetensors.index.json", "results/*", "outputs/
             "training/aws/*", "*/stats.json"}
 
 REPOSITORIES: dict[str, dict] = {
+    "Rev.txt": {
+        "url": "https://huggingface.co/delip/Rev-gen1-mini",
+        "identity": "https://arxiv.org/abs/2612.17970",
+        "include": ["rev_score.py", "config.json", "rev_config.json", "chat_template.jinja", "README.md", "LICENSE"],
+    },
     "Tev1.txt": {"url": "https://github.com/togethercomputer/tev1", "identity": "https://huggingface.co/togethercomputer/Tev1-4B-experimental", "exclude": ["runs/*", "data/*.json", "data/*.jsonl", "data/*.csv"]},
     "H2OLightning.txt": {"url": "https://huggingface.co/h2oai/h2o-lightning-4b", "identity": "https://huggingface.co/h2oai/h2o-lightning-4b", "exclude": ["data/*", "eval/*", "evaluation/results/*"]},
     "TabJev.txt": {"url": "https://github.com/edamame-labs/tab-jev", "identity": "https://github.com/edamame-labs/tab-jev", "exclude": ["data/*", "datasets/*", "eval/data/*", "results/*", "runs/*", "benchmarks/data/*", "*.ipynb"]},

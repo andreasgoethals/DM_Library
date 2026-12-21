@@ -1,6 +1,6 @@
 # Decision models: source summaries
 
-These 30 research papers and 26 web sources follow a deceptively simple idea: give a model an explicit set of answers and ask how much probability it assigns to each. To see both the appeal and the risk, start with two widely cited evaluations in this collection. [Deußer et al., *Evaluating and Benchmarking the System One Model Jev*](#deusser-benchmark), measure what a single answer gets right across 37 datasets. [Li et al., *JEV-as-a-Judge*](#jev-judge), ask when a second, more expensive judge is worth calling. The collection’s Zotero notes dated 28 October 2026 record 39 Google Scholar citations for *JEV-as-a-Judge* and 31 for the Deußer study, the two highest available paper-level counts. The counts are historical and coverage is incomplete.
+These 32 research papers and 26 web sources follow a deceptively simple idea: give a model an explicit set of answers and ask how much probability it assigns to each. To see both the appeal and the risk, start with two widely cited evaluations in this collection. [Deußer et al., *Evaluating and Benchmarking the System One Model Jev*](#deusser-benchmark), measure what a single answer gets right across 37 datasets. [Li et al., *JEV-as-a-Judge*](#jev-judge), ask when a second, more expensive judge is worth calling. The collection’s Zotero notes dated 28 October 2026 record 39 Google Scholar citations for *JEV-as-a-Judge* and 31 for the Deußer study, the two highest available paper-level counts. The counts are historical and coverage is incomplete.
 
 Two newer studies change the unit of evaluation. [Shen et al., *MMDM*](#mmdm-measuring-massive-multitask-decision-making), score complete sets and distributions, where a correct top choice can conceal a poor answer. [Haochen Liu et al., *Actor, Judge, or Teacher?*](#actor-judge-or-teacher-understanding-decision-models-in-long-horizon-agents), score what a policy learns from a judge that can see a finished trajectory. For model specifications use the [release comparison](DECISION_MODELS.md). For the argument connecting the studies use the [synthesis](SYNTHESIS.md).
 
@@ -40,6 +40,8 @@ Paper entries follow the date of the filed version. The [manifest](papers/manife
 | 2026-12 | Dan et al. | Decision Models Are Fast but Lenient Judges | Answering a question correctly gives little assurance that the judge will reject a wrong answer. | [pdf](papers/2026/12_Dan_et_al._Decision_Models_Are_Fast_but_Lenient_Judges.pdf) |
 | 2026-12 | Gondara et al. | Evaluating Jev-Style Decision Models Against LLM Judges for Data Selection | Every scorer overestimates human approval in the selected top quarter. | [pdf](papers/2026/12_Gondara_et_al._Evaluating_Jev_Style_Decision_Models_Against_LLM_Judges_for_Data_Selection.pdf) |
 | 2026-12 | Rastogi and Saravia | Small Heads, Strong Decisions: A Controlled Study of Typed-Decision Models | With training held fixed, backbone size matters more than readout complexity. | [pdf](papers/2026/12_Rastogi_and_Saravia_Small_Heads_Strong_Decisions_A_Controlled_Study_of_Typed_Decision_Models.pdf) |
+| 2026-12 | Churilova and Sergazinov | Under Insufficient Evidence, Decision Models Become Confidently Wrong, and a Decision Sink Fixes It | An explicit abstention option reduces confident errors when evidence is missing, at a cost in coverage. | [pdf](papers/2026/12_Churilova_and_Sergazinov_Under_Insufficient_Evidence_Decision_Models_Become_Confidently_Wrong_and_a_Decision_Sink_Fixes_It.pdf) |
+| 2026-12 | Rao and Callison-Burch | Removing Position Bias in Decision Models | Rev isolates recurrent state across options to remove position effects in hybrid transformers. | [pdf](papers/2026/12_Rao_and_Callison_Burch_Removing_Position_Bias_in_Decision_Models.pdf) |
 
 <a id="decision-1-0-towards-open-decision-foundation-models"></a>
 
@@ -670,6 +672,46 @@ The cascade (§8) judges each pair in both candidate orders, averages the aligne
 **Limitations.** The larger 27B experiment also changes the training mix. Its scores cannot be explained by backbone scale alone.
 
 **Evidence locations.** Controlled readout comparison, backbone sweep and separate 27B evaluation.
+
+---
+
+<a id="under-insufficient-evidence-decision-models-become-confidently-wrong-and-a-decision-sink-fixes-it"></a>
+
+## 2026-12 — Churilova and Sergazinov — Under Insufficient Evidence, Decision Models Become Confidently Wrong, and a Decision Sink Fixes It
+
+**Venue / provenance.** [arXiv 2612.16699v1](https://arxiv.org/abs/2612.16699v1), 2026-12-10. **PDF:** [open](papers/2026/12_Churilova_and_Sergazinov_Under_Insufficient_Evidence_Decision_Models_Become_Confidently_Wrong_and_a_Decision_Sink_Fixes_It.pdf).
+
+**Zotero citation key:** `2026.CHURILOVA.insufficientevidencedecisionmodelsbecomeconfidentlywrongdecisionsinkfixesit`
+
+**Where it fits.** [Xu et al., *JevOut*](#jevout) add distracting text to questions that still have an answer. Churilova and Sergazinov remove the evidence needed to answer and ask whether the model recognizes that loss.
+
+**What it contains.** The authors remove annotated evidence or substitute another document for 3,069 questions across 11 datasets. They test d3-flash, Clef-Flash and Liquid d1. Confidence requires both a systematic preference across 25 prompt variants and a divergence of at least 0.1 bit from uniform. With a sink, the top answer must also significantly outweigh it. With insufficient evidence, the mean share of confidently wrong cases falls from 39% to 2%, 38% to 4% and 33% to 2%, respectively, when the model can explicitly choose insufficient evidence.
+
+**Strengths.** A meaningless extra symbol also absorbs probability but leaves 15–27% of cases confidently wrong. That control helps separate the effect of adding an option from the effect of telling the model what abstention means.
+
+**Limitations.** The abstention option wins on 10–21% of cases with sufficient evidence. The near-constant accuracy reported for those cases comes from ranking the original answers while ignoring the sink. Human raters checked only 69 examples, and removing text can leave enough clues to answer.
+
+**Evidence locations.** Sections 2–5, Tables 2–3 and Appendix D.
+
+---
+
+<a id="removing-position-bias-in-decision-models"></a>
+
+## 2026-12 — Rao and Callison-Burch — Removing Position Bias in Decision Models
+
+**Venue / provenance.** [arXiv 2612.17970v1](https://arxiv.org/abs/2612.17970v1), 2026-12-11. **PDF:** [open](papers/2026/12_Rao_and_Callison_Burch_Removing_Position_Bias_in_Decision_Models.pdf).
+
+**Zotero citation key:** `2026.RAO.removingpositionbiasdecisionmodels`
+
+**Where it fits.** [Zhang et al., *AnyJev Technical Report*](#anyjev-technical-report) average log-probabilities over rotations. Rev instead prevents neighboring options from affecting each other during scoring.
+
+**What it contains.** Rev shares the state and question prefix in a trie. Each option has its own attention path and Gated DeltaNet state. On 400 multiple-choice questions with no earlier multiple-choice question in the trie, changing the order of the question’s own options changed at least 189 answers for the 4B model and 126 for the 27B model under attention masking alone. Isolating recurrent state reduced each count to one. Canonical packing and a deterministic kernel removed the remaining numerical differences on the tested B200 stack.
+
+**Strengths.** The authors separate architectural dependence from rounding effects and time the alternatives. In the batched 4B experiment, prefix sharing saved 86% of forward FLOPs and reduced device time by 69% relative to separate inputs.
+
+**Limitations.** The mask-only ablation runs weights trained with isolation. All order tests use one benchmark with four or five choices, and question order stays fixed. The [released scorer](REPOSITORIES.md#revtxt) evaluates each option separately, so it cannot reproduce the trie timings.
+
+**Evidence locations.** Sections 5.3, 6.4, 7 and 9.2, especially Tables 9 and 15.
 
 ---
 

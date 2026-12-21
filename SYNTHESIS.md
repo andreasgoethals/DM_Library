@@ -2,7 +2,7 @@
 
 Consider a search agent deciding whether it has enough evidence to stop. The expensive part may be writing a defensible answer. The immediate question, however, has only two outcomes. A decision model lets an application describe the current state, supply the allowed responses and read a score for each. The application can use those scores to stop, keep searching or call a more capable model. Whether that choice saves time depends on what happens to the final answer.
 
-The collection contains 30 research papers and 26 online sources. The [source summaries](SUMMARIES.md) locate the evidence, the [model comparison](DECISION_MODELS.md) records release contracts, and the [implementation guide](REPOSITORIES.md) identifies the code available for inspection. Results below are attributed to the studies that measured them. A provider’s specification answers a different question from an independent evaluation of the system using it.
+The collection contains 32 research papers and 26 online sources. The [source summaries](SUMMARIES.md) locate the evidence, the [model comparison](DECISION_MODELS.md) records release contracts, and the [implementation guide](REPOSITORIES.md) identifies the code available for inspection. Results below are attributed to the studies that measured them. A provider’s specification answers a different question from an independent evaluation of the system using it.
 
 ## TL;DR
 
@@ -93,6 +93,7 @@ Provider records are linked by title in the first column; "card" denotes that re
 | Jev 1.13 (TypeSafe; [*Introducing System One Models & Jev*](SUMMARIES.md#web-qezz55x7)) | n.d. [RD] | n.d.; probabilities on a two-decimal grid [BC, RD] | n.d. | Launch post describes parallel outputs; bundling ten questions moved answers no more than repeating a request [BC] | Hosted only | Launch post describes RLCD; under-confident on TypedBench [TB] | Provider claim; independent black-box evaluations |
 | Decision 1.0 ([X. Liu et al., *Decision 1.0*](SUMMARIES.md#decision-1-0-towards-open-decision-foundation-models)) | Kai/Lex 0.57B each, four Qwen3.5-derived models 0.75–7.94B deployed | Type-specific encoder paths or shared causal candidate readout | Bidirectional or causal by variant | Per packed question | Open weights | Model-specific temperature fitting and workflow training | Developer report, Tables 1–3 |
 | Laya (Convai Innovations; no primary record in library) | ModernBERT-large 421M encoder; mmBERT-base 322M multilingual [RD, TB] | Option-marker scorer [RD] | Encoder | n.d. | Apache-2.0 [TB] | RLCD per its developers; per-question-type temperatures [RD, TB] | Third-party evaluations only |
+| Rev-gen1 mini and midi (Rao and Callison-Burch, [*Removing Position Bias in Decision Models*](SUMMARIES.md#removing-position-bias-in-decision-models)) | Qwen3.5-4B and 27B | Yes minus No logit per option | Isolated attention and recurrent paths | Shared request trie in the paper, separate inputs in the reference code | Open | Typed decisions with per-type temperatures set to one in the released configs | Paper and [reference scorer](REPOSITORIES.md#revtxt) |
 | Kev family (Palmer; [*Kev-27B*](SUMMARIES.md#web-q9s5d6r2)) | Qwen3.5 0.8B/4B/9B + LoRA rank 16 [RD, TB]; 27B v2 fully fine-tuned Qwen3.8-27B torso (card) | Pointer head | Causal backbone; Qwen3.5 interleaves linear- and full-attention layers [TB] | n.d. | Open (card) | Stored temperatures 2.1–2.4 [RD, TB] | Model card; third-party evaluations |
 | Tev1-4B-experimental (Together AI; [*Tev1-4B-experimental*](SUMMARIES.md#web-rgvmcn25)) | Qwen3.5-4B LoRA; 0.8B variant | Generates an answer letter through the ordinary LM head | Causal | No: one question, 2–24 options | Downloadable; weight license pending | n.d. | Model card |
 | Intern-Decision 0.8B/2B/4B (InternLM; [*Intern-Decision-4B*](SUMMARIES.md#web-x58irxca)) | Qwen3.5; vision tower frozen [ID] | Native LM-head logit before each masked placeholder, restricted to legal symbols [ID] | Causal | **Yes**, no answers fed between fields [ID] | Open | Post-hoc temperature scaling [ID] | Paper + card |
@@ -165,6 +166,8 @@ are not claims about training-data inheritance or priority.
 | 2026-12 | Dan et al. (2026), [Decision Models Are Fast but Lenient Judges](SUMMARIES.md#decision-models-are-fast-but-lenient-judges) | Answering a question correctly gives little assurance that the judge will reject a wrong answer. | Matched solving and verification |
 | 2026-12 | Gondara et al. (2026), [Evaluating Jev-Style Decision Models Against LLM Judges for Data Selection](SUMMARIES.md#evaluating-jev-style-decision-models-against-llm-judges-for-data-selection) | Every scorer overestimates human approval in the selected top quarter. | Human labels and matched backbones |
 | 2026-12 | Rastogi and Saravia (2026), [Small Heads, Strong Decisions: A Controlled Study of Typed-Decision Models](SUMMARIES.md#small-heads-strong-decisions-a-controlled-study-of-typed-decision-models) | With training held fixed, backbone size matters more than readout complexity. | Controlled readout ablations |
+| 2026-12 | Churilova and Sergazinov (2026), [Under Insufficient Evidence, Decision Models Become Confidently Wrong, and a Decision Sink Fixes It](SUMMARIES.md#under-insufficient-evidence-decision-models-become-confidently-wrong-and-a-decision-sink-fixes-it) | An explicit abstention option cuts confident errors when supporting text is missing. | Context sufficiency and selective prediction |
+| 2026-12 | Rao and Callison-Burch (2026), [Removing Position Bias in Decision Models](SUMMARIES.md#removing-position-bias-in-decision-models) | Rev isolates both attention and recurrent state to score options independently. | Shared prefixes and hybrid transformers |
 
 ## Web-source timeline
 
@@ -343,6 +346,12 @@ In [Beyond Ranking: Are Decision Models Calibrated Relevance Scorers?](SUMMARIES
 
 A third test asks which cases the user actually keeps. In [Evaluating Jev-Style Decision Models Against LLM Judges for Data Selection](SUMMARIES.md#evaluating-jev-style-decision-models-against-llm-judges-for-data-selection), Gondara et al. (2026) compare predicted quality with human approval in the top quarter selected by each scorer. Every scorer is too optimistic there. On their two datasets even 100 labelled examples for recalibration bring mean selection calibration error below 0.05 for every scorer. A useful audit therefore reports reliability over all cases, how well confidence ranks errors, and the error rate among decisions that pass the deployed threshold.
 
+### When the evidence is missing
+
+What if the correct answer is absent from the menu? Churilova and Sergazinov (2026), [*Under Insufficient Evidence, Decision Models Become Confidently Wrong, and a Decision Sink Fixes It*](SUMMARIES.md#under-insufficient-evidence-decision-models-become-confidently-wrong-and-a-decision-sink-fixes-it), give the model an explicit way to decline. Relative preferences among the original answers can remain strong even after the supporting passage disappears. The new option lets the model signal that loss without making all the original answers equally likely.
+
+This changes how to evaluate a confidence gate. On intact documents the original answers retain nearly the same accuracy when the sink is ignored, yet a system that honors the winning option would defer 10–21% of these cases. Report how many answerable requests proceed, how many unsupported answers slip through and what review costs. A lower confident-error rate alone cannot settle the choice of threshold.
+
 ## Robustness and input sensitivity
 
 The corpus separates four kinds of perturbation whose denominators differ and
@@ -374,6 +383,10 @@ which must not be pooled into one failure rate:
   rewrite despite stable aggregate accuracy. Low-confidence rows are the most
   likely to change, so selective re-querying recovers much of full re-querying,
   but stable confident errors remain.
+
+Rao and Callison-Burch (2026), [*Removing Position Bias in Decision Models*](SUMMARIES.md#removing-position-bias-in-decision-models), isolate the effect of moving the same options. An attention mask can hide a neighboring answer while the recurrent layers still carry information from it. Rev isolates both paths. That distinction matters for cost. Averaging Kev over all permutations required 120 passes for five choices. Rev shares prefix computation, although its [public reference implementation](REPOSITORIES.md#revtxt) repeats that work for each answer.
+
+An order-invariant scorer can still pick the same wrong answer under every permutation. Test position sensitivity by holding the evidence fixed, then remove the supporting text and measure abstention separately. The two tests ask whether the model ignores irrelevant changes and responds to relevant ones.
 
 The provider record *Introducing Microsoft-Decision-1, our model for fast
 decision-making* reports perturbation tests with a different protocol; a low

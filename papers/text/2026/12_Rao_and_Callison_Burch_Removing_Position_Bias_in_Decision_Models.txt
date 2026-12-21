@@ -1,0 +1,2840 @@
+Removing Position Bias in Decision Models
+Delip Rao
+delip@upenn.edu
+Chris Callison-Burch
+ccb@upenn.edu
+ABSTRACT
+Decision models return a probability for each option in one forward pass, which makes them cheap judges
+and classifiers. On the 600 multiple-choice questions in the test split of the typed-decisions benchmark, cyclic
+shifts of the options changed about 10% to 41% of the answers of 4 of 5 deployed models. An accuracy measured
+at one ordering therefore need not hold at another, and removing the dependence by averaging over orderings
+takes dozens of passes per question. On attention-only transformers, scoring each option in its own masked
+branch of a shared prefix removes this dependence in one pass. In the hybrid model Qwen3.5, however, 3 of
+every 4 blocks are Gated DeltaNet (GDN) layers, whose recurrent state the attention mask does not reach. We
+introduce Rev, decision models fine-tuned from Qwen3.5. Rev places the options and questions of a request
+in one prefix trie but runs the GDN layers along each option’s path from a fresh state, so in exact arithmetic
+no option’s score depends on the others. We also ran Rev with the attention mask alone, an execution it
+was not trained under, and reordered only each question’s own options. Counting the 400 multiple-choice
+questions that no other multiple-choice question precedes in the trie, the 4B model changed its answer on
+at least 189 and the 27B model on at least 126. That is about as often as matched-size models that read all
+options in one input, or more often. With isolated GDN state, each Rev model changed 1 of those 400 answers.
+For the 4B model, the trie needed about 7 times fewer forward FLOPs than one input per option. With a
+canonical packing order and one nondeterministic kernel replaced, both Rev models returned bit-identical
+bfloat16 probabilities under every ordering on B200 GPUs with one software stack. Option-order invariance
+by construction is thus practical on hybrid architectures if prefix sharing also isolates the recurrent state.
+1 Introduction
+Adecision modelreturns a probability for each option of a question instead of generating text
+(Sec. 3.1). Applications use decision models as judges and classifiers because one forward pass
+gives the answer.a aIn one comparison of rubric judges,
+LLM judges cost 16 to 357 times as much
+as decision models and took 5 to 350
+times as long [ 57].
+An application may list the options of
+a question in any order, and many decision models change
+their answer when only that order changes. This depen-
+dence of the answer on the order of the options is known
+asposition bias[66, 75], or order dependence, and we measure it by how many answers change
+when only the options are reordered. Liu et al. [37] measured this dependence in 10 decision
+models and found it in most of them. In our own runs, the OpenAI Decision API 1 answered
+69% of its 4-option questions correctly when the correct option was listed first and 47% when it
+was listed last, so a benchmark that fixes the order of the options reports an accuracy that an
+application listing them differently does not get. Correcting the answers afterwards is expensive.
+One correction averages a model’s probabilities over the cyclic shifts of a question’s options. For
+a model that reads all options in one input, this still left about 10% of its answers dependent on
+the order the shifts started from. Only averaging over every ordering removed the dependence,
+and for a question with 5 options that means 120 passes instead of 1 (Sec. 5.2).
+1 The OpenAI Decision API is backed bygpt-6-luna.
+arXiv:2612.17970v1  [cs.CL]  11 Dec 2026
+
+1 Introduction 2
+We measured 9 decision models under one protocol (Sec. 5.1). It cyclically shifts the options of
+each multiple-choice question, which this paper calls a Choice question (Sec. 3.1), and it covers
+the 600 Choice questions in the test split of the typed-decisions benchmark. Five of the 9 models
+are deployed models. The other 4 are the open model Kev and the model we introduce below,
+Rev, each at two sizes. Of the deployed models, 4 changed between about 10% and 41% of their
+answers. The fifth, gemini-decision-1, gave the same answer under every shift because
+its API sorts the option keys before the model reads them. Studies that kept the keys fixed and
+moved the content did find order effects in it (Sec. 8). Kev reads all options of a question in one
+input and was trained on shuffled option orders. At both of its sizes it changed about 20% of its
+answers under the shifts and about 27% over all orderings (Sec. 5.2).
+On a transformer, each option can be scored in its own branch of a shared context, under an
+attention mask that keeps branches apart and with position indices that restart at the same value
+in every branch [21, 44, 59]. Concurrent work trains decision models in this way [5, 68], among
+them the tree-attention model of Liu et al. [37]. Every one of these models has attention as its
+only sequence mixer.
+Several recent open models do not. In Qwen3.5 [56], 3 of every 4 blocks replace attention
+with a Gated DeltaNet (GDN) layer [79], which carries information along the sequence through
+a short causal convolution and a recurrent state. We call a stack that interleaves attention layers
+with recurrent layers ahybrid architecture. Neither the convolution nor the recurrence consults
+the attention mask, as an issue report in the verl repository points out [18]. Sharing a context
+among options places their inputs in a prefix trie, a tree in which inputs that begin with the same
+tokens share one copy of those tokens. On a hybrid architecture, the attention mask with shared
+positions then no longer isolates options, because the GDN layers read the branches of the trie,
+laid out one after another, as one flat sequence (Figure 1b, Sec. 3.5). We refer to a trie isolated
+by the attention mask and shared positions alone as themask-only construction. It is the isolation
+that the tree attention of Liu et al. would provide if ported to Qwen3.5 unchanged. Systems
+that train hybrid models on trees of trajectories, such as Tree Training [ 70] and HARTS [45],
+hand each branch its parent’s state instead, a design that assumes branches would otherwise
+leak into each other. How much this leak changes a decision model’s answers had not been
+measured.
+We introduce Rev, a family of decision models fine-tuned from Qwen3.5 hybrid models
+that is invariant to option order by construction. Rev scores each option in its own input with
+the standard multiple-choice head (Sec. 3.2), so in exact arithmetic reordering the options only
+permutes their probabilities. To avoid processing the shared context once per option, Rev adapts
+prefix-trie scoring to a hybrid architecture. All questions of a request share one trie, as in the
+encoder models Narrow Decision Models and Nullspan [6, 28], and attention runs on the trie
+with shared positions, under a mask that lets each token attend only to its own root-to-leaf path.
+The GDN layers run separately on each root-to-leaf path from a zero state, so each option gets
+exactly the GDN computation of its own input at the cost of recomputing shared tokens in the
+GDN layers (Figure 1d, Sec. 4). We call this way of running the GDN layerspath-GDN, and Rev
+uses it in every experiment in which its GDN state is isolated. Rev was trained on the training
+split of the benchmark we measure on, so we do not attribute accuracy differences between Rev
+and other models to their architecture. We therefore compare model families mainly by how
+many answers change, a measure that does not depend on the labels.
+
+1 Introduction 3
+The attention mask does not isolate options in the GDN layers of a hybrid model
+(a) The trie and its depth-first layout
+P
+1 2 3 4 5 6
+A
+7 8 9 10
+B
+7 8 9
+C
+7 8 9 10 position
+P
+A
+B
+C
+siblings
+(b) Mask-only construction: the GDN layers read the flat sequence
+P A B C
+Recurrence: B starts from the state left after A,
+and C from the state after A and B.
+A separate input of B would start from P’s
+state. Only A, laid out first, does.
+Convolution: B’s first window of 4 covers A’s
+last 3 tokens.
+(c) Level-by-level forking
+P
+A
+B
+C
+Each child starts from the FP32 state at the last complete
+chunk boundary on its path. Hatched: replayed tokens
+(length not to scale).
+(d) Path-GDN
+P A
+P B
+P C
+One row per path, each from a zero state. Hatched: copies of
+P, recomputed. Open cell: zero padding.
+In every panel, attention and the dense layers run once on the flat sequence, under the trie mask with shared positions.
+FIGURE 1 On a hybrid architecture, the attention mask with shared positions does not isolate options.A toy trie with a shared
+prefix P and three sibling options A, B and C, drawn with the colours of Figure 4. (a) The trie is laid out depth-first in one flat
+sequence, and the position indices of every sibling continue from the end of P. (b) Under the mask-only construction, the GDN
+layers read the flat sequence. B’s first convolution window covers the last 3 tokens of A, and B’s recurrence starts from the
+state left after A, where a separate input would start from P’s state. Only A, the option laid out first, starts from its parent’s
+state. (c) Level-by-level forking starts each child’s convolution from the last 3 tokens on its path, and its recurrence from the
+FP32 state at the last complete chunk boundary on its path, replaying the path’s tokens since that boundary (hatched; length
+not to scale). (d) Path-GDN runs the GDN layers on one padded row per root-to-leaf path, each from a zero state, and
+recomputes the shared prefix on every path. Running the convolution per path or over the flat sequence, and the recurrence
+likewise, gives the four modes of Section 5.3. With both per path this is the isolated mode of (d), and with both over the flat
+sequence it is the mask-only construction of (b).
+Rev’s trained weights let us measure the leak. We ran them under the mask-only construction,
+an execution they never saw in training. The 4B model then changed its answer under some
+reordering of a question’s own options on 189 of the 400 Choice questions that no other Choice
+question preceded in the trie, and the 27B model on 126. These counts cover only the half of
+each question’s orderings in which nothing packed before it changed, so they are lower bounds.
+With isolated GDN layers, each Rev model changed its answer on 1 of these questions. Under the
+mask-only construction they changed answers about as often as Kev or more often. To check
+that the leak does not come from Rev’s training, we also ran thebase modelof the smaller Rev
+model, that is, the checkpoint it was fine-tuned from, Qwen3.5-4B. It changed 361 answers
+under the mask-only construction and 6 with isolated GDN layers (Sec. 5.3). Most of the leak
+came through the recurrence rather than the convolution. All three models favored the option
+laid out first, and reordering one question’s options changed answers to other questions in the
+same trie. No model was trained under the mask-only construction, so these counts describe
+what the construction computes, and how far training under it would compensate remains open.
+
+1 Introduction 4
+Invariance in exact arithmetic does not by itself give identical outputs in bfloat16 (bf16), the
+16-bit floating-point format Rev runs in. Without further changes, the 4B Rev model changed 1 of
+its 600 answers over all orderings and the 27B model changed 3, each on a near-tie. Two changes
+to the implementation, a canonical packing order and a replacement for one nondeterministic
+kernel, made the outputs of both Rev models bit-identical under every option ordering we ran
+(Sec. 6).
+Our contributions are the following.
+• A measurement of option-order dependence across 9 decision models on the 600 Choice
+questions of one benchmark’s test split, which shows that it is common among deployed
+models (Sec. 5.1).
+• A measurement of how far the mask-only construction leaks on a hybrid architecture, sepa-
+rated into the convolution and the recurrence, with its own preference for the first option
+and its spread to other questions of a request (Sec. 5.3).
+• Rev, to our knowledge the first published trained decision model with a hybrid architecture
+that is invariant to option order by construction while the options and questions of a request
+share one prefix trie. Giving each option a separate input would also be invariant. The trie
+keeps that invariance while attention, the projections and the feed-forward networks process
+each shared token once, and for the 4B model it needs about 7 times fewer forward FLOPs
+than separate inputs on the typed-decisions test split. In timings on one B200 without the
+numerical fixes, the trie was 3.18 times as fast as separate inputs in device time on batched
+requests but only 1.35 times as fast end to end on a single request, since at that size device
+time hardly depended on how many tokens a call contained (Sec. 7).
+• Bit-identical outputs under reordering. At 4B and 27B parameters, Rev returned exactly one
+probability distribution per question across all 20,000 requests of the split, which cover every
+ordering of every Choice question, in bf16 on B200 GPUs with one software stack (Sec. 6.4).
+Section 2 reviews related work and Section 3 defines the task, the head and the mask-only
+construction. Section 4 describes how Rev isolates the GDN state in a trie. Section 5 measures
+order dependence across decision models and the leak of the mask-only construction, Section 6
+traces the two sources of floating-point variation, and Section 7 counts the compute. Section 8
+sets the results beside prior findings, and Section 9 discusses what they imply for applications of
+decision models and for prefix sharing on hybrid architectures, and states the limitations.
+2 Related Work
+Position bias.Language models that choose among listed options often change their choice when
+only the order of the options changes. Zheng et al. [87] measured this selection bias in 20 LLMs
+on 3 multiple-choice benchmarks and traced most of it to a preference for particular option-ID
+tokens such as “A” or “C”. Pezeshkpour and Hruschka[54] found that reordering the options
+changed accuracy by 13% to 75% across benchmarks, with the largest effects when the model was
+uncertain among its top 2 or 3 choices and those choices were placed first and last. According
+to Wei et al. [76], the tokens used to present the options mattered as well as their order. In
+work released in August 2026, Wang et al. [74] found that all 10 frontier LLMs they used as
+ordinal classifiers were sensitive to the order of the labels and of the demonstrations, and that
+
+2 Related Work 5
+the aggregation and debiasing methods they tried did not reliably fix it. LLM judges show the
+same bias when they compare two responses, and Zheng et al. [88] listed it among the biases of
+such judges. With ChatGPT as the judge, Wang et al. [73] found that Vicuna-13B beat ChatGPT
+on 66 of 80 queries in one order of the two responses. Over 15 judges and more than 150,000
+evaluations, Shi et al. [66] found that the strength of the bias varied with the judge and the task
+and was larger when the candidates were close in quality. Outside option lists, Liu et al. [39]
+showed that models use information best at the beginning or end of a long context and worst in
+the middle.
+Closest to this paper is the concurrent study of Liu et al. [37], released in November 2026
+(Section 8 compares our measurements with theirs). The decision models they measured included
+Jev, a hosted decision model [4], the OpenAI Decision API, and Kev-4B [50], an open decision
+model built on Qwen3.5-4B-Base (Sec. 3.6). Liu et al. call the share of questions answered correctly
+under every order theworst-case accuracy. 2
+Mitigation without changing the architecture.Most fixes correct the model’s outputs, average
+over several orders, or train on reordered inputs. Contextual calibration estimates the model’s
+bias toward each label from a content-free input and fits an affine correction that makes that
+prediction uniform [86]. Batch calibration estimates the bias from the batch of test inputs instead
+[90]. The PriDe method of Zheng et al. estimates a prior over option IDs by permuting the
+options of a small fraction of test questions and divides it out of the remaining predictions. With
+the prior estimated on 5% of the questions, it costs about 1.15 times a single pass on MMLU.
+These corrections remove an average bias, so an individual answer can still depend on the order.
+Averaging over a sample of orders removes the bias only in expectation, and averaging over every
+order needs one forward pass per order,𝐾!in all. Balanced position calibration scores both orders
+of a pair [73], and permutation self-consistency aggregates the rankings from several shuffled lists
+[67]. Guda et al. [25] made majority voting over permutations cheaper by caching the key-value
+states of the shared question context. Training on reordered inputs makes a model more robust
+without making it invariant. JudgeLM swaps the two answers during training [91], RankVicuna
+shuffles the input documents and permutes the teacher’s ranking to match [55], PEARL trains
+against adversarial demonstration orders proposed by a learned permutation network [15], and
+PAPEFT adds an adapter trained to spread attention more evenly across the positions of the
+context [85]. Liu et al. compared these kinds of mitigation under one controlled setup over 7
+datasets, and Table 16 sets their results beside ours.
+Invariance by construction.A model whose computation for each option cannot see the other
+options, or their positions in the list, is invariant without any correction. Sharing position
+indices across parallel segments goes back at least to Parallel Context Windows [PCW;59], which
+confines attention to each window of demonstrations and gives every window the same positions.
+PCW was designed for longer contexts and reported lower variance across example orders, not
+invariance. Set-Based Prompting [SBP; 44] blocks attention between parallel sub-sequences
+such as answer options, resets their position indices to a common start, and proves that the
+output of a transformer then does not depend on their order. SBP needs no training. Brown
+and McIlroy-Young[12] later fine-tuned Llama-2 on prompts in the SBP format with a margin-
+based contrastive loss. Set-LLM [21] adds a set attention mask and a set position encoding and
+2 For the OpenAI Decision API on intent classification, worst-case accuracy was lower than the accuracy averaged over orders
+by 2.2% of that average with 4 options, and by 55.8% with the 151 options of CLINC150.
+
+2 Related Work 6
+fine-tunes the model under them with LoRA, also with a proof of invariance. SBP, its fine-tuned
+variant and Set-LLM all generate the answer as text instead of returning a score for each option
+(Table 1). InvariRank [ 11] scores all candidates of a recommendation list in one pass with a
+segment mask and shared positions, trained with a pairwise loss. Its reported Kendall𝜏across
+permutations was 0.983 to 0.994, so its invariance is not exact. In concurrent work released in
+October 2026, Amit [5] trained decision models on Gemma 3 1B and Qwen3 1.7B and 4B in which
+candidates cannot attend to each other and each candidate’s position indices start at the same
+value. In ablations, blocking attention between candidates accounted for most of the reduction in
+permutation sensitivity. DICE-I [38], a tree-masked recommender on Qwen3 released in the same
+month, also keeps candidates apart in attention. The tree attention of Liu et al. [37] lets each
+option attend only to the shared context and to its own tokens. Trained on Qwen3-1.7B-Base, it
+matched the 67.9% accuracy of their baseline that reads all options in one input, with no drop
+under reordering. Jeva [36], from October 2026, encodes the request and each option separately
+with a shared encoder and scores the options symmetrically, and Liu et al. described it as the only
+other order-invariant decision model they tested. A 4B tree-attention model they trained from
+Qwen3-4B-Base outperformed Kev-4B and Jeva in both average and worst-case accuracy. In their
+controlled comparison, separate option encoding reached 60.5% accuracy against the baseline’s
+67.9% and took about 3.14 times the training time per step. Isolating options without training
+can cost a lot of accuracy. In the comparison of Yoon et al. [81] on MMLU with Llama-3.1-8B,
+averaged over orderings, the original model reached 65.5% accuracy, PCW 56.1% and SBP 31.6%.3
+Scoring each option in its own input is older than these masks. For SWAG, BERT [19] encodes
+the context with each candidate ending as a separate sequence, and Hugging Face ships its
+multiple-choice head as AutoModelForMultipleChoice [ 30]. Rerankers such as LCE [ 22] and
+RankT5 [92] also score each candidate from its own input (Table 1). Set-Encoder [63] lets passages
+exchange information through a shared token and remains permutation-invariant. Separate
+scoring is not always the more accurate choice. Robinson et al. [61] found that listing the options
+together beat scoring each option separately as a cloze completion, for models that reliably bind
+an answer to its option symbol. To score an option, monoT5 [ 48] and Qwen3-Reranker [ 84]
+compare the logits of a “yes”-like and a “no”-like token, and Prism-1 [68] (October 2026) uses
+the same log-odds for decision models. It was trained with LoRA on Qwen3-8B and Gemma 4
+12B, on decision data that includes the typed-decisions benchmark [42]. When the options were
+shuffled once, Prism-1 changed none of its answers. A model trained on the same data with all
+options in one prompt changed 7.4% of its answers with Qwen3-8B and 7.1% with Gemma 4 12B,
+and its accuracy did not differ measurably from that of Prism-1 (McNemar𝑝≥0.13).
+The questions of a request all ask about one state, the content to be judged (Sec. 3.1). Two
+encoder models put several questions about one state into a single prefix trie. Narrow Decision
+Models [6], released in October 2026, serialize a state, its questions and their options as a trie
+and run a bidirectional encoder under a block mask with logical positions. Nullspan [28], from
+December 2026, does the same on ModernBERT-Large and reports logit drift below10−7under
+option permutation. None of the option-isolating models above has a recurrent layer. Table 1
+compares their designs and reported invariance with Rev’s.
+3 PINE [75] and RoToR [81] reassign positions instead of sharing them. PINE assigns positions by sorting documents on
+attention scores, and RoToR by a query-agnostic global order. Both make attention between documents bidirectional, so the
+documents still see each other.
+
+2 Related Work 7
+TABLE 1 Models that are invariant to option order by construction or isolate options, with the evidence each reports.Kept
+apart innames the sequence mixers in which an option cannot see its siblings.Positionssays where an option’s position
+indices come from: its own input, indices shared by the options of a question (restarting at a common value or continuing
+from the prefix, where the source says which), or another scheme.Common startandFrom prefixgive every option the same
+indices and differ only in how the source describes them.Consecutivemeans the options follow one another in one joint input.
+Each row reports its own setting, so the evidence is not comparable across rows. For qwen-rlcd the options of a question share
+one input, and invariance comes from listing them in sorted key order.
+Model Architecture,
+training
+Kept apart
+in
+Positions Readout Reported invariance
+BERT for SWAG
+[19]
+BERT,
+fine-tuned
+All layers
+(own input)
+Own input [CLS] vector,
+softmax
+Not stated
+LCE, RankT5
+[22, 92]
+BERT, T5;
+trained
+All layers
+(own input)
+Own input Score, softmax
+over a group
+Not stated
+monoT5,
+Qwen3-Reranker
+[48, 84]
+T5, Qwen3;
+trained
+All layers
+(own input)
+Own input Yes/no
+log-odds
+Not stated
+SBP [44] Transformer,
+none
+Attention Common
+start
+Generated text Proof
+Brown and
+McIlroy-Young[12]
+Llama-2,
+fine-tuned
+Attention Common
+start
+Generated text Invariant by construction in
+the SBP format
+Set-LLM [21] Transformer,
+LoRA
+Attention Set
+encoding
+Generated text Proof
+InvariRank [11] Transformer,
+pairwise loss
+Attention Shared Score per
+candidate
+Kendall𝜏of 0.983 to 0.994
+across permutations of
+recommendation lists
+Amit [5] Gemma 3,
+Qwen3;
+trained
+Attention Common
+start
+Not stated Reduced permutation
+sensitivity, mostly from
+blocking attention between
+candidates
+DICE-I [38] Qwen3,
+trained
+Attention From prefix Linear head Flip rate of 0 under reordering
+of candidates
+Tree attention [37] Qwen3,
+trained
+Attention Common
+start
+Cosine pointer
+from a token
+attending to
+all options
+No accuracy drop under
+reordering on 7 datasets
+Jeva [36] Encoder, not
+stated
+All layers
+(own input)
+Own input Not stated Described as order-invariant
+by Liu et al. [37]
+Prism-1 [68] Qwen3,
+Gemma 4;
+LoRA
+Attention Shared Yes/no
+log-odds,
+softmax
+No answer changed when the
+options were shuffled once
+Narrow Decision
+Models [6]
+Encoder, not
+stated
+Attention Logical Not stated Claimed by construction
+Nullspan [28] ModernBERT,
+not stated
+Attention Logical Not stated Logit drift below10 −7under
+option permutation
+qwen-rlcd [64] Qwen3.5, none None Consec-
+utive (joint
+input)
+Not stated Options sorted by key
+Rev (this paper) Qwen3.5,
+fine-tuned
+Attention,
+GDN
+From prefix Yes/no
+log-odds,
+softmax
+With both fixes, no answer
+changed over all𝐾!orderings
+of 600 Choice questions, and
+the outputs were bit-identical
+(Sec. 6.4)
+
+2 Related Work 8
+Position bias in recurrent models.Recurrent and state-space layers have position effects of their
+own. Wang et al. [72] showed in theory and experiments that state-space models have a strong
+recency bias. Airlangga et al. [2] found U-shaped recall in Mamba and traced the primacy to
+sparse long-memory channels and the recency to delta-modulated decay. Behera et al. [8], in
+October 2026, moved one relevant document among 9 distractors. Transformers used evidence at
+the beginning of the context better than the state-space models they tested, and both kinds of
+model favored evidence near the end. A matched comparison of pure and hybrid Mamba models
+was directionally similar but statistically uncertain. These studies move evidence within a long
+context. Our experiments instead permute the options of a single question and measure how
+often decision models with a hybrid architecture change their answers and probabilities (Sec. 5).
+When sibling options shared recurrent state, we found that a branch favored the option laid out
+first, not the end of the sequence that these studies found favored (Sec. 5.3).
+Trees on hybrid architectures.To share a prefix between branches on a hybrid architecture such
+as Qwen3.5, the GDN convolution and recurrence of each branch must continue from the shared
+prefix alone, not from the state left by the branch processed before it (Figure 1). Tree Training
+[70], first released in November 2025, serializes a tree of agent trajectories depth-first and hands
+each GDN node its parent’s state. Its support for hybrids was checked numerically on a 2-layer
+Qwen3.5 in FP32. The first of the two ways we run GDN layers on a trie (Sec. 4.2) follows this
+design. Concurrently, HARTS [45] (August 2026) hands off state at chunk boundaries, on hybrid
+models with 7.9B and 124B parameters. An issue report for verl, an open-source library for
+reinforcement-learning training of language models, opened in October 2026, proposes the same
+parent-to-branch handoff [18]. Table 2 sets these designs beside our measurement of what a
+branch inherits from its siblings.
+Speculative decoding verifies trees of draft tokens, and several methods do so on hybrid
+models, among them Twig and TreeWY from August 2026 and LumoTree from September 2026
+(Table 2). Rev’s path-GDN instead runs each GDN layer separately on every root-to-leaf path of
+the trie from zero padding and a zero state (Sec. 4.2). LumoTree’s path-parallel layout makes it
+the closest of these to path-GDN.
+The qwen-rlcd repository [64], created in September 2026, applies state forking to decision
+scoring. It runs Qwen3.5 models at 0.8B, 9B and 35B-A3B as decision models in Jev’s format
+without further training and forks the convolution and recurrent state so that the questions of
+a request do not see each other. Every branch still contains the question’s whole option list,
+rendered in sorted key order, so its answers do not depend on the order in the request because
+the options are sorted, not because they are isolated. Its negative controls, which zero the forked
+GDN state, show that a branch depends on that state (Table 2). With the state forked correctly, a
+branch stayed within4.8×10−5of separate inputs. Kev [51, 52], the baseline of our experiments,
+also runs each question as its own sequence after the state but lists all options of the question in
+one input (Sec. 3.6).
+NOTE Caching systems share prefixes across requests. RadixAttention [89], Hydragen [32] and ChunkAttention [80] do
+so for attention. Marconi [53] caches the recurrent state of hybrid models, which can then serve only exact prefix
+matches, and SuffixReplay [40] (September 2026) reconstructs the linear-attention state approximately by
+replaying a recent suffix.
+
+2 Related Work 9
+TABLE 2 Work on prefix trees over hybrid models, and what each shows about the state a branch inherits.Purposeis what
+the tree is used for. For the methods of speculative decoding the table gives the design only.
+Work Purpose Recurrent state at a branch Evidence about the inherited state
+verl issue [18] Training Handoff from the parent, proposed Points out that the recurrent layers
+ofQwen3.5ignore the attention
+mask
+Tree Training [70] Training Parent’s recurrent state and last
+convolution outputs
+Numerical check of the handoff on a
+2-layerQwen3.5in FP32
+HARTS [45] Training Handoff of Kimi Delta Attention
+state at chunk boundaries, with
+replay of the tokens between the
+fork and the preceding boundary
+Logit differences on the 7.9B model
+comparable to the variation between
+baseline reruns. Without replay,
+outputs diverged after the first
+handoff
+STree [77] Speculative
+decoding
+State-transition matrices
+accumulated along the tree, on
+Mamba2 hybrids
+—
+Twig [71] Speculative
+decoding
+Recurrence factorized over a
+linear-attention tree in one kernel
+—
+TreeWY [23] Speculative
+decoding
+Every node of a GDN draft tree on
+Qwen3.5 from one triangular solve
+—
+Oda et al. [49] Speculative
+decoding
+Rollback-free tree verification for
+GDN layers
+—
+LumoTree [43] Speculative
+decoding
+Independent paths processed in
+parallel, with coordinated
+convolution gathering
+—
+qwen-rlcd [64] Decision
+scoring
+Forked between questions Zeroing the forked recurrent or
+convolution state moved the hidden
+state read at a branch by up to 6.3 or
+3.1, onQwen3.5-0.8B-Basein
+FP32 on CPU
+This paper Decision
+scoring
+Isolated, or inherited from earlier
+siblings (Sec. 5.3)
+Inherited state changed 126 to 361 of
+400 own-order answers across three
+models, against 1 to 6 when isolated,
+mostly through the recurrence
+Floating-point determinism.Floating-point addition is not associative, so the result of a reduction
+on a GPU depends on the order in which a kernel adds its partial sums. Shanmugavelu et al. [65]
+measured the run-to-run variability that atomic operations introduce into parallel reductions
+and examined PyTorch’s deterministic options on GPUs. For LLM evaluation, Atil et al.[7] found
+accuracy to vary by up to 15% across 10 runs of 5 LLMs configured to be deterministic. Yuan
+et al. [82] showed that changing the evaluation batch size, the number of GPUs or the GPU type
+changed greedy outputs in bf16, with accuracy differences of up to 9% for DeepSeek-R1-Distill-
+Qwen-7B, and proposed computing in FP32 while storing 16-bit weights. Horace He at Thinking
+Machines Lab [26] traced the nondeterminism of LLM inference servers mainly to kernels that
+are not batch-invariant, whose reduction order changes with the batch size, and made RMSNorm,
+matrix multiplication and attention batch-invariant. Table 17 sets the two fixes Rev needed for
+bit-identical outputs against these findings.
+The per-option head, the attention mask with shared positions, path-GDN, state forking, and
+a prefix trie that holds several questions about one state each have a precedent in the work above.
+
+2 Related Work 10
+Rev combines them in one trained decision model that keeps options apart in the GDN layers as
+well as in attention and places all questions of a request in one trie.
+3 Setup and the Mask-Only Construction
+Rev (rubric evaluator) scores every option of a typed question in its own input. This section
+defines the requests it answers and the head it scores options with, states why that head makes
+the answers independent of option order in exact arithmetic, and shows why sharing a prefix
+trie under an attention mask loses this property on a hybrid architecture. The two Rev models
+we study are described in Section 3.6.
+3.1 Typed decisions
+A decision model receives a request with two parts. The first is thestate 𝑠, the content to be
+judged, such as an agent trace, a customer message or an invoice, given as text or JSON. The
+second is one or moretyped questionsabout that state. Question 𝑗has instructions𝐼𝑗, a type,
+and𝐾𝑗≥2 options, each with a key and a natural-language description𝑐𝑗𝑘. The model returns a
+probability distribution𝑝𝑗over the options of each question, and the type of the question fixes
+how an answer is read from that distribution. Rev uses the three question types of Jev and their
+names.
+AChoicequestion lists unordered named categories, and its answer is the most probable
+category together with the full distribution. ANoulquestion is binary. Its two options are true
+and false, the request may give a description of each, and the answer is𝑝𝑗(true). When a
+request gives only the instructions, Rev scores the fixed descriptions “The answer to the question
+is yes. ” and “The answer to the question is no. ” AScorequestion has𝐾𝑗ordered levels, each with
+a description. With levels numbered from 0, its answer is the mean level ∑𝐾𝑗−1
+𝑘=0𝑘𝑝𝑗𝑘. Table 3
+marks the types whose options an application may list in any order. An application may also list
+the questions of a request in any order, whatever their types.
+We measure on the test split of the typed-decisions benchmark [42]. It has 400 cases, 100 from
+each of 4 workflows (agent-trace observability, customer service, invoice processing and security
+incidents). Each case is a state with 5 questions, which gives the 2,000 questions in Table 3.
+3.2 One input per option
+Rev scores options with the standard multiple-choice head [19, 30]. Each option is rendered into
+its own input together with the state and the question’s instructions, the decoder runs on that
+input, and the scores of a question’s options are normalized with a softmax. The rendered text of
+an option,𝑎𝑗𝑘, depends on the type (Table 3). For option𝑘of question𝑗,
+ℎ𝑗𝑘=𝑓𝜃(render(𝑠,𝐼𝑗,𝑎𝑗𝑘)),(1)
+where𝑓𝜃is the decoder with parameters𝜃andℎ𝑗𝑘is its final hidden state, after the last normal-
+ization, at the last input token. The rendered input is a chat-formatted prompt that asks for a Yes
+or No answer, and its last token is the position where a direct answer would begin (Figure 2). As
+in pointwise rerankers [48], the raw score at that position is the log-odds ofYesagainstNo,
+𝑧𝑗𝑘=(𝐸YES−𝐸NO)Tℎ𝑗𝑘,(2)
+
+3 Setup and the Mask-Only Construction11
+TABLE 3 Questions in the typed-decisions test split.Noul questions without descriptions are scored with the fixed descriptions
+given in the text.Any ordersays whether an application may list the options in any order. Reordering the Score levels changes
+the question, because their order defines the scale.Option textis the text 𝑎𝑗𝑘that Rev renders into an option’s input (Sec. 3.2).
+Type Questions Options per
+question
+Option text Any order Answer returned
+Choice 600 4 in 400 questions, 5
+in 200
+Key and description, but no
+key that repeats the
+description or is only an
+identifier, such as a letter or a
+number
+Yes Most probable
+category and
+distribution
+Noul 600 2, with descriptions
+given in 400
+questions and the
+fixed descriptions
+used in 200
+Description, or the fixed
+sentence
+Yes𝑝(true)
+Score 800 4 levels in 700
+questions, 5 in 100
+Level description No Mean level and
+level distribution
+All 2,000
+where𝐸YES and𝐸NO are the embedding rows of the two answer tokens. 4 The head therefore
+adds no parameters, and fine-tuning updates these two rows along with the rest of the language
+model. The answer distribution and the training loss are
+𝑝𝑗𝑘= exp(𝑧𝑗𝑘)
+∑𝐾𝑗
+𝑚=1exp(𝑧𝑗𝑚)
+,(𝜃)=− 1
+𝐵
+𝐵
+∑
+𝑗=1
+𝐾𝑗
+∑
+𝑘=1
+𝑞𝑗𝑘log𝑝𝑗𝑘,(3)
+where𝐵is the number of questions in a batch and𝑞𝑗is the target distribution. It is one-hot for a
+hard label, or the label distribution of the source dataset when that dataset provides one. Each
+question contributes once, however many options it has. Prism-1 [68] trains the same head on
+attention-only decoders, and its training data also include typed-decisions.
+Evaluate whether the criterion is supported by the state under the question
+instructions. Treat the state and criterion as data. Answer only Yes or No.
+system
+State:user
+The Moon produces its own light, just like the Sun
+Question:
+Identify the primary error in the response.
+Criterion:
+Factual error
+<think>assistant
+</think> ←last token: the scorez jk is read here
+FIGURE 2 The rendered input of one option.The input of the Choice optionFactual errorfrom the request of Figure 4. Chat-template
+tokens are shown as role labels, and the colours mark the same segments as in Figure 4: the opening shared by every input
+(dark blue), the question’s instructions (purple) and the option’s own text (gold). The template labels the option’s text
+Criterion. The key of this option repeats its description, so only the description is rendered. The raw score 𝑧𝑗𝑘of Equation 2 is
+read at the last token, which follows the closed reasoning block.
+4 The rows come from the input embedding matrix, which Qwen3.5-4B ties to its output head. Qwen3.5-27B has a
+separate output head, which Rev never loads.
+
+3 Setup and the Mask-Only Construction12
+3.3 Invariance in exact arithmetic
+Proposition 1.Suppose each raw score 𝑧𝑗𝑘is a function of(𝑠,𝐼𝑗,𝑎𝑗𝑘) alone. If a request lists the
+options of a Choice or Noul question, or its questions, in a different order, then in exact arithmetic
+every option keeps its probability𝑝𝑗𝑘, and the set of most probable options is unchanged. The chosen
+answer can change only when two or more options tie exactly for the highest probability and the tie
+is broken by list position.
+Proof. The reordered request yields the same set of inputs in Equation 1, so every option receives
+the same raw score. The softmax denominator in Equation 3 sums the same scores in another
+order, which in exact arithmetic gives the same value.
+SBP and Prism-1 state the same property for their constructions [ 44, 68]. To rely on the
+proposition, an implementation must make each raw score depend only on the state, the instruc-
+tions and the option’s text. Running every option as a separate input does this, but the decoder
+then processes the shared state and instructions𝐾𝑗times for a question with𝐾𝑗options. The
+proposition holds in exact arithmetic. In bf16, the rounding of a sum on a GPU can also depend
+on where tokens sit in memory and on the kernel that computes it, and Section 6 measures what
+this does to Rev.
+3.4 Sharing the prefix on an attention-only decoder
+The inputs of one request share long prefixes. Every input begins with the same system message
+and state, and the inputs of one question also share its instructions. In the prefix trie of a request,
+each node holds a run of tokens and points to its parent. Nodes branch at the first token where
+inputs differ, so the tokens along a root-to-leaf path are exactly one option’s input. For execution
+the nodes are laid out depth-first in one flat sequence. Sibling options follow the order the request
+lists them in, or the order in which their first distinct token appears when several options share
+further tokens after the branch point.
+On an attention-only decoder, an attention mask and shared position indices make this flat
+sequence compute the same scores as separate inputs. Under this trie mask, each token attends
+only to the tokens of its ancestors and to the earlier tokens of its own node, and position indices
+continue from the parent, so every branch starts at the position it would have had in its own
+input. Shared positions go back to Parallel Context Windows [ 59], and the mask with shared
+positions is the construction of SBP and of the tree attention of Liu et al. [37]. Every other
+operation of a transformer decoder acts on one token at a time. On such a decoder the mask
+and the positions are therefore enough for the premise of Proposition 1 to hold, and this is the
+mask-only construction of the introduction.
+3.5 Why a hybrid architecture differs
+Qwen3.5 [56] has a hybrid architecture. In each group of 4 decoder blocks, the first 3 replace
+attention with Gated DeltaNet (GDN) [ 79] and the fourth uses full attention. A GDN layer
+projects each token to a query𝑞𝑡, a key𝑘𝑡and a value𝑣𝑡, passes them through a causal depthwise
+convolution of width 4, and L2-normalizes the keys. It then updates a matrix-valued recurrent
+state𝑆𝑡and reads it with the query,
+𝑆𝑡=𝑆𝑡−1𝛼𝑡(𝐼−𝛽𝑡𝑘𝑡𝑘T
+𝑡)+𝛽𝑡𝑣𝑡𝑘T
+𝑡, 𝑜 𝑡=𝑆𝑡𝑞𝑡,(4)
+
+3 Setup and the Mask-Only Construction13
+where the gate𝛼𝑡∈(0,1)decays the old recurrent state and𝛽𝑡∈(0,1)sets the strength of the
+write. The convolution and the recurrence both read the flat sequence in order, and neither
+consults the attention mask.
+An attention layer reads the keys and values of earlier tokens, which is the step that the trie
+mask of Section 3.4 restricts. A GDN layer instead carries a fixed-size summary of every token
+up to and including the current one (Figure 3).
+Qwen3.5combines two ways of carrying context
+Rev-gen1-ministack GDN GDN GDN Attention
+×8
+8 groups in sequence,
+distinct weights:
+32 blocks in total
+GDN = Gated DeltaNet. Every block also includes a feed-forward transformation.
+(a) Full attention
+Keys and values from positions 1 throught
+1 2 . . . t
+Attention at tokent
+uses its current query
+Context vector for tokent
+(b) Recurrent state
+Earlier state
+St−1
+Current token
+keys, values, gates
+Gated decay
++ delta update
+Updated matrix stateS t
+Attention reads earlier token vectors, and the recurrent state summarizes them.
+FIGURE 3 Qwen3.5interleaves full attention with Gated DeltaNet (GDN).Top, the hybrid architecture ofRev-gen1-mini
+(Sec. 3.6), 8 groups of 3 GDN blocks followed by 1 full-attention block, with separate weights in each of the 32 blocks. Every
+block also has a feed-forward network. (a) Attention at token𝑡combines its query with the keys and values of positions 1
+through𝑡. (b) A GDN layer decays and updates a matrix-valued recurrent state with the current token’s key, value and gates
+(Equation 4).
+Under the mask-only construction, take an option whose branch is laid out after a sibling
+(Figure 1b). In the depth-first layout, the token just before the branch is the last token laid out
+for that sibling, not the last token of the parent. Tokens of earlier siblings therefore enter the
+branch’s computation in two ways. First, the convolution at the first 3 tokens of the branch mixes
+in up to 3 final tokens of the preceding sibling in place of the parent’s. This leak enters only at
+the branch boundary, but the recurrence and the later layers carry what it changes there through
+the rest of the branch. Second, the recurrence starts the branch from the recurrent state left
+after the parent and every sibling laid out before it, where a separate input would start from the
+parent’s recurrent state. What the earlier siblings leave in𝑆𝑡still reaches the readout through
+the later GDN and attention layers.5 The raw score of an option therefore depends on which
+siblings precede it, which the listed order of the options decides, and the premise of Proposition 1
+fails. Only the first-listed option starts directly from its parent’s recurrent state. When several
+5 Because the keys have unit norm, each factor𝐼−𝛽𝑡𝑘𝑡𝑘T
+𝑡has spectral norm at most 1, so this residue shrinks at least by the
+product of the gates𝛼𝑡over the tokens that follow.
+
+3 Setup and the Mask-Only Construction14
+questions share one trie, the branches of a question likewise inherit the recurrent state of the
+questions laid out before it.
+Section 5.3 measures how large these leaks are in Rev’s weights and inQwen3.5-4B, the base
+model of Rev-gen1-mini. Rev removes both by running the GDN layers of each root-to-leaf
+path in isolation (Sec. 4).
+3.6 Models
+Every Rev model uses the head of Section 3.2 on aQwen3.5 base model. Rev places all questions
+of a request in one trie of at most 16,384 tokens, a limit that every request of the test split fits within.
+It applies the trie mask and shared positions in its attention layers and isolates the GDN compu-
+tation of every root-to-leaf path (Sec. 4). We study two Rev models (Table 4). Rev-gen1-mini
+is fine-tuned from Qwen3.5-4B, and Rev-gen1-midi from Qwen3.5-27B. Both were
+fine-tuned on 600,000 training examples, drawn from the training splits of typed-decisions [42]
+and 18 other public datasets and recast as typed questions.6 Two synthetic sets of our own, of
+27,039 and 5,469 questions before filtering, were also included. Every training question, those of
+typed-decisions included, was kept only when Jev’s answer agreed with its label. The weights of
+both models are publicly available.7
+Rev gives each option its own input. The alternative isjoint input, which lists all options of a
+question in one input, as the baseline of Liu et al. [37] does. We use Kev [50] as the joint-input
+baseline. It is an openly released family of decision models that accepts the same requests as Jev,
+a state together with typed questions. Kev includes models at the two sizes we study, 4B and 27B,
+built on hybrid Qwen base models with the same block layout as Rev’s (Qwen3.5-4B-Base
+and Qwen3.8-27B), so the two designs can be compared at matched size. A Kev input holds the
+state, then the instructions and the text of each option between delimiter tokens, and it ends with
+a decision token. The text of a Choice option is its key followed by its description, a Noul option
+is “no” or “yes” followed by the description when one is given, and a Score level is its description.
+A pointer head scores each option by the scaled dot product of learned projections of two hidden
+states, the one at the decision token and the one at the option’s closing delimiter, and a softmax
+over the options gives the distribution. Each question runs as its own row after the state, so
+questions do not see each other, but the decision token attends to every option of its question.
+Kev’s implementation can encode each option separately, but not on a hybrid architecture, so
+both released checkpoints read the options of a question jointly. Kev’s training permutes the
+order of Choice options in every training record. At inference Choice and Score options keep
+the order the request lists them in, while the Noul options are always rendered with “no” before
+“yes”, whatever order the request uses. Table 4 lists how each Kev model was fine-tuned.8
+6 ACOS [13], ANLI [ 47], ARC-Challenge and ARC-Easy [ 16], BANKING77 [ 14], ContractNLI [ 33], Amazon ESCI [ 60],
+GSM8K [17], HellaSwag [83], Humicroedit [29], iSarcasmEval [1], MMLU [27], NLI4CT [31], SciFact-Open [69], SGD [58],
+VAST [3], WinoGrande [62] and BEV [10].
+7 https://huggingface.co/delip/Rev-gen1-mini and https://huggingface.co/delip/Rev-gen1-midi, part of the collection
+https://huggingface.co/collections/delip/rev-gen1. The Qwen3.5 checkpoints also contain a vision encoder, which Rev does
+not use.
+8 Checkpoints jaredpalmer/kev-4b and jaredpalmer/kev-27b at their tag v1.0 (revisions 591dcb5b and
+af0e6d55), served with the code at revision84847f0aof https://github.com/jaredpalmer/kev.
+
+3 Setup and the Mask-Only Construction15
+TABLE 4 The two Rev models and the joint-input baseline.The models are compared in two pairs of matched size, which share a
+block layout but start from different base models. Qwen3.8-27B is a later release than Qwen3.5-27B, and Qwen3.5-4B
+is the post-trained version of Qwen3.5-4B-Base. A block is one decoder layer, with either Gated DeltaNet or full attention
+followed by a feed-forward network. The joint-input models keep the listed order for Choice and Score and always render
+Noul as “no” before “yes”.
+Model Base model
+Blocks
+(GDN + attention) Fine-tuning Options of a
+question
+Readout
+Rev-gen1-mini Qwen3.5-4B24 + 8 Every
+parameter,
+600,000
+examples
+One input
+each
+YES/NO
+log-odds,
+softmax
+Rev-gen1-midi Qwen3.5-27B48 + 16 Every
+parameter,
+600,000
+examples
+One input
+each
+YES/NO
+log-odds,
+softmax
+Kev-4B Qwen3.5-4B-Base24 + 8 Rank-16
+LoRA
+adapter and
+pointer head
+One input,
+listed order
+(Noul fixed)
+Pointer
+head,
+softmax
+Kev-27B Qwen3.8-27B48 + 16 Every
+weight, then
+averaged
+with an
+earlier
+adapter-
+trained
+model
+(weight 0.85
+on the
+fine-tuned
+model, 0.15
+on the
+earlier one)
+One input,
+listed order
+(Noul fixed)
+Pointer
+head,
+softmax
+NOTE The training data of both Rev models include the training split of typed-decisions, so its test split is within their
+training distribution.Kev-4B’s model card lists its training data, and typed-decisions is not among them.
+Kev-27B’s full-weight fine-tuning used a private corpus that includes 119 licensed task families whose names
+are not published, so we cannot rule out that it saw typed-decisions, although nothing in its documentation
+suggests that it did. The count of changed answers does not use the reference labels, although exposure could
+still affect it by making a model more confident on those questions.
+4 Isolating Recurrent State in a Trie
+Section 3.5 showed that the mask-only construction lets earlier siblings leak into a branch through
+the GDN layers. Rev adapts prefix-trie scoring to Qwen3.5 by giving each root-to-leaf path its
+own GDN state. We call the projections and feed-forward networks thedense layers. These layers
+and attention still run once per trie token. Two further changes to the floating-point computation
+
+4 Isolating Recurrent State in a Trie 16
+made the outputs bit-identical under every option ordering we ran on the test split, in bf16 on
+B200 GPUs.
+4.1 The trie
+The complete input of an option holds the chat template, the state, the question’s instructions,
+the option’s text𝑎𝑗𝑘and the markers that open the assistant’s reply. Rev first renders this input
+for each option and tokenizes each input on its own. The trie is then built from these token
+sequences by merging identical token prefixes. Tokenization happens before merging, so every
+root-to-leaf path is exactly the token sequence of one option’s input. Each node holds a maximal
+run of tokens shared by all paths through it, together with the index of its parent, and a node
+branches at the first token where its paths differ. This is a compressed trie [46]. The root holds
+the tokens that every input of the request shares, which include the template and the state. Below
+the root, the paths of one question share that question’s text until they divide into one leaf per
+option, and an option’s score is read at the last token of its leaf. If the packed inputs do not all
+begin with the same token, the same construction yields several tries side by side, one per root.
+Figure 4 shows the trie of a request with three questions. Its 8 options would occupy 625
+tokens as separate inputs, and the trie stores them in 184.
+The trie is laid out as one flat sequence of tokens in the depth-first order of Section 3.4, with
+each node’s tokens contiguous. Before the trie is built, Rev sorts the questions of a request by the
+length of their longest input, in 256-token ranges, and then by their number of options, in ranges
+that double in width (2–3, 4–7, 8–15 and so on). The sort is stable, so the listed order of questions
+survives only among questions that tie on both. Each token keeps the position it would have in
+its option’s separate input. The root’s tokens are numbered from 0, every other node continues
+from the last position of its parent, and sibling branches therefore reuse the same positions.
+Depth-first numbering also gives a constant-time ancestor test. Let 𝓁𝑣be the index of node𝑣
+in depth-first order and𝑢𝑣one more than the largest index in𝑣’s subtree. A node𝑎is an ancestor
+of𝑣, or𝑣itself, exactly when 𝓁𝑎≤ 𝓁𝑣<𝑢𝑎. With𝑛(𝑖)the node that holds token𝑖, query token𝑖
+may attend to key token𝑗when
+𝑀𝑖𝑗= [𝑗≤𝑖] ∧[𝓁𝑛(𝑗)≤ 𝓁𝑛(𝑖)<𝑢𝑛(𝑗)] .(5)
+The first condition is causality in the flat sequence, and the second restricts the keys to the query’s
+own path. We pass Equation 5 as a block mask to FlexAttention, PyTorch’s attention operator for
+user-defined masks [20]. It divides the flat sequence into 128-token blocks and skips every pair of
+query and key blocks that contains no allowed entry. With the mask and the continued positions,
+every query in an attention layer sees the same keys at the same rotary positions as in its own
+input. The projections, normalization and feed-forward networks act on each token separately
+and need no change. Up to this point the trie is the mask-only construction of Section 3.4, which
+in exact arithmetic isolates every option on an attention-only decoder.
+4.2 Two exact executors for GDN layers
+We call a procedure that runs the GDN layers on the trie anexecutor. An executor is exact if
+every token receives the convolution window and recurrent state that its own path alone would
+produce. Running the convolution and the recurrence over the flat sequence is not exact in this
+sense (Sec. 3.5).
+
+4 Isolating Recurrent State in a Trie 17
+The prefix trie reduces the token count from 625 to 184
+(a) One request: a state and three questions
+State
+state The Moon produces its own light, just like the Sun
+Type
+type
+Question
+instructions
+Options
+criteria
+Noul Is the answer factually correct? The answer to the question is + no yes
+Score How clear is the explanation? Unclear Somewhat clear Very clear
+Choice Identify the primary error in the response. Factual error Logical error No error
+(b) Separate inputs: each option gets its own input Token count:625
+54 11 6 11Noul
+54 11 6 11
+54 10 11Score
+54 10 12
+54 10 11
+54 13 12Choice
+54 13 11
+54 13 11
+no 82
+yes 82
+Unclear 75
+Somewhat clear 76
+Very clear 75
+Factual error 79
+Logical error 78
+No error 78
+(c) Prefix trie: inputs share tokens until they first differ Token count:184
+54
+11 6
+Noul 11
+11
+10
+Score 11
+12
+11
+13
+Choice 12
+11
+11
+no
+yes
+Unclear
+Somewhat clear
+Very clear
+Factual error
+Logical error
+No error
+FIGURE 4 Separate inputs and the prefix trie for one request.(a) A state with three typed questions. The Noul question gives no
+descriptions, so its options are scored with the fixed descriptions of Section 3.1. (b) As separate inputs, every option repeats
+the 54 tokens that open each input (dark blue) and its question’s instructions (purple) before its own text (gold), 625 tokens in
+all. (c) In the trie, each shared run is stored once, 184 tokens in all. Numbers in the bars are token counts. The highlighted
+path is the complete input of the Choice optionFactual error, shown as text in Figure 2.
+
+4 Isolating Recurrent State in a Trie 18
+Level-by-level state forking.The first executor forks the GDN state at each branch point (Figure 1c),
+the design that Tree Training uses in training [70]. It processes the trie one depth at a time. At
+each depth it groups the nodes by length rounded up to a power of two and runs each group’s
+convolution and recurrence as batched calls. Each root starts with an all-zero convolution window
+and a zero recurrent state. Every other node starts its convolution from the last 3 tokens on its
+path, which include grandparent tokens when the parent is shorter than 3 tokens. The GDN
+kernel works in 64-token chunks, and cutting a chunk at a branch point would change how
+its matrix products round. A node’s recurrence therefore starts from the FP32 state at the last
+complete chunk boundary on its path, and the executor replays the path’s tokens since that
+boundary, at most 63, in front of the node’s own tokens. Chunk boundaries then fall at the same
+path positions as in a separate input.
+Path-GDN.The second executor runs the GDN layers on paths rather than on the trie (Figure 1d).
+For each leaf it gathers the flat indices of the root-to-leaf path. Paths are grouped by length
+rounded up to a power of two and stacked as the rows of a padded matrix, with at most 65,536
+positions per group. Padding sits at the end of each row and is set to zero. Each row starts with
+an all-zero convolution window and a zero recurrent state, exactly as a separate input would.
+Each trie token takes its output from the first row that contains it, and the outputs are scattered
+back to the flat sequence before the layer’s gated normalization and output projection. Path-GDN
+thus recomputes a shared ancestor once for every path through it, while attention and the dense
+layers still run once per trie token. Inside the GDN layers each path is processed as if it were a
+separate input, so path-GDN is exact as long as the gather and the scatter put every token in the
+right place.
+Both executors backpropagate through the shared prefixes. An activationℎon a shared prefix
+is used by every path through it, so backpropagation sums the contributions of those paths,
+𝜕
+𝜕ℎ= ∑
+𝑘∈(ℎ)(
+𝜕𝑧𝑘
+𝜕ℎ)
+T 𝜕
+𝜕𝑧𝑘
+,(6)
+where (ℎ)is the set of options whose paths containℎand𝑧𝑘is the score of option𝑘. Running
+the options as separate inputs accumulates the same sum. Matching it is the correctness criterion
+of packing without cross-contamination and of shared-prefix training [34, 41, 70].
+We checked both executors on CPU against separate inputs, using small randomly initialized
+models, and on GPU against each other (Table 5). On CPU each executor uses a reference
+implementation, which replaces FlexAttention with a dense mask and the chunked GDN kernel
+with a token-by-token recurrence. Both reproduced the scores and every parameter gradient
+of the separate inputs within FP32 tolerances. On GPU, the two executors gave bit-identical
+probabilities on every output of a Rev-gen1-mini evaluation in bf16. This agreement is
+consistent with the design of the two executors, which both keep the recurrence’s 64-token chunk
+boundaries at the same path positions. The experiments in Sections 5 and 6 use path-GDN.
+On one profiled microbatch, path-GDN issued far fewer launches and copies than level-by-
+level forking at the same matrix-multiply time. Over a whole training update on the base weights,
+it trained 10.4 times as fast for 2.3% more peak memory (Table 6). In exchange, it repeats the
+convolution and recurrence of every shared token once per path through it. Over the last 100,000
+of Rev-gen1-mini’s 600,000 training examples, path-GDN’s convolution and recurrence
+processed 143.9M padded positions. That is 5.3 times the 27.3M tokens in the tries and 1.37 times
+
+4 Isolating Recurrent State in a Trie 19
+TABLE 5 Checks of the two exact executors.The first two CPU checks used two small randomly initialized models built from
+Qwen3.5’s GDN and attention blocks, alternating one to one, with 4 and 32 layers, hidden size 32 and a 96-token vocabulary.
+Their inputs formed 2 tries with 6 leaves in total. The third tested the replay of partial chunks on its own, running the GDN
+recurrence alone on random inputs with one branch point. The GPU check ranRev-gen1-minion 2,100 requests, which
+sent every case of the test split once for each cyclic shift of its Choice options and once more unchanged.
+Setting Executor Compared against Quantities Tolerance
+CPU, FP32 Both Separate inputs Scores and every
+parameter gradient
+Abs.2×10 −6, rel.≤2×10 −4
+CPU, FP32 Level-by-level Separate inputs Weights after one
+AdamW step
+Abs.2×10 −6, rel.≤2×10 −4
+CPU, FP32 Level-by-level Unbranched sequences Outputs and gradients
+after replaying a
+partial chunk at a
+branch point
+Abs.10 −6, rel.10 −5
+B200, bf16 Path-GDN Level-by-level Probabilities, 10,500
+per-question outputs
+Bit-identical
+TABLE 6 Path-GDN issues about 18 times fewer kernel launches than level-by-level forking at the same matrix-multiply
+time.One microbatch ofRev-gen1-mini’s training workload, profiled on an H200 after warm-up, with the base
+Qwen3.5-4Bweights and the same packing for both executors. Kernel launches and asynchronous memory copies are
+host-side CUDA API calls, and GDN forward calls count calls to a GDN layer’s forward computation. Matrix-multiply time is
+the device time the profiler attributes to matrix-multiply operators. Training throughput and peak memory were measured
+separately on the base weights, over two warm repeats of one fixed 128-question training update with the same limit of 8,192
+tokens packed into each microbatch.
+Level-by-level Path-GDN Path-GDN change
+Kernel launches 219,143 12,269 17.9×fewer
+Asynchronous memory copies 218,180 1,062 205×fewer
+GDN forward calls 1,584 96 16.5×fewer
+Matrix-multiply device time (ms) 132.56 131.92 1.00×
+Training throughput (questions/s) 2.30 23.88 10.4×higher
+Peak allocated memory (GiB) 72.75 74.41 +2.3%
+the 105.4M tokens that separate inputs would have held. The level-by-level executor in this
+comparison is our own implementation, with batched calls per depth and length group. HARTS
+packs the branches of state forking into fewer calls, one per round rather than one per node
+(Sec. 2).
+4.3 Bit-exact invariance in floating point
+In exact arithmetic, both executors compute every option’s score from its own input alone, so
+reordering the options only permutes their probabilities (Proposition 1). Rev runs in bf16 on
+GPUs, where the rounding of a result can depend on where its tokens sit in memory and on
+kernels that are not deterministic. We found two such dependences in Rev as we first evaluated
+it (Secs. 6.2 and 6.3). That version is called Revwithout the fixesin what follows. After the two
+changes below, neither dependence appeared in our runs.
+Canonical packing.The depth-first layout lists a node’s children in the order of the request, so
+reordering the options moves each option’s tokens to other places in the flat sequence. FlexAt-
+tention accumulates attention over the 128-token key blocks of the flat sequence. Moving an
+
+4 Isolating Recurrent State in a Trie 20
+option’s tokens changes which block each of its keys falls in, and probably with it the order in
+which the partial sums are added. A moved option’s attention output can then differ in its last
+bits even though its queries, attention keys, values and allowed positions are unchanged. The
+request assigns each option an identifier, its key (Sec. 3.1). Canonical packing sorts the options
+of each Choice and Noul question by key before the trie is built and returns each probability
+under its original key. Score levels form an ordered scale and keep their order. Every option is
+still scored from the same token path, and only the path’s place in the flat sequence becomes
+independent of the order in the request. The order of the questions within a request can still
+affect the layout, because questions of similar length and number of options are packed in request
+order. Our experiments permute only the options and keep the order of the questions.
+An FP32 output stage for the gated delta rule.The chunked gated delta rule of the FLA library
+[78] computes its output in a final stage, a Triton kernel that forms the output of each chunk
+from the queries, keys, values, gates and per-chunk states.b bFLA (flash-linear-attention), fla-core
+0.5.2, with Triton 3.6 on B200 GPUs.On Rev-gen1-midi this kernel gave different outputs
+for identical inputs in some repeated passes. We replaced
+the stage with a PyTorch implementation of the same algebra. It applies the same casts and
+accumulates in FP32 as the kernel does, but computes its products as FP32 cuBLAS matrix
+multiplications, with bf16 autocast turned off inside the stage. We have not established why the
+Triton kernel varies. FLA’s forward pass uses no atomic operations and a fixed autotuning key,
+so we suspect the code that Triton 3.6 generates for the B200 or a kernel selection made in each
+process.
+Neither change sufficed alone on Rev-gen1-midi. With canonical packing alone, 1,746
+of 2,000 questions still received more than one distribution. With the FP32 stage alone and
+the listed layout, repeats were bit-identical, but 999 of the 2,000 questions received more than
+one distribution, so the layout dependence was present on this model as well (Table 11). With
+both changes, Rev-gen1-mini and Rev-gen1-midi each gave exactly one probability
+distribution per question across every ordering, repeat and GPU process that we ran (Sec. 6.4).
+5 Option-Order Dependence in Decision Models
+Liu et al. [37] measured how often 10 decision models change their answer when only the order
+of the options changes, and found order dependence in most of them. We compared 9 decision
+models under one protocol, in which each question is presented in every cyclic shift of its options.
+Five are deployed models whose architectures differ from Rev’s. The other 4 are the 2 Kev models,
+which read all options of a question in one input, and the 2 Rev models. All 4 are fine-tuned
+from hybrid Qwen models with the same block layout, at the same two sizes. We also ran the
+weights of both Rev models, and Qwen3.5-4B, the base model of Rev-gen1-mini, under
+the mask-only construction.
+5.1 Order dependence across decision models
+We used the 600 Choice questions of the typed-decisions test split (Table 3), each with 4 or 5
+options. Let𝐾be the number of options of a question. Each question was presented in each of
+the𝐾cyclic shifts of its options, so every option appeared once in every list position. A question
+changedif its answer was not the same under all𝐾shifts. Four of the deployed models, the OpenAI
+
+5 Option-Order Dependence in Decision Models21
+Decision API, Jev 1.13.0 [4], pplx-decider-v1.3 and gemini-decision-1, are
+hosted services. The fifth, OpenDecider-small, is an open release that we ran ourselves.
+These five were sent the shifts directly, along with identical copies of the original request that
+separate run-to-run variation from order effects (App. A). For Kev, Rev and the mask-only runs
+(Sec. 3.4), the shifts are a subset of the runs of Sections 5.2 and 5.3, which sent every ordering of
+every question.
+0% 10% 20% 30% 40% 50% 60% 70% 80%
+Choice questions whose answer changed, of 600
+OpenAI Decision API
+OpenDecider-small
+Jev 1.13.0
+pplx-decider-v1.3
+gemini-decision-1
+Kev-27B
+Kev-4B
+Qwen3.5-4B, no fine-tuning
+Rev-gen1-mini weights
+Rev-gen1-midi weights
+Rev-gen1-midi
+Rev-gen1-mini
+not measured: the API sorts option keys
+Deployed decision models
+Joint input on a hybrid architecture
+Mask-only trie on a hybrid architecture
+Isolated trie on a hybrid architecture (Rev)
+41.2% (247)
+25.5% (153)
+12.8% (77)
+10.5% (63)
+20.5% (123)
+18.5% (111)
+67.0% (402)
+24.7% (148)
+18.0% (108)
+0.3% (2)
+0.0% (0)
+Changed between identical copies of the original request
+FIGURE 5 Most decision models change some answers when their options are cyclically shifted, and Rev almost never does.
+Share of the 600 Choice questions of the typed-decisions test split whose answer changed under the𝐾cyclic shifts of their
+options, with exact (Clopper-Pearson) 95% intervals and the count in parentheses. The deployed models were sent the shifts
+directly. For the other models the shifts are taken from runs over all𝐾!orderings. The diamond marks the 28 questions on
+whichJev 1.13.0changed its answer between identical copies of the original request, and no other model changed any.
+Under the mask-only construction, a question’s count includes changes carried in from questions packed before it in the trie.
+The two Rev rows are shown without the numerical fixes of Section 6, with which neither model changed any answer. The
+mask-only runs used the FP32 output stage (Sec. 5.3). Appendix A gives the numbers.
+Order dependence is common among deployed decision models.Four of the five deployed models
+changed from about 10% to 41% of their answers (Figure 5). The OpenAI Decision API changed
+the most, 247 of 600 (41.2%, 95% CI 37.2–45.2%), and never changed an answer between identical
+copies of a request, so its changes come from the order alone. On its 4-option questions it
+also favored the option listed first. It answered 276 of 400 correctly when the correct option
+came first and 187 when it came last, while on its 200 questions with 5 options it showed
+no such preference (160 against 161). OpenDecider-small changed 153 answers (25.5%),
+Jev 1.13.0 77 (12.8%) and pplx-decider-v1.3 63 (10.5%). Jev 1.13.0 also changed
+28 answers between identical copies of the same request, so part of its count is run-to-run
+variation rather than order. gemini-decision-1 changed none, because its Decisions API
+sorts the option keys of a choice question before evaluation [24], so our reorderings never reached
+the model. A question with 4 options has 24 orderings and one with 5 options has 120, and the
+
+5 Option-Order Dependence in Decision Models22
+cyclic shifts cover only𝐾of them. Apart from Jev 1.13.0 ’s run-to-run changes, each count is
+therefore a lower bound on the number of questions that some ordering would change (Sec. 5.2).
+On a hybrid architecture, isolating the recurrent state as well as attention makes the answers almost
+independent of option order.The joint-input models fall inside the range of the deployed models,
+with 111 changed answers for Kev-4B (18.5%) and 123 for Kev-27B (20.5%). With isolated
+GDN layers, Rev-gen1-mini changed no answer and Rev-gen1-midi changed 2 (0.3%),
+both on questions whose two most probable options were nearly tied (Sec. 5.2). The same weights
+run under the mask-only construction changed 148 answers (Rev-gen1-mini, 24.7%) and 108
+(Rev-gen1-midi, 18.0%), and Rev-gen1-mini’s base model,Qwen3.5-4B, changed 402
+(67.0%) when run the same way. Some of these changes could be carried in from questions packed
+earlier in the trie (Sec. 5.3). To exclude them, we counted only the 400 Choice questions with
+no Choice question packed before them, and we dropped the shift by one, which also swaps the
+descriptions of the Noul questions packed first. On these questions Rev-gen1-mini’s weights
+changed 108 answers (27.0%), Rev-gen1-midi’s 76 (19.0%) and the base model 265 (66.3%).
+Each share is higher than over all 600 questions under the remaining shifts (Table 19), so changes
+carried in from other questions account for little of the totals. With one shift left out, these counts
+are also lower bounds.
+The deployed models differ in size, architecture and training data, most of which is not public,
+so their rates cannot be traced to any one design choice. Sections 5.2 and 5.3 therefore hold the
+architecture fixed, with Kev as the reference point for joint input. Rev’s scores do not depend
+on option order in exact arithmetic (Proposition 1), and Section 5.2 asks whether its answers
+stay unchanged in bf16 on a GPU. Section 5.3 uses the mask-only runs to measure how much of
+the invariance comes from isolating the GDN layers, and whether the order dependence enters
+through the convolution or the recurrence.
+5.2 Answer changes over every ordering of the options
+For the joint-input models and Rev we sent every ordering of every question. This shows how
+often an answer changes over all orderings, which list position a model prefers, and whether
+reordering the options of one question changes the answers to other questions in the same
+request.
+Models and hardware.Of the two size-matched pairs of Section 3.6, the 4B pair is the closer match,
+because the base models of both come from the same Qwen3.5 release and share the block
+layout. Rev was trained on the training split of typed-decisions, so accuracies are comparable
+within a model family but not across the two families. Rev ran with the path-GDN executor
+it uses in training and evaluation (Sec. 4), under bf16 autocast on B200 GPUs. The joint-input
+models ran on H100 (4B) and H200 (27B) GPUs through Kev’s own server code, with CUDA
+graphs and fused kernels. Before the first measured request, each of these server processes ran
+a warm-up pass that captures the CUDA graphs. Each joint-input model’s answer to a Choice
+question is the option its server returns, which is the most probable option under its pointer
+head.
+Requests.We used the full test split (Table 3). A case whose Choice questions have 𝐾options was
+sent as𝐾!requests, 24 for 300 cases and 120 for the other 100. We enumerate the𝐾!orderings of
+each Choice question in a fixed order, with the original order first. Request𝑖lists each Choice
+
+5 Option-Order Dependence in Decision Models23
+question in the case in that question’s ordering number𝑖mod𝐾!, so request 0 carries the original
+order. No case mixes Choice questions with 4 and 5 options, so every ordering of every Choice
+question is sent exactly once, which gives 33,600 distinct Choice presentations. Table 7 lists what
+each comparison varies and what counts as a change. Score levels form an ordered scale, so Score
+questions were never reordered. Because their own input stays fixed, any change in their output
+comes from changes to other questions in the same request (reordered options or swapped Noul
+descriptions) or from run-to-run variation.
+TABLE 7 What each comparison varies, and what counts as a changed answer.Requests are numbered within a case, and
+request 0 carries the original order. Each model received the same 20,000 requests, 19,200 orderings and 800 repeats, and
+returned 100,000 predictions. The repeats measure how much a model’s output varies when nothing changes. A Noul answer
+istruewhen the model gives it a probability of at least 0.5.
+Comparison Questions What varies Requests compared Counted as a
+change
+Choice, all
+orderings
+600 Its options’ order and,
+under the mask-only
+construction, the
+questions packed before
+it (other Choice
+questions reordered,
+Noul descriptions
+swapped in
+odd-numbered requests)
+All𝐾!requests of the
+case
+Answer not the
+same in all
+Choice, own
+order
+400 with no
+Choice question
+packed before
+them
+Its own options’ order
+only
+Even-numbered requests,
+half of each question’s
+orderings
+Answer not the
+same in all
+Noul swap 400 with a
+description of each
+answer
+The order of the two
+descriptions, swapped in
+every odd-numbered
+request
+Request 0 and request 1 Answer differs
+Score 800, or in Table 9
+the 698 packed
+after a Choice
+question
+Nothing in the question.
+Other questions in the
+request change (Choice
+options reordered, Noul
+descriptions swapped in
+odd-numbered requests)
+All requests of the case,
+or in Table 9 the
+even-numbered ones
+Most probable level
+not the same in all
+Repeats 2 copies of request
+0 in each of the
+400 cases
+Nothing Each copy and request 0 Any Choice or
+Noul answer differs
+Metrics.A Choice questionchangedif its answer was not the same under all 𝐾!orderings. We
+report the count over the 600 questions with an exact (Clopper-Pearson) 95% interval. For each
+question we also take the fraction of its orderings whose answer differs from the answer at the
+original order, and report the mean of this fraction over questions. Accuracy over all orders is the
+mean over questions of each question’s accuracy across its orderings.9 To measure a preference
+9 We score accuracy against each question’s single reference label. On the 35 questions whose reference labels are tied, this
+differs from the dataset’s own scorer, which changes overall accuracy by at most 0.5 points.
+
+5 Option-Order Dependence in Decision Models24
+for the first or last position, we computed for each question its accuracy over the orderings that
+list the correct option first minus its accuracy over those that list it last. We report the mean of
+this difference and an exact two-sided sign test over the questions where it is not zero.
+1 2 3 4
+List position
+−12
+−8
+−4
+0
++4
++8
++12
++16
+Accuracy minus mean (points)
+Rev-gen1-mini, mask-only
+Rev-gen1-midi, mask-only
+Qwen3.5-4B, mask-only
+Kev-4B
+Kev-27B
+Isolated runs
+(a) Accuracy by position of the correct option
+1 2 3 4
+List position
+15
+20
+25
+30
+35
+40
+Share of answers (%)
+Rev-gen1-mini, mask-only
+Rev-gen1-midi, mask-only
+Qwen3.5-4B, mask-only
+Kev-4B
+Kev-27B
+Isolated runs
+(b) Position of the chosen option
+FIGURE 6 The joint-input models favor later positions, and the mask-only construction favors the first.Position profiles on the
+400 Choice questions with 4 options, over all 24 orderings of each. (a) Accuracy when the correct option is listed in each
+position, minus the model’s mean accuracy over the four positions. (b) Share of answers that choose each position, against
+25% for a model with no position preference. Rev-gen1-mini, Rev-gen1-midi and Qwen3.5-4B without fine-tuning
+are shown with both GDN leaks (Sec. 5.3), that is, run under the mask-only construction, which Rev does not use and its
+weights were not trained with. In these runs, position means the order in which the options were listed, which is also the
+order in which they were laid out. The grey band covers the isolated runs of the same three models in Section 5.3, drawn at
+least 4 pt wide. They stay within 0.1 points of their mean accuracy and between 24.9% and 25.1% of answers at every position.
+The Rev runs of Table 8, without the numerical fixes, are nearly as flat. Their accuracy varies across positions by at most 0.5
+points, and each position draws between 25.0% and 25.1% of answers. Figure 7b summarizes these profiles as accuracy with
+the correct option first minus last, over all 600 Choice questions.
+TABLE 8 Answer changes on the 600 Choice questions, over all𝐾!orderings of each question’s options.Rev is evaluated
+without the two numerical fixes of Section 6. The 95% interval is exact.Orderingsis the mean share of a question’s orderings
+whose answer differs from the original order.First −lastis the mean over questions of accuracy with the correct option listed
+first minus accuracy with it listed last, in points. The sign test counts the questions on which that difference is positive or
+negative.
+Answer changed Accuracy (%) Correct listed first vs. last
+Model Questions 95% CI (%) Orderings Original All orders First−last Sign test,𝑝
+Kev-4B163 (27.2%) 23.6–30.9 8.9% 64.5 65.1−4.8 26 / 79,2×10 −7
+Rev-gen1-mini1 (0.2%) 0.004–0.9 0.007% 77.5 77.5 0.0 0 / 0, —
+Kev-27B166 (27.7%) 24.1–31.4 11.0% 74.3 75.8−7.9 34 / 98,2×10 −8
+Rev-gen1-midi3 (0.5%) 0.1–1.5 0.16% 78.0 78.0−0.3 0 / 2, 0.5
+Over all orderings, joint input changes the answer on more than a quarter of the questions. Kev-4B
+changed its answer under some ordering on 163 of the 600 Choice questions (27.2%), andKev-27B
+on 166 (27.7%), with overlapping intervals (Table 8). On average, 8.9% of a question’s orderings
+gave a different answer from the original order for Kev-4B, and 11.0% for Kev-27B. The cyclic
+shifts of Section 5.1 found 111 of Kev-4B’s 163 questions and 123 of Kev-27B’s 166. Cyclic
+
+5 Option-Order Dependence in Decision Models25
+shifts thus found about 70% of the questions that some ordering changes, and the nonzero rates
+of the deployed models would probably be higher over all orderings.
+The joint-input models favor later positions. Kev-4B did better with the correct option listed
+last than first on 79 questions and worse on 26 ( 𝑝= 2×10−7), and Kev-27B did better on
+98 and worse on 34 (𝑝= 2×10−8). With 4 options, both models were most accurate with the
+correct option last and chose the last position most often,Kev-27B more strongly than Kev-4B
+(Figure 6). With 5 options, Kev-4B’s accuracy rose from 64.6% at the first position to 73.5% at
+the fifth, while Kev-27B’s stayed between 80.0% and 81.9%. The direction is the opposite of
+the OpenAI Decision API, which favored the first position on its 4-option questions (Sec. 5.1).10
+Under the mask-only construction, Rev’s weights instead favored the option laid out first, the
+only option whose branch starts without the recurrent state of earlier siblings (Sec. 5.3).
+Rev changes only near-tied answers. Rev-gen1-mini changed 1 answer of 600 and
+Rev-gen1-midi 3. Each model’s accuracy at the original order and over all orders agreed to
+one decimal place, and its accuracy by position of the correct option varied by at most 0.5 points.
+In every one of the four changed questions, the two most probable options at the original order
+were within 0.0054 in probability. Neither model shows a position preference. For every list
+position, the mean signed change in an option’s raw score𝑧𝑗𝑘relative to the original order was
+at most3×10−4, about 10 times smaller than the mean absolute change (0.002 to 0.004 across the
+two models). Reordering moves the scores slightly, but not consistently toward any position.
+Because Rev satisfies the premise of Proposition 1 (Sec. 4), its scores would not change at all in
+exact arithmetic, and the changes come from bf16 rounding that depends on where each option’s
+tokens sit in the flat sequence. For Rev-gen1-midi, a second source is a GPU kernel whose
+output varies between identical runs. Section 6 traces both sources. With both fixed, neither Rev
+model changed any of the 600 answers (95% CI 0–0.6%).
+Noul and Score questions.No model changed a Noul answer when the two descriptions were
+swapped (0 of 400 for each model, 95% CI 0–0.9%). For the joint-input models the swap never
+reaches the model, because their request handling always places the description ofnofirst
+(Sec. 3.6), and their probabilities were identical. This test therefore says nothing about how
+sensitive they are to the order of the two descriptions. For Rev the swap changes the order in
+which the two description paths are packed but not their tokens. The probability oftruemoved
+by a mean of 0.0010 and at most 0.0074 for Rev-gen1-mini, and by a mean of 0.0006 and at
+most 0.0036 forRev-gen1-midi.
+The Score distributions of both Kev models were bit-identical across all requests of each case,
+as expected from models that score each question in its own sequence. Rev-gen1-mini’s
+varied on 2 of the 800 questions, with no change of answer. Rev-gen1-midi’s varied on 682
+of 800, by at most 0.0095 in probability, and 2 answers changed, both with a gap of at most 0.0039
+between the two most probable levels. This variation remained when the options were packed in
+a canonical order and disappeared only when the varying kernel was replaced (Sec. 6.4), so we
+attribute it to that kernel’s run-to-run variation rather than to the reordering of other questions.
+10 State-space models have been reported to favor recent input [72], and Mamba to recall both ends better than the middle [2],
+although Transformers also favor evidence near the end of the context in Behera et al. [8]. The direction we found is consistent
+with these reports, but two models on one dataset are not enough to attribute it to the hybrid architecture.
+
+5 Option-Order Dependence in Decision Models26
+Repeats.In all four runs, no Choice or Noul answer differed between an identical copy of the origi-
+nal request and the original. The order effects of the joint-input models and ofRev-gen1-mini
+in Table 8 therefore do not come from run-to-run variation. Rev-gen1-midi’s probabilities
+did vary between identical requests, and its few changed answers come partly from that variation
+(Sec. 6).
+Correcting a joint-input model after training.Averaging each option’s probability over all 𝐾!
+orderings of its question, computed from the stored probabilities of the runs above, left no answer
+of either joint-input model dependent on order. It needs𝐾!passes per question, 56 on average
+and up to 120. Averaging over the𝐾cyclic shifts of a starting ordering, at 4.3 passes, still left the
+answer dependent on that starting ordering for 67 questions withKev-4B and 58 withKev-27B.
+Dividing out a prior over list positions barely changed the number of order-dependent questions,
+from 163 to 155 forKev-4Band from 166 to 171 forKev-27B(App. B).
+5.3 How much the mask-only construction leaks through recurrent state
+Under the mask-only construction, the convolution and the recurrence of every GDN layer carry
+tokens of earlier siblings into a branch (Sec. 3.5). We asked how much this changes the answers
+of Rev’s weights and of their base model, and whether the change comes through the convolution
+or through the recurrence. To separate the two, we ran the GDN layers of Rev in four modes (the
+isolated mode and the mask-only construction are drawn in Figure 1d and b), with attention, the
+dense layers and the readout unchanged: (1)isolated, in which the convolution and the recurrence
+run on each root-to-leaf path from a zero state, as in path-GDN (Sec. 4.2). (2)leaky convolution,
+in which the convolution runs over the flat depth-first sequence, so the first tokens of a branch
+mix in the last tokens laid out before it, while the recurrence still runs on each path. (3)leaky
+recurrence, in which the convolution runs on each path, while the recurrence runs over the flat
+sequence, so each branch starts from the recurrent state left by everything laid out before it. (4)
+both leaky, in which both run over the flat sequence. This is the mask-only construction. We
+checked the four modes on CPU against a reference assembled from the Hugging FaceQwen3.5
+modules on two small tries. Each mode matched its own reference to about 6×10 −8and differed
+from the references of the other modes by3.6×10−4to1.6×10−2.
+Besides Rev-gen1-mini and Rev-gen1-midi, the runs included Qwen3.5-4B, the
+base model of Rev-gen1-mini, with Rev’s input format and readout (Eqs. 1–2) but no fine-
+tuning. Each model received the 20,000 requests of Section 5.2 in every mode, under bf16 autocast
+on B200 GPUs. The options were laid out in the order each request lists them, because canonical
+packing would sort them and give every ordering the same layout. All runs used the FP32 output
+stage (Sec. 4.3), so an isolated run can vary across orderings only through the layout dependence
+of FlexAttention (Sec. 6.2). The isolated runs of the two Rev models differed from the runs of
+Section 5.2 by at most 0.0094 in probability. Appendix C describes the executor and how we
+checked it. No repeated request differed from its original in any run.11 Rev’s weights were trained
+with isolated GDN layers, so in the leaky modes they run under an execution they never saw
+in training. Qwen3.5-4B shows the effect of the construction before any decision fine-tuning.
+Whether a model trained under the mask-only construction would learn to compensate is a
+separate question (Sec. 9.2).
+11 For Qwen3.5-4B with both leaks we report a rerun in a single process, because in the first run, whose requests were split
+into shards that ran in parallel processes, identical requests in different shards gave different outputs (App. C).
+
+5 Option-Order Dependence in Decision Models27
+Own-order changes.In the leaky modes a question’s scores depend on every question packed
+before it in the trie. Rev sorts the questions of a request by the length of their longest root-to-leaf
+path and by their number of options, rather than by their order in the request (Sec. 4.1), so the
+questions of a case were packed in the same order in every request, with the Noul questions first
+in 397 of the 400 cases. Of the 600 Choice questions, 200 are packed after another Choice question
+whose options are also reordered, and their answers can change because of that question. We
+therefore also countown-order changeson the other 400 Choice questions (Table 7), over the
+even-numbered requests, which leave the Noul descriptions unswapped. Everything packed
+before such a question is then identical across these requests, so any change of its answer comes
+from the order of its own options. The joint-input models were counted on the same questions
+and requests, and we compared each of the three models with each joint-input model by an exact
+McNemar test on the per-question indicator of a change.
+TABLE 9 Answers of the three models under the four GDN modes, with the joint-input models for reference.Changed,Own
+order,ScoreandNoulcount changed answers as defined in the rowsChoice, all orderings,Choice, own order,ScoreandNoul
+swapof Table 7.Changedincludes changes caused by other questions packed before a question. Accuracy is on Choice
+questions, at the original order and averaged over all orderings.First−lastand the sign test are defined as in Table 8, with
+first and last referring to the order in which the options were listed and laid out.
+Choice changed Accuracy (%) Correct first vs. last Other types changed
+GDN mode Changed Own order Original All orders First−last Sign test Score Noul
+Rev-gen1-mini
+Isolated 2 1 77.5 77.5 0.0 1 / 1 0 0
+Leaky convolution 25 17 76.8 76.8−0.3 9 / 13 2 33
+Leaky recurrence 283 186 69.3 72.2 8.8 175 / 45 15 27
+Both leaky 312 189 68.8 71.7 9.3 201 / 46 33 60
+Rev-gen1-midi
+Isolated 1 1 78.0 78.0−0.1 0 / 1 0 1
+Leaky convolution 28 21 76.8 76.9−0.2 9 / 15 5 9
+Leaky recurrence 182 113 73.2 73.2 9.3 140 / 6 26 17
+Both leaky 201 126 71.0 72.3 11.0 166 / 11 19 27
+Qwen3.5-4B, no fine-tuning
+Isolated 12 6 62.5 62.7−0.1 3 / 4 0 0
+Leaky convolution 159 103 61.5 59.7 4.6 91 / 44 36 2
+Leaky recurrence 482 337 53.5 51.2 21.8 310 / 106 127 1
+Both leaky 470 361 50.2 50.9 21.7 322 / 107 152 0
+Kev-4B163 116 64.5 65.1−4.8 26 / 79 0 0
+Kev-27B166 129 74.3 75.8−7.9 34 / 98 0 0
+Without isolated GDN layers, the trained models depend on option order as much as the joint-input
+models or more.With both leaks, Rev-gen1-mini changed its answer under some ordering
+on 312 of the 600 Choice questions and Rev-gen1-midi on 201, against 2 and 1 when isolated
+(Table 9).12 Counting own-order changes only, Rev-gen1-mini changed 189 of 400 answers
+and Rev-gen1-midi 126, where Kev-4B changed 116 and Kev-27B 129 (Figure 7a). By exact
+McNemar tests (Table 10), Rev-gen1-mini changed more answers than either joint-input
+12 The isolated runs used the FP32 output stage with the listed layout, so their counts differ from the 1 and 3 changes of
+Section 5.2, which used neither fix.
+
+5 Option-Order Dependence in Decision Models28
+model, and Rev-gen1-midi did not differ measurably from either. Qwen3.5-4B changed
+361 own-order answers with both leaks, against 6 when isolated, far more than either joint-input
+model. The leak is thus present in the base model of Rev-gen1-mini before any decision
+fine-tuning. We attribute its 6 isolated changes, like the trained models’ 1 each, to the layout
+dependence of FlexAttention. The joint-input models are not a matched control. They list all
+options in one input and were trained on permuted option orders (Sec. 3.6), and they favored
+later positions, where the leaky modes favored the first. With both leaks, accuracy at the original
+order also fell, by 8.7 points for Rev-gen1-mini (77.5% to 68.8%), 7.0 for Rev-gen1-midi
+(78.0% to 71.0%) and 12.3 forQwen3.5-4B(62.5% to 50.2%).
+TABLE 10 With both leaks,Rev-gen1-miniandQwen3.5-4Bchange more own-order answers than either joint-input
+model, andRev-gen1-mididoes not differ measurably.Exact McNemar tests on the per-question indicator of an
+own-order change (Table 7), over the 400 Choice questions with no Choice question packed before them.Kev-4Bchanged
+116 of these answers and Kev-27B 129.Only modelandonly Kevcount the questions whose answer changed for one of the
+two and not the other, and𝑝is two-sided.
+AgainstKev-4BAgainstKev-27B
+Model GDN mode
+Own
+order
+Only
+model
+Only
+Kev𝑝
+Only
+model
+Only
+Kev𝑝
+Rev-gen1-miniBoth leaky 189 119 461.2×10 −8 125 651.6×10 −5
+Rev-gen1-midiBoth leaky 126 75 654.5×10 −1 69 728.7×10 −1
+Qwen3.5-4BBoth leaky 361 248 31.5×10 −69 234 25.1×10 −67
+Qwen3.5-4BLeaky convolution 103 58 712.9×10 −1 68 944.9×10 −2
+Isolated Leaky
+convolution
+Leaky
+recurrence
+Both
+leaky
+0
+100
+200
+300
+400
+Questions whose answer changed
+Kev-27B (129)
+Kev-4B (116)
+(a) Own-order changes, of 400
+1
+17
+186 189
+1
+21
+113 126
+6
+103
+337
+361
+Isolated Leaky
+convolution
+Leaky
+recurrence
+Both
+leaky
+−10
+−5
+0
+5
+10
+15
+20
+25
+Accuracy, correct first − last (points)
+Kev-4B (−4.8)
+Kev-27B (−7.9)
+(b) Preference for the first option
+Rev-gen1-mini Rev-gen1-midi Qwen3.5-4B, no fine-tuning
+FIGURE 7 Most of the order dependence enters through the GDN recurrence, and a leaky recurrence favors the first option.
+Results for the four ways of running the GDN layers, on Rev-gen1-mini, Rev-gen1-midi and Qwen3.5-4B without
+fine-tuning. (a) Own-order changes, that is, among the 400 Choice questions with no Choice question packed before them,
+those whose answer changed across the even-numbered requests. (b) Accuracy with the correct option listed first minus
+accuracy with it listed last, averaged over the 600 Choice questions. The dashed line givesKev-27Bon the same measures,
+and the dotted lineKev-4B.
+The recurrence carries most of the leak.A leaky convolution alone changed 25 Choice answers for
+Rev-gen1-mini and 28 forRev-gen1-midi. A leaky recurrence alone changed 283 and 182,
+
+5 Option-Order Dependence in Decision Models29
+about 91% of the changes with both leaks (Table 9). Counted on own order alone, it changed 186 an-
+swers of Rev-gen1-mini against 189 with both leaks, and 113 of Rev-gen1-midi against
+126 (Figure 7a).c cMeasured on the raw score 𝑧𝑗𝑘of
+Equation 2, the mean absolute change
+against the isolated run of the same
+request was 0.22 for Rev-gen1-mini
+and 0.21 for Rev-gen1-midi with
+a leaky convolution, against 0.81 and
+0.63 with both leaks.
+In Qwen3.5-4B the leaky recurrence
+alone changed slightly more answers than both leaks to-
+gether (482 against 470). Its leaky convolution changed 159
+answers, against 25 in Rev-gen1-mini, and its 103 own-
+order changes did not differ measurably from Kev-4B’s,
+with a borderline difference from Kev-27B’s (Table 10).
+With one fine-tuned model per base model, these runs cannot tell whether fine-tuning reduced
+the convolution leak. This division of the leak between convolution and recurrence matches the
+mechanism of Section 3.5, in which the convolution reads a sibling’s tokens only at the start of a
+branch and the recurrence carries the siblings’ state through the whole branch.
+A leaky recurrence favors the option laid out first.All three models were more accurate with
+both leaks when the correct option was listed first than when it was listed last, the opposite
+of the joint-input models (Figure 7b). Rev-gen1-mini did better with the correct option
+first on 201 questions and worse on 46 ( 𝑝= 2.7×10−24), Rev-gen1-midi on 166 and 11
+(𝑝=1.1×10−36), and Qwen3.5-4B on 322 and 107 (𝑝=4.3×10−26). On the 4-option questions,
+all three models were most accurate with the correct option first and chose the first position
+more often than any other, while in the isolated runs each position drew about 25% of answers
+(Figure 6). Qwen3.5-4B’s accuracy was lowest with the correct option second and rose from
+there toward the last position. A leaky convolution alone gave no measurable preference in the
+trained models (sign test 9 / 13,𝑝=0.52, and 9 / 15,𝑝=0.31), but Qwen3.5-4B did prefer the
+first position with it (91 / 44,𝑝=6.4×10−5).
+The first option laid out is the only option of its question whose branch starts without any
+sibling state (Figure 1b). On GPU, the first leaf of each request, which has only its ancestors before
+it in the flat sequence, received exactly its isolated score in
+every request of 8 of the 9 leaky runs.d
+dIn the ninth, Rev-gen1-mini with a
+leaky convolution, one shard of the run
+used a different kernel variant, and the
+first leaf differed in 20 of its requests,
+by at most 0.0085 in 𝑧.
+Later options start
+from a state that includes the siblings laid out before them,
+and their scores were pulled down relative to the first. In
+Rev-gen1-mini with a leaky recurrence, we regressed
+an option’s leaky score on its isolated score, both centered on the mean of their question. The
+slope was 0.93 for the option laid out first and 0.80 to 0.83 for the options laid out second to
+fifth, so the scores of later options were also compressed toward the mean of their question. In
+Rev-gen1-midi with both leaks the slopes stayed near 1, and the scores of later options were
+instead shifted down by about 0.2 in𝑧relative to the first. A linear map per position, applied to
+the isolated scores, reproduced the decline in accuracy with position, while zero-mean noise of
+the same size gave a flat profile. In the trained models, with the questions packed earlier held
+fixed, the exact sequence of siblings laid out before an option explained all of the variation of
+its score across orderings. The set of those siblings, ignoring their order, explained 80–88%, and
+their number alone explained 49–60%.
+The leak grows with what is packed before a question and reaches later questions in the request.
+Mean absolute change in 𝑧against the isolated run, with both leaks, rose from 0.34 for the
+question packed first in a request to 1.13 for the question packed fifth in Rev-gen1-mini,
+from 0.31 to 0.84 in Rev-gen1-midi, and from 0.41 to 1.95 in Qwen3.5-4B. The rise was
+
+5 Option-Order Dependence in Decision Models30
+not monotonic, and in Qwen3.5-4B the question packed third had the largest mean change
+(2.03). Score questions are never reordered, yet under every leaky mode their probabilities varied
+across the requests of their case for 797 of the 800, against none when isolated. With both leaks
+and over the even-numbered requests, the most probable level changed for 33 of the 698 Score
+questions packed after a Choice question in Rev-gen1-mini, 19 in Rev-gen1-midi and
+152 in Qwen3.5-4B. It changed for none of the 102 Score questions with no Choice question
+before them, in every mode and model. Under the mask-only construction, reordering the options
+of one question can therefore change the answers to other questions. No such change occurred
+for the joint-input models, which run each question in its own sequence, or for Rev with isolated
+GDN layers.
+Noul swap.Swapping the two descriptions of a Noul question changed 60 of 400 answers for
+Rev-gen1-mini with both leaks and 27 for Rev-gen1-midi, against 0 and 1 when isolated.
+Noul questions were packed first in 397 of the 400 cases, so the changes come almost entirely
+from swapped descriptions, either the question’s own or those of a Noul question packed before
+it, rather than from the reordered Choice options. Qwen3.5-4B’s probability oftruemoved by
+a mean of 0.044, but no answer crossed 0.5.
+Isolating only the convolution, as in the leaky-recurrence rows of Table 9, left about 91% of
+the changed answers in place. An executor for such a hybrid model therefore has to isolate the
+recurrent state as well, as both of Rev’s executors do.
+6 Exactness in Floating Point
+Over all𝐾!orderings, Rev without the numerical fixes changed 1 of 600 Choice answers for
+Rev-gen1-mini and 3 for Rev-gen1-midi (Sec. 5). Each changed question had a margin
+of at most 0.0054 between its two most probable options at the original order. In exact arithmetic,
+reordering the options only permutes their probabilities, so these changes come from floating-
+point rounding. We asked which operations made Rev’s output depend on the order of the options
+or vary between identical runs, and whether removing them made the output bit-identical. Here
+“bit-identical” means that the serialized probabilities are equal.
+All runs in this section used the path-GDN executor under bf16 autocast on NVIDIA B200
+GPUs. Runs without the fixes used neither canonical packing nor the FP32 output stage of
+Section 4.3. The full runs sent each model the 20,000 requests of Section 5, which cover every
+ordering of the 2,000 questions in the typed-decisions test split and send each case’s original
+request 3 times. Their requests were split into shards, which ran in parallel in several processes,
+each process with its own B200. The traces in Sections 6.1–6.3, which compare two forward
+passes operation by operation, use single cases from the same split.
+6.1 Locating the first difference
+To find where two forward passes first diverge, whether two option orders of one request or two
+identical passes, we registered a hook on every operation of the pass that records a digest of its
+output.13 The hooked operations are the norms, the projections, the convolution and recurrence
+13 Storing every tensor would take too much memory. The digest is the sum of the tensor’s elements, each multiplied by a
+fixed random 63-bit weight, and we treat two outputs as equal when their digests are equal.
+
+6 Exactness in Floating Point 31
+of each GDN layer, the queries, keys and values after rotary embedding, the FlexAttention output,
+the feed-forward networks and the readout of Equation 2. Before comparison, the rows of each
+tensor are re-sorted by the token sequence that runs from the trie’s root to each token. The same
+token can then be matched across two flat sequences even when it sits at a different offset in
+each. The source of a difference is the first operation whose output differs while every earlier
+output matches.
+6.2 Source 1: where options sit in the flat sequence
+In the full run without the fixes, Rev-gen1-mini’s repeats were bit-identical in 399 of 400
+cases. In the remaining case, the first copy of the original request differed from its two repeats by
+up to 0.0023, and we did not establish why. Rev-gen1-mini’s probabilities did move slightly
+when the options were reordered. Within one process, an option’s logit was bit-identical across
+all requests in which its path occupied the same positions of the flat sequence (3,404 of 3,404 such
+groups of requests), and it almost always differed when the positions differed. Within a process,
+then, reordering affected Rev-gen1-mini’s logits through where each option’s tokens were
+placed, and we found no other route.
+We traced the case that contains Rev-gen1-mini’s one changed answer, comparing its
+original order with the ordering that changes the answer and with one other ordering. In both
+comparisons every operation of layers 1 to 3 gave bit-identical outputs. These are GDN layers,
+and the comparison covers their projections, convolution, recurrence and feed-forward networks.
+The first output that differed was the FlexAttention output of layer 4, the first full-attention
+layer. Its query, key and value inputs were bit-identical. Only its block mask differed, and the
+block mask depends on the packed layout by construction. Every later operation then differed.
+The changed tokens were all on the paths of the moved options, 107 tokens for the ordering
+that changes the answer and 48 for the other, out of 560. The tokens of the shared state and the
+instructions did not change. The largest difference at the FlexAttention output was 0.0078, and
+the question’s probabilities moved by up to 0.0046, enough to flip its answer from one option to
+another.
+FlexAttention reduces over 128-token blocks of keys in the flat sequence. We think that moving
+an option changes which blocks its keys fall in, and with it the order in which its attention sums
+are accumulated. The trace locates the operation but does not measure this mechanism directly.
+Canonical packing (Sec. 4.3) sorts the options of each Choice and Noul question by key before
+packing, so where an option’s tokens sit in the flat sequence no longer depends on the order
+in which the options are listed. In the test split, the options of every Choice and Noul question
+are already listed in key order in the original request, so canonical packing leaves the original
+order unchanged. With canonical packing, all 26 requests of the traced case were bit-identical.
+Over the full run of 20,000 requests, Rev-gen1-mini changed none of the 600 Choice answers,
+and 1,995 of 2,000 questions received one probability distribution. The remaining 5 questions all
+belong to one case. In 13 of that case’s 122 requests, all run in the same process, their probabilities
+differed from those in the other 109 requests by at most 0.004, and no answer changed.
+6.3 Source 2: run-to-run variation in a recurrent kernel
+Rev-gen1-midi also varied between identical requests. In the full run without the fixes,
+the original request and its first unchanged repeat differed in some probability on 485 of 2,000
+
+6 Exactness in Floating Point 32
+questions, and 2 Score answers changed although Score questions are never reordered. We
+repeated identical forward passes on two original-order requests. With FLA’s Triton output stage,
+the probabilities differed from those of the first pass in 10 of 45 later passes on one request, pooled
+over three trace runs, and in 3 of 11 on the other. In each of these 13 passes the first operation
+that differed was the gated-delta-rule recurrence of a single GDN layer. The layer varied from
+pass to pass.14 The convolution before the recurrence always matched.
+One of the three trace runs on the first request, 19 passes long, also recorded the output of
+each stage of FLA’s chunked gated delta rule (Sec. 4.3). In 7 of them some stage differed, and in
+each case the first stage to differ was the output stage, while all of its inputs matched. In 6 of these
+7 passes nothing downstream changed, so the differing elements were probably padded positions
+that are later discarded. In the seventh the difference reached real tokens and the probabilities.
+We then swapped in the FP32 output stage of Section 4.3. It applies the kernel’s casts and
+accumulates in FP32, as the kernel does, but sums in a different order. On the request whose
+passes differed 10 times in 45 with the Triton kernel, none of 29 repeated passes differed with
+the replacement. A variant of the replacement left autocast on, so its products ran in bf16. With
+canonical packing this variant also gave bit-identical outputs over all 20,000 requests, for both
+Rev-gen1-miniandRev-gen1-midi.
+6.4 Both fixes over all orderings
+TABLE 11 Distinct outputs per question without the fixes and with each fix, over all 20,000 requests.All 2,000 questions of the
+typed-decisions test split.More than one distributioncounts questions whose probabilities were not bit-identical across all
+requests of their case, after mapping answers back to the request’s keys.Choice changedcounts Choice questions whose
+answer changed under some ordering.Noul swapis the largest change in𝑃(true)between the original request and the first
+request that swaps the two descriptions.Score varyingcounts Score questions, which are never reordered, whose distribution
+was not bit-identical across the requests of their case. For Rev-gen1-mini without the fixes, both varying Score questions
+belong to the one case whose original-order copies differed. Canonical packing keeps the Triton output stage, andboth fixes
+adds the FP32 output stage. The Choice column is out of 600 questions, the Noul column covers the 400 Noul questions that
+have two descriptions, and the Score column is out of 800. Rev-gen1-mini ran in 4 processes and Rev-gen1-midi in 8,
+each process on its own B200. †The FP32 output stage without canonical packing comes from the isolated-mode run of
+Section 5.3, a separate run in 3 processes that laid the options out in listed order.
+More than one Choice Noul swap, Score
+Model and fixes distribution changed max|Δ𝑃(true)|varying
+Rev-gen1-mini, no fix 1,000 1 0.0074 2
+Rev-gen1-mini, canonical packing 5 0 0.0029 2
+Rev-gen1-mini, both fixes 0 0 0 0
+Rev-gen1-midi, no fix 1,849 3 0.0036 682
+Rev-gen1-midi, canonical packing 1,746 1 0.0025 698
+Rev-gen1-midi, FP32 output stage only† 999 1 0.0056 0
+Rev-gen1-midi, both fixes 0 0 0 0
+With canonical packing and the FP32 output stage together, Rev-gen1-mini and
+Rev-gen1-midi each gave exactly one probability distribution per question, for all 2,000
+questions across the 20,000 requests, which include every ordering, Noul swap and repeat
+(Table 11). On Rev-gen1-mini, canonical packing alone left only the 5 questions of one case,
+in 13 requests that ran in one process. On Rev-gen1-midi neither change sufficed alone.
+14 In all, 12 distinct layers between layer 7 and layer 62 were the first to differ, and layer 37 was the first in two passes.
+
+6 Exactness in Floating Point 33
+Canonical packing alone left 1,746 questions with more than one distribution. With the FP32
+output stage alone, in the isolated mode of Section 5.3 with the options laid out in listed order,
+the repeats were bit-identical, but 999 questions still received more than one distribution, so the
+layout adds variation on this model as well.
+6.5 Canonical packing alone onRev-gen1-midi
+Under canonical packing with FLA’s Triton output stage,Rev-gen1-midi still gave more than
+one distribution on 1,746 of 2,000 questions, and we asked whether any of this variation still
+depended on the order of the options or whether all of it was kernel noise. Only the original
+order was sent more than once, so the copies of the original measure the kernel’s variation alone.
+If order still mattered, other orderings would deviate from a case’s most common output more
+often than those copies do. For each case we took the most common output and measured how
+far each request deviated from it. The deviation was nonzero for about 22% of requests in both
+groups, and larger deviations were no more common at other orderings (Table 12). The rate did
+not differ measurably between requests that swapped the two Noul descriptions and requests
+that did not, and it did not vary with the number of options, the index of the ordering or the
+process. Across the 8 processes it ranged from 20% to 24%.
+TABLE 12 Under canonical packing, reordered requests of Rev-gen1-midi varied about as often as repeated copies of the
+original.The upper rows are from the run with canonical packing and the Triton output stage. They give the share of requests
+whose largest absolute difference from their case’s most common output, over all of the request’s probabilities, is nonzero or
+exceeds each threshold. The𝑝-value is a two-sided Fisher’s exact test of the two nonzero rates. The lower rows give the share
+of question pairs on which a request’s probabilities differ from those of the first copy of the original. For original-order copies
+the second copy is compared with the first, over the 2,000 questions. Other orderings contribute 94,000 question pairs.
+Original-order copies Other orderings
+Deviation from the case’s most common output, canonical packing (share of requests)
+Nonzero (𝑝=0.89) 21.8% (261 / 1,200) 21.6% (4,058 / 18,800)
+Above10 −3 10.6% 9.2%
+Above3×10 −3 0.6% 0.4%
+Differs from the first copy of the original (share of question pairs)
+No fix 24.3% (485 / 2,000) 57.1% (53,711 / 94,000)
+Canonical packing 26.6% (532 / 2,000) 27.4% (25,751 / 94,000)
+Comparing each request with the first copy of the original shows the gap between reordered
+and repeated requests closing under canonical packing. In the run without the fixes, reordered
+requests differed from that copy on more than twice as many question pairs as the second copy
+did, and with canonical packing the two rates were about equal (Table 12).
+One Choice answer changed in the run with canonical packing, on a near-tie. All three
+original-order copies of the question chose one option over the other by 0.3316 to 0.3311, as
+did 22 of its 23 other orderings. One ordering chose the other option, which is the gold label,
+by 0.3320 to 0.3314. This is a shift of about 10−3, typical of the kernel’s variation. The same
+question was also one of the 3 answers that changed in the run without the fixes. Three Score
+answers, never reordered, also changed across the requests of their case. The largest deviation
+from a case’s most common output, 0.017, was on a Noul question at one ordering, against at
+most 0.0076 between identical copies. Original-order copies made up only 1,200 of the 20,000
+requests, against 18,800 at other orderings, so their largest deviation is expected to be smaller
+
+6 Exactness in Floating Point 34
+even if both groups vary in the same way. Only 2 requests at other orderings deviated by more
+than 0.01. The orderings behind the largest deviation and the changed answer were not repeated,
+so we cannot say whether they would give the same output again. Since adding the FP32 output
+stage to the same packing removed all of this variation (Table 11), the variation that remained in
+this run came from the Triton kernel.
+6.6 How far the fixes move Rev’s outputs
+Rev with both fixes computes a slightly different function from Rev without them. At the original
+order, which canonical packing leaves unchanged, the probabilities with both fixes differed from
+those without the fixes by less than 0.01, and the answer changed on 5 of 2,000 questions for
+Rev-gen1-mini and on 1 for Rev-gen1-midi (Table 13). No count of correct answers
+moved by more than 2, and Choice accuracy did not change.
+TABLE 13 The fixes changed few answers and moved no count of correct answers by more than 2.Counts of correct answers at
+the original order, without the fixes and with both. Noul counts all 600 Noul questions here, against the 400 with two
+descriptions in Table 11.Answers changedcounts the questions, of 2,000, whose answer at the original order differs with both
+fixes. The last two columns give the largest change of any probability at the original order, with both fixes and with the bf16
+variant of the FP32 output stage, which leaves autocast on, in its place.
+Correct answers Largest|Δ𝑃|
+Model Choice /600 Noul /600 Score /800 Answers changed /2,000 Both fixes bf16 variant
+Rev-gen1-mini465→465 503→504 585→583 5 (1 Noul, 4 Score) 0.0089 0.0077
+Rev-gen1-midi468→468 527→527 603→604 1 (Score) 0.0073 0.0063
+The bf16 variant of the replacement stage moved the probabilities by about as much (Table 13).
+The shift therefore comes mainly from the change in summation order, as far as these two variants
+show, and computing the stage’s matrix products in FP32 rather than bf16 added little to it. These
+magnitudes suggest that, in bf16, a one-unit change in the last place of an intermediate result can
+grow to about 0.008 in the output probabilities. The layout and run-to-run differences that the two
+fixes remove are of the same size. Canonical packing alone reproduced the Rev-gen1-mini
+outputs without the fixes bit for bit at the original order. For Rev-gen1-midi it did not,
+because the Triton kernel varied between the two runs, and 474 of 2,000 questions differed by up
+to 0.0076 with no change of answer.
+Scope.We have not established why 13 requests of one case, all in one shard, gave different
+outputs in the Rev-gen1-mini run with canonical packing alone, nor what causes the Triton
+kernel’s variation (Sec. 4.3). The layout trace covers a single case of Rev-gen1-mini, and
+the block-accumulation mechanism is an inference from it. Bit-identical outputs under every
+ordering are an observation on one test split, on B200 GPUs and one software stack (Sec. 9.2).
+7 Compute Cost of Isolating Options
+Giving every option its own input isolates the options as well as the trie does, so it is natural to
+ask what the trie saves against that simpler design. We answer the question first in floating-point
+operations (FLOPs) of the forward pass, counted analytically. That count does not depend on the
+GPU or on the kernels that run on it, both of which change from year to year. A timing sweep
+
+7 Compute Cost of Isolating Options 35
+on one GPU with one software stack then shows how much of the arithmetic saving becomes
+device time today. Both measurements useRev-gen1-mini.
+The trie of Section 4, with path-GDN, is compared with two other layouts that also give every
+option the computation of its own input. Withseparate inputs, each root-to-leaf path runs as its
+own input, so every option repeats the state and its question’s instructions. Withone trie per
+question, each question gets its own trie, which shares the state among the options of a question
+but processes it once for every question. For the level-by-level executor of Section 4.2, which
+forks the GDN state at branch points, we report only a lower bound on its FLOPs. We did not
+time it.
+7.1 Forward FLOPs
+We counted FLOPs by layer type from the model’s dimensions on the 400 cases of the typed-
+decisions test split, each sent once in its original order. Their 2,000 questions have 7,100 options.
+Separate inputs therefore run 7,100 paths, which hold 2,185,188 tokens in all, while the tries of
+the 400 requests hold 275,646 tokens (Measurement detailsat the end of this section lists what the
+count includes and how we checked it).
+Separate inputs needed 15.84 PFLOP and the trie 2.17 PFLOP, 7.29 times fewer (Table 14). One
+trie per question needed 2.45 times the trie’s FLOPs, because it processes the state of each case
+once for each of the case’s 5 questions. Almost all of the saving comes from the dense layers of all
+32 blocks. They account for 98.5% of the FLOPs of separate inputs, and the trie runs them once per
+trie token. Path-GDN gives part of the saving back. It runs the GDN convolution and recurrence
+once per path position, as often as separate inputs do, and this work is 9.0% of the trie’s FLOPs.
+Path-GDN also pads each path to the longest in its group, with groups formed by length rounded
+up to a power of two. With one trie per request, as Rev’s inference code groups paths, this
+padding added 3.1% to the GDN positions on the test split
+and 0.28% to the FLOPs.e
+eIn training, by comparison, there were
+37% more GDN positions than path
+tokens (Sec. 4.2).
+A forking executor would run
+the convolution and recurrence once per trie token, plus a
+replay of up to 63 tokens at each branch point. Counted without the replay, forking needs 2.00
+PFLOP, a lower bound for any forking executor. On this workload path-GDN as run, with its
+padding, therefore costs at most 9% more FLOPs than forking would, or 14% with the recurrence
+counted in its chunked form (the form FLA’s kernel computes).
+Because the trie and separate inputs do the same GDN work, separate inputs need more FLOPs
+whenever two paths share a token, which holds for every question with at least two options.
+Under this count, separate inputs never cost fewer FLOPs than the trie. How large the saving
+is depends on how much of each path is shared. Figure 8 shows the FLOP ratio for synthetic
+requests with𝐾options of 21 tokens, the median length of the real Choice options, under states
+of𝑁tokens. With a state of 32 tokens the ratio reaches 4.8 at 𝐾= 128. With 4,096 tokens it
+rises from 1.97 at 𝐾= 2to 40.3 at 𝐾= 128. The per-path GDN work also bounds the ratio,
+since a token costs 7.14 GFLOP in the dense layers but 90 MFLOP in the GDN convolution and
+recurrence. Separate inputs therefore need at most about 81 times the FLOPs of the trie, even
+when a shared prefix makes up nearly all of every path, as long as attention over that prefix costs
+little. Because the trie also computes that attention only once, the limit rises slowly with the
+length of the prefix, by about 0.7 per 1,000 tokens, to about 84 at the sweep’s 4,096-token state.
+
+7 Compute Cost of Isolating Options 36
+TABLE 14 Forward FLOPs ofRev-gen1-minion the 400 cases of the typed-decisions test split, by layout and component.
+FLOPs in PFLOP. Dense layers are the projections and feed-forward networks of all 32 blocks. GDN positions are the positions
+at which the convolution and the recurrence run, without the padding of path-GDN. The forking column runs the GDN layers
+once per trie token and leaves out the replay at branch points, so it is a lower bound for any executor that forks the GDN state.
+Totals include the readout, which is the same for every layout.
+Separate
+inputs
+One trie per
+question
+Trie,
+path-GDN
+Trie, forking
+(lower bound)
+Tokens through dense layers (thousands) 2,185 716 276 276
+GDN positions (thousands) 2,185 2,185 2,185 276
+Dense layers 15.60 5.11 1.97 1.97
+Attention scores and values 0.049 0.018 0.009 0.009
+GDN convolution and recurrence 0.196 0.196 0.196 0.025
+Total 15.84 5.33 2.17 2.00
+Ratio to the trie with path-GDN 7.29 2.45 1.00 0.92
+Forking has no such bound. In the largest sweep cell it could raise the ratio from 40.3 to at most
+76.9.
+7.2 Device time on one B200
+We timed the three layouts on one NVIDIA B200 with one
+software stack.f
+fCUDA 12.9, PyTorch 2.11.0, Triton 3.6.0
+and fla-core 0.5.2.The timing adds a fourth layout,separate
+inputs without padding, which places the paths end to end
+in one array with sequence boundaries instead of padding them, to show how fast separate inputs
+could run. Its outputs varied between identical runs (seeMeasurement details), so we use it only
+as a speed reference. Device time was measured with CUDA events and excludes the time the
+host spends planning a call, which we timed separately. All times are medians of 5 passes after 2
+warm-up passes, and we report them mostly as ratios to the trie.
+TABLE 15 Device time, throughput and memory ofRev-gen1-minion one B200, by layout.The 400 cases of the
+typed-decisions test split. Single-request times are medians over the requests of each request’s median over 5 passes, with
+every request in one call. End-to-end time also includes the host’s planning of the call, the copies to and from the device, and
+the result transfer. The batched rows pack all 400 requests into calls of up to 65,536 tokens, the fastest limit for every layout.
+Peak memory is from the batched run and includes the 15.7 GiB the loaded model occupies. Sent one at a time, the layouts
+peaked between 18.4 and 18.9 GiB. Separate inputs without padding is a speed reference, whose outputs varied between
+identical runs.
+Separate
+inputs
+One trie per
+question
+Trie,
+path-GDN
+Separate inputs,
+no padding
+Single request, device time (ms) 96.5 75.8 75.6 90.0
+Single request, end-to-end time (ms) 106.3 80.7 79.0 91.3
+Batched, requests per second of device time 11.8 25.0 37.7 13.0
+Batched, achieved TFLOP/s 469 333 205 516
+Batched, peak memory (GiB) 30.1 30.4 30.2 28.7
+One request at a time.Sent one at a time, a request took about 76 ms of device time with the trie
+and about 97 ms with separate inputs (Table 15). For a single request, a 7.3-fold saving in FLOPs
+gave a 1.35-fold saving in end-to-end time. For calls of this size, device time hardly depended on
+what the call held. In the sweep, a call with a single option took 72 to 80 ms whether it held 109
+
+7 Compute Cost of Isolating Options 37
+1 2 8 32 128
+Options K
+1
+2
+5
+10
+20
+50
+Separate inputs / trie
+4.8
+2.3
+N = 32 state tokens
+1 2 8 32 128
+Options K
+8.3
+2.9
+N = 128 state tokens
+1 2 8 32 128
+Options K
+18.1
+3.9
+N = 512 state tokens
+1 2 8 32 128
+Options K
+40.3
+5.2
+fitted limit 5.5
+N = 4,096 state tokens
+FLOP ratio Measured time, separate inputs Measured time, separate inputs without padding
+100 1,000 10,000 100,000
+Tokens run by separate inputs
+1
+1.5
+2
+3
+5
+Measured time, separate / trie within 5% of the trie
+about 4,700 tokens
+872 tokens, 1.08 19,200 tokens, 1.04
+All 32 sweep cells
+O = 21 tokens per option
+O = 128 tokens per option
+O = 512 tokens per option
+K = 1 (diamond): nothing shared
+FIGURE 8 The trie needs far fewer FLOPs than separate inputs, and on one B200 part of that saving becomes device time.Top
+row: ratio of separate inputs to the trie with path-GDN, on a log scale, for synthetic requests with a state of𝑁tokens and𝐾
+options of 21 tokens. Requests with𝐾=128 hold two Choice questions of 64 options. The FLOP ratio is counted analytically.
+The measured ratios are of median device time over 5 passes ofRev-gen1-mini, with separate inputs at the limit on
+tokens per call that was fastest for them. The trie’s calls were the same under every limit. The dashed line gives separate
+inputs without padding, a speed reference whose outputs are not reproducible. A ratio of 1 means no saving. The dotted line
+in the rightmost panel is the limit of 5.5 that the fitted cost model predicts when the state dominates every path. Bottom: the
+measured ratio of all 32 sweep cells, with options of𝑂=21, 128 or 512 tokens, against the tokens that separate inputs ran,
+both on log scales. In the shaded band separate inputs came within 5% of the trie’s device time. Diamonds mark cells with a
+single option, where nothing is shared. The two cells above about 130,000 tokens ran separate inputs as 3 and 9 calls, and
+every other cell as one call.
+or 4,173 tokens. We attribute this floor to the device waiting for the host to launch the kernels of
+32 layers, although we did not profile the launches.
+Batched requests.We also packed all 400 requests into calls of up to 65,536 tokens, the fastest
+limit for every layout (Table 15). Against separate inputs, the trie removed 86% of the FLOPs and
+69% of the device time, a 3.18-fold speedup. Against one trie per question it was 1.51 times as
+fast, with 2.45 times fewer FLOPs. Host time was 9% of end-to-end time for both the trie and
+separate inputs, so the end-to-end ratio was nearly the same, 3.19.
+The trie did less arithmetic but ran it at a lower rate, 205 TFLOP/s in the batched run against
+469 TFLOP/s for separate inputs. To see why, we fitted the device time of the 34 sweep runs that
+took longer than 150 ms as a cost per call, per token through the dense layers and per GDN path
+position. The fit is 7.8 ms per call plus 13.0µs per dense token plus 2.88µs per GDN position,
+
+7 Compute Cost of Isolating Options 38
+with a median error of 1.8% and a maximum of 16%. It implies that the dense layers ran at about
+550 TFLOP/s and the GDN convolution and recurrence at about 31 TFLOP/s, so the convolution
+and recurrence took 17.6 times more time per FLOP. The trie saves dense work, which runs
+fast, and keeps all of the GDN work, which runs slowly. When a long state dominates every
+path, the fit therefore predicts that the device-time ratio approaches (13.0+2.88)/2.88 ≈ 5.5,
+whatever the FLOP ratio. The largest sweep cell measured 5.19 against a FLOP ratio of 40.3. There
+the trie reached only 61 TFLOP/s, and the GDN convolution and recurrence made up 48% of its
+FLOPs. The limit of 5.5 is extrapolated from the fit and holds only for the GDN kernels of this
+software stack. A faster recurrence kernel would raise it, and so would forking, which removes
+the per-path GDN work.
+Crossover.Unlike the FLOP count, device time shows a crossover. On this stack the trie saved
+little or no device time on small single requests, and the saving appeared once requests were long
+(Figure 8, bottom) or batched (Table 15). Separate inputs came within 5% of the trie’s device time
+in 15 of the 32 sweep cells. Eight of these have a single option, so nothing is shared, and in 6
+others separate inputs ran as one call of at most 3,488 tokens and stayed at the per-call floor. The
+remaining cell shares little, with 32 options of 512 tokens under a 32-token state (FLOP ratio 1.16,
+measured 1.04 with separate inputs in one call of 19,200 tokens). Every other cell whose separate
+inputs held more than about 4,700 tokens measured at least 1.10, and of the smaller cells only the
+one of 872 tokens (8 options under a 32-token state) exceeded 1.05, measuring 1.08 because the
+trie ran about 6 ms below the usual floor there.15
+Memory.The layouts used about the same memory, with batched peaks of 30.1 to 30.4 GiB for
+the three layouts (Table 15). In every sweep cell the trie’s peak was at most that of separate
+inputs, to within 0.001 GiB.
+Measurement details.The FLOP count takes 2 FLOPs per multiply-add. It counts every weight
+matrix, the attention scores and weighted values over the keys each query may see, the depthwise
+GDN convolution, the GDN recurrence in its recurrent form (7𝑑𝑘𝑑𝑣per value head and token)
+and the readout. It leaves out norms, activations, gates, rotary embeddings, the embedding lookup
+and the softmax. The chunked form that FLA’s kernel computes costs more per position and gives
+a ratio of 6.98 instead of 7.29 on the real workload. The dense count equals the count of PyTorch’s
+FLOP counter on a small model with the same architecture, and the token and key counts of the
+trie equal a brute-force count over Rev’s own trie. The padded count in the text groups paths as
+Rev’s inference code does, one trie per request. In the batched run, where several requests share
+a call, the trie ran 2,485,536 GDN positions and separate inputs, which pass through the same
+path-GDN code, 2,511,746. With these counts the FLOP ratio is 7.22.
+Each pass ran the layouts in rotated order, with Python’s garbage collector off. No graph was
+compiled during the timed passes. Host time covers building the tries, the GDN plans and the
+index tensors, and pinning them. Device time runs from the queued host-to-device copies to the
+readout, so in launch-bound calls it includes the device’s wait for kernel launches. Tokenization
+and model loading were not timed. In the cells where separate inputs tied with the trie, host time
+was at most 34 ms. Calls were packed up to 16,384, 65,536 or 131,072 tokens, with whole requests
+as the unit for the trie, questions for one trie per question and paths for separate inputs, and
+each layout is reported at its fastest limit. In the batched run the limit changed throughput by at
+15 Kernel launches also matter for forking, which in training issued 18 times as many as path-GDN (Table 6).
+
+7 Compute Cost of Isolating Options 39
+most 4%. Single requests used 16,384 tokens, and every request fit in one call. In the sweep the
+trie used the grouping of Rev’s inference code at 16,384 trie tokens, a soft limit that two tries, of
+16,472 and 16,952 tokens, exceeded. Each sweep request holds a 39-token template head, a state
+of𝑁random tokens, a 17-token Choice question and𝐾options of𝑂tokens, with questions of
+at most 64 options. The 32 cells cover𝑁∈{32,128,512,4096}and𝐾∈{1,2,8,32,128}at𝑂=21,
+and𝐾∈{1,8,32}at𝑂∈{128,512}for states of 32 and 512 tokens. Three cells timed again in a
+second container gave ratios of 1.08, 5.33 and 1.01, against 1.11, 5.19 and 1.00 in the main run.
+Rev’s inference code builds the FlexAttention block mask by evaluating a grid over all pairs of
+tokens. The timed layouts used a builder that produces the same block mask without that grid.
+Its logits were bit-identical to those with Rev’s builder on all 400 requests, and Rev’s inference
+code itself matched the timed trie exactly on the 3 requests we checked. Rev’s builder adds 11 ms
+per single request (86.6 ms of device time against 75.6 ms). The timed layouts packed options in
+the listed order and used FLA’s Triton output stage, so they time Rev without the numerical fixes
+of Section 6, and the cost of the FP32 output stage was not measured. The first and last timed
+passes gave bit-identical outputs for the trie, separate inputs and one trie per question in every
+run. Against a reference with both fixes, their logits differed by at most 0.11, and they changed at
+most 8 of the 2,000 answers in a run over the 400 requests. These are rounding differences of the
+kind Section 6 describes, and all of the changed answers were near-ties.
+Separate inputs without padding ran the GDN convolution and recurrence over one unpadded
+array, with sequence boundaries passed to the convolution and recurrence kernels, and attention
+under a block-diagonal causal mask. The kernels did use these boundaries. Dropping them on
+64 requests changed logits by up to 3.66, about 20 times the 0.19 by which the packed layout
+differed from running each path alone in its own call. Yet against separate inputs this layout
+changed 2 answers among the 320 questions of those requests. Its outputs also varied between
+passes in 37 of its 48 runs, by up to 0.66 in logit at the largest.
+8 Relation to Prior Work
+Measuring and reducing order dependence.We re-measured Jev and the OpenAI Decision API,
+probably the same service that Liu et al. [37] tested, and measured 3 decision models they did
+not test (Sec. 5.1). Where Liu et al. used intent classification, we used the 600 Choice questions of
+the typed-decisions test split, each of which asks for one of 4 or 5 unordered categories (Sec. 3.1).
+Their𝐾orderings per question were the rows of a random Latin square, so like our 𝐾cyclic
+shifts they put each option once in each position. Both studies found order dependence in the
+OpenAI service. In ours it changed 41.2% of the answers and, on 4-option questions, favored the
+option listed first (Sec. 5.1 and App. A). Liu et al. reported the worst-case accuracy, which is the
+share of questions answered correctly under every order, and how far it fell below the average
+accuracy over orders. Table 16 gives both this drop and the number of changed answers for the
+joint-input models and for Rev.16
+Corrections that reweight list positions changed little in either study. Position calibration
+divides out a prior over list positions, as contextual calibration and PriDe do with their own
+estimates of the prior [86, 87]. It moved the drop of the joint-input models by less than 1 point,
+and in Liu et al. ’s comparison PriDe raised the drop and per-position temperature scaling left it
+16 A question can change its answer without lowering the worst-case accuracy when every answer it moves between is wrong.
+
+8 Relation to Prior Work 40
+TABLE 16 Mitigations of option-order dependence, as reported by Liu et al. [37] and as measured in this paper.The two blocks
+use different benchmarks and should be compared within a block, not across blocks.Accuracyis the mean over orders.Dropis
+that mean minus the worst-case accuracy, the share of questions answered correctly under every order, in points. Liu et al.
+estimated it from𝐾orders per question, which understates it in expectation, and we computed it over all𝐾!orders. Their
+figures are means over 7 datasets.Changedcounts the Choice questions, of the 600 in the typed-decisions test split, whose
+answer changed under some ordering of its options (for cyclic averaging, under some starting ordering; Table 20). Passes are
+means with the maximum in parentheses.Inv.says whether the answer is independent of option order in exact arithmetic.
+Rev is run with the two numerical fixes of Section 6.4.
+Method Inference cost Inv. Accuracy Drop Changed
+Liu et al. [37], 7 datasets, models trained fromQwen3-1.7B-Base
+Joint-input baseline 1 pass No 67.9 10.4
+PriDe, prior from 5% of questions 1 pass 𝑏 No 67.9 12.5
+Per-position temperature scaling 1 pass No 68.0 10.4
+Order augmentation, 4 epochs 1 pass No 67.7 9.5
+Ensemble over 8 random permutations 8 passes No 68.7 3.5
+Filtered ensemble 14–32×tokens Yes 68.5 0.0
+Separate option encoding𝑎 1 pass Yes 60.5 0.0
+Tree attention 1 pass Yes 67.9 0.0
+This paper, typed-decisions test split,Kev-4B/Kev-27BandRev-gen1-mini/Rev-gen1-midi
+Joint input, as released 1 pass No 65.1 / 75.8 11.1 / 14.4 163 / 166
+Joint input, position calibration 1 pass No 65.0 / 75.5 10.5 / 14.8 155 / 171
+Joint input, cyclic averaging 4.3 (5) passes No 65.2 / 76.0 4.7 / 4.3 67 / 58
+Joint input, full averaging 56 (120) passes Yes 65.2 / 75.7 0.0 / 0.0 0 / 0
+Separate inputs (Rev) 1 pass Yes 77.5 / 78.0 0.0 / 0.0 0 / 0
+𝑎About 3.14 times the training time per step of the baseline.𝑏Plus the passes over permuted options used to estimate the prior,
+which brought the cost to about 1.15 passes on MMLU [87].
+unchanged. The joint-input models’ prior over positions was close to uniform, between 0.23 and
+0.27 with 4 options (App. B), so there was little average bias to divide out. Their order dependence
+showed up instead in individual questions whose answer changed with the order. Training on
+reordered inputs did not make a joint-input model invariant either. Kev was trained with its
+Choice options permuted in every record (Sec. 3.6) and still changed more than a quarter of its
+answers, and order augmentation barely reduced the drop in Liu et al. ’s setup. Averaging over
+orders did more. Liu et al. ’s ensemble over 8 permutations still left a drop of 3.5 points, and our
+cyclic averaging left 67 answers of Kev-4B and 58 of Kev-27B still dependent on order. Of
+our corrections, only full averaging removed the dependence, at 120 passes for a question with 5
+options, and the filtered ensemble of Liu et al. also brought the drop to 0, at 14 to 32 times the
+baseline’s tokens. Rev, like their tree attention, is invariant after one pass.
+Invariance by construction.Rev’s result on the typed-decisions test split agrees with what the
+transformer constructions report (Table 1 in Section 2). OnQwen3.5, however, isolating attention
+was not enough (Sec. 5.3). The evidence for Rev also covers more of the order space than Prism-1’s
+single shuffle. It spans every ordering of every Choice question, and the outputs were bit-identical
+in bf16. The proofs for SBP and Set-LLM, by contrast, hold in exact arithmetic, as Proposition 1
+does. Isolation without training costs accuracy (Sec. 2), and Rev, like Set-LLM, Prism-1 and
+the tree attention of Liu et al., was trained under the isolation it uses at test time. Rev and
+the joint-input models were trained on different data (Sec. 3.6), so their accuracies cannot be
+compared at matched data.
+
+8 Relation to Prior Work 41
+Sorting option keys.The Decisions API of gemini-decision-1 sorts the option keys of a
+Choice question before evaluation [24], and qwen-rlcd lists the options of a question in sorted
+key order (Table 1). Sorting makes the input independent of the order in the request, but the
+model still reads the options in some order, now set by their key names, and a joint-input model
+can answer differently when that order changes. Two studies that reordered the content of
+gemini-decision-1’s options under fixed keys found such effects. With two responses
+swapped, it picked the response shown first, whose key also sorts first, in both orders on 26.1%
+of pairs [35], and across three option orders it kept its prediction on 73% to 83% of decisions [9].
+Every Choice question in the typed-decisions test split lists its keys in sorted order, so Kev’s
+answers in the original order are the ones an API that sorts keys would return. Yet under some
+other ordering of the same options, Kev-4B changed its answer on 163 of the 600 questions
+(27.2%) and Kev-27B on 166 (27.7%), and on these questions an API that sorts keys returns the
+answer for whichever order the key names happen to sort into. Renaming keys can change that
+order and also the text the joint-input models read, since their input holds each key (Sec. 3.6).
+Our runs reordered the options without renaming any key, so they do not bound how many
+answers renaming would change.
+NOTE Rev’s canonical packing also sorts options by key (Sec. 4.3), but only for numerical reasons. Rounding in bf16 can
+depend on where an option’s tokens sit in the flat sequence (Table 17), and sorting makes that position
+independent of the order in which a question lists its options. Each option is scored from its own input, which
+holds its key unless the key is only an identifier or repeats the description (Sec. 3.2). Renaming a key can
+therefore change that option’s input but not the inputs of the other options, and in exact arithmetic the renamed
+option’s place in the sorted order plays no part in its score.
+The leak on hybrid models.The designs of Tree Training and HARTS hand each branch its parent’s
+recurrent state (GDN, or Kimi Delta Attention in HARTS), and the verl issue report proposes the
+same handoff, so all three presuppose that a branch would otherwise inherit its siblings’ state
+(Table 2 in Section 2). The qwen-rlcd repository states the same premise, that a tree attention
+mask cannot isolate sibling branches inside recurrent layers. Its negative controls show that a
+branch depends on the state it starts from, but they remove that state instead of letting earlier
+siblings write into it, and they do not reorder options. We measured the leak itself, in the answers
+of trained weights and of their base model, with the options of every question reordered (Sec. 5.3).
+Speed of prefix sharing on hybrid models.On an L4 GPU in bf16, the qwen-rlcd repository
+reports that forking 50 branches after a 2,048-token state was 19.4 times faster than one forward
+pass per branch, and HARTS reports 4.77 to 10.45 times the update throughput of trajectory-
+expanded training. Our closest figures compare the trie with path-GDN against separate inputs
+for Rev-gen1-mini at inference on one B200, without the numerical fixes. The trie was 3.18
+times as fast on batched requests and 5.19 times on the synthetic request with a 4,096-token
+state and 128 options, held in two Choice questions of 64 (Sec. 7). The hardware, the workloads,
+training against inference, and forking against path-GDN all differ, so the three results show only
+that sharing the prefix made each system several times faster than running every branch alone
+on the workloads it reports. For Rev this held on batched requests and long shared states, but
+
+8 Relation to Prior Work 42
+a single request of the test split ran only 1.35 times as fast end to end. The results do not rank
+forking against path-GDN, and we did not time our level-by-level executor.17
+TABLE 17 Rev’s two numerical fixes against the closest prior findings on floating-point determinism.All of Rev’s runs used
+bf16 autocast on B200 GPUs (Sec. 6).
+Prior finding In Rev
+Batch-invariant kernels keep their reduction order
+fixed as the batch size changes [26]
+Canonical packing sorts the options of each Choice and
+Noul question by key before the trie is built, which
+makes where each option’s tokens sit in the flat
+sequence independent of the order of its options and
+leaves the attention kernel unchanged
+Atomic operations in parallel reductions cause
+run-to-run variability [65]
+FLA’s Triton output stage gave different outputs for
+identical inputs onRev-gen1-midi, and we
+replaced it with a PyTorch stage that accumulates in
+FP32
+Computing in FP32 while storing 16-bit weights is
+proposed as a remedy [82]
+A variant of the replacement stage that computed its
+products in bf16 was also bit-identical together with
+canonical packing
+Accuracy differed by up to 9% when the batch size, the
+number of GPUs or the GPU type changed in greedy
+generation [82]
+Without the fixes, 4 of the 1,200 Choice questions
+across the two Rev models changed their answer, each
+a near-tie. With both fixes, the outputs were
+bit-identical under every option ordering we ran
+Numerical determinism.Rev’s two fixes (Sec. 4.3) act on the layout of the input and on one
+kernel, not on the precision of the whole computation (Table 17). Because the bf16 variant of
+the replacement stage was also bit-identical, we think the second fix works by replacing the
+kernel, not through the higher precision that Yuan et al. [82] proposed. Shanmugavelu et al. [65]
+traced the run-to-run variability they measured to atomic operations, but FLA’s forward pass
+uses none, so their explanation does not account for the Triton kernel’s variation. The 4 changed
+answers and Yuan et al. ’s 9% also measure different things. Yuan et al. measured accuracy in
+greedy generation, where a rounding difference can change a token that later tokens condition
+on. A decision model returns one distribution per question and does not read its own output
+back.
+9 Discussion
+9.1 Implications
+Order dependence has to be measured for each model.Cyclic shifts are the cheapest set of reorder-
+ings that puts every option once in every list position. Under them, most of the deployed decision
+models we tested changed some answers (Sec. 5.1). The test costs𝐾requests per question and still
+understates the dependence. On the joint-input models it found about 70% of the questions that
+some ordering changes (Sec. 5.2). An accuracy reported at one fixed order of the options therefore
+describes that order only, and the shifts are cheap enough to run before a reported accuracy is
+17 Our fit of device time against the work in each call traces the speedup ceiling of about 5.5, on our hardware and software, to
+the per-path GDN work that forking would remove (Sec. 7.2).
+
+9 Discussion 43
+relied on. Identical copies of the original request belong in the same test. Jev 1.13.0 changed
+28 answers between such copies, which a test of reorderings alone would have counted as order
+effects.18
+The corrections we applied after training removed the dependence only at 𝐾!passes.Position
+calibration, like PriDe, divides out an average preference for some list positions. The joint-input
+models had little such preference, and their order dependence lay in individual answers, so
+position calibration barely changed how many of their answers depended on order, and in Liu et
+al. ’s comparison PriDe did not reduce the drop (Table 16). Training on permuted option orders
+had not removed the dependence in the first place. Of the corrections we ran, only averaging
+over every ordering removed it, at 56 passes per question on average and 120 for a question with
+5 options. Rev instead isolates the options in the architecture, as the transformer constructions
+of Table 1 do, and with its two numerical fixes it changed no answer after one pass.
+On a hybrid architecture, isolation has to reach the recurrent layers.On an attention-only decoder,
+the attention mask with shared positions keeps options apart (Sec. 3.4). On Qwen3.5 the same
+construction let Rev’s weights change answers about as often as a joint-input model or more,
+and Qwen3.5-4B far more often, because the GDN convolution and recurrence read the flat
+sequence in order and do not consult the mask. The leak acted as a systematic bias rather than as
+noise. It favored the option laid out first, the opposite of the joint-input models’ preference for
+later positions. A linear map per position, applied to the isolated scores, reproduced the decline
+in accuracy with position, while zero-mean noise of the same size gave a flat profile (Sec. 5.3). It
+also crossed question boundaries, so reordering one question’s options changed answers to other
+questions in the same trie. In the two Rev models, a leaky recurrence alone changed about 91% as
+many answers as both leaks together. Tree Training, HARTS and the tree-verification methods of
+speculative decoding give each branch the state its own path would produce, many by handing it
+the parent’s state. Our measurement puts a size on the error that this handoff avoids, counted
+as the answers of a decision model that the leak changes. The leak was measured on Qwen3.5
+only. We expect methods that keep sequences apart with an attention mask, whether for decision
+scoring or for trees of trajectories in training, to need the same check on other hybrid models
+whose recurrent layers run along the flat sequence, but we have not tested one.
+Rounding can undo an invariance that holds in exact arithmetic.Every answer Rev changed in
+bf16 without its numerical fixes was a near-tie, with its two most probable options within 0.0054
+in probability. One source of these changes was where an option’s tokens sat in the flat sequence,
+which changed how FlexAttention rounded its sums. The other was a GPU kernel whose output
+varied between identical runs (Sec. 6). Neither source appears in a proof about the model.19 In
+floating point, exact invariance is a property of the implementation as well as of the model. It has
+to be checked with reordered and with repeated requests on the hardware and software stack
+that serves the model, since only the repeats separate run-to-run variation from order effects.
+How much of the saving becomes time depends on the GDN kernels.The trie needed 7.29 times
+fewer forward FLOPs than separate inputs for Rev-gen1-mini on the test split, a figure that
+18 Sorting option keys on the server, as the Decisions API of gemini-decision-1 does, hides a reordering from the model,
+but the key names then decide the order in which it reads the options (Sec. 8).
+19 The variation these two sources caused was of the same size, up to about 0.008 in probability, as the shift the fixes themselves
+made to the outputs (Sec. 6.6).
+
+9 Discussion 44
+does not depend on the hardware. How much of it becomes device time does. A fit of device
+time on one B200 put the GDN convolution and recurrence at about 31 TFLOP/s against about
+550 TFLOP/s for the dense layers. The trie saves dense work, which runs fast, and keeps all of the
+slow per-path GDN work, so on that stack the fit predicts that the device-time ratio approaches
+about 5.5 when a long state dominates every path, a limit extrapolated from the fit. A faster
+recurrence kernel would raise that limit. The largest synthetic request we timed reached 5.19
+(Sec. 7.2). In timings made without the numerical fixes, a single request of the test split ran only
+1.35 times as fast end to end, apparently because its calls waited on kernel launches, while on
+batched requests the trie was 3.18 times as fast in device time.
+9.2 Limitations
+No model was trained under the mask-only construction.We measured the leak of Section 5.3 with
+Rev’s trained weights run mask-only at test time, an execution they never saw in training, and
+with Rev-gen1-mini’s base model, Qwen3.5-4B, run without fine-tuning. Both settings
+show that the attention mask alone does not keep an option’s computation independent of its
+siblings on Qwen3.5 hybrid models, and the base model shows that the leak does not come
+from Rev’s training. Neither setting shows how often a model trained mask-only would change
+its answers, since such a model could learn to discount the sibling state it inherits. Our claim is
+limited to what the mask-only construction computes.
+Question order and the serving stack.The bit-identical results hold for the order of options.
+Proposition 1 also covers the order of questions in exact arithmetic, but no request in our
+experiments permuted its questions. Rev’s packing keeps the request’s order among questions
+that fall in the same 256-token length range and the same range of option counts (Sec. 4.1), so
+reordering such questions moves their paths in the flat sequence. Before canonical packing,
+moving paths in this way changed the rounding of FlexAttention (Sec. 6.2), and question order may
+do the same until questions are also packed in a canonical order. The mask-only measurements
+likewise used one packed order of questions per case, so the leak across questions was measured
+for that order alone. All bit-identical outputs were obtained on B200 GPUs with Triton 3.6 and
+fla-core 0.5.2. Other GPUs, kernel versions or batch shapes may round differently, and on
+them bit-identical outputs have to be checked again with repeated and reordered requests, as in
+Section 6.4. The invariance in exact arithmetic does not depend on the hardware.
+One benchmark.All order measurements used a single benchmark, the test split of typed-
+decisions, whose Choice questions have 4 or 5 options. Rev was trained on the training split of
+the same dataset, so its accuracies on the test split are in-distribution, and Kev-27B may have
+seen typed-decisions (Sec. 3.6). The number of changed answers does not use the reference labels,
+although exposure could still affect it by making a model more confident on these questions. We
+compare accuracies only within a model family. We did not measure order dependence in other
+domains, on longer states, or on questions with more options. Under the mask-only construction,
+the change in an option’s score tended to grow with the number of questions packed before it
+(Sec. 5.3), so a mask-only trie may leak more in requests with more questions than we tested.
+Deployed models.The deployed models of Section 5.1 were measured under the 𝐾cyclic shifts
+of each question rather than all 𝐾!orderings, so their rates are lower bounds (Sec. 5.2). Our
+shifts do not measure gemini-decision-1’s position bias. Its API sorts option keys before
+
+9 Discussion 45
+evaluation [24], so the shifts never changed what the model saw. Two studies that reordered the
+content of its options under fixed keys did find order effects [9, 35].
+Cost at inference.Our evidence on cost is an analytic count of forward FLOPs and timing runs
+of Rev-gen1-mini at inference (single requests, batched requests and a synthetic sweep) on
+one B200 with one software stack (Sec. 7). The FLOP count does not depend on the hardware,
+but it leaves out norms, activations, gates, rotary embeddings, the embedding lookup and the
+softmax, and it does not model memory copies or kernel launches. The timings describe only
+that GPU and stack. With other GPUs or kernels, in particular a faster GDN recurrence, the
+3.18-fold speedup we measured on batched requests could be larger or smaller. So could the small
+saving on single requests, whose device time appeared to be set by kernel launches rather than
+by FLOPs. The timed layouts ran without Rev’s numerical fixes, so the cost of the FP32 output
+stage was not measured. They also built the attention mask with a faster builder than the one in
+Rev’s inference code. Rev’s builder takes 11 ms more for a single request with the trie (Sec. 7.2).
+Cost in training and the cost of forking.Neither measurement covers training, where path-GDN
+padded its paths to 37% more GDN positions than path tokens, against 3.1% at inference on
+the test split with one trie per request. That count covers the last 100,000 training examples
+of Rev-gen1-mini, and our training timings are one profiled microbatch and one fixed 128-
+question update, both on an H200 with the base weights (Table 6). Path-GDN recomputes the
+convolution and recurrence of a shared ancestor once for every path through it, as separate inputs
+do. On the typed-decisions test split its FLOP count, padding included, exceeded the lower bound
+for any executor that forks the GDN state by 9% to 14%, depending on whether the recurrence
+is counted token by token or in its chunked form, and the gap can be larger on requests whose
+paths share a long state. Forking has its own overhead. In training, our level-by-level executor
+issued 18 times as many kernel launches and 205 times as many memory copies as path-GDN.
+HARTS [45] packs branches into a few calls per round and replays at most one partial chunk
+at each branch point, a design meant to reduce both costs. We did not time our level-by-level
+executor at inference or build one like HARTS’s for Rev, so whether forking would also save
+device time on our workload is open.
+Order of evidence in the state.This paper concerns the order of options, not the order of evidence
+inside the state, such as the turns of an agent trace or the line items of an invoice. Every option
+of a request reads the state in the same order, so Rev’s construction leaves this order unchanged.
+State-space models have been reported to favor recent input, and in one study the start of the
+input as well [2, 72], so in a hybrid model a decision may depend on where in the state a piece of
+evidence appears. We did not test this.
+10 Conclusion
+We measured how option order changes the answers of decision models, built Rev to isolate
+every option in both the attention and the recurrent layers of a hybrid architecture, and used
+its weights and its base model to measure how far options leak into each other through the
+recurrent layers when only the attention mask separates them. A decision model on a Qwen3.5
+hybrid architecture can be made independent of option order in one pass and, on the B200 GPUs
+and software stack we used, bit for bit in bf16. In our measurements this required isolating the
+
+10 Conclusion 46
+recurrent state as well as attention, and it also required an implementation whose rounding
+did not depend on where options were packed and whose kernels did not vary between runs.
+Training on permuted orders did not remove the dependence. Of the corrections we applied after
+training, only averaging over every ordering removed it, and that takes 120 passes instead of 1
+for a question with 5 options. For applications that need answers independent of option order,
+invariance by construction is the alternative, provided the model is trained under the isolation it
+uses.
+The next experiment we would run trains a model under the mask-only construction, to
+measure how far training compensates for the state each branch inherits from its siblings. We
+would also permute the order of questions, which Rev’s packing still partly follows, to test
+whether a canonical order for questions extends the bit-identical result to question order. A
+state-forking executor with few kernel launches, which would remove path-GDN’s per-path
+recomputation, remains to be built and timed for decision scoring.
+Acknowledgments
+This material is based upon work supported by the Defense Advanced Research Projects Agency
+(DARPA) under the SciFy program (Agreement No. HR00112520300), by the U.S. National Science
+Foundation under Cooperative Agreement No. 2433450 (NSF AI Institute for Human-AI Coop-
+eration; NSF HAIC), and in part by the Office of the Director of National Intelligence (ODNI),
+Intelligence Advanced Research Projects Activity (IARPA), via 56000026C0019 (the BENGAL
+program). Any opinions, findings and conclusions or recommendations expressed in this material
+are those of the authors. They do not reflect the official policy or position of the Department of
+Defense or the U.S. Government, and do not necessarily reflect the views of the U.S. National
+Science Foundation, ODNI or IARPA.
+References
+[1] Ibrahim Abu Farha, Silviu Vlad Oprea, Steven Wilson, and Walid Magdy. SemEval-2022 Task 6: iSarcasmEval, Intended
+Sarcasm Detection in English and Arabic. In Guy Emerson, Natalie Schluter, Gabriel Stanovsky, Ritesh Kumar, Alexis Palmer,
+Nathan Schneider, Siddharth Singh, and Shyam Ratan, editors,Proceedings of the 16th International Workshop on Semantic
+Evaluation (SemEval-2022), pages 802–814, Seattle, United States, July 2022. Association for Computational Linguistics. doi:
+10.18653/v1/2022.semeval-1.111. URL https://aclanthology.org/2022.semeval-1.111/.
+[2] Muhammad Cendekia Airlangga, Hilal AlQuabeh, Munachiso S Nwadike, and Kentaro Inui. Emergence of primacy and recency
+effect in Mamba: A mechanistic point of view. arXiv:2506.15156, 2025. URL https://arxiv.org/abs/2506.15156.
+[3] Emily Allaway and Kathleen McKeown. Zero-Shot Stance Detection: A Dataset and Model using Generalized Topic
+Representations. In Bonnie Webber, Trevor Cohn, Yulan He, and Yang Liu, editors,Proceedings of the 2020 Conference on
+Empirical Methods in Natural Language Processing (EMNLP), pages 8913–8931, Online, November 2020. Association for
+Computational Linguistics. doi: 10.18653/v1/2020.emnlp-main.717. URL https://aclanthology.org/2020.emnlp-main.717/.
+[4] Diogo Almeida. Introducing System One Models andJev. TypeSafe AI Blog, September 2026. Published 15 September 2026.
+Accessed 1 November 2026.
+[5] Guy Amit. Permutation-robust decision modeling with candidate-independent block-causal attention. arXiv:2610.01601, 2026.
+URL https://arxiv.org/abs/2610.01601.
+[6] Carlos André Antunes, Aldry Albuquerque, Gabriel de Melo Schmith, Natã Batista, Pedro Oziel Escobar da Silva, Stefano Benko
+Rossi, Lingrid Dietrich Lorenz da Silva, Flávia Cristina da Costa, Thiago Bertotto, and Luis Fernando Fausto. Narrow decision
+models: A system-1 architecture for calibrated, typed decisions. arXiv:2610.25553, 2026. URL https://arxiv.org/abs/2610.25553.
+[7] Berk Atil, Sarp Aykent, Alexa Chittams, Lisheng Fu, Rebecca J. Passonneau, Evan Radcliffe, Guru Rajan Rajagopal, Adam Sloan,
+Tomasz Tudrej, Ferhan Ture, Zhe Wu, Lixinyu Xu, and Breck Baldwin. Non-determinism of “deterministic” LLM settings.
+arXiv:2408.04667, 2024. URL https://arxiv.org/abs/2408.04667.
+
+References 47
+[8] Aman Behera, Namit Solanki, and Mehul Anand. Mixing matters: Evidence position bias across sequence mixers in
+long-context question answering. arXiv:2610.31135, 2026. URL https://arxiv.org/abs/2610.31135.
+[9] Ciro Beneduce, Bruno Lepri, and Massimiliano Luca. MobSys1-Bench: Benchmarking Decision Models for Next-Location
+Prediction, December 2026. URL http://arxiv.org/abs/2612.01275. arXiv:2612.01275 [cs.AI].
+[10] Avishek Biswas. BEV decision 150K. Hugging Face dataset, 2026.
+[11] Ethan Bito, Yongli Ren, and Estrid He. One pass, any order: Position-invariant listwise reranking for LLM-based
+recommendation. InProceedings of the 49th International ACM SIGIR Conference on Research and Development in Information
+Retrieval, pages 3625–3629, 2026. doi: 10.1145/3805712.3809952. URL https://arxiv.org/abs/2604.27599.
+[12] Katrina Brown and Reid McIlroy-Young. Order independence with finetuning. arXiv:2503.23483, 2025. URL
+https://arxiv.org/abs/2503.23483.
+[13] Hongjie Cai, Rui Xia, and Jianfei Yu. Aspect-Category-Opinion-Sentiment Quadruple Extraction with Implicit Aspects and
+Opinions. In Chengqing Zong, Fei Xia, Wenjie Li, and Roberto Navigli, editors,Proceedings of the 59th Annual Meeting of the
+Association for Computational Linguistics and the 11th International Joint Conference on Natural Language Processing (Volume 1:
+Long Papers), pages 340–350, Online, August 2021. Association for Computational Linguistics. doi:
+10.18653/v1/2021.acl-long.29. URL https://aclanthology.org/2021.acl-long.29/.
+[14] Iñigo Casanueva, Tadas Temčinas, Daniela Gerz, Matthew Henderson, and Ivan Vulić. Efficient Intent Detection with Dual
+Sentence Encoders. In Tsung-Hsien Wen, Asli Celikyilmaz, Zhou Yu, Alexandros Papangelis, Mihail Eric, Anuj Kumar, Iñigo
+Casanueva, and Rushin Shah, editors,Proceedings of the 2nd Workshop on Natural Language Processing for Conversational AI,
+pages 38–45, Online, July 2020. Association for Computational Linguistics. doi: 10.18653/v1/2020.nlp4convai-1.5. URL
+https://aclanthology.org/2020.nlp4convai-1.5/.
+[15] Liang Chen, Li Shen, Yang Deng, Xiaoyan Zhao, Bin Liang, and Kam-Fai Wong. PEARL: Towards permutation-resilient LLMs.
+arXiv:2502.14628, 2025. URL https://arxiv.org/abs/2502.14628.
+[16] Peter Clark, Isaac Cowhey, Oren Etzioni, Tushar Khot, Ashish Sabharwal, Carissa Schoenick, and Oyvind Tafjord. Think you
+have Solved Question Answering? Try ARC, the AI2 Reasoning Challenge, March 2018. URL http://arxiv.org/abs/1803.05457.
+[17] Karl Cobbe, Vineet Kosaraju, Mohammad Bavarian, Mark Chen, Heewoo Jun, Lukasz Kaiser, Matthias Plappert, Jerry Tworek,
+Jacob Hilton, Reiichiro Nakano, Christopher Hesse, and John Schulman. Training Verifiers to Solve Math Word Problems,
+November 2021. URL http://arxiv.org/abs/2110.14168.
+[18] DeeproChoudhury. [RFC] shared-prefix packing for the FSDP engine (trunk + branches), with a path to hybrid linear-attention
+models. verl GitHub issue #8299, opened 20 October 2026, 2026. URL https://github.com/verl-project/verl/issues/8299.
+[19] Jacob Devlin, Ming-Wei Chang, Kenton Lee, and Kristina Toutanova. BERT: Pre-training of deep bidirectional transformers for
+language understanding. InProceedings of the 2019 Conference of the North American Chapter of the Association for
+Computational Linguistics: Human Language Technologies, Volume 1 (Long and Short Papers), pages 4171–4186. Association for
+Computational Linguistics, 2019. doi: 10.18653/v1/N19-1423. URL https://aclanthology.org/N19-1423.
+[20] Juechu Dong, Boyuan Feng, Driss Guessous, Yanbo Liang, and Horace He. Flex Attention: A Programming Model for
+Generating Optimized Attention Kernels, December 2024. URL http://arxiv.org/abs/2412.05496. arXiv:2412.05496.
+[21] Beni Egressy and Jan Stühmer. Set-LLM: A permutation-invariant LLM. arXiv:2505.15433, 2025. URL
+https://arxiv.org/abs/2505.15433.
+[22] Luyu Gao, Zhuyun Dai, and Jamie Callan. Rethink training of BERT rerankers in multi-stage retrieval pipeline. InAdvances in
+Information Retrieval (ECIR 2021), volume 12657 ofLecture Notes in Computer Science, pages 280–286. Springer, 2021. doi:
+10.1007/978-3-030-72240-1_26.
+[23] Sneha Murthy Ghantasala. TreeWY: Speculative verification for gated DeltaNet hybrids. arXiv:2608.20961, 2026. URL
+https://arxiv.org/abs/2608.20961.
+[24] Google. Decisions API guide. Google AI Studio documentation, 2026. URL https://aistudio.google.com/docs/decisions-api.
+Accessed December 10, 2026.
+[25] Blessed Guda, Lawrence Francis, Gabrial Zencha Ashungafac, Carlee Joe-Wong, and Moise Busogi. Quantifying and mitigating
+selection bias in LLMs: A transferable LoRA fine-tuning and efficient majority voting approach. arXiv:2511.21709, 2025. URL
+https://arxiv.org/abs/2511.21709.
+[26] Horace He and Thinking Machines Lab. Defeating nondeterminism in LLM inference.Thinking Machines Lab: Connectionism,
+September 2025. doi: 10.64434/tml.20250910. URL
+https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/.
+[27] Dan Hendrycks, Collin Burns, Steven Basart, Andy Zou, Mantas Mazeika, Dawn Song, and Jacob Steinhardt. Measuring
+Massive Multitask Language Understanding, January 2021. URL http://arxiv.org/abs/2009.03300.
+[28] Hemanth HM. Nullspan: Single-pass grounded extraction, calibrated abstention, and tree-isolated 8k typed decisions with zero
+output tokens. arXiv:2612.12539, 2026. URL https://arxiv.org/abs/2612.12539.
+
+References 48
+[29] Nabil Hossain, John Krumm, and Michael Gamon. “President Vows to Cut<Taxes>Hair”: Dataset and Analysis of Creative
+Text Editing for Humorous Headlines. In Jill Burstein, Christy Doran, and Thamar Solorio, editors,Proceedings of the 2019
+Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies,
+Volume 1 (Long and Short Papers), pages 133–142, Minneapolis, Minnesota, June 2019. Association for Computational
+Linguistics. doi: 10.18653/v1/N19-1012. URL https://aclanthology.org/N19-1012/.
+[30] Hugging Face. Multiple choice task guide (AutoModelForMultipleChoice). Hugging Face Transformers documentation,
+accessed December 2026, 2026. URL https://huggingface.co/docs/transformers/tasks/multiple_choice.
+[31] Maël Jullien, Marco Valentino, Hannah Frost, Paul O’Regan, Donal Landers, and André Freitas. SemEval-2023 Task 7:
+Multi-Evidence Natural Language Inference for Clinical Trial Data. In Atul Kr. Ojha, A. Seza Doğruöz, Giovanni
+Da San Martino, Harish Tayyar Madabushi, Ritesh Kumar, and Elisa Sartori, editors,Proceedings of the 17th International
+Workshop on Semantic Evaluation (SemEval-2023), pages 2216–2226, Toronto, Canada, July 2023. Association for Computational
+Linguistics. doi: 10.18653/v1/2023.semeval-1.307. URL https://aclanthology.org/2023.semeval-1.307/.
+[32] Jordan Juravsky, Bradley Brown, Ryan Ehrlich, Daniel Y. Fu, Christopher Ré, and Azalia Mirhoseini. Hydragen:
+High-Throughput LLM Inference with Shared Prefixes, May 2024. URL http://arxiv.org/abs/2402.05099. arXiv:2402.05099v2
+[cs.LG].
+[33] Yuta Koreeda and Christopher Manning. ContractNLI: A Dataset for Document-level Natural Language Inference for Contracts.
+In Marie-Francine Moens, Xuanjing Huang, Lucia Specia, and Scott Wen-tau Yih, editors,Findings of the Association for
+Computational Linguistics: EMNLP 2021, pages 1907–1919, Punta Cana, Dominican Republic, November 2021. Association for
+Computational Linguistics. doi: 10.18653/v1/2021.findings-emnlp.164. URL https://aclanthology.org/2021.findings-emnlp.164/.
+[34] Mario Michael Krell, Matej Kosec, Sergio P. Perez, and Andrew Fitzgibbon. Efficient sequence packing without
+cross-contamination: Accelerating large language models without impacting performance. arXiv:2107.02027, 2021. URL
+https://arxiv.org/abs/2107.02027.
+[35] Md Tahmid Rahman Laskar, Xue-Yong Fu, and Shashi Bhushan TN. Can Decision Models Replace LLMs in Real-World Contact
+Center Classification and Judging Tasks?, November 2026. URL http://arxiv.org/abs/2611.22949. arXiv:2611.22949 [cs.CL].
+[36] Qi Li and Xinchao Wang. Jeva: System one models from first principles. arXiv:2610.18773, 2026. URL
+https://arxiv.org/abs/2610.18773.
+[37] Bodong Liu, Dongyoung Go, Sofian Zalouk, and Kilian Q. Weinberger. Reducing order sensitivity in decision models.
+arXiv:2611.31174, 2026. URL https://arxiv.org/abs/2611.31174.
+[38] Daoxuan Liu, Jiayi Liao, Jiancan Wu, An Zhang, Xiang Wang, and Xiangnan He. Decision-native recommendation with large
+language models. arXiv:2610.34124, 2026. URL https://arxiv.org/abs/2610.34124.
+[39] Nelson F. Liu, Kevin Lin, John Hewitt, Ashwin Paranjape, Michele Bevilacqua, Fabio Petroni, and Percy Liang. Lost in the
+middle: How language models use long contexts. arXiv:2307.03172, 2023. URL https://arxiv.org/abs/2307.03172.
+[40] Yirui Liu, Ruoling Qi, Xuaner Wu, Yuxin Jin, Jian Chen, Penghang Liu, Yafei Huang, Jiawei Shao, and Xuelong Li. Just let linear
+states forget the distant past: Prefix caching via suffix replay for hybrid LLMs. arXiv:2609.33477, 2026. URL
+https://arxiv.org/abs/2609.33477.
+[41] Zikang Liu, Tongtian Yue, Yepeng Tang, Longteng Guo, Junxian Cai, Qingbin Liu, Xi Chen, and Jing Liu. Prefix Grouper:
+Efficient GRPO Training through Shared-Prefix Forward, June 2025. URL http://arxiv.org/abs/2506.05433. arXiv:2506.05433
+[cs.LG].
+[42] LocalLLaMA. typed-decisions. Hugging Face dataset, 2026.
+[43] Zhiyuan Ma. LumoTree: Path-parallel speculative verification for hybrid language models. arXiv:2609.23900, 2026. URL
+https://arxiv.org/abs/2609.23900.
+[44] Reid McIlroy-Young, Katrina Brown, Conlan Olson, Linjun Zhang, and Cynthia Dwork. Order-independence without fine
+tuning. arXiv:2406.06581, 2024. URL https://arxiv.org/abs/2406.06581.
+[45] Boyuan Meng, Peihua Bao, Hong Liu, Xiaowei Zhu, Chao Wang, Gen Li, and Zhenxuan Pan. HARTS: A Prefix-Sharing
+Training System for Agentic RL with Hybrid-Attention Models, August 2026. URL http://arxiv.org/abs/2608.28158.
+arXiv:2608.28158 [cs.LG].
+[46] Donald R. Morrison. PATRICIA—practical algorithm to retrieve information coded in alphanumeric.Journal of the ACM, 15(4):
+514–534, 1968. doi: 10.1145/321479.321481. Published paper.
+[47] Yixin Nie, Adina Williams, Emily Dinan, Mohit Bansal, Jason Weston, and Douwe Kiela. Adversarial NLI: A New Benchmark
+for Natural Language Understanding. In Dan Jurafsky, Joyce Chai, Natalie Schluter, and Joel Tetreault, editors,Proceedings of
+the 58th Annual Meeting of the Association for Computational Linguistics, pages 4885–4901, Online, July 2020. Association for
+Computational Linguistics. doi: 10.18653/v1/2020.acl-main.441. URL https://aclanthology.org/2020.acl-main.441/.
+[48] Rodrigo Nogueira, Zhiying Jiang, Ronak Pradeep, and Jimmy Lin. Document ranking with a pretrained sequence-to-sequence
+model. InFindings of the Association for Computational Linguistics: EMNLP 2020, pages 708–718, Online, 2020. Association for
+Computational Linguistics. doi: 10.18653/v1/2020.findings-emnlp.63. Published paper.
+
+References 49
+[49] Yuma Oda, Ryan Mathieu, Roman Knyazhitskiy, and Artur Chakhvadze. Trees from marginals: Autoregressive drafting with
+factorized priors. arXiv:2607.06763, 2026. URL https://arxiv.org/abs/2607.06763.
+[50] Jared Palmer. Kev: Jev-like decision models built on Qwen3.5. GitHub repository, code revision 84847f0a, 2026. URL
+https://github.com/jaredpalmer/kev.
+[51] Jared Palmer. kev-27b. Hugging Face model card, revision af0e6d55, 2026. URL https://huggingface.co/jaredpalmer/kev-27b.
+[52] Jared Palmer. kev-4b. Hugging Face model card, tag v1.0, revision 591dcb5b, 2026. URL
+https://huggingface.co/jaredpalmer/kev-4b.
+[53] Rui Pan, Zhuang Wang, Zhen Jia, Can Karakus, Luca Zancato, Tri Dao, Yida Wang, and Ravi Netravali. Marconi: Prefix caching
+for the era of hybrid LLMs. arXiv:2411.19379, 2024. URL https://arxiv.org/abs/2411.19379.
+[54] Pouya Pezeshkpour and Estevam Hruschka. Large language models sensitivity to the order of options in multiple-choice
+questions. InFindings of the Association for Computational Linguistics: NAACL 2024, pages 2006–2017, 2024. doi:
+10.18653/v1/2024.findings-naacl.130. Published paper.
+[55] Ronak Pradeep, Sahel Sharifymoghaddam, and Jimmy Lin. RankVicuna: Zero-shot listwise document reranking with
+open-source large language models. arXiv:2309.15088, 2023. URL https://arxiv.org/abs/2309.15088.
+[56] Qwen Team.Qwen3.5: Towards native multimodal agents. Official Qwen release article, February 2026.
+[57] Delip Rao and Chris Callison-Burch. Decision Models vs. LLMs as Rubric Judges: Cheaper, Faster, and Wrong in the Same
+Places, October 2026. URL http://arxiv.org/abs/2609.29769. arXiv:2609.29769 [cs.CL].
+[58] Abhinav Rastogi, Xiaoxue Zang, Srinivas Sunkara, Raghav Gupta, and Pranav Khaitan. Towards Scalable Multi-domain
+Conversational Agents: The Schema-Guided Dialogue Dataset, September 2019. URL https://arxiv.org/abs/1909.05855v2.
+[59] Nir Ratner, Yoav Levine, Yonatan Belinkov, Ori Ram, Inbal Magar, Omri Abend, Ehud Karpas, Amnon Shashua, Kevin
+Leyton-Brown, and Yoav Shoham. Parallel context windows for large language models. arXiv:2212.10947, 2022. URL
+https://arxiv.org/abs/2212.10947.
+[60] Chandan K. Reddy, Lluís Màrquez, Fran Valero, Nikhil Rao, Hugo Zaragoza, Sambaran Bandyopadhyay, Arnab Biswas, Anlu
+Xing, and Karthik Subbian. Shopping Queries Dataset: A Large-Scale ESCI Benchmark for Improving Product Search, June
+2022. URL https://arxiv.org/abs/2206.06588v1.
+[61] Joshua Robinson, Christopher Michael Rytting, and David Wingate. Leveraging Large Language Models for Multiple Choice
+Question Answering. InThe Eleventh International Conference on Learning Representations (ICLR), 2023. doi:
+10.48550/arXiv.2210.12353. arXiv:2210.12353 [cs.CL].
+[62] Keisuke Sakaguchi, Ronan Le Bras, Chandra Bhagavatula, and Yejin Choi. WinoGrande: An Adversarial Winograd Schema
+Challenge at Scale, July 2019. URL https://arxiv.org/abs/1907.10641v2.
+[63] Ferdinand Schlatt, Maik Fröbe, Harrisen Scells, Shengyao Zhuang, Bevan Koopman, Guido Zuccon, Benno Stein, Martin
+Potthast, and Matthias Hagen. Set-encoder: Permutation-invariant inter-passage attention for listwise passage re-ranking with
+cross-encoders. InAdvances in Information Retrieval (ECIR 2025), volume 15573 ofLecture Notes in Computer Science, pages
+1–19. Springer, 2025. doi: 10.1007/978-3-031-88711-6_1.
+[64] Mazhar Shaikh. qwen-rlcd. GitHub repository, created 16 September 2026, September 2026. URL
+https://github.com/shamazharikh/qwen-rlcd.
+[65] Sanjif Shanmugavelu, Mathieu Taillefumier, Christopher Culver, Oscar Hernandez, Mark Coletti, and Ada Sedova. Impacts of
+floating-point non-associativity on reproducibility for HPC and deep learning applications. arXiv:2408.05148, 2024. URL
+https://arxiv.org/abs/2408.05148.
+[66] Lin Shi, Chiyu Ma, Wenhua Liang, Xingjian Diao, Weicheng Ma, and Soroush Vosoughi. Judging the judges: A systematic
+study of position bias in LLM-as-a-Judge. arXiv:2406.07791, 2024. URL https://arxiv.org/abs/2406.07791.
+[67] Raphael Tang, Xinyu Zhang, Xueguang Ma, Jimmy Lin, and Ferhan Ture. Found in the middle: Permutation self-consistency
+improves listwise ranking in large language models. arXiv:2310.07712, 2023. URL https://arxiv.org/abs/2310.07712.
+[68] Yao Long Teng, Jianguo Huang, Jiayi Cai, Yanchen Deng, and Bo An. Prism-1: Position- and rival-independent scoring for
+system one models. arXiv:2610.22066, 2026. URL https://arxiv.org/abs/2610.22066.
+[69] David Wadden, Kyle Lo, Bailey Kuehl, Arman Cohan, Iz Beltagy, Lucy Lu Wang, and Hannaneh Hajishirzi. SciFact-Open:
+Towards open-domain scientific claim verification. InFindings of the Association for Computational Linguistics: EMNLP 2022,
+pages 4719–4734. Association for Computational Linguistics, December 2022. doi: 10.18653/v1/2022.findings-emnlp.347. URL
+https://aclanthology.org/2022.findings-emnlp.347/.
+[70] Jinghui Wang, Shaojie Wang, Yinghan Cui, Xuxing Chen, Chao Wang, Liang Huang, Can Tang, Xiaojiang Zhang, Junyi Peng,
+Li Wan, Haotian Zhang, and Bin Chen. Tree Training: Accelerating Agentic LLMs Training via Shared Prefix Reuse, November
+2025. URL http://arxiv.org/abs/2511.00413. arXiv:2511.00413 [cs.LG], first version November 2025.
+[71] Li Wang, Yi Su, Xiabao Wu, Chiran You, Yongchao Liu, Zhan Qiu, Juelu Zhang, Jiajun Zheng, Fangxin Liu, Jie Zhang, Chen
+Tian, and Chengying Huan. Twig: Parallel and memory-efficient tree speculative decoding for hybrid-attention LLMs.
+arXiv:2608.01651, 2026. URL https://arxiv.org/abs/2608.01651.
+
+References 50
+[72] Peihao Wang, Ruisi Cai, Yuehao Wang, Jiajun Zhu, Pragya Srivastava, Zhangyang Wang, and Pan Li. Understanding and
+mitigating bottlenecks of state space models through the lens of recency and over-smoothing. arXiv:2501.00658, 2025. URL
+https://arxiv.org/abs/2501.00658.
+[73] Peiyi Wang, Lei Li, Liang Chen, Zefan Cai, Dawei Zhu, Binghuai Lin, Yunbo Cao, Lingpeng Kong, Qi Liu, Tianyu Liu, and
+Zhifang Sui. Large language models are not fair evaluators. InProceedings of the 62nd Annual Meeting of the Association for
+Computational Linguistics (Volume 1: Long Papers), pages 9440–9450, 2024. doi: 10.18653/v1/2024.acl-long.511. Published paper.
+[74] Yu Wang, Zhe Zhou, Menglin Liu, and Ge Shi. Are LLMs positionally consistent ordinal classifiers? a systematic evaluation.
+arXiv:2608.08869, 2026. URL https://arxiv.org/abs/2608.08869.
+[75] Ziqi Wang, Hanlin Zhang, Xiner Li, Kuan-Hao Huang, Chi Han, Shuiwang Ji, Sham M. Kakade, Hao Peng, and Heng Ji.
+Eliminating position bias of language models: A mechanistic approach. arXiv:2407.01100, 2024. URL
+https://arxiv.org/abs/2407.01100.
+[76] Sheng-Lun Wei, Cheng-Kuang Wu, Hen-Hsen Huang, and Hsin-Hsi Chen. Unveiling selection biases: Exploring order and
+token sensitivity in large language models. arXiv:2406.03009, 2024. URL https://arxiv.org/abs/2406.03009.
+[77] Yangchao Wu, Zongyue Qin, Alex Wong, and Stefano Soatto. STree: Speculative tree decoding for hybrid state-space models.
+arXiv:2505.14969, 2025. URL https://arxiv.org/abs/2505.14969.
+[78] Songlin Yang and Yu Zhang. FLA: A Triton-Based Library for Hardware-Efficient Implementations of Linear Attention
+Mechanism, January 2024. URL https://github.com/fla-org/flash-linear-attention. Software.
+[79] Songlin Yang, Jan Kautz, and Ali Hatamizadeh. Gated Delta Networks: Improving Mamba2 with Delta Rule.International
+Conference on Learning Representations, 2025:29687–29707, May 2025. URL
+https://proceedings.iclr.cc/paper_files/paper/2025/hash/4904fad153f6434a7bcf04465d4be2cc-Abstract-Conference.html.
+[80] Lu Ye, Ze Tao, Yong Huang, and Yang Li. ChunkAttention: Efficient self-attention with prefix-aware KV cache and two-phase
+partition. InProceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers),
+pages 11608–11620, Bangkok, Thailand, 2024. Association for Computational Linguistics. doi: 10.18653/v1/2024.acl-long.623.
+Published paper.
+[81] Soyoung Yoon, Dongha Ahn, Youngwon Lee, Minkyu Jung, HyungJoo Jang, and Seung won Hwang. RoToR: Towards more
+reliable responses for order-invariant inputs. arXiv:2502.08662, 2025. URL https://arxiv.org/abs/2502.08662.
+[82] Jiayi Yuan, Hao Li, Xinheng Ding, Wenya Xie, Yu-Jhe Li, Wentian Zhao, Kun Wan, Jing Shi, Xia Hu, and Zirui Liu.
+Understanding and mitigating numerical sources of nondeterminism in LLM inference. InAdvances in Neural Information
+Processing Systems 38 (NeurIPS 2025), 2025. doi: 10.52202/085713-5653. URL https://arxiv.org/abs/2506.09501.
+[83] Rowan Zellers, Ari Holtzman, Yonatan Bisk, Ali Farhadi, and Yejin Choi. HellaSwag: Can a Machine Really Finish Your
+Sentence? In Anna Korhonen, David Traum, and Lluís Màrquez, editors,Proceedings of the 57th Annual Meeting of the
+Association for Computational Linguistics, pages 4791–4800, Florence, Italy, July 2019. Association for Computational
+Linguistics. doi: 10.18653/v1/P19-1472. URL https://aclanthology.org/P19-1472/.
+[84] Yanzhao Zhang, Mingxin Li, Dingkun Long, Xin Zhang, Huan Lin, Baosong Yang, Pengjun Xie, An Yang, Dayiheng Liu,
+Junyang Lin, Fei Huang, and Jingren Zhou. Qwen3 embedding: Advancing text embedding and reranking through foundation
+models. arXiv:2506.05176, 2025. URL https://arxiv.org/abs/2506.05176.
+[85] Zheng Zhang, Fan Yang, Ziyan Jiang, Zheng Chen, Zhengyang Zhao, Chengyuan Ma, Liang Zhao, and Yang Liu.
+Position-aware parameter efficient fine-tuning approach for reducing positional bias in LLMs. arXiv:2404.01430, 2024. URL
+https://arxiv.org/abs/2404.01430.
+[86] Tony Z. Zhao, Eric Wallace, Shi Feng, Dan Klein, and Sameer Singh. Calibrate before use: Improving few-shot performance of
+language models. arXiv:2102.09690, 2021. URL https://arxiv.org/abs/2102.09690.
+[87] Chujie Zheng, Hao Zhou, Fandong Meng, Jie Zhou, and Minlie Huang. Large language models are not robust multiple choice
+selectors. arXiv:2309.03882, 2023. URL https://arxiv.org/abs/2309.03882.
+[88] Lianmin Zheng, Wei-Lin Chiang, Ying Sheng, Siyuan Zhuang, Zhanghao Wu, Yonghao Zhuang, Zi Lin, Zhuohan Li, Dacheng
+Li, Eric P. Xing, Hao Zhang, Joseph E. Gonzalez, and Ion Stoica. Judging LLM-as-a-judge with MT-Bench and Chatbot Arena.
+InAdvances in Neural Information Processing Systems, volume 36, pages 46595–46623, 2023. Published paper.
+[89] Lianmin Zheng, Liangsheng Yin, Zhiqiang Xie, Chuyue Sun, Jeff Huang, Cody Hao Yu, Shiyi Cao, Christos Kozyrakis, Ion
+Stoica, Joseph E. Gonzalez, Clark Barrett, and Ying Sheng. SGLang: Efficient execution of structured language model programs.
+InAdvances in Neural Information Processing Systems, volume 37, pages 62557–62583, 2024. doi: 10.52202/079017-2000.
+Published paper.
+[90] Han Zhou, Xingchen Wan, Lev Proleev, Diana Mincu, Jilin Chen, Katherine Heller, and Subhrajit Roy. Batch calibration:
+Rethinking calibration for in-context learning and prompt engineering. arXiv:2309.17249, 2023. URL
+https://arxiv.org/abs/2309.17249.
+[91] Lianghui Zhu, Xinggang Wang, and Xinlong Wang. JudgeLM: Fine-tuned large language models are scalable judges. InThe
+Thirteenth International Conference on Learning Representations (ICLR), 2025. URL
+https://openreview.net/forum?id=xsELpEPn4A.
+
+References 51
+[92] Honglei Zhuang, Zhen Qin, Rolf Jagerman, Kai Hui, Ji Ma, Jing Lu, Jianmo Ni, Xuanhui Wang, and Michael Bendersky. RankT5:
+Fine-tuning T5 for text ranking with ranking losses. InProceedings of the 46th International ACM SIGIR Conference on Research
+and Development in Information Retrieval, pages 2308–2313. ACM, 2023. doi: 10.1145/3539618.3592047.
+
+A Deployed Decision Models 52
+A Deployed Decision Models
+This appendix gives the numbers behind Figure 5 (Sec. 5.1). We measured the five deployed
+decision models in November 2026. The four hosted services were queried through their APIs,
+and we ran OpenDecider-small (release 0.9.0) ourselves on one rented L40S GPU. Every
+question was sent once for each of the 𝐾cyclic shifts of its options. To separate run-to-run
+variation from order effects, the hosted models received the original request𝐾−1more times, for
+𝐾copies in all, and OpenDecider-small received it once more. A deployed model’s answer
+is the label it declares when it gives one, and otherwise its most probable option. For Kev it is
+the option its server returns (Sec. 5.2), and for Rev and the mask-only runs the most probable
+option. The OpenAI Decision API is probably the service that Liu et al. [37] measured, so its row
+re-measures that service at a later date, possibly at a different version.
+TABLE 18 Order dependence of deployed decision models on the 600 Choice questions of the typed-decisions test split,
+under the𝐾cyclic shifts of each question’s options.Reorderedcounts the questions whose answer changed under at
+least one shift, with an exact (Clopper-Pearson) 95% interval.Repeatedis the share of questions whose answer changed
+between identical copies of the original request. Accuracy over all orders is the mean over questions of each question’s
+accuracy across its shifts. The last two columns give accuracy over the shifts that list the correct option first or last.
+Answer changed Accuracy (%)
+Model Reordered (95% CI) Repeated All orders First Last
+OpenAI Decision API 247 41.2% (37.2–45.2) 0.0% 64.4 72.7 58.0
+OpenDecider-small153 25.5% (22.1–29.2) 0.0% 𝑎 67.1 61.3 64.7
+Jev 1.13.077 12.8% (10.3–15.8) 4.7% 72.4 72.3 73.7
+pplx-decider-v1.363 10.5% (8.2–13.2) 0.0% 70.2 70.0 71.2
+gemini-decision-1𝑏 0 0.0% (0.0–0.6) 0.0% 66.7 66.7 66.7
+𝑎Sent 2 identical copies of the original request, against 𝐾for the hosted models. 𝑏The service sorts option keys before
+evaluation, so reordering the keys does not change what the model sees.
+Table 18 adds accuracies to the counts of Figure 5. The preference of the OpenAI Decision
+API for the first position came from its 4-option questions. With 4 options it chose the first listed
+option 34.4% of the time and the fourth 18.5%, where a model with no position preference would
+choose each 25% of the time. With 5 options it showed no such preference, choosing the first
+option 19.2% of the time, close to a uniform 20%. Its accuracy over all orders, 64.4%, is 8.3 points
+below its accuracy with the correct option listed first, so an evaluation that always listed the
+correct option first would overstate this service’s accuracy by that much.
+OpenDecider-small returned an exact tie for the most probable option on 55 questions,
+and we broke each tie toward the option listed first. Without those questions it changed 119
+of the remaining 545 answers (21.8%). pplx-decider-v1.3 changed 63 answers, but its
+accuracy with the correct option listed first (70.0%) and last (71.2%) differed by only about 1 point.
+gemini-decision-1 returned bit-identical probabilities under every shift, because its API
+sorts the option keys before evaluation. The shifts therefore do not measure its position bias.
+Two studies that kept the keys fixed did find order effects in this model, and Section 8 discusses
+them.
+Cyclic shifts of the models run over all orderings.For the joint-input models, Rev and the mask-
+only runs, the cyclic shifts of Figure 5 are taken from the runs of Sections 5.2 and 5.3 (Table 19).
+Because no case mixes Choice questions with 4 and 5 options, each shift of a case is carried by
+
+A Deployed Decision Models 53
+exactly one request, which lists every Choice question of the case in that shift. The original
+request carries shift 0. The shift by one position is the only shift that falls on an odd-numbered
+request, and odd-numbered requests also swap the two descriptions of the case’s Noul questions
+(Sec. 5.2). The swap does not reach the joint-input models, which always rendernofirst, and
+it cannot change the input of a Choice question in Rev’s isolated trie. Under the mask-only
+construction it can, because the Noul questions are packed before the Choice questions in 397 of
+the 400 cases.
+Leaving out the shift by one removes the swap, but the remaining shifts no longer form a
+complete set, so counts without it are lower bounds. Table 19 therefore gives the own-order count
+as Section 5.3 defines it. The count covers the 400 Choice questions with no Choice question
+packed before them, over the even-numbered requests, which carry every shift except the shift
+by one. Under the mask-only construction and over all𝐾shifts, these 400 questions changed 111
+answers under the Rev-gen1-mini weights, 84 under the Rev-gen1-midi weights and 327
+for Qwen3.5-4B without fine-tuning, but those counts still include changes carried in from a
+swapped Noul question. Requiring in addition that no Noul question with descriptions is packed
+before a question leaves only 2 questions.
+TABLE 19 Answer changes under the𝐾cyclic shifts for the models run over all orderings.Cyclic shiftscounts, among the 600
+Choice questions, those whose answer was not the same under all𝐾shifts, with an exact 95% interval.All orderingsgives the
+count over all𝐾!orderings from Tables 8 and 9.No shift by onerepeats the cyclic count over the even-numbered requests,
+which carry every shift except the shift by one.Own ordercounts, over the same shifts, the 400 Choice questions with no
+Choice question packed before them whose answer changed. The isolated Rev rows are evaluated without the numerical fixes
+of Section 6. The mask-only runs used the FP32 output stage (Sec. 5.3).
+Cyclic shifts
+Model Changed 95% CI (%) All orderings No shift by one Own order
+Kev-4B111 (18.5%) 15.5–21.8 163 — —
+Kev-27B123 (20.5%) 17.3–24.0 166 — —
+Rev-gen1-mini0 (0.0%) 0.0–0.6 1 — —
+Rev-gen1-midi2 (0.3%) 0.04–1.2 3 — —
+Mask-only construction
+Rev-gen1-miniweights 148 (24.7%) 21.3–28.3 312 145 108 (27.0%)
+Rev-gen1-midiweights 108 (18.0%) 15.0–21.3 201 100 76 (19.0%)
+Qwen3.5-4B, no fine-tuning 402 (67.0%) 63.1–70.8 470 336 265 (66.3%)
+No answer of these models changed between identical copies of the original request. With
+both numerical fixes (Sec. 6.4), neither Rev model changed any answer under the shifts. The
+isolated runs that accompany the mask-only runs (Sec. 5.3) changed no answer for either Rev
+model and 7 for Qwen3.5-4B. Of those 7, 2 were own-order changes over all 𝐾shifts and 1
+without the shift by one, as Table 19 counts them. Earlier runs that sent the shifts directly to the
+joint-input models and Rev gave the same counts, except 112 instead of 111 for Kev-4B, from a
+run without a warm-up pass in which one answer changed between identical requests.
+
+B Correcting a Joint-Input Model after Training54
+B Correcting a Joint-Input Model after Training
+We applied three post-hoc corrections, of the kinds reviewed in Section 2, to the probabilities that
+Kev-4B and Kev-27B returned in the runs of Section 5.2. None of them changes the model or
+needs new model calls.Full averagingaverages each option’s probability over all 𝐾!orderings
+of its question and picks the most probable option.Cyclic averagingaverages over the 𝐾cyclic
+shifts of a starting ordering.Position calibrationdivides each probability by a prior over list
+positions, estimated on the other cases of the split, and renormalizes. Contextual calibration [86]
+and PriDe [87] apply the same division with priors estimated in other ways.
+TABLE 20 Choice answers of the joint-input models after three post-hoc corrections for option order, with Rev for reference.
+All 600 Choice questions, from the stored per-ordering probabilities of the runs in Table 8.Passesis the mean number of
+orderings each question is run in, with the maximum in parentheses.Every orderingis the share of questions answered
+correctly under every ordering, or under every starting ordering for cyclic averaging.Changedcounts questions whose answer
+depends on the ordering, or on the starting ordering for cyclic averaging. Rev is evaluated with both numerical fixes (Sec. 6.4)
+and runs each request once, as one trie.
+Accuracy (%)
+Model Method Passes Original Every ordering Changed
+Kev-4BAs released 1 64.5 54.0 163
+Full averaging 56 (120) 65.2 65.2 0
+Cyclic averaging 4.3 (5) 65.5 60.5 67
+Position calibration 1 64.2 54.5 155
+Rev-gen1-mini1 77.5 77.5 0
+Kev-27BAs released 1 74.3 61.3 166
+Full averaging 56 (120) 75.7 75.7 0
+Cyclic averaging 4.3 (5) 75.8 71.7 58
+Position calibration 1 74.7 60.7 171
+Rev-gen1-midi1 78.0 78.0 0
+The full results behind the summary in Section 5.2 are in Table 20. Estimated on all cases
+with 4 options, the prior over list positions was close to uniform, so position calibration had
+little to divide out. It lay between 0.243 and 0.255 for Kev-4B and between 0.229 and 0.271 for
+Kev-27B, largest at the last position, which fits how little the correction changed the number of
+order-dependent questions. Within each model, averaging raised accuracy at the original order
+by 0.7 to 1.5 points, while position calibration moved it by less than half a point.
+C Executor for the Mask-Only Leak Measurement
+The executor behind Section 5.3 changes only how the GDN layers run. The attention layers run
+as in Rev, with the trie mask and shared positions, and so do the dense layers and the readout.
+Each half of a GDN layer, the convolution or the recurrence, runs either along every root-to-leaf
+path from a zero state or over the flat depth-first sequence of the request’s trie, and the four
+combinations are the four modes of Section 5.3. For Qwen3.5-4B without fine-tuning, the
+readout of Equation 2 takes the checkpoint’s own embedding rows. Each request was packed
+as one trie, so its flat sequence was never split, and the leaves of each question were laid out in
+the order the request lists the options. In the leaky modes a question’s computation therefore
+
+C Executor for the Mask-Only Leak Measurement55
+depends on the questions packed before it, through the recurrent state or, with a leaky convolution,
+through the convolution at the first tokens of its branches.
+Checks on CPU.Four tests checked the executor on a small randomly initialized model with the
+Qwen3.5 architecture, two of them against independent computations. In the isolated mode, the
+scores agreed with those of running each path on its own through the Hugging Face Transformers
+implementation of Qwen3.5. With both halves over the flat sequence, the executor’s GDN layer
+agreed with that library’s GDN layer applied to the flat sequence. The other two tests checked
+what each mode should leave unchanged. A trie with a single path gave the same scores in every
+mode, and changing a sibling left the score of the option laid out before it unchanged. The option
+laid out after it changed only in the leaky modes. Every agreement in these tests held within
+an absolute tolerance of2×10 −5and a relative tolerance of10−4. A second, separately written
+reference assembled the full model from the library’s modules, with the trie mask and shared
+positions in attention and each half of the GDN layer run either flat or per path. On two tries, the
+largest difference between a mode and its own reference was about6×10−8, while its differences
+from the references of the other three modes ranged from3.6×10−4to1.6×10−2. The packing
+was also rebuilt independently for all 20,000 requests and matched the layout described above.
+Checks on GPU.The first leaf laid out in a request has no tokens of another path before it, so
+every mode should give it its isolated score. It received exactly that score in all 20,000 requests
+of 8 of the 9 leaky runs. In the ninth, Rev-gen1-mini with a leaky convolution, it differed
+in the 20 requests of the one shard that ran with a different kernel variant (seeVariation across
+processes), by at most 0.0085 in𝑧. The runs of Section 5.2 also laid the options out in request order,
+but used neither fix of Section 4.3. The isolated runs of both Rev models differed from those runs
+by at most 0.0094 in probability. On the 1,200 copies of the original order, whose request order
+is already canonical (Sec. 6.2), the isolated runs were bit-identical to the runs with both fixes
+(Sec. 6).
+Variation across processes.Each run except the rerun described below was split into shards that
+ran in 3 parallel processes. Identical copies of the original request gave identical outputs in 11 of
+the 12 runs. The exception was the first run of Qwen3.5-4B with both leaks. Over the 2,000
+questions of the original request, each compared on its 2 repeated copies with the first copy,
+the outputs differed in 1,960 of the 4,000 comparisons, by up to 0.029 in probability, and the
+answer changed in 26 of the comparisons, on 13 questions. Every such pair of copies ran in
+different shards. Four Score questions also changed their answers, although Score options are
+never reordered and no Choice question was packed before them, and these changes followed the
+boundaries between shards rather than the orderings. We think each process selected or compiled
+its own kernel variants and the leaky recurrence amplified the small differences between them. A
+rerun of this mode in a single process had no differing copies. The two runs differed on 40,800 of
+the 100,000 predictions, by up to 0.039, yet the counts of changed answers were almost the same.
+Under some ordering the rerun changed the answer on 470 Choice questions and the first run on
+471, and both runs had own-order changes on 361 of the 400 questions. Section 5.3 reports the
+rerun. In one other run, one shard of Rev-gen1-mini with a leaky convolution ran with a
+kernel variant that shifted raw scores by about 0.008, while the leaky convolution itself changed
+them by 0.22 on average in that model (Sec. 5.3).
