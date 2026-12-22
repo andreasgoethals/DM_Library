@@ -39,7 +39,7 @@ Paper entries follow the date of the filed version. The [manifest](papers/manife
 | 2026-12 | Gondara et al. | Evaluating Jev-Style Decision Models Against LLM Judges for Data Selection | Every scorer overestimates human approval in the selected top quarter. | [pdf](papers/2026/12_Gondara_et_al._Evaluating_Jev_Style_Decision_Models_Against_LLM_Judges_for_Data_Selection.pdf) |
 | 2026-12 | Rastogi and Saravia | Small Heads, Strong Decisions: A Controlled Study of Typed-Decision Models | With training held fixed, backbone size matters more than readout complexity. | [pdf](papers/2026/12_Rastogi_and_Saravia_Small_Heads_Strong_Decisions_A_Controlled_Study_of_Typed_Decision_Models.pdf) |
 | 2026-12 | Sifa et al. | When Can You Trust a Jev Probability? Typed Decision Models as Measurements | A calibrated average can hide the loss of information about which answers are wrong. | [pdf](papers/2026/12_Sifa_et_al._When_Can_You_Trust_a_Jev_Probability_Typed_Decision_Models_as_Measurements.pdf) |
-| 2026-12 | Yang et al. | FinJev: A System One Model for Multi-Task Financial Risk Scoring | A shared financial risk model leads on macro ROC-AUC, while the review budget changes which scorer catches more events. | [pdf](papers/2026/12_Yang_et_al._FinJev_A_System_One_Model_for_Multi_Task_Financial_Risk_Scoring.pdf) |
+| 2026-12 | Yang et al. | FinJev: A System One Model for Multi-Task Financial Risk Scoring | Supervised training delivers most of the ranking gain. Training against a review budget further improves recall near the cutoff. | [pdf](papers/2026/12_Yang_et_al._FinJev_A_System_One_Model_for_Multi_Task_Financial_Risk_Scoring.pdf) |
 | 2026-12 | Dan et al. | Decision Models Are Fast but Lenient Judges | Answering a question correctly gives little assurance that the judge will reject a wrong answer. | [pdf](papers/2026/12_Dan_et_al._Decision_Models_Are_Fast_but_Lenient_Judges.pdf) |
 | 2026-12 | Churilova and Sergazinov | Under Insufficient Evidence, Decision Models Become Confidently Wrong, and a Decision Sink Fixes It | An explicit abstention option reduces confident errors when evidence is missing, at a cost in coverage. | [pdf](papers/2026/12_Churilova_and_Sergazinov_Under_Insufficient_Evidence_Decision_Models_Become_Confidently_Wrong_and_a_Decision_Sink_Fixes_It.pdf) |
 | 2026-12 | Rao and Callison-Burch | Removing Position Bias in Decision Models | Rev isolates recurrent state across options to remove position effects in hybrid transformers. | [pdf](papers/2026/12_Rao_and_Callison_Burch_Removing_Position_Bias_in_Decision_Models.pdf) |
@@ -660,19 +660,19 @@ The cascade (§8) judges each pair in both candidate orders, averages the aligne
 
 ## 2026-12 — Yang et al. — FinJev: A System One Model for Multi-Task Financial Risk Scoring
 
-**Venue / provenance.** [arXiv 2612.07148v1](https://arxiv.org/abs/2612.07148v1), 2026-12-04. **PDF:** [open](papers/2026/12_Yang_et_al._FinJev_A_System_One_Model_for_Multi_Task_Financial_Risk_Scoring.pdf) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+**Venue / provenance.** [arXiv 2612.07148v2](https://arxiv.org/abs/2612.07148v2), revised 2026-12-19. First released 2026-12-04. **PDF:** [open](papers/2026/12_Yang_et_al._FinJev_A_System_One_Model_for_Multi_Task_Financial_Risk_Scoring.pdf) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 **Zotero citation key:** `2026.YANG.finjevsystemonemodelmultitaskfinancialriskscoring`
 
 **Where it fits.** [Zhang et al., *Typed Decision Models on Tabular Data*](#typed-decision-models-on-tabular-data) test how reliably a model reads the same record in different formats. Yang et al. ask how much a shared scorer gains from training on the financial outcomes those records describe.
 
-**What it contains.** JevFinBench covers 39,914 test cases across 31 tasks. FinJev adapts Clef-Flash (9B) with LoRA. It combines cross-entropy and Brier loss for binary events and uses interval likelihood and ranked probability scores for ordered outcomes. Across 30 binary tasks, macro ROC-AUC rises from 0.6449 for Clef-Flash to 0.7805 and macro Brier score falls from 0.2043 to 0.0689. Reviewing the top tenth within each source captures 38.49% of positives on average, compared with 22.52% for Clef-Flash and 35.03% for task-specific XGBoost.
+**What it contains.** JevFinBench has 39,914 test cases across 31 tasks. The authors adapt Clef-Flash (9B) with LoRA, training jointly on binary and ordered outcomes. Across 30 binary tasks, supervised training raises macro ROC-AUC from 0.6449 to 0.7805 and lowers macro Brier score from 0.2043 to 0.0689. The next stage rewards the model for ranking positives highly in a queue, with extra credit for recall in the top 5% and 10%. After 500 group relative policy optimization (GRPO) updates, macro recall at 10% rises from 38.49% to 39.20%. Applying the same updates directly to Clef-Flash yields 24.44%.
 
-**Strengths.** The authors test the tabular baselines on the same weighted cases and report recall at two review budgets. They also reserve two entire sources for transfer. At a 10% budget FinJev beats Clef-Flash on French motor claims (15.91% versus 12.12%) and simulated card fraud (43% versus 32%).
+**Strengths.** The paper compares the supervised model with tabular baselines on the same weighted cases. It then tests the effect of queue training separately. Across two held-out sources, French motor claims and simulated card fraud, mean recall at 10% rises from 29.45% to 32.57% after GRPO. The authors report how ties affect a fixed review budget.
 
-**Limitations.** The paired intervals resample test cases for a fixed checkpoint. They omit training variability, and one capped fraud test has only three positives. The transfer comparison excludes the tree models and TabPFN. Cross-source identity and backbone pretraining exposure remain uncertain.
+**Limitations.** The paired intervals resample cases for a fixed checkpoint and omit training variability. One capped fraud test has only three positives. The held-out comparison omits the tree models and TabPFN. Table 7 reports recall and discrimination after GRPO, leaving the calibration of the updated scores open.
 
-**Evidence locations.** Sections 2–4, Tables 1 and 4–5, Appendices C and E and the [implementation guide](REPOSITORIES.md#finjev).
+**Evidence locations.** Sections 2–4, Tables 1 and 4–7, and the [implementation guide](REPOSITORIES.md#finjev).
 
 ---
 

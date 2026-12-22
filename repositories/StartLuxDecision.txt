@@ -2,10 +2,10 @@ DM Library source snapshot
 Do not edit: regenerate with scripts/dumps/refresh_repositories.py
 {
   "upstream": "https://github.com/StartLuxLabs/StartLux-Decision",
-  "revision": "f081ff143392d19b4c0a428015daea14a07c1fa3",
-  "revision_date": "2026-11-27T18:39:09+08:00",
+  "revision": "d5131ecd586f56bf2de97fa20463ae9f4a259b44",
+  "revision_date": "2026-12-18T13:40:10+08:00",
   "slug": "StartLuxLabs/StartLux-Decision",
-  "retrieved_utc": "2026-12-14T15:16:46+00:00",
+  "retrieved_utc": "2026-12-22T20:22:42+00:00",
   "identity_source": "https://arxiv.org/html/2610.17309v1",
   "included_files": 136,
   "excluded_files": 320,
@@ -32,8 +32,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": ".github/workflows/tests.yml",
-      "bytes": 564,
-      "sha256": "dd238730fc6681238bf533043c0518b86b5fd8ea7026576602079294714d4afc"
+      "bytes": 563,
+      "sha256": "daeb76859fe4fbbee9df7908a61b4e9870852e1e5e16aa4f75489d29c3939043"
     },
     {
       "path": "CHANGELOG.md",
@@ -107,8 +107,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "docs/serving_publicly.md",
-      "bytes": 10568,
-      "sha256": "c869cd2a14f0a5551eb4d6236544b64c93919763907a91547ce0b6d58131a237"
+      "bytes": 10988,
+      "sha256": "958f4be7e0dfba7d766ea17e0b2c1b50e7e632549f1a1634a11458860f270a3b"
     },
     {
       "path": "docs/vllm_bidirectional.md",
@@ -212,8 +212,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "startlux_decide/backends/vllm.py",
-      "bytes": 20306,
-      "sha256": "05433ec1d9ec111225535bf0c144371cb3420568249203b9103591c0a62aa5e0"
+      "bytes": 20648,
+      "sha256": "d187ea81f9c6e3b59897238ab112a956c9f0bacefdce0bcf6ce1959bcf23632c"
     },
     {
       "path": "startlux_decide/bench.py",
@@ -222,8 +222,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "startlux_decide/cli.py",
-      "bytes": 21860,
-      "sha256": "89e9572a59ce605968762120d4a49734bde1888bea01eb56062ca570a6cbdb7c"
+      "bytes": 21887,
+      "sha256": "70904f1f63887c9b9217ec95539439156623f2b21bd3a8241802dbbba444b1ad"
     },
     {
       "path": "startlux_decide/controls.py",
@@ -277,8 +277,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "startlux_decide/server.py",
-      "bytes": 14499,
-      "sha256": "25fb40be9ad8ba2d2de1ec9c6443b7b9fe4142026afaf625937876c21ab1bf84"
+      "bytes": 15303,
+      "sha256": "afe91af48576c201e7d5fbe0c8b93131b3ce98f2c34a8a094dfc6865fff810c1"
     },
     {
       "path": "startlux_decide/serving.py",
@@ -322,8 +322,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "tests/test_cli.py",
-      "bytes": 6976,
-      "sha256": "a535fc1195833013eaf7b38ee424f8c0b4b563ed954af1a7e47ae7f721f6e856"
+      "bytes": 7557,
+      "sha256": "5ab592233d075848f47394022d1ab80d2ab33fbd0bd98e61f90b9ad8685b2e07"
     },
     {
       "path": "tests/test_controls.py",
@@ -407,8 +407,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "tests/test_public_server.py",
-      "bytes": 18450,
-      "sha256": "7d4888d5e4a8ba9a5154cd9edf364cdc63daadd595617f0f7ac7952606c9207a"
+      "bytes": 20808,
+      "sha256": "20b2475b9cec50ae63d86f175d11fd3345d75983dcd3cd571220ef05a23e8f27"
     },
     {
       "path": "tests/test_readout.py",
@@ -457,8 +457,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "tests/test_waves.py",
-      "bytes": 3079,
-      "sha256": "d8e6d87fd9b20249d768d1fb8d18f0ec1a667fdf3c51940b27eab60e56cfd222"
+      "bytes": 3709,
+      "sha256": "4822f1b2afba6fe78d465e753e976efebcc62779de42cc06350d69e95d254eb2"
     },
     {
       "path": "v1/README.md",
@@ -2410,6 +2410,10 @@ the model (401, 429, 4xx before the questions were read). The file is kept open:
 request id, the exception type and the stack, and engine failures their engine message. A 502 tells the client only
 the request id; a 500 the request id and the exception type.
 
+When a client disconnects and `serve` cancels the handler, both logs (if enabled) record `status: 499`.
+This status appears only in the logs. It means the HTTP connection closed during the request and does not
+confirm that the engine stopped computing. Token counts and phase timings are null if unavailable.
+
 ## Request log
 
 `--request-log DIR` keeps what clients sent and what they got back, for operators who must keep it (for example to
@@ -2424,6 +2428,8 @@ status, adds one JSON line to `DIR/requests-YYYY-MM-DD.jsonl` (a new file every 
 | `body_bytes` | the body size the client declared |
 | `request` | the request body as parsed; each image replaced by `{"sha256", "mime", "bytes", "file"}`; `{"unparsed": ...}` (first 65,536 characters) for a body that is not JSON; null when the request was refused before its body was read (401, 429) |
 | `response` | the reply; for answered requests with every answer's details and its thought text, also when the request did not ask for them (the client still gets only what it asked for) |
+
+For a disconnect (499), `response` is null. The log keeps the parsed `request` if available, otherwise null.
 
 Images are written once each to `DIR/images/<first 2 hex digits>/<sha256>.<ext>`. The directory is created with mode
 700 and every file with mode 600. A failed write is logged once and never fails the request. Nothing is deleted: plan
@@ -3540,7 +3546,7 @@ def cmd_serve(a: argparse.Namespace) -> int:
         images = {"max_images": 0 if a.no_images else a.max_images, "max_pixels": a.max_pixels}
         app = create_app(folder, backend, name, defaults, max_budget, a.max_model_len, options, images)
         scheme = "https" if tls else "http"
-        web.run_app(app, host=a.host, port=a.port, access_log=None, ssl_context=tls,
+        web.run_app(app, host=a.host, port=a.port, access_log=None, ssl_context=tls, handler_cancellation=True,
                     print=lambda _: logging.info("%s serving on %s://%s:%d/v1/systemone", name, scheme, a.host, a.port))
     finally:
         if servers:
@@ -5852,6 +5858,7 @@ keys or request content; request content goes only to the request log.
 """
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import re
@@ -5909,6 +5916,15 @@ async def _envelope(request: web.Request, handler: Callable) -> web.StreamRespon
     request[_RID] = rid
     try:
         response = await handler(request)
+    except asyncio.CancelledError:
+        # The server can also cancel a handler while the client is still connected.
+        transport = request.transport
+        if transport is None or transport.is_closing():
+            try:
+                _write_logs(request, 499, t0)
+            except Exception as e:              # a logging failure must not mask cancellation
+                log.error("request %s: disconnect logging failed (%s)", rid, type(e).__name__)
+        raise
     except web.HTTPException as e:
         response = error(e.status, e.reason or "error", ["path"], "http_error")
     except Exception as e:                      # noqa: BLE001  (a 500 must still be JSON; the log gets no content)
@@ -5917,12 +5933,17 @@ async def _envelope(request: web.Request, handler: Callable) -> web.StreamRespon
         response = error(500, f"internal error ({type(e).__name__}); request id {rid}", ["server"], "internal_error")
     response.headers["x-request-id"] = rid
     response.headers["x-typesafe-request-id"] = rid
+    _write_logs(request, response.status, t0, response)
+    return response
+
+
+def _write_logs(request: web.Request, status: int, t0: float, response: web.StreamResponse | None = None) -> None:
+    """A disconnected client has a log status (499) but no response."""
     options = request.app[OPTIONS]
     if options.access_log is not None:
-        options.access_log.write(_access_record(request, response.status, t0))
+        options.access_log.write(_access_record(request, status, t0))
     if options.request_log is not None and request.method == "POST" and request.path in DECISION_PATHS:
-        options.request_log.write(_request_record(request, response, t0, options.request_log))
-    return response
+        options.request_log.write(_request_record(request, status, t0, options.request_log, response))
 
 
 def _access_record(request: web.Request, status: int, t0: float) -> dict:
@@ -5940,7 +5961,8 @@ def _access_record(request: web.Request, status: int, t0: float) -> dict:
             "thought_span_ms": timing.get("thought_span"), "after_thought_sum_ms": timing.get("after_thought_sum")}
 
 
-def _request_record(request: web.Request, response: web.StreamResponse, t0: float, content: RequestLog) -> dict:
+def _request_record(request: web.Request, status: int, t0: float, content: RequestLog,
+                    response: web.StreamResponse | None) -> dict:
     """The request log line of a decision request: who sent it with which key, what it sent (images as references to
     their stored files) and what came back (with details and thoughts, also when the request did not ask for them).
     A request refused before its body was read (401, 429) has "request": null."""
@@ -5950,13 +5972,13 @@ def _request_record(request: web.Request, response: web.StreamResponse, t0: floa
             body = {**body, "images": [content.image(v) for v in body["images"]]}
         except OSError as e:
             body = {**body, "images": {"not_stored": type(e).__name__, "count": len(body["images"])}}
-    reply = request.get(_LOGGED)
+    reply = request.get(_LOGGED) if response is not None else None
     if reply is None and isinstance(getattr(response, "body", None), (bytes, bytearray)):
         try:
             reply = json.loads(response.body)
         except ValueError:
             reply = None
-    return {"time": utc_now(), "request_id": request[_RID], "route": request.path, "status": response.status,
+    return {"time": utc_now(), "request_id": request[_RID], "route": request.path, "status": status,
             "total_ms": round((time.perf_counter() - t0) * 1000, 3),
             "client": client_address(request.remote, request.headers),
             "key_id": key_id(request.headers.get("Authorization")), "body_bytes": request.content_length,
@@ -8824,7 +8846,13 @@ class WaveScheduler:
             while len(batch) < self.max_wave and not self._queue.empty():
                 batch.append(self._queue.get_nowait())
             batch = [(b, f) for b, f in batch if not f.done()]          # callers that gave up meanwhile
-            results = await asyncio.gather(*(self._send(b) for b, _ in batch), return_exceptions=True)
+            sends = []
+            for body, fut in batch:
+                # A disconnected caller must stop its own HTTP request without cancelling the rest of the wave.
+                send = asyncio.ensure_future(self._send(body))
+                fut.add_done_callback(lambda f, task=send: task.cancel() if f.cancelled() else None)
+                sends.append(send)
+            results = await asyncio.gather(*sends, return_exceptions=True)
             for (_, fut), r in zip(batch, results):
                 if fut.done():
                     continue
@@ -10172,6 +10200,7 @@ FILE: tests/test_cli.py
 from __future__ import annotations
 
 import contextlib
+import importlib.util
 import io
 import json
 import os
@@ -10201,6 +10230,14 @@ class CliTest(unittest.TestCase):
     def tearDown(self):
         for p in (self.auto, self.inst, self.tmp):
             shutil.rmtree(p, ignore_errors=True)
+
+    @unittest.skipUnless(importlib.util.find_spec("aiohttp"), "needs aiohttp")
+    def test_serve_cancels_on_disconnect(self):
+        # aiohttp's TestServer enables this itself, so check the production entry point.
+        with mock.patch.object(cli, "raise_open_file_limit", return_value=None), \
+                mock.patch.object(cli, "load_tokenizer"), mock.patch("aiohttp.web.run_app") as run_app:
+            run_cli("serve", "--model", self.auto, "--vllm-url", "8001")
+        self.assertIs(run_app.call_args.kwargs.get("handler_cancellation"), True)
 
     def test_launch_dry_run(self):
         code, out, _ = run_cli("launch-vllm", "--model", self.inst, "--gpus", "2,3", "--python", "py", "--dry-run")
@@ -12996,6 +13033,7 @@ import tempfile
 import time
 import unittest
 import warnings
+from unittest import mock
 
 from startlux_decide.backends.fake import FakeBackend
 from startlux_decide.modelcfg import load_model_folder
@@ -13011,9 +13049,9 @@ from .test_serving_files import KEY_A, KEY_B, replace_file
 try:
     import aiohttp
     from aiohttp import web
-    from aiohttp.test_utils import TestClient, TestServer
+    from aiohttp.test_utils import TestClient, TestServer, make_mocked_request
 
-    from startlux_decide.server import create_app
+    from startlux_decide.server import DECIDER, _envelope, create_app
 except ImportError:                       # the pure-logic suite runs without aiohttp
     aiohttp = None
 
@@ -13227,6 +13265,57 @@ class RequestLogTest(PublicServerTest):
                 with open(os.path.join(self.content_dir, name), encoding="utf-8") as f:
                     out += [json.loads(x) for x in f]
         return out
+
+    async def test_disconnect_during_inference(self):
+        started, cancelled = asyncio.Event(), asyncio.Event()
+
+        async def blocked(*args, **kwargs):
+            started.set()
+            try:
+                await asyncio.Future()
+            except asyncio.CancelledError:
+                cancelled.set()
+                raise
+
+        headers = {**bearer(KEY_A), "x-request-id": "gone"}
+        with mock.patch.object(self.client.app[DECIDER], "decide", blocked):
+            client = asyncio.create_task(self.post(headers=headers))
+            try:
+                await asyncio.wait_for(started.wait(), 2)
+            finally:
+                client.cancel()
+                with self.assertRaises(asyncio.CancelledError):
+                    await client
+            await asyncio.wait_for(cancelled.wait(), 2)
+
+        access, = self.no_secrets_anywhere()
+        content, = self.lines()
+        for record in (access, content):
+            self.assertEqual((record["request_id"], record["route"], record["status"]), ("gone", "/v1/systemone", 499))
+        self.assertEqual(access["questions"], 2)
+        self.assertIsNone(access["input_tokens"])
+        self.assertEqual(content["request"], BODY)
+        self.assertIsNone(content["response"])
+        self.assertNotIn(KEY_A, json.dumps(content))
+
+    async def test_cancellation_before_body(self):
+        async def cancel(request):
+            raise asyncio.CancelledError
+
+        for closing in (False, True):
+            request = make_mocked_request("POST", "/v1/decisions", app=self.client.app,
+                                          headers={"x-request-id": "closed" if closing else "open"})
+            request.transport.is_closing.return_value = closing
+            request.match_info.route.resource.canonical = request.path
+            with self.assertRaises(asyncio.CancelledError):
+                await _envelope(request, cancel)
+        # A cancellation on a live connection is not a client disconnect.
+        access, = self.no_secrets_anywhere()
+        content, = self.lines()
+        for record in (access, content):
+            self.assertEqual((record["request_id"], record["status"]), ("closed", 499))
+        self.assertIsNone(content["request"])
+        self.assertIsNone(content["response"])
 
     async def test_content_client_and_key(self):
         headers = dict(bearer(KEY_A), **{"X-Forwarded-For": "203.0.113.7, 198.51.100.2", "User-Agent": "probe/1"})
@@ -15220,19 +15309,35 @@ class WaveTest(unittest.TestCase):
 
     def test_cancelled_caller(self):
         async def go():
+            peer_started, cancelled, release = asyncio.Event(), asyncio.Event(), asyncio.Event()
+
             async def send(body):
-                await asyncio.sleep(0.05)
+                if body["n"] == 1:
+                    try:
+                        await release.wait()
+                    except asyncio.CancelledError:
+                        cancelled.set()
+                        raise
+                elif body["n"] == 2:
+                    peer_started.set()
+                    await release.wait()
                 return body
 
-            sched = WaveScheduler(send, gather_s=0.02)
-            first = asyncio.ensure_future(sched.submit({"n": 1}))
-            await asyncio.sleep(0.03)
-            first.cancel()                                  # the client went away during the wave
-            await asyncio.sleep(0.1)
-            out = await sched.submit({"n": 2})              # the worker still serves later waves
-            await sched.close()
-            return out
-        self.assertEqual(asyncio.run(go()), {"n": 2})
+            sched = WaveScheduler(send, gather_s=0)
+            first = asyncio.create_task(sched.submit({"n": 1}))
+            second = asyncio.create_task(sched.submit({"n": 2}))
+            try:
+                await peer_started.wait()
+                first.cancel()
+                with self.assertRaises(asyncio.CancelledError):
+                    await first
+                await cancelled.wait()                      # the send stops before its peer finishes
+                release.set()
+                self.assertEqual(await second, {"n": 2})
+                self.assertEqual(await sched.submit({"n": 3}), {"n": 3})
+            finally:
+                await sched.close()
+        asyncio.run(asyncio.wait_for(go(), 2))
 
 
 if __name__ == "__main__":
@@ -22618,7 +22723,7 @@ on:
 
 jobs:
   unit:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:

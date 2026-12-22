@@ -2,6 +2,9 @@
 
 ## 2026-12-22
 
+- Filed FinJev v2 and separated the effect of supervised training from budget-aware post-training in the summary, synthesis and model inventory.
+- Updated the H2O Lightning, Intern-Decision, JevOut, Kev, StartLux and Strands Decider snapshots and traced the revised JevOut evaluation code.
+
 - Locked the maintenance dependencies for Python 3.14 and added support for a checkout-specific external environment in the offline hook.
 
 ## 2026-12-21

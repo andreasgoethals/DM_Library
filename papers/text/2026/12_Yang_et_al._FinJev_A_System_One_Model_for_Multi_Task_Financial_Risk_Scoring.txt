@@ -11,19 +11,18 @@ jinpeng.li@cair-cas.org.hk,yangyu@cse.cuhk.edu.hk,tianpei.yang@nju.edu.cn
  Hugging Face Data
  Hugging Face Model
 Abstract
-Large language models offer an effective way to assess financial cases in context by combining world knowledge
-with customer profiles and activity records. One promising application is financial risk scoring to assist analysts’
-review. For example, when analysts can examine only a fraction of financial cases, risk scores help determine
-which cases to review first. However, financial risk assessment still lacks domain-specific decision models that
-reliably generalize across different tasks and accurately estimate event probabilities. To close this gap, we present
-FINJEV, a System One language decision model that returns event probabilities as risk scores. First, we construct
-JEVFINBENCH, a unified benchmark with 39,914 test cases across 31 financial risk tasks, covering binary and
-ordered outcomes in a common case-and-question format. Second, we jointly fine-tune Clef-Flash (9B) across
-these tasks using tailored losses of event probabilities and distributions over ordered risk levels. Impressively,
-FINJEVimproves macro ROC-AUC from 0.6449 to 0.7805 and macro recall at a 10% review budget from 22.5%
-to 38.5% relative to Clef-Flash, the second-best decision model baseline. It also exceeds task-specific XGBoost
-by 2.98 percentage points in macro ROC-AUC. Moreover, the recall gains extend to two additional held-out tasks.
-Together, these results demonstrate that FINJEVprovides a System One model for financial risk scoring.
+Large language models offer a promising approach to financial risk scoring by combining world knowledge with
+customer profiles and activity records. In practice, analysts can review only a fraction of financial cases. Building
+a domain-specific decision model that reliably estimates event probabilities across diverse risk tasks and prioritizes
+cases under limited review budgets remains a central challenge. To solve it, we present FINJEV, a System One
+language decision model that returns event probabilities as risk scores. First, we construct JEVFINBENCH, a
+unified benchmark with 39,914 test cases across 31 financial risk tasks, covering binary and ordered outcomes in a
+common case-and-question format. Second, we jointly fine-tune Clef-Flash (9B) across these tasks using losses
+tailored to binary and ordered outcomes. To further improve recall under limited review budgets, we propose
+Budget-Aware Reinforcement Learning (RL) for post-training. Across 30 binary tasks, supervised fine-tuning
+(SFT) raises macro ROC-AUC from 0.6449 to 0.7805, exceeding task-specific XGBoost by 2.98 percentage points.
+At a 10% review budget, macro recall rises from 22.52% for Clef-Flash to 38.49% after supervised fine-tuning and
+39.20% after Budget-Aware RL. We further validate the transferability of FINJEVon two held-out data sources.
 (a) JevFinBench
 31 tasks with 39,914 test cases
 Credit risk
@@ -59,7 +58,7 @@ payments Travel claims Bank-account
 laundering
 Corporate
 rating
-(b) Multi-task SFT
+(b) Two-stage training
 Default within 12 months?
 Loan A
 No missed
@@ -67,52 +66,54 @@ payments
 Loan B
 Recent
 arrears
-FinJev
-+
-Base model LoRA
-Training loss
+Multi-task SFT
 Binary
 BCE + Brier
 Ordinal
 NLL + RPS
-Default probability
-Loan A 8%
+FinJev-SFT
+Budget-Aware RL
+Ranked queue
+Recall@5% Recall@10%
+Reward = R@5% + R@10% + Rank
+FinJev-GRPO
 Loan B 31%
+Loan A 8%
 0% 20% 40%
 (c) ROC-AUC results
 30-task macro ROC-AUC
 0.5 0.6 0.7 0.8
-FinJev (9B) 0.7805
+FinJev-SFT (9B) 0.7805
 Clef-Flash (9B) 0.6449
 Perplexity Decider (27B) 0.6422
+Jev-Omni (12B) 0.6350
 WeMM-JEV (27B) 0.6345
 Clef (27B) 0.6325
 Qwen3.5 (9B) 0.5880
 ROC-AUC by subcategory (0.3–1.0)
-Figure 1.From financial cases to event probabilities.(a) JEVFINBENCHcontains 39,914 in-domain test cases across 31 tasks. Pie
-sectors show task counts by subcategory, and arcs group them into five risk categories. (b) FINJEVadapts Clef-Flash (9B) with multi-task
-LoRA fine-tuning and returns default probabilities for two example loans. (c) Bars show macro ROC-AUC across the 30 binary tasks, and
-the radar shows mean ROC-AUC by binary subcategory.
-Preprint. December 7, 2026.
+Figure 1.From risk estimates to review priorities.(a) JEVFINBENCHcovers 31 tasks in five risk categories. (b) Multi-task SFT and
+Budget-Aware RL. Queue reward sums recall at 5% and 10% and a linear rank term. Plus signs mark positives. Loan scores are illustrative.
+(c) Macro ROC-AUC across 30 binary tasks and by subcategory for SFT and baselines.
+Preprint. December 22, 2026.
 1
-arXiv:2612.07148v1  [cs.LG]  4 Dec 2026
+arXiv:2612.07148v2  [cs.LG]  19 Dec 2026
 
 FinJev: Multi-Task Financial Risk Scoring
 1. Introduction
-Financial institutions use risk scores to prioritize cases. Usu-
-ally, analysts can review only a fraction of payments, so
-the ranking determines which transactions they examine
+Financial institutions use risk scores to prioritize cases. Fi-
+nancial analysts typically have limited review capacity, so
+risk rankings determine which cases receive their attention
 first. For example, a model might rank a borrower with
 recent overdue payments as higher risk than a borrower who
-has consistently paid on time (Figure 1(b)). When a deci-
-sion depends on a probability threshold, the accuracy of the
-score matters as well. For example, if a lender sets a review
-threshold at 10% for twelve-month default risk, estimating
-a dangerous loan’s risk at 8% would cause the lender to
-miss a case that is highly possible to default. A risk scoring
-model should therefore be evaluated on both the ordering it
-produces and the quality of its probability estimates (Basel
-Committee on Banking Supervision, 2005; 2022).
+has consistently paid on time (Figure 1(b)). When a decision
+depends on a probability threshold, the accuracy of the score
+matters as well. For example, if a lender sets a review thresh-
+old of 10% for twelve-month default risk, underestimating a
+loan’s default probability as 8% may cause a high-risk loan
+to escape review. A risk scoring model should therefore be
+evaluated on both the ordering it produces and the quality
+of its probability estimates (Basel Committee on Banking
+Supervision, 2005; 2022).
 The evidence a model needs depends on the event it scores.
 Loan default draws on repayment history, payment fraud
 draws on transaction activity, and insurance claims draw
@@ -125,77 +126,80 @@ Recent work has adapted LLMs to specific financial risk
 tasks, such as estimating corporate credit-event probabilities
 (Wu et al., 2026) and detecting credit card fraud (Lin et al.,
 2026). However, building a single model that can estimate
-calibrated probabilities across different types of financial
-risk and generalize to unseen tasks remains a central chal-
-lenge. To address it, we jointly fine-tune Clef-Flash (9B), a
-System One language decision model (Chen et al., 2026),
-on a diverse set of financial risk tasks. Given a case and a
-question specifying the financial risk to assess, the model
-returns the corresponding probabilities in one forward pass.
-However, a unified training dataset covering both binary and
-ordered outcomes across various financial risk tasks is still
-missing. To support training and evaluation of the multi-task
-language decision model, we construct JEVFINBENCHto
-pair financial risk questions with observed outcomes and
-benchmark models across 31 in-domain tasks in five risk
-categories (Figure 2). For questions with yes or no options,
-we evaluate how well the model ranks cases, estimates event
-probabilities, and captures positive cases at fixed review
-budgets. For questions with ordered options, we evaluate
-the predicted probability distributions over rating levels.
+calibrated probabilities across heterogeneous financial risk
+tasks and generalize to unseen data sources remains a central
+challenge. To address this challenge, we jointly fine-tune
+Clef-Flash (9B), a System One language decision model
+(Chen et al., 2026), across diverse financial risk tasks. Given
+a financial case and a risk question, the model returns event
+probabilities in one forward pass.
+Building such a model requires a unified training dataset
+covering both binary and ordered outcomes across diverse
+financial risk tasks. To support training and evaluation of the
+multi-task language decision model, we construct JEVFIN-
+BENCHto pair financial risk questions with observed out-
+comes and benchmark models across 31 in-domain tasks
+in five risk categories (Figure 2). For questions with yes
+or no options, we evaluate how well the model ranks cases,
+estimates event probabilities, and captures positive cases
+at fixed review budgets. For questions with ordered op-
+tions, we evaluate the predicted probability distributions
+over rating levels.
 Next, we build FINJEVby adapting Clef-Flash, a general
 language decision model, to financial risk scoring through
 multi-task supervised fine-tuning. Specifically, we tailor the
-loss to each prediction target. Binary outcomes supervise
-event probabilities, while exact or interval-valued labels
-supervise distributions over severity or rating levels.
-Across the 30 binary tasks, FINJEVraises macro ROC-AUC
-from 0.6449 to 0.7805 and macro recall at a 10% review
-budget per source from 22.52% to 38.49% relative to its
-backbone. Macro Brier score falls from 0.2043 to 0.0689.
+loss to each type of financial outcome. Binary outcomes
+supervise event probabilities, while exact or interval-valued
+labels supervise distributions over severity or rating levels.
+The operational value of a risk ranking depends on the re-
+view budget. If analysts can review ten of 100 applications,
+moving a loan that subsequently defaults from rank 11 to
+rank 10 increases recall, while moving it from rank 20 to
+rank 19 has no effect on recall. However, supervised fine-
+tuning optimizes probability estimates at the case level with-
+out explicitly accounting for the review budget. To improve
+recall under limited review capacity, we propose Budget-
+Aware Reinforcement Learning (RL), which rewards the
+model for placing positive cases within the top 5% and 10%
+of a queue.
+Across the 30 binary tasks, multi-task SFT raises macro
+ROC-AUC from 0.6449 to 0.7805 and macro recall at a
+10% review budget from 22.52% to 38.49% relative to
+Clef-Flash. Macro Brier score falls from 0.2043 to 0.0689.
 Across the 11 tasks with ordered questions, FINJEVreduces
 macro NLL from 1.1718 to 0.8340 and macro normalized
 RPS on exact labels from 0.2786 to 0.1511 relative to Clef-
 Flash (Table 3). Compared with task-specific XGBoost
 models trained on the same samples, FINJEVachieves a
 2.98-percentage-point gain in macro ROC-AUC. On two
-additional held-out tasks, FINJEVcaptures more positive
-cases than its backbone at the same review budgets. Our
-contributions are summarized as follows.
+additional held-out sources, FINJEVcaptures more positive
+cases than its backbone at the same review budgets.
+Budget-Aware RL further increases recall at a 10% re-
+view budget from 38.49% to 39.20% on the main test and
+from 29.45% to 32.57% on average across the two held-out
+sources. Our contributions are summarized as follows.
 • Benchmark.We construct JEVFINBENCH, a unified
 benchmark that represents 31 financial risk tasks in
 a common case-and-question format covering binary
 events and ordered outcomes. JEVFINBENCHcontains
 39,914 test cases spanning five risk categories and 17
 subcategories (Section 2).
-• Model.We develop FINJEVby jointly fine-tuning a
-single System One decision model, Clef-Flash, across
-these tasks. The tailored multi-task loss uses observed
-financial outcomes to supervise event probabilities and
-distributions over ordered risk levels (Section 3).
+• Model.We develop FINJEVthrough a two-stage train-
+ing framework. Multi-task SFT estimates event proba-
+bilities and distributions over ordered risk levels. We
+further propose Budget-Aware RL to optimize review
+recall under limited review budgets (Section 3).
 • Evaluation.FINJEVimproves risk ranking, probabil-
-ity estimates, and recall rate over baselines. It achieves
-higher macro ROC-AUC than task-specific XGBoost
-and captures more positive cases than its backbone on
-two unseen held-out tasks (Section 4).
+ity estimation, and review recall over general decision
+models, and surpasses task-specific XGBoost in macro
+ROC-AUC. Budget-Aware RL further improves recall
+at fixed review budgets on the main test and on average
+across two held-out sources (Section 4).
 2. JevFinBench
-In this section, we give the details about how to construct
-JEVFINBENCH. We describe how we define risk tasks and
-turn financial records into questions with observed outcomes
-in Section 2.1, and how we split the data for training and
-evaluation in Section 2.2. In Section 2.3, we explain how
-we compare models on the same test cases and questions.
-2.1. Dataset construction
-We collect records with observed outcomes from loan, card,
-payment, company, bank, and insurance datasets. We define
-each task by the outcome to predict, so records from dif-
-ferent datasets or cohorts can belong to the same task. For
-example, the motor liability portfolios from Belgium and
-the Netherlands both provide cases for predicting whether
-a policy will incur a claim. We organize the resulting tasks
-into five risk categories: credit risk, fraud risk, financial
-distress, insurance claims, and money laundering. Table 8
-lists the datasets and their prediction targets.
+In this section, we describe the construction of JEVFIN-
+BENCH, including task definition and question construction
+(Section 2.1), data splitting (Section 2.2), and the evaluation
+protocol (Section 2.3).
 2
 
 FinJev: Multi-Task Financial Risk Scoring
@@ -240,22 +244,34 @@ Bank-account
 laundering
 Figure 2.Financial risk taxonomy.The 31 in-domain tasks span
 17 subcategories in five risk categories.
-In a task, each case consists of a structured financial record
-and one or more questions about that record. For example,
-a loan record can support two questions, one about whether
-the borrower defaults and one about repayment severity.
-Each question specifies what to predict, the allowed answers,
-and the prediction horizon where applicable. For a binary
-question, the label records whether the event occurred. For
-an ordered question, the label gives a severity level, a rating
-grade, or a range consistent with the observed outcome.
+2.1. Dataset construction
+We collect records with observed outcomes from loan, card,
+payment, company, bank, and insurance datasets. Each task
+is defined by the financial outcome to be predicted (e.g., loan
+default, fraud, or an insurance claim), allowing records from
+different datasets or cohorts to be grouped into the same
+task. For example, the motor liability portfolios from Bel-
+gium and the Netherlands both provide cases for predicting
+whether a policy will incur a claim. We organize the re-
+sulting tasks into five risk categories: credit risk, fraud risk,
+financial distress, insurance claims, and money laundering.
+Table 10 lists the datasets and their prediction targets.
+Each case consists of a structured financial record and one
+or more associated questions. For example, a loan record
+can support questions about both default (binary question)
+and repayment severity (ordered question). Each question
+specifies what to predict, the allowed answers, and the pre-
+diction horizon where applicable. For a binary question, the
+label records whether the event occurred. For an ordered
+question, the label gives a severity level, a rating grade, or a
+range consistent with the observed outcome.
 The resulting test set contains 39,914 cases across 31 tasks
-and 17 subcategories (Table 6). Each of the 39,616 cases in
+and 17 subcategories (Table 8). Each of the 39,616 cases in
 the 30 binary tasks has a Yes/No question, and 298 corporate
 credit rating cases have a six-grade rating question. In ten
 repayment tasks, 7,350 of the cases with a Yes/No question
-also have a repayment severity question. These additional
-questions bring the total question number to 47,264.
+also have a repayment severity question. Together, these
+39,914 test cases yield 47,264 questions.
 2.2. Data splits and overlap controls
 To evaluate each task, we reserve a separate test set. Nine
 tasks from FinBen retain the published original splits (Xie
@@ -265,37 +281,38 @@ group records by entity when identifiers are available. For
 example, we group Fannie Mae records by loan ID and
 assign each group to a single split. For Prosper and Bondora,
 we reserve cases from later cohorts for testing, using loans
-originated after 2008 and 2015, respectively. To assess
-transfer to new data sources, we evaluate on the additional
-French motor liability portfolio and CardSim tasks, with
-both held out from fine-tuning and validation.
-We also check for overlap across releases, which can reuse
-the same records or draw different records from the same
-cohort. We compare record IDs, case identities, and original
-features to identify both forms of overlap. Of the 21,232
-binary cases we audit, 124 match records in the published
-FinBen test sets, and 910 are distinct records drawn from
-source datasets also used in the FinBen test sets. We keep
-the FinBen version of test records and exclude all 1,034
-cases from the test set of additional datasets. We verify that
-there is no record overlap between the training, validation,
-and test sets. We also correct the feature mapping in the
-Taiwan corporate bankruptcy dataset against the original
-table, retaining all 1,365 test IDs and labels (Appendix A.2).
+originated after 2008 and 2015, respectively. To evaluate
+transfer to unseen data sources, we use the French motor
+liability portfolio and CardSim, holding out both sources
+from training and validation.
+Different dataset releases may contain identical records or
+distinct records from the same cohort. We examine record
+IDs, case identities, and original features to identify both
+forms of overlap. Of the 21,232 binary cases we audit, 124
+match records in the published FinBen test sets, and 910 are
+distinct records drawn from source datasets also used in the
+FinBen test sets. We keep the FinBen version of test records
+and exclude all 1,034 cases from the test set of additional
+datasets. We verify that there is no record overlap between
+the training, validation, and test sets. We also correct the
+feature mapping in the Taiwan corporate bankruptcy dataset
+against the original table, retaining all 1,365 test IDs and
+labels (Appendix A.2).
 The resulting training pool is unevenly distributed across
 risk categories. To control training cost, we sample 252,936
 cases per epoch, or 5.8% of the eligible training pool. To
-balance categories, we first allocate cases across risk cat-
-egories, then distribute each category’s quota among its
-subcategories and data sources (Appendix B.1). We reserve
-a validation set to select the checkpoint with the highest
-macro ROC-AUC across source families (Appendix B.2).
+improve the representation of smaller risk categories, we
+first allocate the training budget across categories and then
+distribute each category’s quota among its subcategories and
+data sources (Appendix B.1). We reserve a validation set
+to select the supervised checkpoint with the highest macro
+ROC-AUC across source families (Appendix B.2).
 2.3. Unified evaluation protocol
-We cap each task’s test set at 2,000 cases to limit evaluation
-cost and use the same sampled cases for all models. We
-keep all cases for tasks below the cap. For binary tasks
-above the cap, we retain at least 100 positive cases when
-available so that rare outcomes remain represented.
+To control evaluation cost, we cap each task’s test set at
+2,000 cases and retain all cases in smaller tasks. We evaluate
+all models on the same test cases. For binary tasks above
+the cap, we retain at least 100 positive cases when available
+so that rare outcomes remain represented.
 Because sampling can change the proportion of positive
 cases, we weight the observed outcome counts when com-
 puting source-level metrics. For each sampling group h
@@ -303,37 +320,38 @@ within a source, let Nh be the number of cases before sam-
 pling and nh the number sampled. Each sampled case re-
 ceives weight Nh/nh, giving the group a total weight ofNh
 and restoring its original share of the source (Appendix A.3).
-For binary questions, we use these weights when comput-
-ing ranking, probability quality, and review recall metrics
-for each data source. For each metric, we first average the
-available source scores within each task, giving each source
-equal weight. We then average the scores across the 30
-binary tasks with equal weight. For ordered questions, neg-
-ative log-likelihood (NLL) is the negative logarithm of the
-probability assigned to the observed level. When the label
-is an interval, we sum the probabilities of all levels in that
-interval before taking the logarithm. For exact labels, we
-also report the normalized ranked probability score (RPS),
-which averages squared errors in the predicted probability
-that the outcome is at or below a given level. The ordered
-macro-average gives equal weight to the repayment severity
-and corporate credit rating tasks (Section 4.2).
-3. Method
-In this section, we show how to build FINJEVfor multi-task
-financial risk scoring. We explain how the model scores
-financial cases in Section 3.1 and introduce the binary and
-ordered question types in Section 3.2. In Section 3.3, we
-define the losses to fine-tune the model across risk tasks.
+For binary questions, we compute weighted ranking, proba-
+bility quality, and review recall metrics for each data source.
+We obtain task-level metrics by averaging across the avail-
+able data sources with equal weight, and then compute
+macro-averages across the 30 binary tasks. For ordered
+questions, negative log-likelihood (NLL) is the negative
+logarithm of the probability assigned to the observed level.
+When the label is an interval, we sum the probabilities of
+all levels in that interval before taking the logarithm. For
+exact labels, we also report the normalized ranked prob-
 3
 
 FinJev: Multi-Task Financial Risk Scoring
+ability score (RPS), which averages squared errors in the
+predicted probability that the outcome is at or below a given
+level. The ordered macro-average gives equal weight to
+repayment severity and corporate credit rating (Section 4.2).
+3. Method
+In this section, we present the two-stage training frame-
+work of FINJEV. We first introduce the risk scoring for-
+mulation (Section 3.1) and question types (Section 3.2),
+followed by multi-task SFT for probability estimation (Sec-
+tion 3.3) and Budget-Aware RL for review recall optimiza-
+tion (Section 3.4). We denote the model after SFT as FIN-
+JEV(FINJEV-SFT) and its RL-post-trained variant as FIN-
+JEV-GRPO.
 3.1. From a financial case to a risk score
 FINJEVscores a financial case x together with its questions
-in one forward pass. For each question q, the model assigns
-a logit zk to each of the K allowed answers, where k in-
-dexes the answers. A softmax over these logits gives the
-probability of each answer.
-pθ(k|x, q) = exp(zk)PK−1
+in one forward pass. For each question q with K candidate
+answers, the model produces logits z0, . . . , zK−1. Applying
+softmax yields the probability of each answer.
+pθ(k|x, q) = exp(zk)∑︁K−1
 j=0 exp(zj)
 .(1)
 For a binary risk event, we use the probability ofYesas the
@@ -342,12 +360,12 @@ of every level.
 3.2. Question types
 FINJEVuses two question formats from the Jev interface
 (TypeSafe AI, 2026),noul for binary events andscore
-for ordered outcomes. The examples below show the ques-
-tion wording and observed answers from the training data.
-noul questions.A noul question asks whether a spec-
-ified event occurs. This format covers 30 training tasks
-and 30 in-domain test tasks. We use the probability of the
-affirmative answer,p θ(Y= 1|x, q), as the risk score.
+for ordered outcomes. The following examples show actual
+training questions and their observed answers.
+noul questions.A noul question asks whether a speci-
+fied risk event occurs. This format covers 30 training tasks
+and 30 in-domain test tasks, with pθ(Y= 1|x, q) repre-
+senting the predicted event probability.
 Binary risk events (noul)
 Example 1 ofnoul(account-opening fraud)
 Q.Is this bank account opening application fraudulent?
@@ -363,9 +381,9 @@ severity and corporate credit rating. Repayment severity
 has four levels, from on-time repayment (level 1) through
 late payment without confirmed default (level 2) and de-
 fault with full recovery (level 3) to default with credit loss
-(level 4). It appears in 12 credit and bankruptcy tasks in
-training and ten out of 12 tasks with informative severity
-labels in testing. Corporate credit rating uses six ordered
+(level 4). Repayment severity is supervised in 12 credit and
+bankruptcy tasks, ten of which contain informative severity
+labels in the test set. Corporate credit rating uses six ordered
 grades from AAA or AA to CCC or below. Together, these
 uses cover 13 training tasks and 11 in-domain test tasks.
 When a repayment case has both a noul and a score
@@ -377,7 +395,7 @@ A.Level 4 (default with credit loss).
 Example 2 ofscore(corporate credit rating)
 Q.Which credit rating will the agency assign to this company?
 A.BBB.
-3.3. Multi-task SFT loss
+3.3. Multi-task supervised fine-tuning
 Past arrears can inform predictions of mortgage default,
 repayment severity, and credit card delinquency. Datasets
 may describe past arrears in different ways, such as by
@@ -385,21 +403,21 @@ reporting the number of late payments or the number of
 days past due. Representing each record as structured text
 lets one language model use this shared evidence, while
 the question specifies which outcome to predict (Xie et al.,
-2023). We therefore fine-tune a single model jointly on
-observed outcomes from multiple risk tasks (Zhao et al.,
-2024; Wei et al., 2022), aiming to improve prediction on
-those tasks and support transfer to new data sources.
+2023). We therefore jointly fine-tune a single model across
+multiple risk tasks (Zhao et al., 2024; Wei et al., 2022) to
+exploit shared financial evidence and support transfer to new
+data sources.
 We fine-tune Clef-Flash (9B) (Chen et al., 2026) with LoRA
 adapters (Hu et al., 2022) on the language-decoder projec-
-tions and keep the original weights frozen. The loss terms
-reflect the information available in each label. For a binary
-event, BCE and Brier loss supervise the predicted event
-probability. For an ordinal outcome, interval NLL penal-
-izes low total probability on the observed level or range.
-When the label is exact, RPS penalizes probability assigned
-farther from the observed level more heavily. For both ques-
-tion types, KL regularization penalizes deviations from the
-frozen backbone’s predictions.
+tions and keep the original weights frozen. We tailor the loss
+to the type of observed financial outcome. For binary events,
+binary cross-entropy (BCE) and Brier loss supervise event
+probability estimation. For an ordinal outcome, interval
+NLL penalizes low total probability on the observed level
+or range. When the label is exact, RPS penalizes probability
+assigned farther from the observed level more heavily. For
+both question types, KL regularization penalizes deviations
+from the frozen backbone’s predictions.
 3.3.1. BINARY CROSS-ENTROPY(BCE)LOSS
 sBCE(x, q) =−¯ylogp−(1−¯y) log(1−p).(2)
 Fornoul, p=p θ(Y= 1|x, q) is the predicted probability
@@ -408,17 +426,16 @@ for the same input. A single observation gives ¯y= 1 for
 Yesand ¯y= 0 forNo. Two positive outcomes among
 five observations give ¯y= 0.4. In the first noul example
 in Section 3.2, the bank account application is labeled as
-fraudulent (Jesus et al., 2022). The answer isYes, so ¯y= 1
-and BCE reduces to −logp . If the model predicts a 1%
-chance of fraud, the loss is 4.61. If it predicts a 60% chance
-for the same case, the loss falls to 0.51. BCE gives the
-second prediction a smaller loss because it gives the correct
-answer a higher probability.
-3.3.2. BRIER LOSS
-sBrier(x, q) = (p−¯y)2.(3)
 4
 
 FinJev: Multi-Task Financial Risk Scoring
+fraudulent (Jesus et al., 2022). The answer isYes, so ¯y= 1
+and BCE reduces to −logp . Predicted fraud probabilities of
+1% and 60% yield BCE losses of4.61 and 0.51, respectively.
+The second prediction assigns a higher probability to the
+observed outcome and therefore incurs a smaller loss.
+3.3.2. BRIER LOSS
+sBrier(x, q) = (p−¯y)2.(3)
 Here p is the predicted probability ofYes, and ¯yis the frac-
 tion of observedYesoutcomes for the same input. In the
 second noul example in Section 3.2, the answer to the
@@ -428,8 +445,8 @@ tively. The first prediction has a smaller Brier loss because
 its probability ofYesis closer to zero. For a group of obser-
 vations with the same model input, the Brier score averaged
 over the observations is (p−¯y)2 + ¯y(1−¯y). The second
-term depends only on the group’s observed event frequency
-and is constant with respect to the model parameters.
+term depends solely on the observed event frequency ¯yand
+remains constant during training.
 BCE and Brier loss both use the observed event frequency
 ¯yas their target. BCE strongly penalizes predictions that
 assign very low probability to observed outcomes. We add
@@ -438,18 +455,18 @@ which assigns the same penalty to equally large overesti-
 mates and underestimates.
 3.3.3. INTERVAL NEGATIVE LOG-LIKELIHOOD LOSS
 sNLL(x, q) =−
-X
+∑︂
 i
 ωi log
-
-
+⎛
+⎝
 kmax
-iX
+i∑︂
 k=kmin
 i
 pk
-
- .(4)
+⎞
+⎠ .(4)
 Interval NLL penalizes low total probability on the levels
 allowed by an observed label. We index the candidate levels
 by k, starting at zero, so repayment level 1 corresponds to
@@ -464,9 +481,10 @@ so the sum gives the probability of a single level. Examples
 include repayment level 4 for a documented principal write-
 off in Bondora (Beyer, 2024) and the BBB rating in the
 secondscoreexample.
-When several observations share the same input, ωi is the
-fraction with label i. The outer sum uses these fractions to
-average the negative log-likelihood over the observed labels.
+When several observations share the same input, ωi denotes
+the fraction with label i. The outer sum therefore averages
+the interval NLL over the observed labels according to their
+frequencies.
 For example, a Fannie Mae mortgage record can show that
 the loan defaulted before the lender knows how much it
 will recover. The label then allows levels 3 and 4, giving
@@ -484,24 +502,24 @@ all levels, every probability distribution satisfies it. The total
 probability is always one, so this observation contributes
 −log(1) = 0to the loss.
 3.3.4. RANKED PROBABILITY SCORE LOSS
-sRPS(x, q) = P
+sRPS(x, q) = ∑︁
 i:kmin
 i =kmax
 i
 ωi
 K−1
-K−2P
+K−2∑︁
 k=0
- kP
+(︂k∑︁
 j=0
 pj −1 kmin
 i ≤k
-2
+)︂2
 .(5)
 For an exact label i, kmin
 i =k max
 i gives the index of the
-observed level. For each level index k, the sum Pk
+observed level. For each level index k, the sum ∑︁k
 j=0 pj
 is the predicted probability that the outcome is at or below
 that level. The indicator 1kmin
@@ -511,81 +529,184 @@ takes the squared difference between the prediction and this
 target (Gneiting & Raftery, 2007).
 For a four-level outcome, we make three comparisons, one
 for each of levels 1, 2, and 3. At level 4, both the predicted
-probability and the target are always 1, so the squared error
-is zero. The factor 1/(K−1) averages the squared errors
-over the first K−1 levels, and the outer sum weights each
-exact label by its observed frequency ωi. Interval NLL
-uses the total probability assigned to the observed level or
-range. For exact labels, RPS also accounts for how far the
-remaining probability lies from the observed level.
+cumulative probability and the cumulative target equal 1,
+yielding zero squared error. The factor 1/(K−1) averages
+the squared errors over the first K−1 levels, and the outer
+sum weights each exact label by its observed frequency
+ωi. Interval NLL uses the total probability assigned to the
+observed level or range. For exact labels, RPS also accounts
+for how far the remaining probability lies from the observed
+level.
 In the loan repayment example (Example 1 of score in
-Section 3.2), the observed outcome is level 4, so the answer
-isNofor all three conditions. Two predictions that both
-assign 0.6 to level 4 have the same NLL. If the remaining
-0.4 goes to level 3, the four level probabilities are p0 = 0,
-p1 = 0 , p2 = 0.4 , and p3 = 0.6 . The three conditions
-then have probabilities 0, 0, and 0.4, giving an RPS of
-0.42/3≈0.053 . If the remaining 0.4 goes to level 1, the
-four level probabilities are p0 = 0.4, p1 = 0, p2 = 0, and
-p3 = 0.6. All three conditions include level 1, so each has
-probability 0.4 and the RPS is 0.160. The second prediction
-has a higher loss because placing the remaining probability
-on level 1, farther from the correct level 4, makes all three
-squared errors nonzero.
-3.3.5. KLREGULARIZATION LOSS
-sKL(x, q) =D KL(pθ∥p0).(6)
-We use KL loss to limit changes in the answer probabili-
-ties during fine-tuning. For both question types, pθ is the
-fine-tuned model’s distribution andp0 is the base model’s
-distribution for the same case, question, and answer choices.
-We obtain p0 by turning off the LoRA adapters and running
-the model without gradients.
-3.3.6. TOTAL TRAINING LOSS
-Lm = 1
-|B|
-X
-x∈B
-1
-|A(x)|
-X
-q∈A(x)
-sm(x, q).(7)
+Section 3.2), the observed outcome is level 4. The target is
+therefore zero for each of the three cumulative probabilities
+of repayment severity at or below levels 1, 2, and 3. Two
+predictions that both assign 0.6 to level 4 have the same
+NLL. If the remaining 0.4 goes to level 3, the four level
+probabilities are p0 = 0, p1 = 0, p2 = 0.4, and p3 = 0.6.
+The three conditions then have probabilities 0, 0, and 0.4,
+giving an RPS of 0.42/3≈0.053 . If the remaining 0.4
+goes to level 1, the four level probabilities are p0 = 0.4 ,
+p1 = 0, p2 = 0, and p3 = 0.6. All three conditions include
+level 1, so each has probability 0.4 and the RPS is 0.160.
+The second prediction has a higher loss because placing the
+remaining probability on level 1, farther from the correct
+level 4, makes all three squared errors nonzero.
 5
 
 FinJev: Multi-Task Financial Risk Scoring
+3.3.5. KLREGULARIZATION LOSS
+sKL(x, q) =D KL(pθ∥p0).(6)
+We use KL loss to limit changes in the answer probabilities
+during fine-tuning. For each question, pθ and p0 denote the
+answer distributions of the fine-tuned model and its frozen
+backbone, respectively. We obtainp0 by disabling the LoRA
+adapters during the forward pass.
+3.3.6. TOTAL TRAINING LOSS
+Lm = 1
+|B|
+∑︂
+x∈B
+1
+|A(x)|
+∑︂
+q∈A(x)
+sm(x, q).(7)
 For each loss component m, we first average over the su-
-pervised questions A(x) within case x, then over the cases
-in the batch B. A loan with both default and severity labels
-therefore has the same total weight as a loan with only a de-
-fault label. Ordinal questions with only full-range intervals
-are excluded from A(x). For each question, we include only
-the loss terms that apply to its question type and observed
-label. For example, a binary question contributes only BCE,
-Brier, and KL losses.
+pervised questions A(x) of each case x, and then over all
+cases in the training batch B. A loan with both default and
+severity labels therefore has the same total weight as a loan
+with only a default label. Ordinal questions with only full-
+range intervals are excluded from A(x). For each question,
+we include only the loss terms that apply to its question
+type and observed label. For example, a binary question
+contributes only BCE, Brier, and KL losses.
 We minimize the weighted sum of these batch losses.
 Ltotal =L BCE +L NLL +λ BrierLBrier
 +λ RPSLRPS +λ KLLKL. (8)
-BCE and NLL provide the primary likelihood supervision
-for binary and ordinal labels. Each λm scales the gradient
-of an auxiliary term. We set λBrier =λ RPS = 0.5 to give
-the squared-error penalties a secondary role. Brier penalizes
-errors in the event probability, and RPS accounts for how
-far the predicted mass lies from the observed category.
-We set λKL = 0.02 so the observed labels guide adaptation
-while the base distribution provides a weak regularizer. For
-interval labels, KL can distinguish predictions that assign the
-same total probability to the allowed levels. Appendix B.2
-gives the training configuration.
+BCE and NLL serve as the primary losses for binary and
+ordinal outcomes, respectively. The coefficients λm control
+the relative contributions of the auxiliary losses. We set
+λBrier =λ RPS = 0.5 to give the squared-error penalties a
+secondary role. Brier penalizes errors in the event probabil-
+ity, and RPS accounts for how far the predicted mass lies
+from the observed category.
+We set λKL = 0.02 to regularize adaptation towards the
+backbone’s answer distributions while allowing the model
+to learn from observed financial outcomes. For interval
+labels, KL can distinguish predictions that assign the same
+total probability to the allowed levels. Appendix B.2 gives
+the training configuration.
+3.4. Budget-Aware Reinforcement Learning
+Under a fixed review budget, whether a loan is reviewed de-
+pends on its risk ranking relative to other loans in the queue.
+We therefore construct training queues from the same data
+source and use observed binary outcomes to reward risk
+rankings. At inference, the model still scores each case in
+one forward pass. Analysts can sort the scores and review
+as many cases as their capacity permits.
+3.4.1. RISK RANKING POLICY
+To explore which cases should enter the review list, we
+sample rankings using a Plackett–Luce policy (Oosterhuis,
+2021). For a queue of N cases, let si denote the differ-
+ence between the Yes and No logits for case i. Ranking
+cases by si is equivalent to ranking them by their predicted
+event probabilities. Given the cases already selected, the
+policy chooses the next case from the remaining set Ut with
+probability
+πθ(i|U t) = exp(si/τ)∑︁
+j∈Ut exp(sj/τ) .(9)
+We remove the selected case and repeat until all N cases
+have been ranked. Lowering the temperature τ concentrates
+the samples around the model’s score order.
+3.4.2. BUDGET-AWARE REWARD
+Given a ranked queue, let at denote the index of the case
+ranked at position t. For case i, yi denotes the fraction
+of observed positive outcomes. Thus, yat is the observed
+event frequency of the case at rank t. For a review budget
+b∈(0,1) , recall measures the fraction of positive outcomes
+captured in the first⌊bN⌋positions.
+Rb = 1
+M
+⌊bN⌋∑︂
+t=1
+yat , M=
+N∑︂
+i=1
+yi.(10)
+For a queue of 128 cases, the 5% and 10% budgets cover the
+first six and twelve positions. Moving a positive case from
+rank 13 to 12 past a negative case increases R0.10, whereas
+moving it from 14 to 13 leaves both recalls unchanged. To
+reward progress toward the review list as well, we add a
+linear rank term to the two recalls.
+R=R 0.05 +R 0.10 + 1
+M
+N∑︂
+t=1
+yat
+N−t
+N−1 .(11)
+The rank weight decreases from one at the first position to
+zero at the last. If a queue has no positive outcomes, we set
+its reward to zero.
+3.4.3. GROUP RELATIVE POLICY OPTIMIZATION
+We use Group Relative Policy Optimization (GRPO) (Shao
+et al., 2024) to compare rankings of the same cases. We
+sample 128 rankings for each queue and divide them into
+eight groups of 16 rankings. For rankinggwith rewardR g
+from Equation 11, we compute its group-relative advantage
+as
+Ag = Rg − ¯Rg
+σg
+,
+where ¯Rg and σg are the mean and population standard
+deviation of the 16 rewards in the group containing ranking
+g, respectively. We setA g = 0whenσ g <10 −6.
+6
+
+FinJev: Multi-Task Financial Risk Scoring
+For each choice at position t of ranking g, πθ and πold are
+its conditional probabilities under the current and sampling
+policies, respectively. We compute the clipped policy loss
+as
+LGRPO=− 1
+GN
+G∑︂
+g=1
+N∑︂
+t=1
+min
+(︃πθ
+πold
+Ag,clip
+(︃πθ
+πold
+,1−ϵ,1 +ϵ
+)︃
+Ag
+)︃
+. (12)
+Here G= 128 is the total number of sampled rankings,
+and ϵ= 0.2 is the clipping parameter. Clipping limits the
+incentive to change a choice’s probability too far in one
+update (Schulman et al., 2017). To preserve the risk scoring
+capability acquired through SFT, we regularize the post-
+trained model towards the answer distributions of its frozen
+starting checkpoint.
+LRL =L GRPO +λ KLLKL.(13)
+We set λKL = 0.02. Only binary questions contribute rank-
+ing rewards. The KL term applies to both question types.
+Appendix B.3 gives the training details.
 4. Experiments
-We first assess how financial fine-tuning affects ranking,
-probability quality, and review recall. We compare FINJEV
-with its backbone and other general decision models in Sec-
-tion 4.1, then examine how the results vary by risk category
-and outcome type in Section 4.2. We next ask whether one
-shared scorer can compete with tabular methods that use
-labeled examples for each task (Section 4.3). Finally, we
-test whether the gains in review recall extend to two held-out
-data sources (Section 4.4).
+We first evaluate the overall performance of FINJEV(Sec-
+tion 4.1) and then examine its performance across risk cat-
+egories and question types (Section 4.2). Next, we com-
+pare FINJEVwith task-specific tabular models (Section 4.3)
+and investigate the benefits of multi-task fine-tuning (Sec-
+tion 4.4). Finally, we evaluate generalization to held-out
+sources (Section 4.5) and examine the effect of Budget-
+Aware RL on review recall (Section 4.6).
 4.1. Overall performance
 On binary tasks, we use the following metrics to evaluate
 ranking, probability quality, and review coverage.
@@ -593,69 +714,79 @@ ranking, probability quality, and review coverage.
 selected positive observation receives a higher risk
 score than a randomly selected negative observation,
 with half credit for ties.
-• Average precision (AP)averages the fraction of re-
-viewed cases with the event at each score cutoff,
-weighting each cutoff by its gain in recall.
+• Average precision (AP)computes a weighted average
+of precision across risk score thresholds, with weights
+determined by the corresponding increases in recall.
 • TheBrier scoreaverages the squared difference be-
 tween predicted probabilities and binary outcomes.
-• Negative log-likelihood (NLL)penalizes assigning
-low probability to the observed outcome.
-• Expected calibration error (ECE)averages the abso-
-lute gap between predicted probabilities and observed
-event rates over 15 equal-width bins, weighted by ob-
-servation mass (Guo et al., 2017).
-• Recall@5% and Recall@10%measure the share of
-positive observations captured by the highest-scored
-5% or 10% of weighted observations per source.
-We compare the final FINJEVcheckpoint with the released
-Clef-Flash (9B) backbone. Both models score the same
-fixed questions. We evaluate the probabilities returned di-
-rectly by each model. Qwen3.5 (9B) (Qwen Team, 2026),
-Clef (27B), WeMM-JEV (27B), and Perplexity Decider v1.2
-(27B) provide references on the same questions using their
-released scoring interfaces.
+• Negative log-likelihood (NLL)measures the average
+negative log-probability assigned to the observed out-
+comes.
+• Expected calibration error (ECE)measures the
+weighted average absolute difference between mean
+predicted probabilities and observed event rates across
+15 equal-width bins, with each bin weighted by its
+share of observations (Guo et al., 2017).
+• Recall@5% and Recall@10%measure the propor-
+tion of positive outcomes captured by reviewing the
+highest-ranked cases within each data source, with
+budgets of 5% and 10% of weighted observations, re-
+spectively.
+We compare FINJEVafter supervised fine-tuning with its
+original Clef-Flash (9B) backbone. For both models, we
+evaluate the probabilities returned for the same set of test
+questions. Qwen3.5 (9B) (Qwen Team, 2026), Clef (27B),
+WeMM-JEV (27B) (Rover00, 2026), Perplexity Decider
+v1.2 (27B) (Perplexity, 2026), and Jev-Omni (12B) provide
+references on the same questions using their released scoring
+interfaces.
 FINJEVimproves macro ROC-AUC by 13.56 percentage
 points over Clef-Flash (paired 95% CI, 12.46–14.86) and
-achieves higher macro ROC-AUC than all three 27B gen-
-eral decision models in the comparison (Table 1). At a 10%
-review budget per source, FINJEVcaptures 38.49% of posi-
-tive cases on average, compared with 22.52% for Clef-Flash.
-Figure 7 reports the results for each task.
+achieves higher macro ROC-AUC than all general decision
+model baselines (Table 1). At review budgets of 5% and
+10%, FINJEVcaptures 26.33% and 38.49% of positive cases
+on average, compared with 11.94% and 22.52% for Clef-
+Flash, respectively. Figure 7 reports the results for each
+task.
 4.2. Performance by task and error analysis
 Fine-tuning improves ROC-AUC on 28 of the 30 binary
-tasks, though the gains vary across risk categories. At a 10%
-review budget, macro recall across fraud tasks rises from
-24.20% for Clef-Flash to 51.90% for FINJEV. Insurance
-claims show the smallest category-level gain in ROC-AUC,
-at 3.80 percentage points (Table 2).
+tasks, with varying gains across the five risk categories.
+At a 10% review budget, macro recall across fraud tasks
+rises from 24.20% for Clef-Flash to 51.90% for FINJEV.
+Insurance claims show the smallest category-level gain in
+ROC-AUC, at 3.80 percentage points (Table 2).
 Fine-tuning improves probability calibration as well as rank-
 ing. Across the 30 binary tasks, macro ECE falls from
-0.2526 to 0.0338, and both the Brier score and NLL de-
-crease (Table 1). Figure 3 shows how predicted probabilities
-compare with observed event rates across risk categories.
-For insurance claims, FINJEVassigns probabilities of 10%
-or less to 90.5% of test cases, and its highest prediction is
-25.8%. Its reliability curve therefore covers only the lower
-end of the probability scale.
-Lower probability error can coincide with weaker ranking
-on individual tasks. On European inpatient claims, fine-
-tuning reduces the Brier score from 0.1867 to 0.0045, while
-ROC-AUC falls from 0.5506 to 0.4748.
+0.2526 to 0.0338, and both the Brier score and NLL decrease
+(Table 1). Figure 3 shows how predicted probabilities com-
+pare with observed event rates across risk categories. For
+insurance claims, FINJEVassigns event probabilities below
+or equal to 10% to 90.5% of test cases, with a maximum pre-
+dicted probability of 25.8%. This concentration explains the
+relatively narrow probability range of its reliability curve.
+Improvements in probability estimation do not always lead
+to better risk rankings on individual tasks. On European
+inpatient claims, fine-tuning reduces the Brier score from
+0.1867 to 0.0045, while ROC-AUC falls from 0.5506 to
+0.4748.
 Ordered outcomes.We evaluate 7,350 repayment sever-
 ity questions and 298 corporate rating questions. We reuse
 reference-model predictions after verifying identical inputs
-and labels. NLL scores the total probability of the observed
-grade or interval. Normalized RPS uses the 775 exact repay-
-6
+and labels. NLL evaluates the probability mass assigned
+to the observed grade or interval. We compute normalized
+RPS using 775 exact repayment labels from five tasks and
+all corporate credit rating labels. We average scores across
+7
 
 FinJev: Multi-Task Financial Risk Scoring
-Table 1.Ranking and probability quality on the binary in-domain test.All six models score the same 39,616 questions, and each of
-the 30 binary tasks receives equal weight. Intervals for macro ROC-AUC use 1,000 stratified bootstrap resamples of cases grouped by
-identical input within source (Appendix C.2). R@5% and R@10% denote recall at the corresponding review budgets.
+Table 1.Risk scoring performance on 30 binary tasks.All seven models score the same 39,616 questions, and each of the 30 binary
+tasks receives equal weight. Intervals for macro ROC-AUC use 1,000 stratified bootstrap resamples of cases grouped by identical input
+within source (Appendix C.2). R@5% and R@10% denote recall at the corresponding review budgets.
 Model ROC-AUC↑[95% CI] AP↑Brier↓NLL↓ECE↓R@5%↑R@10%↑
 FINJEV(9B)0.7805[0.7714, 0.7899]0.4156 0.0689 0.2302 0.0338 26.33% 38.49%
 Clef-Flash (9B) 0.6449 [0.6334, 0.6562] 0.2171 0.2043 0.6328 0.2526 11.94% 22.52%
 Perplexity Decider (27B) 0.6422 [0.6295, 0.6540] 0.2204 0.1803 0.5586 0.2420 12.85% 21.17%
+Jev-Omni (12B) 0.6350 [0.6226, 0.6468] 0.2124 0.2362 0.9792 0.2661 12.68% 20.57%
 WeMM-JEV (27B) 0.6345 [0.6221, 0.6455] 0.2203 0.2050 0.6641 0.2615 14.33% 21.32%
 Clef (27B) 0.6325 [0.6197, 0.6442] 0.2154 0.2292 0.7270 0.2757 13.42% 22.00%
 Qwen3.5 (9B) 0.5880 [0.5707, 0.6036] 0.2065 0.2149 0.6199 0.3077 9.38% 17.10%
@@ -680,65 +811,64 @@ Clef-Flash (9B) FinJev (9B) Clef (27B) Perfect calibration
 Figure 3.Reliability of returned event probabilities.Panel (a) pools all 30 binary test tasks. Panels (b)–(f) show the five risk categories.
 Each panel weights its tasks equally and weights sources equally within each task. Points compare mean predictions and observed event
 frequencies in 15 equal-width bins using the test sampling weights. Markers grow with the number of test questions in the bin.
-Table 2.Performance by risk category on binary tasks.AUC
-differences are in percentage points. Review recall measures the
-percentage of positive observations covered at a 10% review budget
-per source.
+Table 2.FinJev vs. Clef-Flash by risk category. ∆AUC is
+FINJEVminus its Clef-Flash (9B) backbone, in percentage points
+with paired 95% confidence intervals. Recall is measured at a 10%
+review budget per source.
 Recall (%)
-Risk category∆AUC [95% CI] Base FINJEV
+Risk category∆AUC [95% CI] Clef-Flash FINJEV
 Credit risk (15)+13.24 [11.47,14.94]18.38 27.15
 Fraud risk (5)+20.15 [17.57,22.83]24.20 51.90
 Financial distress (4)+16.80 [13.73,19.92]40.97 76.98
 Insurance claims (5)+3.80 [0.40,7.37]18.26 25.31
 Money laundering (1)+21.34 [16.25,28.05]23.84 53.37
 30 binary tasks+13.56 [12.46,14.86]22.52 38.49
-ment labels from five tasks and all rating labels. We average
-source scores within each task and eligible tasks within each
-target. Thescoremacro weights the two targets equally.
+sources within each task, then across eligible tasks for each
+outcome type. The score macro weights the two targets
+equally.
 Table 3.Performance on ordered outcomes.The score macro-
 average weights repayment severity and corporate credit rating
-equally.
+equally. Rows are sorted by macro NLL.
 Severity Credit ratingscoremacro
 Model NLL RPS NLL RPS NLL RPS
 FINJEV(9B)0.2588 0.1990 1.4093 0.1031 0.8340 0.1511
-WeMM-JEV (27B) 0.5899 0.3406 1.4882 0.1178 1.0391 0.2292
 Perplexity Decider (27B) 0.5375 0.3383 1.5359 0.1229 1.0367 0.2306
+WeMM-JEV (27B) 0.5899 0.3406 1.4882 0.1178 1.0391 0.2292
 Clef (27B) 0.6352 0.3491 1.4671 0.1133 1.0512 0.2312
-Jev-Omni (12B) 1.1719 0.3760 1.8201 0.1349 1.4960 0.2554
-Qwen3.5 (9B) 0.5505 0.3774 1.9779 0.1536 1.2642 0.2655
 Clef-Flash (9B) 0.7226 0.4246 1.6209 0.1325 1.1718 0.2786
-FINJEVachieves the lowest NLL and RPS among the evalu-
-ated models on both repayment severity and corporate credit
-rating (Table 3). On repayment cases with an exact severity
-label, RPS falls from 0.4246 for Clef-Flash to 0.1990 for
-FINJEV. The lower RPS indicates smaller overall errors
-in estimating the probability of a repayment outcome at or
-above a given severity level. Figure 8 in Appendix C reports
-the individual task scores.
+Qwen3.5 (9B) 0.5505 0.3774 1.9779 0.1536 1.2642 0.2655
+Jev-Omni (12B) 1.1719 0.3760 1.8201 0.1349 1.4960 0.2554
+FINJEVachieves the lowest NLL and RPS in Table 3 on
+both repayment severity and corporate credit rating. On
+repayment cases with an exact severity label, RPS falls from
+0.4246 for Clef-Flash to 0.1990 for FINJEV. This reduc-
+tion indicates more accurate estimates of the probability
+that repayment reaches or exceeds a given severity level.
+Figure 8 in Appendix C reports the individual task scores.
+Appendix C.5 reports ablations of the four supervised loss
+terms on binary and repayment severity tasks.
 4.3. Comparison with tabular models
-To assess whether a shared scorer is competitive with tab-
-ular methods, we compare it with two gradient-boosted
-tree methods, XGBoost and LightGBM (Chen & Guestrin,
-2016; Wang et al., 2020; Ke et al., 2017), and the tabular
-foundation model TabPFN v2 (Hollmann et al., 2025). For
-each binary task, we fit one classifier per tree method on
-the same sampled cases as FINJEV. TabPFN v2 uses up to
-10,000 labeled rows per task from the same training pool as
-in-context examples. All models score the same test cases
-with the same evaluation weights (Appendix C.3).
+To evaluate the competitiveness of a unified financial risk
+scoring model, we compare FINJEVwith two gradient-
+boosted tree models, XGBoost and LightGBM (Chen &
+Guestrin, 2016; Wang et al., 2020; Ke et al., 2017), and
+the tabular foundation model TabPFN v2 (Hollmann et al.,
+2025). For each binary task, we train XGBoost and Light-
+GBM separately using the same sampled training cases as
+FINJEV. TabPFN v2 receives up to 10,000 labeled rows
+from the corresponding training pool as in-context exam-
+ples. All models score the same test cases with the same
+evaluation weights (Appendix C.3).
 Table 4.Comparison with tabular models.Metrics are macro
-averages over the same 30 binary tasks and test cases. R@5 and
-R@10 denote recall at review budgets of 5% and 10%.
-Model AUC↑AP↑Brier↓R@5↑R@10↑
+averages over the same 30 binary tasks and test cases. R@5% and
+R@10% denote recall at review budgets of 5% and 10%.
+Model AUC↑AP↑Brier↓R@5%↑R@10%↑
 FINJEV(9B)0.7805 0.4156 0.068926.33%38.49%
 TabPFN v2 0.7601 0.4062 0.075226.57%36.34%
 LightGBM 0.7600 0.3844 0.0784 25.70% 36.24%
 XGBoost 0.7507 0.3751 0.0822 24.73% 35.03%
 A single scorer trained across financial risk tasks achieves
-higher macro ROC-AUC than all three tabular baselines
-(Table 4). FINJEVimproves macro ROC-AUC by 2.98 per-
-centage points over XGBoost (paired 95% CI [2.08, 3.98]),
-7
+8
 
 FinJev: Multi-Task Financial Risk Scoring
 1 4 8 18 6 25 9 20 2 29 10 23 17 16 24 3 12 13 5 28 15 30 21 26 14 27 11 22 7 19
@@ -752,55 +882,109 @@ Prosper
 Brazil card
 Spain homeHELOCLendingClubL&T VehicleIEEE-CISBondoraPorto SeguroSBA AustralianFeedzai BAFMotor TPLGermanGMSCUS bankr.AMLWorldFannie MaeT aiwan bk.FDICTravel ins.Auto fraudCCF UK paymentsCCFraudPoland bk.Home CreditHMEQInpt. claims
 Figure 4.ROC-AUC differences against task-specific XGBoost.Bars show FINJEVminus XGBoost for the 30 binary tasks, sorted by
-the estimated difference. The x-axis gives task IDs, and labels show abbreviated task names (Table 8).
+the estimated difference. The x-axis gives task IDs, and labels show abbreviated task names (Table 10).
+higher macro ROC-AUC than all three tabular baselines
+(Table 4). FINJEVimproves macro ROC-AUC by 2.98 per-
+centage points over XGBoost (paired 95% CI [2.08, 3.98]),
 2.05 over LightGBM ([1.14, 2.92]), and 2.04 over TabPFN
 v2 ([1.19, 2.92]). Appendix C.2 describes how we compute
 these intervals. Against TabPFN v2, the strongest tabular
-baseline by macro ROC-AUC, FINJEVleads on 20 of the
-30 tasks (Figure 10).
-4.4. Out-of-distribution evaluation
-We next evaluate whether the gains in review recall extend to
-two held-out data sources for motor insurance claim predic-
-tion and card fraud detection. Even for the same prediction
-target, sources may represent features differently. For ex-
-ample, the Belgian motor portfolio records engine power in
-kilowatts, while the French portfolio reports a power class.
-In this zero-shot setting, feature mismatches prevent XG-
-Boost and LightGBM from being used directly on the two
-held-out tasks. FINJEVtakes the available fields as text
-and estimates the probability of the event specified in the
-question, without additional training on either source.
-We compare FINJEV, Clef-Flash, and Qwen3.5 on the same
-cases at the same review budgets. Both data sources are held
-out from fine-tuning and checkpoint selection. French motor
-third-party liability (TPL) insurance asks whether a policy
-has a claim within one year (OpenML, n.d.). CardSim tests
-fraud detection on card transactions generated from a model
-informed by empirical US payment statistics (Allen, 2025).
-Each source contributes 2,000 held-out cases sampled by
-label stratum and weighted back to its original population.
-Table 5.Recall on two held-out sources.R@5 and R@10 denote
-recall when reviewing the highest-scored 5% and 10% of cases in
-each source.
+baseline by macro ROC-AUC, FINJEVleads on 20 of the 30
+tasks (Figure 10). Figures 4 and 9 show the corresponding
+task-level differences against XGBoost and LightGBM.
+4.4. Multi-Task vs. Single-Task Fine-Tuning
+To evaluate the benefit of multi-task learning, we fine-tune
+a separate Clef-Flash (9B) LoRA adapter for each of the
+30 binary tasks, using the same loss settings as FINJEV.
+Each adapter trains on its task’s cases from the three FINJEV
+training epochs. As shown in Table 5, joint fine-tuning raises
+macro ROC-AUC by 2.23 percentage points and recall at a
+10% review budget by 7.19 points. Appendix C.4 shows the
+per-task ROC-AUC differences.
+Table 5.Multi-task and single-task fine-tuning.Scores are
+macro averages over the 30 binary tasks. R@5% and R@10%
+denote recall at 5% and 10% review budgets.
+Model AUC↑R@5%↑R@10%↑
+FINJEV(9B)0.7805 26.33% 38.49%
+Single-task LoRA (9B) 0.7582 20.99% 31.29%
+4.5. Out-of-distribution evaluation
+We evaluate whether FINJEV’s gains in review recall gen-
+eralize to unseen data sources for motor insurance claim
+prediction and card fraud detection. Different sources may
+represent the same financial information through different
+features. For example, the Belgian motor portfolio records
+engine power in kilowatts, while the French portfolio reports
+a power class. In this zero-shot setting, feature mismatches
+prevent XGBoost and LightGBM from being used directly
+on the two held-out tasks. FINJEVtakes the available fields
+as text and estimates the probability of the event specified
+in the question, without additional training on either source.
+We evaluate FINJEV, Clef-Flash, and Qwen3.5 on the same
+cases under the same review budgets in a zero-shot setting.
+Both sources are excluded from training and checkpoint
+selection. French motor third-party liability (TPL) insurance
+asks whether a policy has a claim within one year (OpenML,
+n.d.). CardSim tests fraud detection on card transactions
+generated from a model informed by empirical US payment
+statistics (Allen, 2025). Each source contributes 2,000 held-
+out cases sampled by label stratum and weighted back to its
+original population.
+Table 6.Recall on two held-out sources.R@5% and R@10%
+denote recall at review budgets of 5% and 10% for each source.
 French TPL CardSim
-Model R@5 R@10 R@5 R@10
+Model R@5% R@10% R@5% R@10%
 FINJEV(9B)8.33% 15.91% 34.00% 43.00%
 Clef-Flash (9B) 6.82% 12.12% 20.00% 32.00%
 Qwen3.5 (9B) 6.30% 11.37% 15.65% 22.26%
-FINJEVachieves higher recall than Clef-Flash on both held-
-out sources at both review budgets (Table 5). At a 10%
-budget, recall increases from 32.00% to 43.00% on CardSim
-and from 12.12% to 15.91% on the French motor portfolio.
+FINJEVimproves recall over Clef-Flash at both review bud-
+gets on the two held-out sources (Table 6), suggesting that
+financial risk knowledge acquired during multi-task fine-
+tuning can transfer across data sources. At a 10% budget,
+recall increases from 32.00% to 43.00% on CardSim and
+from 12.12% to 15.91% on the French motor portfolio.
+4.6. Effect of Budget-Aware RL
+To evaluate the effectiveness of Budget-Aware RL, we ap-
+ply GRPO to both FINJEV-SFT and the original Clef-Flash
+backbone for 500 updates. This comparison examines the
+effect of RL post-training on review recall and the impor-
+tance of supervised initialization. Both runs use the same
+250 training queues. We rank the test cases within each
+source as described in Section 2.3.
+Budget-Aware RL further improves FINJEV’s recall from
+26.33% to 26.51% and from 38.49% to 39.20% at review
+budgets of 5% and 10%, respectively, while preserving its
+overall ranking performance (Table 7). Applying GRPO
+directly to Clef-Flash yields a recall of 24.44% at the 10%
+budget, highlighting the importance of supervised initializa-
+tion for financial risk scoring.
+On the two held-out sources, Budget-Aware RL raises aver-
+9
+
+FinJev: Multi-Task Financial Risk Scoring
+Table 7.Effect of Budget-Aware RL on financial risk scoring.We compare each starting model with its checkpoint after the same 500
+GRPO updates. The main test averages 30 binary tasks, and the held-out results average French motor TPL and CardSim. R@5% and
+R@10% are recall percentages at 5% and 10% review budgets.
+Main test Held-out sources
+Model (9B) ROC-AUC↑R@5%↑R@10%↑R@5%↑R@10%↑
+Clef-Flash 0.6449 11.94 22.52 13.41 22.06
+Clef-Flash + GRPO 0.6597 15.26 24.44 14.10 22.18
+FINJEV-SFT 0.7805 26.33 38.49 21.17 29.45
+FINJEV-GRPO0.7807 26.51 39.20 21.79 32.57
+age recall from 29.45% to 32.57% at a 10% review budget.
+The improvement is particularly notable on CardSim, where
+recall increases from 43.00% to 49.23%. These results illus-
+trate how the effect of post-training varies with the review
+budget and the source.
 5. Related Work
-First, prior work adapts general language models to specific
-financial risk assessment. CreditR1 trains a language model
-to estimate corporate credit event probabilities and evaluates
-both discrimination and calibration (Wu et al., 2026). Lin
-et al. (2026) train language models to detect credit card fraud
-from transaction records. We present FINJEV, a System One
-language decision model for financial risk scoring across
-31 tasks spanning credit risk, fraud risk, financial distress,
-insurance claims, and money laundering.
+First, recent studies adapt general-purpose language models
+to specific financial risk tasks. CreditR1 trains a language
+model to estimate corporate credit event probabilities and
+evaluates both discrimination and calibration (Wu et al.,
+2026). Lin et al. (2026) train language models to detect
+credit card fraud from transaction records. We present FIN-
+JEV, a System One language decision model for financial
+risk scoring across 31 tasks spanning credit risk, fraud risk,
+financial distress, insurance claims, and money laundering.
 Second, typed decision models assign probabilities to the
 allowed answers for each question. Jev defines a System
 One interface for this form of scoring (Almeida, 2026).
@@ -815,52 +999,59 @@ and MMDM evaluates selection and probability distribu-
 tions across general decision tasks (Shen et al., 2026b). In
 finance, JevRisk pairs indicators calculated in code with a
 general-purpose decision model for zero-shot risk scoring
-(Yang et al., 2026). FINJEVis a domain-specific System
-One language decision model for multi-task financial risk
-scoring. We fine-tune it using observed financial outcomes
-and evaluate its probability estimates for the financial events.
+(Yang et al., 2026). FINJEVspecializes the System One de-
+cision interface for multi-task financial risk scoring through
+outcome-supervised fine-tuning and Budget-Aware RL.
 Third, financial risk evaluation considers classification per-
 formance, risk ranking, and probability calibration. FinBen
 covers financial NLP, forecasting, and decision tasks, using
 metrics such as F1 and MCC for risk classification (Xie
-et al., 2024). JEVFINBENCHevaluates rankings and review
-coverage alongside event probabilities using proper scoring
-rules and ECE (Guo et al., 2017; Gneiting & Raftery, 2007).
+et al., 2024). JEVFINBENCHjointly evaluates risk rank-
+ing, event probability quality, and recall under fixed review
+budgets (Guo et al., 2017; Gneiting & Raftery, 2007).
+Fourth, learning-to-rank methods can directly optimize rank-
+ing metrics through stochastic ranking policies. Ooster-
+huis (2021) estimates ranking gradients by sampling from
+Plackett–Luce distributions. GRPO optimizes policies us-
+ing relative rewards across sampled outputs (Shao et al.,
+2024). Building on these approaches, Budget-Aware RL
+optimizes financial risk rankings using rewards tailored to
+limited review budgets.
 6. Conclusion
-In this work, we build a System One foundation model
-for multi-task financial risk scoring. First, we construct
-JEVFINBENCH, a benchmark covering 31 in-domain finan-
-8
+In this work, we build a System One foundation model for
+multi-task financial risk scoring. First, we construct JEVFIN-
+BENCH, a benchmark covering 31 in-domain financial risk
+tasks with 47,264 test questions, along with two held-out
+data sources. Second, we train FINJEVwith multi-task SFT
+for binary and ordered outcomes, then introduce Budget-
+Aware RL to prioritize cases for review. Third, experiments
+show that FINJEVimproves in-domain ranking and proba-
+bility quality, outperforms task-specific XGBoost by 2.98
+percentage points in macro ROC-AUC, and raises recall on
+both held-out sources. At a 10% review budget, 500 GRPO
+updates further increase average recall on the main test and
+the two held-out sources. These findings show how a shared
+System One model can support risk estimation and review
+prioritization across the tasks studied.
+Future work will pursue three directions. First, we will
+collaborate with banks and regulatory authorities to vali-
+date FINJEVin operational risk screening. Second, we will
+incorporate more financial risk tasks and stronger founda-
+tion models to further improve risk scoring. Third, we will
+explore hybrid systems that combine financial risk indica-
+tors with LLM-based agents for autonomous financial risk
+auditing.
+Impact Statement
+Our benchmark supports transparent evaluation of finan-
+cial risk scoring by measuring both ranking and probability
+quality on the same cases. Potential harms include overconfi-
+dence under population shift, unequal errors across affected
+groups, and misuse of aggregate scores to justify individ-
+ual decisions. Deployment requires independent validation,
+subgroup and prevalence checks, and human oversight.
+10
 
 FinJev: Multi-Task Financial Risk Scoring
-cial risk tasks with 47,264 test questions, along with two
-out-of-distribution (OOD) tasks. Second, we train FINJEV
-by applying multi-task supervised fine-tuning to Clef-Flash
-(9B) with a loss tailored to both binary and ordinal outcomes.
-Third, experiments show that FINJEVimproves in-domain
-ranking and probability quality, outperforms task-specific
-XGBoost by 2.98 percentage points in macro ROC-AUC,
-and raises recall on both held-out sources. These findings
-show how a shared System One model can support risk
-estimation and review prioritization across the tasks studied.
-Several promising directions for future work emerge. First,
-we will establish partnerships with banks and regulators to
-validate FINJEVin operational risk review. Second, we will
-expand data sources to include more task types and leverage
-stronger foundation models to improve risk scoring. Third,
-we will combine explicit risk indicators with LLM-based
-agent systems to enable autonomous financial risk audits.
-Impact Statement
-The work provides a benchmark and probability scores for
-studying how models might support financial analysts. Eval-
-uating rankings and probability quality on the same cases
-can make comparisons more transparent. Potential harms
-include overconfidence under population shift, unequal er-
-rors across affected groups, and misuse of aggregate scores
-to justify individual decisions. Using these models in con-
-sequential settings would require independent validation,
-monitoring of subgroup behavior and prevalence shift, and
-appropriate human oversight.
 AI Disclosure Statement
 OpenAI Codex was used to assist with substantial
 manuscript drafting, literature lookup, experimental script-
@@ -922,9 +1113,6 @@ Dutang, C. and Charpentier, A. CASdatasets: Actuarial data
 sets for insurance, n.d.b.
 Fannie Mae. Single-family loan performance data. Histori-
 cal mortgage performance dataset, n.d.
-9
-
-FinJev: Multi-Task Financial Risk Scoring
 Federal Deposit Insurance Corporation. Bankfind suite data
 and failed bank list, n.d.
 Feng, D., Dai, Y ., Huang, J., Zhang, Y ., Xie, Q., Han, W.,
@@ -951,6 +1139,9 @@ The Annals of Statistics, 19(4):2244–2253, 1991. doi:
 10.1214/aos/1176348396.
 Hofmann, H. Statlog (german credit data). UCI Machine
 Learning Repository, 1994.
+11
+
+FinJev: Multi-Task Financial Risk Scoring
 Hollmann, N., M¨uller, S., Purucker, L., Krishnakumar, A.,
 K¨orfer, M., Hoo, S. B., Schirrmeister, R. T., and Hutter,
 F. Accurate predictions on small data with a tabular
@@ -994,6 +1185,11 @@ for bankruptcy prediction in the american stock market:
 Dataset and benchmarks.Future Internet, 14(8):244,
 2022. doi: 10.3390/fi14080244.
 mhdzahier. Travel insurance. Kaggle data archive, n.d.
+Oosterhuis, H. Computationally efficient optimization of
+Plackett–Luce ranking models for relevance and fairness.
+InProceedings of the 44th International ACM SIGIR
+Conference on Research and Development in Information
+Retrieval, 2021.
 OpenML. HMEQ data. Dataset 43320, 2022a.
 OpenML. Corporate credit rating. Dataset 43323, 2022b.
 OpenML. Give me some credit. Dataset 45577, archived
@@ -1004,18 +1200,29 @@ OpenML. LT vehicle loan default prediction. Dataset 46430,
 archived from the Kaggle release, 2024.
 OpenML. freMTPL2freq: French motor third-party liability
 frequency, n.d.
+Perplexity. Perplexity Decider v1.2 model
+card. Hugging Face, 2026. Repository
+perplexity-ai/pplx-decider-v1.2, revi-
+sioncce0f3f.
 Porto Seguro. Porto Seguro’s safe driver prediction. Kaggle
 competition dataset, 2017.
 Quinlan, R. Statlog (australian credit approval). UCI Ma-
 chine Learning Repository, 1987.
 Qwen Team. Qwen3.5-9B model card. Hugging Face, 2026.
+Rover00. WeMM-JEV model card. Hugging Face, 2026.
+RepositoryRover00/WeMM-JEV, revisiona463f84.
+Schulman, J., Wolski, F., Dhariwal, P., Radford, A., and
+Klimov, O. Proximal policy optimization algorithms.
+arXiv preprint arXiv:1707.06347, 2017.
+Shao, Z., Wang, P., Zhu, Q., Xu, R., Song, J., Bi, X., Zhang,
+H., Zhang, M., Li, Y . K., Wu, Y ., and Guo, D. DeepSeek-
+Math: Pushing the limits of mathematical reasoning in
+open language models.arXiv preprint arXiv:2402.03300,
+2024.
 Shen, J., Gao, M., Xu, Z., Du, E., Chen, Z., Li, X., Huang,
 J., Zhang, Z., Guo, Y ., and Cheng, H. LightDecision-1:
 An open-vocabulary probabilistic multimodal decision
 model.arXiv preprint arXiv:2611.37375, 2026a.
-10
-
-FinJev: Multi-Task Financial Risk Scoring
 Shen, J., Zong, Q., Guo, Y ., Zhang, Z., Guo, Y ., and Cheng,
 H. MMDM: Measuring massive multitask decision mak-
 ing.arXiv preprint arXiv:2611.14309, 2026b.
@@ -1023,6 +1230,9 @@ Tomczak, S. Polish companies bankruptcy. UCI Machine
 Learning Repository, 2016.
 TypeSafe AI. Workflow evals, 2026. Accessed November
 28, 2026.
+12
+
+FinJev: Multi-Task Financial Risk Scoring
 UCI. Taiwanese bankruptcy prediction. UCI Machine Learn-
 ing Repository, dataset from the Taiwan Economic Jour-
 nal, 2020.
@@ -1074,93 +1284,67 @@ Zheng, Z., Liu, Y ., Qin, S., Lin, Z., Li, J., Jia, Z., and
 Zhu, S.-C. GS1: Fast, faithful, frontier System One
 intelligence. Technical report, BIGAI, 2026. GitHub
 repositorybigai-nlco/GS1.
-11
+13
 
 FinJev: Multi-Task Financial Risk Scoring
+Appendix Contents of FinJev
+Appendix A: JevFinBench Construction . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 14
+Appendix B: FinJev Training . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 16
+Appendix C: Experimental Details . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 18
+Appendix D: Fine-Tuning Qwen3.5 (9B) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 22
+Appendix E: Limitations. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .23
+Appendix F: Per-Task Question and Answer Examples . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 24
 A. JevFinBench Construction
 A.1. Task Definitions and Risk Taxonomy
-Table 6.Risk taxonomy of the capped in-domain test.Numbers
-in parentheses give the task count within each subcategory.
+Table 8.Risk taxonomy of the capped in-domain test.Numbers in parentheses give the task count within each subcategory.
 Risk category Test subcategories Tasks
-Credit risk Consumer credit (8), mortgage and home equity
-(3), card repayment (1), auto loans (1),
-small-business credit (1), trade credit (1),
-corporate rating (1)
+Credit risk Consumer credit (8), mortgage and home equity (3), card repayment (1), auto loans (1),
+small-business credit (1), trade credit (1), corporate rating (1)
 16
-Fraud risk Card and payment fraud (3), account-opening
-fraud (1), insurance claims fraud (1)
-5
+Fraud risk Card and payment fraud (3), account-opening fraud (1), insurance claims fraud (1) 5
 Financial distress Corporate bankruptcy (3), bank failure (1) 4
-Insurance claims Motor claims (2), home claims (1), inpatient
-payments (1), travel claims (1)
-5
+Insurance claims Motor claims (2), home claims (1), inpatient payments (1), travel claims (1) 5
 Money laundering Bank-account laundering (1) 1
 Total 17 subcategories 31
-A task defines a prediction target, and a source supplies
-cases for that target. The motor insurance portfolios from
-Belgium and the Netherlands are two sources for the same
-claim prediction task. The UCI and FinBen versions of
-Polish bankruptcy also share one task. Table 8 lists the
-sources, targets, and case counts using these task IDs. We
-group observations from the same source when they yield
-identical model inputs and retain their outcome counts.
-The prediction target also determines the risk category.
-Credit risk covers creditworthiness and missed borrower
-or counterparty obligations, including trade payment delays.
-Financial distress covers corporate bankruptcy and bank
-closure. Fraud risk includes deceptive transactions, appli-
-cations, and claims. Insurance claim risk covers whether
-a claim or payout occurs. The money-laundering category
-reflects a distinct compliance objective. These categories
-draw on the Basel credit and operational risk principles, the
-IAIS principles on claims and fraud, and FATF guidance
-(Basel Committee on Banking Supervision, 2025; 2020;
-International Association of Insurance Supervisors, 2024;
-Financial Action Task Force, 2019).
-We retain the published FinBen questions and labels to
-support comparison with its original tasks. When repayment
-cases have severity labels, the same case supports an event
-question and a severity question. Corporate credit rating
-has its own six-grade target and a disjoint set of 298 test
-cases scored with ordinal metrics. Table 6 summarizes the
-31 in-domain tasks across 17 subcategories. A task can span
-several cohorts, as in the Fannie Mae origination vintages.
-A.2. Data Splits, Overlap Controls, and Held-Out
-Sources
-Splits and overlap audit.We separate input profiles
-across constructed splits. We also use entity identifiers and
-later cohorts where the source records support those splits.
-The overlap audit checks known shared cohorts from South
-German credit, Polish corporate bankruptcy, and Taiwanese
-corporate bankruptcy. Training exclusions cover the full de-
-velopment and test releases used in the audit, including 124
-matched cases and 910 archived same-source cases outside
-the scored test set. For Taiwanese corporate bankruptcy, we
-correct the feature-to-column mapping against the original
-data and preserve all 1,365 test IDs and labels.
-Held-out sources.The transfer tests each use 2,000 cases.
-They draw from populations of 167,607 French motor in-
-surance records and 177,283 simulated CardSim payments
-(OpenML, n.d.; Allen, 2025). CardSim uses US consumer
-payment diaries and Federal Reserve payment statistics to
-model transaction and fraud distributions. The simulator
-labels approximately the top 1% of its payment ranking as
-fraud. For scoring, the model receives observable transac-
-tion fields such as amount, card type, channel, distance, and
-timing.
+Each task is defined by the financial outcome to be predicted, and a data source provides cases for that task. The motor
+insurance portfolios from Belgium and the Netherlands are two sources for the same claim prediction task. The UCI and
+FinBen versions of Polish bankruptcy also share one task. Table 10 lists the sources, targets, and case counts using these
+task IDs. When multiple observations from the same source share identical model inputs, we merge them into one case and
+retain the number of observations for each outcome.
+We assign each task to a risk category according to the financial outcome it predicts. Credit risk covers creditworthiness and
+missed borrower or counterparty obligations, including trade payment delays. Financial distress covers corporate bankruptcy
+and bank closure. Fraud risk includes deceptive transactions, applications, and claims. Insurance claim risk covers whether
+a claim or payout occurs. The money-laundering category reflects a distinct compliance objective. These categories draw
+on the Basel credit and operational risk principles, the IAIS principles on claims and fraud, and FATF guidance (Basel
+Committee on Banking Supervision, 2025; 2020; International Association of Insurance Supervisors, 2024; Financial Action
+Task Force, 2019).
+We retain the published FinBen questions and labels to support comparison with its original tasks. When repayment cases
+have severity labels, the same case supports an event question and a severity question. Corporate credit rating predicts one
+of six ordered grades and is evaluated on a separate set of 298 test cases using ordinal metrics. Table 8 summarizes the 31
+in-domain tasks across 17 subcategories. A task can span several cohorts, as in the Fannie Mae origination vintages.
+A.2. Data Splits, Overlap Controls, and Held-Out Sources
+Splits and overlap audit.Records with identical model inputs are assigned to the same split. Where applicable, we also
+group records by entity identifiers or reserve later cohorts for testing. The overlap audit checks known shared cohorts from
+South German credit, Polish corporate bankruptcy, and Taiwanese corporate bankruptcy. As described in Section 2.2, we
+exclude 124 matching cases and 910 additional same-source cases from the test sets constructed from other datasets. We
+also check for record overlap between training, validation, and test sets. For Taiwanese corporate bankruptcy, we correct the
+feature-to-column mapping against the original data and preserve all 1,365 test IDs and labels.
+Held-out sources.We sample 2,000 test cases from each held-out data source. The original source populations contain
+167,607 French motor insurance records and 177,283 simulated CardSim payments, respectively (OpenML, n.d.; Allen,
+2025). CardSim uses US consumer payment diaries and Federal Reserve payment statistics to model transaction and fraud
+distributions. The simulator labels approximately the top 1% of its payment ranking as fraud. For scoring, the model
+receives observable transaction fields such as amount, card type, channel, distance, and timing.
+14
+
+FinJev: Multi-Task Financial Risk Scoring
 A.3. Test Sampling and Weights
-Table 7 gives the case counts before and after the 2,000-
-case cap. The capped in-domain test contains 39,914 cases
-across 31 tasks.
-Estimating recall for rare events requires enough positive
-cases in the test sample. For each binary task above the cap,
-we sample according to the original label proportions, with
-a minimum of 100 positive cases when available. If the full
-test set contains fewer than 100 positive cases, we retain
-them all. We draw negative cases to bring the total to 2,000.
-Table 7.Composition of the in-domain test by risk category.
-Full and capped counts give the number of distinct test cases before
-and after the per-task cap.
+Table 9 gives the case counts before and after the 2,000-case cap. The capped in-domain test contains 39,914 cases across 31
+tasks.
+Estimating recall for rare events requires enough positive cases in the test sample. For each binary task above the cap, we
+sample according to the original label proportions, with a minimum of 100 positive cases when available. If the full test set
+contains fewer than 100 positive cases, we retain them all. We draw negative cases to bring the total to 2,000.
+Table 9.Composition of the in-domain test by risk category.Full and capped counts give the number of distinct test cases before and
+after the per-task cap.
 Risk category Tasks Full Capped
 Credit risk 16 328,277 12,300
 Fraud risk 5 223,157 10,000
@@ -1168,21 +1352,12 @@ Financial distress 4 23,972 5,614
 Insurance claims 5 45,626 10,000
 Money laundering 1 2,048 2,000
 Total 31 623,080 39,914
-We sample positive and negative cases separately within
-each source. A case enters the positive sampling group if
-any of its observed outcomes is positive. For example, if
-three policies with identical inputs form one case and one
-policy has a claim, we count it as one positive case for
-sampling and use all three outcomes for scoring.
-For each label, we divide the sample among sources in
-proportion to their original case counts. After rounding, we
-sample uniformly without replacement within each group,
-drawing at least one case from every group represented in
-the full test set.
-12
-
-FinJev: Multi-Task Financial Risk Scoring
-Table 8.Financial risk training and OOD data sources.The 32 source groups cover 31 training tasks. The motor portfolios from
+We sample positive and negative cases separately within each source. A case is assigned to the positive sampling group if it
+contains at least one positive outcome. For example, if three policies with identical inputs form one case and one policy has
+a claim, we count it as one positive case for sampling and use all three outcomes for scoring.
+For each label, we divide the sample among sources in proportion to their original case counts. After rounding, we sample
+uniformly without replacement within each group, drawing at least one case from every group represented in the full test set.
+Table 10.Financial risk training and OOD data sources.The 32 source groups cover 31 training tasks. The motor portfolios from
 Belgium and the Netherlands share Task 16. For training sources,Casescounts distinct examples sampled across three epochs. For OOD
 sources, it gives the full source population.
 ID Source group Risk category Subcategory Target Data source Cases
@@ -1222,54 +1397,17 @@ Training total 518,590
 Out-of-distribution test tasks
 O1 French motor TPL Insurance claims Motor claims Any claim within 1 year freMTPL2freq (OpenML, n.d.) 167,607
 O2 CardSim Fraud risk Card and payment fraud Payment flagged as fraud CardSim payments (simulated) (2025) 177,283
-The motor liability claim prediction task has two sources,
-one from Belgium and one from the Netherlands. Its sample
-includes 229 positive and 1,771 negative cases. Belgium
-accounts for about 77% of the original positives (1,657 of
-2,153), so we draw 176 positive cases from Belgium and 53
-from the Netherlands.
-When computing a source’s metrics, we weight each sam-
-pled case’s outcome counts by its group’s original case
-count divided by the number sampled. For example, each
-sampled positive case from Belgium receives a weight of
-1,657/176≈9.4 . We average the source scores within each
-task, then average the 30 binary task scores to obtain the
-overall score (Section 2.3).
-B. FinJev Training
-B.1. Hierarchical Training-Set Sampling
-The eligible training pool contains 4,378,127 cases. To
-control training cost, we sample 252,936 cases per epoch
-(5.8% of the pool). Across the three epochs, the samples
-cover 518,590 distinct training cases. Figure 5 reports the
-final case counts by risk category. Hierarchical training-set
-sampling proceeds in three steps.
-• Step 1. Build the initial sample.We draw cases from
-the training pool, with a default limit of 20,000 cases
-per source family per epoch. Because AMLWorld
-consists entirely of simulated transactions, we limit
-it to 10,000 cases per epoch. Families without a limit
-contribute all eligible cases. To keep rare outcomes
-represented in capped binary datasets, we draw positive
-and negative cases at random from separate groups. We
-draw roughly equal numbers from each group when
-both have enough cases. If one group cannot fill half
-the allocation, we take all its cases and draw at most
-three times that number from the other group, within
-the original allocation.
-• Step 2. Set the number of cases per category.We
-take the square root of each category’s share in the
-initial sample from Step 1 and use these weights to
-divide the per-epoch budget. If a category cannot fill
-its share, we redistribute the unused budget among
-categories with more cases available, using the same
-weights. For example, these weights initially allocate
-about 27,420 cases to money laundering. AMLWorld is
-the only training task in this category, and it has a limit
-of 10,000 cases per epoch. We therefore redistribute
-the unused allocation of about 17,420 cases among the
-13
+The motor liability claim prediction task has two sources, one from Belgium and one from the Netherlands. Its sample
+15
 
 FinJev: Multi-Task Financial Risk Scoring
+includes 229 positive and 1,771 negative cases. Belgium accounts for about 77% of the original positives (1,657 of 2,153),
+so we draw 176 positive cases from Belgium and 53 from the Netherlands.
+When computing a source’s metrics, we weight each sampled case’s outcome counts by its group’s original case count divided
+by the number sampled. For example, each sampled positive case from Belgium receives a weight of 1,657/176≈9.4 . We
+average the source scores within each task, then average the 30 binary task scores to obtain the overall score (Section 2.3).
+B. FinJev Training
+B.1. Hierarchical Training-Set Sampling
 (a) Risk quotas
 Sample 5.8%
 of the training pool per epoch
@@ -1304,39 +1442,33 @@ payments, and travel insurance reach their caps, and the remaining quota goes to
 and datasets. (c) After allocation, we draw cases from the eligible pool without replacement within each epoch. A case represents one
 model input and can carry several observed outcomes if their inputs match. Olive marks cases with a positive outcome, for which the
 sampler sets a minimum count.
-other categories in proportion to their weights.
-• Step 3. Draw the training cases.We distribute each
-risk category’s allocation at three levels. We first divide
-it among subcategories, then divide each subcategory’s
-share among its source families, and finally divide
-each source family’s share among its datasets. At each
-level, we give equal shares up to the number of cases
-available. We draw cases from each dataset without re-
-placement and preserve a minimum number of positive
-cases where available.
-Table 9 gives the initial and final sample sizes for every
-training task. In the reported run, the final draw for HMEQ
-was capped at 5,000 cases per epoch.
-B.2. Fine-Tuning and Checkpoint Selection
-We fine-tune for three epochs in BF16 on eight NVIDIA
-A40 GPUs, with a global batch size of 64 cases and a 4,096-
-token input limit. We use LoRA with rank 16, α= 32 ,
-and dropout 0.05. We optimize with AdamW using a peak
-learning rate of10−4 and weight decay of 0.01. The learning
-rate warms up over the first 3% of steps and then decays on
-a cosine schedule.
-We use 13,950 validation cases from source families with
-both positive and negative outcomes. We compute ROC-
-AUC separately for each family and average the scores with
-equal weight. We evaluate the frozen backbone before train-
-ing, then evaluate the fine-tuned model every 500 optimizer
-steps and at the final step. The average ROC-AUC rises
-from 0.6294 for the backbone to 0.7059 after 500 steps.
-The final checkpoint at step 11,859 achieves 0.7629, the
-Table 9.Training cases sampled per task and epoch.Initial
-counts are used to set the category weights. Final counts give
-the cases used for training. Where counts vary, the three values
-correspond to epochs 1, 2, and 3. Task IDs follow Table 8.
+The eligible training pool contains 4,378,127 cases. To control training cost, we sample 252,936 cases per epoch (5.8% of
+the pool). Across the three epochs, the samples cover 518,590 distinct training cases. Figure 5 reports the final case counts
+by risk category. Hierarchical training-set sampling proceeds in three steps.
+• Step 1. Build the initial sample.We draw cases from the training pool, with a default limit of 20,000 cases per source
+family per epoch. Because AMLWorld consists entirely of simulated transactions, we limit it to 10,000 cases per epoch.
+Families without a limit contribute all eligible cases. To keep rare outcomes represented in capped binary datasets, we
+draw positive and negative cases at random from separate groups. We draw roughly equal numbers from each group
+when both have enough cases. If either group contains too few cases to fill half the allocation, we retain all its cases
+and sample at most three times as many cases from the other group, subject to the original allocation.
+• Step 2. Set the number of cases per category.For each risk category, we compute its sampling weight as the square
+root of its proportion in the initial sample from Step 1. We then allocate the per-epoch training budget in proportion
+to these weights. If a category cannot fill its share, we redistribute the unused budget among categories with more
+cases available, using the same weights. For example, these weights initially allocate about 27,420 cases to money
+laundering. AMLWorld is the only training task in this category, and it has a limit of 10,000 cases per epoch. We
+therefore redistribute the unused allocation of about 17,420 cases among the other categories in proportion to their
+weights.
+• Step 3. Draw the training cases.Within each risk category, we distribute its allocated number of training cases across
+three hierarchical levels (subcategories, source families, and datasets). At each level, we give the groups equal shares
+up to the number of cases available. We draw cases from each dataset without replacement and preserve a minimum
+number of positive cases where available.
+16
+
+FinJev: Multi-Task Financial Risk Scoring
+Table 11 gives the initial and final sample sizes for every training task. In the reported run, the final draw for HMEQ was
+capped at 5,000 cases per epoch.
+Table 11.Training cases sampled per task and epoch.Initial counts are used to set the category weights. Final counts give the cases
+used for training. Where counts vary, the three values correspond to epochs 1, 2, and 3. Task IDs follow Table 10.
 ID Task Initial Final
 1 Berka 328 328
 2 Bondora 20,000 5,935
@@ -1370,9 +1502,25 @@ ID Task Initial Final
 30 TravelInsurance 500 8,269
 31 Corporate Rating 1,680 1,680
 Total 252,936 252,936
-highest of the 25 validation scores in Figure 6. We use this
-checkpoint to report the FINJEVresults.
-14
+B.2. Fine-Tuning and Checkpoint Selection
+We fine-tune for three epochs in BF16 on eight NVIDIA A40 GPUs, with a global batch size of 64 cases and a 4,096-token
+input limit. We use LoRA with rank 16, α= 32 , and dropout 0.05. We use the AdamW optimizer with a peak learning rate
+of 10−4, a weight decay of 0.01, and a cosine learning rate schedule with linear warmup over the first 3% of training steps.
+We use 13,950 validation cases from source families with both positive and negative outcomes. We compute ROC-AUC
+separately for each family and average the scores with equal weight. We evaluate the frozen backbone before training, then
+evaluate the fine-tuned model every 500 optimizer steps and at the final step. The average ROC-AUC rises from 0.6294 for
+the backbone to 0.7059 after 500 steps. The final checkpoint at step 11,859 achieves the highest validation ROC-AUC of
+0.7629 (Figure 6). We select this checkpoint as FINJEV-SFT for evaluation and subsequent Budget-Aware RL.
+B.3. Budget-Aware RL Training Details
+For FINJEV-GRPO, we initialize LoRA from the selected FINJEV-SFT checkpoint and continue updating its adapter. For
+comparison, we initialize a new rank-16 LoRA adapter on Clef-Flash. In both settings, the frozen starting model serves as
+the reference for KL regularization in Equation 13. We use the same training cases and ordering for both runs.
+We construct training queues from the 252,936 cases sampled for the first SFT epoch. Within each source we shuffle the
+cases and divide them into queues of up to 128 cases, distributing the remainder evenly. We then shuffle the queues. For
+each binary question, the observed event frequency gives the case’s contribution to the reward. At evaluation, we use the
+sampling weights in Section 2.3 and give fractional credit to tied scores as described in Appendix C.1.
+We train on four GPUs using AdamW with a peak learning rate of 5×10 −6 and weight decay of 0.01. We use a cosine
+17
 
 FinJev: Multi-Task Financial Risk Scoring
 0 3,953 7,906 11,859
@@ -1384,75 +1532,77 @@ Optimizer step
 0.78Validation ROC-AUC
 0.6294
 0.7629
-Figure 6.Checkpoint validation.Each point gives macro ROC-
-AUC across the validation source families. Vertical lines mark
-epoch boundaries. The dashed horizontal line gives the frozen
-backbone score.
+Figure 6.Checkpoint validation.Each point gives macro ROC-AUC across the validation source families. Vertical lines mark epoch
+boundaries. The dashed horizontal line gives the frozen backbone score.
+learning rate schedule with linear warmup over the first 3% of the full training schedule. We linearly decrease τ from
+0.5 to 0.1 over 250 queues. We perform two optimizer updates per queue and report results after 500 updates to evaluate
+the effectiveness of short RL post-training. This corresponds to 250 training queues containing 31,589 cases. Both runs
+optimize Equation 13 with no supervised loss during this stage.
+B.4. Budget-Aware RL Algorithm
+Algorithm 1 uses the same rankings for both updates on a queue. Before optimization, we store the conditional probabilities
+of all sampled choices under the sampling policy. After the first update, we recompute these probabilities under the updated
+policy using the same sampled rankings. This gives the probability ratios used in Equation 12. We draw new rankings when
+moving to the next queue.
+For efficient sampling, we add independent standard Gumbel noise to the temperature-scaled scores si/τ and sort the
+perturbed scores in descending order. All 128 sampled rankings share the same predicted risk scores, allowing us to
+generate alternative rankings without additional model forward passes during sampling. At test time, we sort the predicted
+probabilities directly.
+Algorithm 1Budget-Aware RL for financial review
+Require:Starting modelp ref, training queues
+1: Initializep θ fromp ref and freezep ref.
+2:foreach training queuedo
+3: Compute reference probabilities for all questions.
+4:ifthe queue contains binary questionsthen
+5: Score the cases with the current model.
+6: Sample 128 rankings using Equation 9 and store the choice probabilities.
+7: Compute each ranking’s reward using Equation 11.
+8: Form eight groups of 16 rankings and standardize rewards within each group to obtainA g.
+9:end if
+10:fortwo updatesdo
+11: Recompute scores and evaluate Equation 12 using the stored rankings, or set the policy loss to zero for ordered-only queues.
+12: Update the LoRA parameters using Equation 13.
+13:end for
+14:end for
 C. Experimental Details
 C.1. Per-Task In-Domain Performance
-Figure 7 shows the task scores underlying the macro-
-averages in Table 1. For each task, we average scores across
-its data sources using the aggregation in Section 2. When
-computing recall within a source, we assign observations
-tied at the cutoff fractional credit equal to the remaining
-review budget divided by the total weight of the tied group.
+Figure 7 shows per-task scores for the models in Table 1. For each task, we average scores across its data sources using the
+aggregation in Section 2. When several cases share the risk score at the review cutoff, we assign them fractional credit in
+proportion to the remaining review budget. The fraction equals the remaining budget divided by the total weight of the tied
+18
+
+FinJev: Multi-Task Financial Risk Scoring
+cases.
 C.2. Paired Bootstrap Inference
-Another sample of cases from the same test sources could
-give different scores. We therefore use the bootstrap to
-estimate how much the scores can vary. For each source
-that contains both positive and negative outcomes, we group
-cases that share the same request. We draw these groups
-with replacement, keeping the original number of groups
-with only positive outcomes, only negative outcomes, or
-both. Each group keeps its original outcomes and sampling
-weights.
-We repeat this 1,000 times for the in-domain test. On each
-draw, we compute ROC-AUC for each source, average the
-source scores within each task, and average the task scores
-overall and within each risk category. To compare two mod-
-els, we score them on the same draw and take the difference.
-We form the 95% interval by taking the 2.5th and 97.5th
-percentiles of the resulting scores or differences.
+We use paired bootstrap resampling to quantify uncertainty in model comparisons arising from test-set sampling. For each
+source that contains both positive and negative outcomes, we group cases that share the same request. We draw these groups
+with replacement, keeping the original number of groups with only positive outcomes, only negative outcomes, or both.
+Each group keeps its original outcomes and sampling weights.
+We repeat this 1,000 times for the in-domain test. On each draw, we compute ROC-AUC for each source, average the source
+scores within each task, and average the task scores overall and within each risk category. To compare two models, we score
+them on the same draw and take the difference. We form the 95% interval by taking the 2.5th and 97.5th percentiles of the
+resulting scores or differences.
 C.3. Tabular Baseline Setup
-For each binary task, we train XGBoost and LightGBM on
-the same cases sampled for FINJEV. A case sampled in
-more than one epoch contributes once for each draw. Across
-the 30 tasks, the 753,768 draws cover 516,910 distinct cases.
-When a case has both positive and negative outcomes, we
-create two rows with the same features and weight each row
-by the observed proportion of its label. For example, if two
-policies with identical inputs form one case and only one
-policy has a claim, the two rows each receive a weight of
-0.5. This gives 759,840 rows for fitting in total. Table 10
-gives the counts for each task. All models are evaluated on
-the same 39,616 test cases.
-We account for missing-value markers and thousands sep-
-arators before identifying numeric columns. For Polish
-bankruptcy (Task 11), we use 8,457 training draws from
-each of FinBen and UCI. We match their 26 shared financial
-ratios by original attribute index and mark fields unavailable
-in a source as missing. All models score the same 1,737
-FinBen test cases for this task.
-Both tree models use a maximum depth of 6 and a learning
-rate of 0.05. We train for up to 1,000 boosting rounds,
-stopping after 80 rounds without improvement in validation
-ROC-AUC. If the validation set lacks either outcome class,
-we use held-out training groups to choose the number of
-rounds, then refit on all training draws.
-TabPFN v2.We use TabPFN v2 with four estimators and
-the same input columns as the tree models. TabPFN v2 uses
-labeled training cases as context when making predictions.
-Each context row needs one label, so for cases with both
-outcomes, we draw one label according to their observed
-frequencies. For the 23 tasks with more than 10,000 training
-rows, we sample 10,000 without replacement, keeping the
-label proportions as close as possible to the original ones.
-We use all training rows for the other seven tasks. In total,
-TabPFN v2 uses 257,423 context rows and is evaluated on
-the same weighted test cases as the other models.
-Table 10.Sample counts for the task-specific tree models.
-Unique and Draws give distinct training cases and total draws
-across epochs. Task IDs follow Table 8.
+For each binary task, we train XGBoost and LightGBM on the same cases sampled for FINJEV. Cases sampled repeatedly
+across epochs are included once per draw. Across the 30 binary tasks, the resulting 753,768 training draws cover 516,910
+distinct cases. When a case has both positive and negative outcomes, we create two rows with the same features and weight
+each row by the observed proportion of its label. For example, if two policies with identical inputs form one case and only
+one policy has a claim, the two rows each receive a weight of 0.5. This gives 759,840 rows for fitting in total. Table 12 gives
+the counts for each task. All models are evaluated on the same 39,616 test cases.
+We handle missing-value markers and thousands separators before identifying numerical features. For Polish bankruptcy
+(Task 11), we use 8,457 training draws from each of FinBen and UCI. We match their 26 shared financial ratios by original
+attribute index and mark fields unavailable in a source as missing. All models score the same 1,737 FinBen test cases for
+this task.
+Both tree models use a maximum depth of 6 and a learning rate of 0.05. We train for up to 1,000 boosting rounds, stopping
+after 80 rounds without improvement in validation ROC-AUC. If the validation set lacks either outcome class, we use
+held-out training groups to choose the number of rounds, then refit on all training draws.
+TabPFN v2.We use TabPFN v2 with four estimators and the same input columns as the tree models. TabPFN v2 uses
+labeled training cases as context when making predictions. Since TabPFN v2 requires a single label per context row, we
+sample a binary label according to the observed outcome frequencies for cases with mixed outcomes. For the 23 tasks with
+more than 10,000 training rows, we sample 10,000 without replacement, keeping the label proportions as close as possible
+to the original ones. We use all training rows for the other seven tasks. In total, TabPFN v2 uses 257,423 context rows and is
+evaluated on the same weighted test cases as the other models.
+Table 12.Sample counts for the task-specific tree models.Unique and Draws give distinct training cases and total draws across epochs.
+Task IDs follow Table 10.
 ID Unique Draws Test ID Unique Draws Test
 1 328 984 286 16 33,807 57,489 2,000
 2 13,100 17,805 512 17 58,412 60,000 2,000
@@ -1469,13 +1619,7 @@ ID Unique Draws Test ID Unique Draws Test
 13 29,464 30,000 2,000 28 4,114 8,455 1,365
 14 4,240 12,720 313 29 8,332 24,996 2,000
 15 28,765 33,825 2,000 30 8,269 24,807 2,000
-C.4. Held-Out Source Evaluation
-For each held-out source, we redraw the test cases 2,000
-times using the paired bootstrap procedure in Appendix C.2.
-On each draw, we use the same cases for the models being
-compared and recompute recall at review budgets of 5% and
-10%.
-15
+19
 
 FinJev: Multi-Task Financial Risk Scoring
 Berka
@@ -1510,6 +1654,7 @@ ROC-AUC (%) ↑
 FinJev (9B) 94.4 72.4 80.7 70.0 69.4 78.9 91.2 62.3 61.0 64.2 90.1 94.5 90.7 87.9 97.7 57.9 75.7 63.9 47.5 73.0 64.5 54.8 93.6 74.8 99.7 100.0 96.2 93.2 60.2 81.3
 Clef-Flash (9B) 80.7 62.4 73.8 54.5 57.5 70.1 74.3 50.8 48.7 54.1 67.9 84.8 69.3 89.1 94.1 51.3 59.3 59.0 55.1 64.1 33.3 47.9 79.0 48.5 65.2 90.6 61.2 61.5 48.6 77.9
 Perplexity Decider (27B) 89.4 58.2 77.4 56.3 58.6 72.3 69.7 50.9 53.9 58.4 69.9 91.0 66.7 87.9 94.6 52.0 58.2 54.2 56.0 49.5 43.0 50.2 50.1 51.5 64.7 86.0 73.6 70.3 48.7 63.3
+Jev-Omni (12B) 88.7 59.2 77.8 56.5 61.1 72.2 72.8 50.1 54.5 49.8 67.2 89.1 72.3 87.8 83.5 52.1 54.0 55.1 51.1 60.6 44.7 49.7 49.5 46.1 63.6 94.6 67.6 69.6 51.8 52.1
 WeMM-JEV (27B) 87.9 58.1 77.1 55.6 59.4 71.9 68.4 50.7 55.9 50.7 69.9 90.6 62.9 88.3 90.3 52.6 60.7 43.4 55.8 49.9 37.1 49.7 52.3 48.9 65.3 97.4 70.9 67.3 47.9 66.7
 Clef (27B) 84.2 60.5 76.5 55.9 58.3 72.0 66.2 54.2 54.3 48.9 69.6 90.8 64.4 88.7 92.9 53.6 61.3 47.3 53.1 45.4 34.8 50.2 65.0 43.6 61.7 98.6 59.2 65.8 51.1 69.4
 Qwen3.5 (9B) 88.8 63.2 70.3 54.0 61.8 69.0 74.7 47.1 54.2 52.8 37.0 87.0 70.9 85.4 45.4 53.6 54.2 55.1 48.8 58.4 53.4 46.7 57.1 42.0 60.4 61.2 49.8 49.8 47.9 63.9
@@ -1518,6 +1663,7 @@ AP (%) ↑
 FinJev (9B) 79.3 79.0 31.2 30.0 6.1 78.0 74.9 32.2 32.5 23.5 49.4 31.6 52.6 77.8 51.9 15.0 5.7 3.4 0.4 9.1 7.4 4.2 95.4 59.9 98.6 100.0 67.1 34.8 4.9 10.5
 Clef-Flash (9B) 42.4 74.1 17.2 17.9 3.7 65.0 41.6 28.2 26.9 17.0 11.6 3.5 18.5 79.9 7.3 12.8 2.0 3.0 0.5 7.8 3.6 2.8 79.3 33.2 29.0 0.9 7.1 5.6 3.1 5.6
 Perplexity Decider (27B) 53.4 70.3 20.4 18.1 4.0 67.8 42.9 24.1 29.2 17.2 12.3 5.9 18.1 80.1 14.1 12.0 1.9 2.0 0.6 4.7 4.8 2.7 58.9 34.7 28.6 0.8 10.3 8.1 2.9 10.1
+Jev-Omni (12B) 50.7 72.7 21.0 19.1 3.8 67.4 43.5 23.1 29.2 14.7 12.4 5.1 20.0 82.0 5.1 13.2 2.4 2.7 0.5 4.9 4.4 2.7 53.8 31.9 28.5 1.7 8.5 7.6 3.3 1.6
 WeMM-JEV (27B) 54.2 71.5 20.9 17.8 3.8 68.2 43.5 23.9 30.1 16.1 12.2 5.1 17.5 80.6 12.9 12.5 2.1 1.5 0.5 4.2 3.9 2.6 58.7 33.4 30.7 3.2 9.5 7.1 2.8 9.8
 Clef (27B) 44.0 74.1 16.0 18.6 4.5 67.6 36.5 27.5 29.1 15.4 11.6 9.7 18.8 80.9 8.0 13.0 2.4 1.6 0.5 3.0 3.8 2.9 65.6 30.2 24.8 6.3 6.9 11.5 3.2 8.5
 Qwen3.5 (9B) 65.6 73.9 23.0 18.9 4.4 65.2 40.3 24.1 29.5 15.7 4.1 3.0 20.7 71.3 0.4 12.2 1.5 2.1 0.4 4.2 5.7 2.6 61.3 30.4 23.9 0.2 6.1 3.2 2.8 2.7
@@ -1526,6 +1672,7 @@ Brier (×100) ↓
 FinJev (9B) 5.4 21.0 4.8 12.4 2.0 18.8 7.4 17.6 18.1 12.5 3.6 0.7 5.2 12.7 0.3 9.9 1.4 1.7 0.4 3.2 5.2 2.7 9.3 18.8 1.5 0.0 3.1 2.5 2.9 1.4
 Clef-Flash (9B) 8.3 37.4 14.2 19.5 9.6 36.2 12.5 66.4 34.9 31.3 15.8 23.0 14.1 13.6 1.7 12.0 16.3 2.4 18.7 4.0 5.3 47.0 23.5 26.9 16.2 30.6 30.0 3.7 10.8 26.9
 Perplexity Decider (27B) 7.2 30.4 10.3 19.2 11.2 33.8 14.3 35.4 20.3 14.8 18.0 11.5 10.3 15.0 2.1 13.0 16.6 9.8 10.4 10.8 7.6 11.6 25.8 28.3 20.7 26.6 23.9 3.6 35.1 43.4
+Jev-Omni (12B) 8.4 46.2 10.3 21.4 15.3 40.5 14.2 71.1 25.6 18.0 19.5 13.4 9.6 13.8 0.4 15.5 88.3 9.6 3.9 3.4 11.4 16.2 26.0 29.2 22.9 47.5 34.4 3.7 7.5 61.7
 WeMM-JEV (27B) 8.8 32.2 12.6 23.7 14.4 35.1 16.8 59.2 23.0 18.9 20.9 14.7 10.8 15.7 1.7 13.2 15.9 26.4 10.2 7.2 6.7 15.9 24.8 32.2 20.2 30.9 29.2 3.1 36.1 34.7
 Clef (27B) 10.9 30.9 16.2 21.2 18.9 35.0 18.3 64.3 25.4 26.7 20.9 19.6 11.3 14.1 3.1 12.7 76.9 2.6 5.5 3.5 8.7 20.2 25.1 46.4 32.2 14.6 32.3 5.9 37.3 27.2
 Qwen3.5 (9B) 14.3 31.0 14.8 15.8 10.8 25.1 17.4 22.4 20.4 17.2 52.6 19.3 9.5 17.8 2.3 12.9 11.6 13.6 16.7 6.7 15.6 7.1 24.3 24.1 28.4 41.1 46.0 11.3 59.4 35.2
@@ -1534,6 +1681,7 @@ NLL ↓
 FinJev (9B) 0.20 0.61 0.18 0.40 0.11 0.56 0.25 0.53 0.55 0.39 0.13 0.03 0.17 0.42 0.01 0.35 0.07 0.09 0.03 0.14 0.21 0.13 0.33 0.56 0.06 0.00 0.10 0.09 0.13 0.07
 Clef-Flash (9B) 0.29 1.19 0.46 0.63 0.29 1.13 0.41 2.30 0.93 0.91 0.50 0.74 0.43 0.45 0.09 0.45 0.49 0.14 0.56 0.17 0.24 1.31 0.66 0.74 0.54 0.82 0.81 0.18 0.39 0.74
 Perplexity Decider (27B) 0.24 0.89 0.33 0.61 0.36 1.19 0.45 0.93 0.61 0.47 0.59 0.39 0.38 0.59 0.15 0.44 0.51 0.37 0.38 0.39 0.31 0.41 0.71 0.78 0.61 0.74 0.74 0.18 0.90 1.11
+Jev-Omni (12B) 0.40 2.95 0.50 1.20 0.53 2.18 0.72 3.41 1.38 0.58 0.67 0.67 0.63 0.51 0.04 0.52 4.00 0.36 0.19 0.19 0.40 0.56 0.72 0.90 0.75 1.28 1.08 0.17 0.30 1.60
 WeMM-JEV (27B) 0.29 1.07 0.46 0.80 0.45 1.45 0.57 1.91 0.73 0.56 0.79 0.56 0.43 0.75 0.12 0.44 0.48 0.72 0.37 0.29 0.28 0.51 0.69 0.90 0.62 0.83 0.90 0.14 0.93 0.89
 Clef (27B) 0.36 0.96 0.56 0.68 0.59 1.11 0.59 2.06 0.73 0.75 0.70 0.66 0.38 0.46 0.14 0.42 2.61 0.15 0.24 0.16 0.33 0.59 0.69 1.41 0.98 0.49 1.07 0.26 0.95 0.74
 Qwen3.5 (9B) 0.47 0.83 0.48 0.50 0.39 0.70 0.54 0.64 0.60 0.53 1.31 0.57 0.34 0.54 0.16 0.44 0.41 0.46 0.52 0.29 0.50 0.30 0.68 0.67 0.76 1.03 1.14 0.41 1.49 0.90
@@ -1542,6 +1690,7 @@ ECE (%) ↓
 FinJev (9B) 7.7 11.3 1.8 3.8 5.6 5.8 3.3 5.7 5.2 7.9 1.4 0.5 2.3 6.8 0.2 1.1 0.5 0.0 0.1 0.5 4.1 1.0 10.6 10.2 0.7 0.0 1.0 1.0 0.8 0.3
 Clef-Flash (9B) 9.4 35.2 17.9 17.0 17.2 36.1 7.1 69.2 37.7 39.4 19.3 33.2 14.9 10.2 7.2 10.2 29.5 7.7 42.4 5.0 5.3 57.9 23.3 19.3 11.0 50.3 42.8 7.0 27.3 47.8
 Perplexity Decider (27B) 10.5 23.3 11.9 17.7 24.2 33.3 10.9 39.4 10.6 16.7 24.7 19.6 9.4 13.7 12.9 16.8 36.2 28.2 30.0 26.5 16.1 29.8 13.8 20.2 17.2 48.2 36.3 7.5 56.2 64.0
+Jev-Omni (12B) 8.7 45.8 11.2 21.2 17.4 40.6 12.8 72.1 25.6 17.7 26.4 15.7 9.8 11.2 2.0 13.4 90.7 26.9 15.9 2.9 22.3 27.5 10.9 22.7 20.8 66.4 42.2 3.3 18.8 75.4
 WeMM-JEV (27B) 10.8 26.1 13.1 22.7 21.5 35.0 15.7 63.5 16.4 22.3 25.4 22.0 10.9 15.3 10.6 15.1 30.5 49.0 28.4 17.9 11.5 35.9 7.9 30.0 16.8 52.8 43.1 0.2 56.8 57.4
 Clef (27B) 13.9 26.2 19.9 18.3 25.6 34.2 16.5 67.5 22.4 32.6 26.6 28.1 10.5 10.3 10.5 7.4 84.8 9.0 18.9 2.2 14.1 36.1 16.5 45.9 32.6 31.9 41.2 16.0 57.9 49.0
 Qwen3.5 (9B) 29.7 30.1 31.2 13.9 29.4 15.1 24.3 20.5 14.7 20.4 68.9 41.3 11.2 21.5 13.9 17.1 31.8 34.5 40.2 18.5 32.6 20.9 2.1 13.5 36.3 64.0 63.6 28.6 75.1 58.1
@@ -1550,6 +1699,7 @@ Recall@5% (%) ↑
 FinJev (9B) 51.1 6.6 39.2 8.8 10.8 9.4 29.5 6.6 8.9 11.4 50.6 50.0 35.4 11.3 89.0 6.8 21.0 5.7 4.9 21.0 7.7 10.0 8.8 11.8 26.1 100.0 54.7 50.6 8.3 34.2
 Clef-Flash (9B) 26.1 6.6 16.7 5.0 7.8 7.0 17.6 8.8 5.6 3.4 16.9 25.0 10.2 12.9 69.5 4.3 8.0 12.9 3.3 15.0 1.0 4.0 7.5 2.9 9.1 0.0 6.0 13.6 2.8 28.9
 Perplexity Decider (27B) 25.0 5.4 25.3 6.0 5.7 7.3 17.6 3.0 5.8 8.8 19.0 25.0 9.8 13.4 79.3 6.1 9.0 3.2 6.7 6.0 6.6 2.4 5.7 2.9 10.0 33.3 6.0 10.1 2.5 18.4
+Jev-Omni (12B) 25.0 6.3 23.3 8.3 6.4 7.2 20.3 2.1 6.1 2.0 15.7 25.0 9.7 13.1 51.2 4.6 14.0 11.4 5.2 9.0 1.9 3.0 1.2 4.4 9.6 66.7 2.6 18.2 4.2 2.6
 WeMM-JEV (27B) 26.1 5.8 26.7 4.5 4.6 7.4 21.4 2.5 6.5 9.4 14.6 25.0 11.3 12.2 63.4 5.7 7.0 2.9 6.0 6.0 2.9 1.0 3.7 2.9 10.7 100.0 5.1 13.6 2.8 18.4
 Clef (27B) 26.1 6.7 14.6 5.0 3.8 7.8 14.9 6.6 6.5 3.8 14.0 25.0 12.3 12.8 68.3 4.0 12.1 0.0 6.2 1.0 2.9 4.0 3.7 1.5 6.3 100.0 2.6 15.9 1.4 13.2
 Qwen3.5 (9B) 44.6 6.3 33.0 7.4 3.4 7.3 21.4 7.7 9.9 5.0 2.3 16.1 12.7 10.2 4.1 5.0 4.1 9.6 4.1 5.0 6.6 1.7 6.0 2.8 7.6 12.8 7.5 5.5 2.6 9.4
@@ -1558,12 +1708,13 @@ Recall@10% (%) ↑
 FinJev (9B) 67.9 12.9 43.3 19.0 19.6 17.6 48.1 13.4 14.5 19.4 65.2 75.0 53.4 22.6 93.9 16.4 34.0 20.0 10.0 31.0 13.5 16.0 17.6 23.5 51.9 100.0 81.0 73.9 22.2 57.9
 Clef-Flash (9B) 35.7 12.3 40.0 13.8 17.3 14.0 29.2 16.5 12.9 7.7 27.0 25.0 23.8 23.5 91.5 11.1 12.0 22.9 8.2 31.0 1.9 9.0 13.8 11.8 18.2 66.7 9.4 20.5 9.7 39.5
 Perplexity Decider (27B) 37.9 12.0 46.7 11.2 11.1 15.2 30.1 8.8 16.1 19.5 30.6 27.5 17.7 23.5 86.9 10.0 11.0 11.4 12.2 13.2 9.2 7.2 11.1 9.3 19.7 66.7 9.4 17.5 8.0 24.2
+Jev-Omni (12B) 34.3 12.9 46.7 11.2 9.0 14.0 31.9 6.0 16.9 5.5 29.2 25.0 18.4 26.8 59.8 11.7 26.0 14.3 11.6 13.0 3.8 5.0 6.2 7.4 18.5 100.0 12.0 25.0 9.7 5.3
 WeMM-JEV (27B) 37.9 12.0 46.7 11.2 8.7 15.5 32.4 9.9 16.1 12.3 31.5 25.0 19.3 24.1 78.0 10.8 12.0 2.9 11.1 14.0 3.8 6.0 10.0 7.4 20.1 100.0 8.5 20.5 8.3 23.7
 Clef (27B) 35.7 13.6 38.3 12.5 8.6 13.9 28.4 14.0 11.5 6.9 30.3 50.0 19.9 23.5 84.1 9.3 17.0 2.9 12.2 7.0 6.7 13.0 11.3 5.9 13.0 100.0 6.8 27.3 12.5 23.7
 Qwen3.5 (9B) 61.0 13.8 44.1 14.8 8.0 15.6 31.9 11.1 14.5 10.8 4.6 39.2 25.4 20.5 8.4 11.0 9.3 15.0 8.8 12.6 12.7 6.3 11.5 7.4 14.3 27.7 12.1 11.2 5.4 24.1
-Figure 7.Performance by binary in-domain task.The seven panels report the metrics in Table 1 for the same six models and 30 tasks.
-Column IDs follow Table 8. Darker cells indicate a better model rank within a task, and bold values mark the best score.
-16
+Figure 7.Performance by binary in-domain task.The seven panels report the metrics in Table 1 for the same seven models and 30
+tasks. Column IDs follow Table 10. Darker cells indicate a better model rank within a task, and bold values mark the best score.
+20
 
 FinJev: Multi-Task Financial Risk Scoring
 Repayment severity Corporate
@@ -1577,23 +1728,23 @@ SBA
 Credit rating
 NLL ↓ 1 2 3 4 5 6 7 8 9 10 31
 FinJev (9B) 0.1725 0.7586 0.1806 0.3898 0.1178 0.5600 0.0113 0.0003 0.0021 0.3949 1.4093
-WeMM-JEV (27B) 0.2445 1.1532 0.2133 0.5154 0.3294 1.7468 0.2610 0.6679 0.3596 0.4079 1.4882
 Perplexity Decider (27B) 0.2605 1.2902 0.2008 0.4810 0.3402 1.3245 0.2822 0.4382 0.3522 0.4050 1.5359
+WeMM-JEV (27B) 0.2445 1.1532 0.2133 0.5154 0.3294 1.7468 0.2610 0.6679 0.3596 0.4079 1.4882
 Clef (27B) 0.2652 1.3411 0.2404 0.5700 0.2942 1.5177 0.2789 1.0745 0.2921 0.4781 1.4671
-Jev-Omni (12B) 0.3506 2.2001 0.4376 0.8183 0.5992 2.1788 0.6191 2.9015 0.8524 0.7616 1.8201
-Qwen3.5 (9B) 0.2323 2.0002 0.2065 0.5397 0.1526 1.3821 0.1272 0.1821 0.1352 0.5468 1.9779
 Clef-Flash (9B) 0.2668 2.6645 0.2182 0.6595 0.2749 1.3692 0.2929 0.6339 0.4003 0.4455 1.6209
+Qwen3.5 (9B) 0.2323 2.0002 0.2065 0.5397 0.1526 1.3821 0.1272 0.1821 0.1352 0.5468 1.9779
+Jev-Omni (12B) 0.3506 2.2001 0.4376 0.8183 0.5992 2.1788 0.6191 2.9015 0.8524 0.7616 1.8201
 Normalized RPS ↓ 1 2 3 4 5 6 7 8 9 10 31
 FinJev (9B) 0.0293 0.1910 — 0.3492 0.0188 — — — — 0.4070 0.1031
-WeMM-JEV (27B) 0.0933 0.2488 — 0.6803 0.1499 — — — — 0.5305 0.1178
 Perplexity Decider (27B) 0.0908 0.2965 — 0.6307 0.1295 — — — — 0.5438 0.1229
+WeMM-JEV (27B) 0.0933 0.2488 — 0.6803 0.1499 — — — — 0.5305 0.1178
 Clef (27B) 0.1166 0.2965 — 0.7017 0.1281 — — — — 0.5026 0.1133
-Jev-Omni (12B) 0.1093 0.4070 — 0.8420 0.2478 — — — — 0.2737 0.1349
-Qwen3.5 (9B) 0.1746 0.4039 — 0.6356 0.0336 — — — — 0.6395 0.1536
 Clef-Flash (9B) 0.0729 0.5803 — 0.8024 0.1880 — — — — 0.4796 0.1325
-Figure 8.Performance by ordered-outcome task.The panels report NLL and normalized RPS for the seven models in Table 3. Task IDs
-follow Table 8. Dashes indicate tasks with interval labels only, for which RPS is undefined. Darker cells indicate a better model rank
-within a task, and bold values mark the best score.
+Qwen3.5 (9B) 0.1746 0.4039 — 0.6356 0.0336 — — — — 0.6395 0.1536
+Jev-Omni (12B) 0.1093 0.4070 — 0.8420 0.2478 — — — — 0.2737 0.1349
+Figure 8.Performance by ordered-outcome task.The panels report NLL and normalized RPS for the seven models in the order shown
+in Table 3. Task IDs follow Table 10. Dashes indicate tasks with interval labels only, for which RPS is undefined. Darker cells indicate a
+better model rank within a task, and bold values mark the best score.
 1 18 25 4 8 30 10 9 20 17 6 5 2 23 11 3 16 29 27 26 13 14 15 24 7 28 21 22 12 19
 -10
 0
@@ -1604,7 +1755,7 @@ Berka
 Spain home
 LendingClubProsperBrazil cardTravel ins.SBA L&T VehicleIEEE-CISFeedzai BAFHELOCFannie MaeBondoraAustralianPoland bk.GMSCMotor TPLPorto SeguroCCFraudCCF AMLWorldUK paymentsFDICGermanHMEQT aiwan bk.Auto fraudHome CreditUS bankr.Inpt. claims
 Figure 9.ROC-AUC differences against task-specific LightGBM.Bars show FINJEVminus LightGBM in percentage points for the 30
-binary tasks, sorted by the estimated difference. The x-axis gives task IDs, and labels show abbreviated task names (Table 8).
+binary tasks, sorted by the estimated difference. The x-axis gives task IDs, and labels show abbreviated task names (Table 10).
 17 10 18 22 25 4 21 9 1 29 5 11 20 16 13 8 23 2 6 14 26 12 3 30 27 15 28 7 24 19
 -10
 0
@@ -1612,21 +1763,60 @@ binary tasks, sorted by the estimated difference. The x-axis gives task IDs, and
 +20
 +30ROC-AUC difference (pp)Feedzai BAFSBA Spain homeHome CreditLendingClubProsperAuto fraudL&T VehicleBerkaPorto SeguroFannie MaePoland bk.IEEE-CISMotor TPLAMLWorldBrazil cardAustralianBondoraHELOCUK paymentsCCF US bankr.GMSCTravel ins.CCFraudFDICT aiwan bk.HMEQGermanInpt. claims
 Figure 10.ROC-AUC differences against TabPFN v2.Bars show FINJEVminus TabPFN v2 in percentage points for the 30 binary
-tasks, sorted by the estimated difference. The x-axis gives task IDs, and labels show abbreviated task names (Table 8).
-17
+tasks, sorted by the estimated difference. The x-axis gives task IDs, and labels show abbreviated task names (Table 10).
+21
 
 FinJev: Multi-Task Financial Risk Scoring
+C.4. Per-Task Comparison with Single-Task LoRA
+Each single-task adapter uses the cases sampled for its task across the three FINJEVtraining epochs. We evaluate the final
+checkpoint of each single-task adapter on the corresponding task’s test questions, using the same evaluation protocol as
+FINJEV. Figure 11 reports the ROC-AUC differences for the 30 binary tasks.
+26 11 18 12 23 21 1 4 24 30 29 17 7 8 20 6 14 25 2 9 15 16 13 5 27 10 28 3 22 19
+-10
+0
++10
++20
++30ROC-AUC difference (pp)
+CCF Poland bk.
+Spain homeUS bankr.AustralianAuto fraudBerkaProsperGermanTravel ins.Porto SeguroFeedzai BAFHMEQBrazil cardIEEE-CISHELOCUK paymentsLendingClubBondoraL&T VehicleFDICMotor TPLAMLWorldFannie MaeCCFraudSBA T aiwan bk.GMSCHome CreditInpt. claims
+Figure 11.ROC-AUC differences against single-task LoRA.Bars show FINJEVminus single-task LoRA in percentage points, sorted
+by the estimated difference. Task IDs follow Table 10.
+C.5. Loss Ablation
+For each ablation variant, we set the coefficient of one supervised loss term to zero and compare the final checkpoint with
+the full FINJEV-SFT model. All variants use the same Clef-Flash (9B) backbone, training data, and three-epoch schedule of
+11,859 steps. The ablation runs use seed 42 across two training clusters.
+Table 13.Ablation of the supervised loss terms.Higher ROC-AUC indicates better ranking. Lower NLL, Brier, and RPS indicate better
+probability predictions under each metric. Binary metrics are macro averages over 30 tasks. Severity NLL covers ten repayment severity
+tasks. Severity RPS covers the five tasks with exact labels.
+Binary outcomes Repayment severity
+Variant ROC-AUC↑NLL↓Brier↓NLL↓RPS↓
+FINJEV(Full)0.78050.2302 0.0689 0.2588 0.1990
+w/o BCE 0.7611 0.2475 0.0711 0.2576 0.1957
+w/o Brier 0.77890.2296 0.0688 0.25740.1948
+w/o Interval NLL 0.7779 0.2301 0.0692 0.52760.1768
+w/o RPS 0.7794 0.2309 0.0692 0.2615 0.2423
+Table 13 reports the results of removing individual supervised loss terms. Removing BCE worsens binary ranking and
+probability prediction. ROC-AUC falls by 1.94 percentage points and NLL rises from 0.2302 to 0.2475. Removing Brier
+loss weakens binary ranking, reducing ROC-AUC by 0.16 percentage points. Removing interval NLL worsens the severity
+NLL on all ten tasks, raising the macro NLL from 0.2588 to 0.5276. Removing RPS worsens severity predictions on all five
+tasks with exact labels, raising the macro RPS from 0.1990 to 0.2423.
+C.6. Held-Out Source Evaluation
+For each held-out source, we perform 2,000 paired bootstrap resamples following the procedure described in Appendix C.2.
+On each draw, we use the same cases for the models being compared and recompute recall at review budgets of 5% and 10%.
 D. Fine-Tuning Qwen3.5 (9B)
-We fine-tune Qwen3.5 (9B) with LoRA on the same sampled training cases as FINJEVand use the multi-task loss in
-Section 3. Both checkpoints are selected by macro ROC-AUC on the validation set (Appendix B.2). Qwen3.5 achieves
-its highest validation score of 0.7607 at step 10,000, and FINJEVachieves 0.7629 at step 11,859. We compare the two on
-the same 39,616 binary in-domain questions and 7,648 ordered questions. Qwen3.5 uses candidate scoring in BF16, and
-FINJEVuses its decision interface in FP16.
-Table 11.Comparison of fine-tuned Qwen3.5 and FINJEV.Binary results are macro-averaged across 30 tasks. The ordered macro
-gives equal weight to repayment severity and corporate credit rating. Normalized RPS uses exact labels. R@5 and R@10 are recall at
+We fine-tune Qwen3.5 (9B) using LoRA with the same training cases and multi-task SFT loss (Section 3.3) as FINJEV-SFT.
+For both models, we select the supervised checkpoint with the highest validation macro ROC-AUC (Appendix B.2). Qwen3.5
+achieves its highest validation score of 0.7607 at step 10,000, and FINJEVachieves 0.7629 at step 11,859. We compare the
+two on the same 39,616 binary in-domain questions and 7,648 ordered questions. Qwen3.5 uses candidate scoring in BF16,
+and FINJEVuses its decision interface in FP16.
+22
+
+FinJev: Multi-Task Financial Risk Scoring
+Table 14.Comparison of fine-tuned Qwen3.5 and FINJEV.Binary results are macro-averaged across 30 tasks. The ordered macro
+gives equal weight to repayment severity and corporate credit rating. Normalized RPS uses exact labels. R@5% and R@10% are recall at
 review budgets of 5% and 10%.
 (a) Binary in-domain questions
-Model ROC-AUC↑AP↑Brier↓NLL↓ECE↓R@5↑R@10↑
+Model ROC-AUC↑AP↑Brier↓NLL↓ECE↓R@5%↑R@10%↑
 Qwen3.5 (9B), fine-tuned 0.7739 0.4027 0.0700 0.2328 0.0365 25.72% 37.05%
 FINJEV(9B)0.7805 0.4156 0.0689 0.2302 0.0338 26.33% 38.49%
 (b) Ordered in-domain questions
@@ -1636,24 +1826,29 @@ Qwen3.5 (9B), fine-tuned 0.2601 0.21121.3724 0.0969 0.81630.1540
 FINJEV(9B)0.2588 0.19901.4093 0.1031 0.83400.1511
 On binary in-domain questions, FINJEVleads by 0.66 percentage points in macro ROC-AUC and by 1.44 points in recall at
 a 10% review budget. On ordered questions, Qwen3.5 achieves lower macro NLL and FINJEVachieves lower macro RPS
-(Table 11).
+(Table 14).
 E. Limitations
-For the evaluated checkpoint, the paired intervals quantify uncertainty from sampling test cases. Estimates are less precise
-for tasks with few positive cases. For example, the capped CCF test retains all three positive cases among 2,000 questions,
-making recall sensitive to where those cases rank. Producing this checkpoint through GPU fine-tuning also requires
-substantially more computation than fitting task-specific XGBoost models on CPUs.
+The paired bootstrap intervals quantify uncertainty arising from test-set sampling for the evaluated checkpoints. For tasks
+with few positive cases, recall is particularly sensitive to the ranking of individual positive cases. For example, the capped
+CCF test retains all three positive cases among 2,000 questions. Producing this checkpoint through GPU fine-tuning also
+requires substantially more computation than fitting task-specific XGBoost models on CPUs.
+The 500-step RL comparison is exploratory. We examined multiple checkpoints, and the size of the recall gain can depend
+on which cases fall near the review cutoff, particularly for rare outcomes.
 In-domain tests use held-out cases or later cohorts, and the transfer comparison covers two sources. Our audit checks record
 and group matches and selected entity joins. Cross-source identities, temporal separation, and backbone pretraining exposure
 remain uncertain. AMLWorld uses simulated transactions (Altman et al., 2023). Redistribution requires lineage and license
 review. Changes in prevalence, label definitions, or prediction horizons call for prospective validation of probability quality,
 repeatability, and decision thresholds.
+23
+
+FinJev: Multi-Task Financial Risk Scoring
 F. Per-Task Question and Answer Examples
-Table 12 shows one test case for each in-domain task and held-out source. Each state excerpt shows selected model inputs,
+Table 15 shows one test case for each in-domain task and held-out source. Each state excerpt shows selected model inputs,
 with some numerical values rounded. For ten repayment tasks, we show two questions about the same case. The noul
-question asks whether the borrower will have difficulty repaying, and thescore question asks about the severity of the
-repayment outcome. A range in the answer gives the levels consistent with the observed outcome (Section 3.2). Rows
-marked(from FinBen)use FinBen test cases. Task IDs follow Table 8.
-Table 12.Question-and-answer examples by task.Each question is shown with its answer options and observed test label.
+question asks whether the borrower will experience repayment difficulties, while thescore question asks about the severity
+of the repayment outcome. A range in the answer gives the levels consistent with the observed outcome (Section 3.2). Rows
+marked(from FinBen)use FinBen test cases. Task IDs follow Table 10.
+Table 15.Question-and-answer examples by task.Each question is shown with its answer options and observed test label.
 ID Task State excerpt Question Options Answer
 1 Berka Loan amount 63,972 CZK, Term (months) 36, Monthly
 payment 1,777 CZK, Average monthly inflow 9,251 CZK.
@@ -1663,11 +1858,6 @@ Yes, No Yes.
 scoreHow will the repayment of this credit
 turn out?
 Levels 1–4 Levels 2–4.
-18
-
-FinJev: Multi-Task Financial Risk Scoring
-Table 12.Question-and-answer examples by task (continued).
-ID Task State excerpt Question Options Answer
 2 Bondora Loan amount EUR 2,395, Loan term (months) 60,
 Monthly income EUR 1,900, Debt-to-income ratio 55%.
 noulWill this applicant have difficulty
@@ -1804,6 +1994,11 @@ premium payment yes, Policyholder age (years) 52.
 noulWill this homeowners policy incur a
 positive claim cost during the policy year?
 Yes, No No.
+24
+
+FinJev: Multi-Task Financial Risk Scoring
+Table 15.Question-and-answer examples by task (continued).
+ID Task State excerpt Question Options Answer
 19 European inpatient
 claims
 Age at coverage start 53.1, Policy role contract owner,
@@ -1841,11 +2036,6 @@ noulAssess the creditworthiness of a
 customer using the following table attributes
 for financial status.
 good, bad bad.
-19
-
-FinJev: Multi-Task Financial Risk Scoring
-Table 12.Question-and-answer examples by task (continued).
-ID Task State excerpt Question Options Answer
 24 German credit
 (from FinBen)
 Loan duration (months) 6, Credit amount 1169, Credit
@@ -1924,14 +2114,14 @@ credit, Payer-to-merchant distance (simulator units) 108.2.
 noulIs this debit or credit card payment
 fraudulent?
 Yes, No Yes.
-20
+For each test case, the model receives a structured request containing thestate andquestions fields. FINJEVand Clef-Flash use the
+native Clef decision head to score the candidate answers, while Qwen3.5 obtains answer probabilities by applying softmax over the logits
+of the allowed option tokens. The other decision models use their released scoring interfaces.
+The boxed example gives the complete request for the Berka loan in the first row of the table. Thenoul question has implicit Yes and No
+options, and thescorequestion supplies four ordered repayment levels.
+25
 
 FinJev: Multi-Task Financial Risk Scoring
-For each case illustrated in Table 12, evaluation starts from a structured request with state and questions fields.
-FINJEVand Clef-Flash score these requests with the native Clef decision head. Qwen3.5 applies softmax to the logits of the
-allowed option tokens. The other decision models use their released scoring interfaces.
-The boxed example gives the complete request for the Berka loan in the first row of the table. The noul question has
-implicit Yes and No options, and thescorequestion supplies four ordered repayment levels.
 Complete Request Example (Berka)
 {
 "state":{
@@ -1989,4 +2179,4 @@ documented"
 }
 }
 }
-21
+26

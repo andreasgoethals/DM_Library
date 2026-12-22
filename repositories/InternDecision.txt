@@ -2,13 +2,13 @@ DM Library source snapshot
 Do not edit: regenerate with scripts/dumps/refresh_repositories.py
 {
   "upstream": "https://github.com/InternLM/Intern-Decision",
-  "revision": "a7b01e276cd5e18bae640be925e685ba6f5159ad",
-  "revision_date": "2026-11-16T14:52:38+08:00",
+  "revision": "f75ea70b6c8347bf5c2ce0d4271945ce31f275a8",
+  "revision_date": "2026-12-16T01:02:42+08:00",
   "slug": "InternLM/Intern-Decision",
-  "retrieved_utc": "2026-11-18T13:45:23+00:00",
+  "retrieved_utc": "2026-12-22T20:22:00+00:00",
   "identity_source": "https://huggingface.co/internlm/Intern-Decision-4B",
-  "included_files": 69,
-  "excluded_files": 20,
+  "included_files": 73,
+  "excluded_files": 15,
   "file_sha256": [
     {
       "path": "LICENSE",
@@ -17,13 +17,13 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "README.md",
-      "bytes": 23894,
-      "sha256": "2e67d225a970052bf22ebf3693c6853000dc109a128559b1b7853d9470e1a843"
+      "bytes": 23459,
+      "sha256": "810abbf26d67f4f944ea10866d7d1967ca896043905cdefeb99ce51e8800eb38"
     },
     {
       "path": "README_zh-CN.md",
-      "bytes": 22952,
-      "sha256": "de6edaf1754c5966fdae29248b29a598accf7846eb8e47852bd31393816f265f"
+      "bytes": 22379,
+      "sha256": "87f2c2863567c762bf610eeafeb9a012890ae82687e5fe1139ab346e0107ea8b"
     },
     {
       "path": "benchmarks/accuracy-v1/LICENSE-APACHE-2.0.txt",
@@ -52,18 +52,23 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "benchmarks/temperature-presets.json",
-      "bytes": 4927,
-      "sha256": "5f616a8b849e749783c2d000dee9487c38ea81a172ec8a38b4590837042d250f"
+      "bytes": 14013,
+      "sha256": "14403ea2f7f69a81fff43944e266a96d976fed6998b2ed7d28faa560f1e78e77"
     },
     {
       "path": "configs/inference/default.json",
-      "bytes": 209,
-      "sha256": "348d218e170faff81b99dd39c456293fbd0b84e1b3a0af70057e08039826e60a"
+      "bytes": 212,
+      "sha256": "10b486030b47eb6cb650998387079ccedd9d719e5c86ccf2497611d2bd92e2db"
     },
     {
       "path": "configs/training/qwen35.py",
       "bytes": 5590,
       "sha256": "271dc4b11beab4acdb571d70fe866d8c5ab4eac86e31753fb18b395931774ecf"
+    },
+    {
+      "path": "configs/training/qwen35_v15.py",
+      "bytes": 5933,
+      "sha256": "09a2a7af6d4db439058ad2794f79636b74ed5d73f23125c0b9cfcbba50290cc1"
     },
     {
       "path": "docs/CALIBRATION_BENCHMARK.md",
@@ -72,8 +77,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "docs/DATA.md",
-      "bytes": 6435,
-      "sha256": "b7871382a40d16c5fd27f4cec1cda9364bcbdf5acad4e3f207d46a3e6ee8a04d"
+      "bytes": 6617,
+      "sha256": "13de20746ea83cbed7b2d9a78cd7b19a49eb78b30468a7c50cf116ed9d6bfdc3"
     },
     {
       "path": "docs/EVALUATION.md",
@@ -87,8 +92,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "release-manifest.json",
-      "bytes": 9004,
-      "sha256": "59f691d7f6f5c5c12778721cd26bbb91df43d69af53d46167df513ffb2ea42a7"
+      "bytes": 9414,
+      "sha256": "98959e38f34b65bab487efaae2b180e497970f4522cd9a2f34f674aa548455f9"
     },
     {
       "path": "requirements-eval.txt",
@@ -97,8 +102,13 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "requirements-inference.txt",
-      "bytes": 243,
-      "sha256": "b6363ecc257d61434db66269b998fb471159ab5275d24f8281e4556522e74cb4"
+      "bytes": 264,
+      "sha256": "114c982182434951735d8fc362f30c7637e8d5ae27412e32d3ea5d0b0bd78047"
+    },
+    {
+      "path": "requirements-xtuner-v1.5.txt",
+      "bytes": 659,
+      "sha256": "0cefecdca0ae227e1dcda9cee1b462b01882167d7508f5a799b7596ef497793c"
     },
     {
       "path": "requirements-xtuner.txt",
@@ -122,8 +132,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "scripts/train.sh",
-      "bytes": 1489,
-      "sha256": "ffe8e55d3e3050501370b30dae01ffc1bb15f2a7cf33d2dba8fd57c364caddf3"
+      "bytes": 1537,
+      "sha256": "de887e34bd7c3e3d158d982d951a3af8afcaad465d5379141683da0d617ed4bb"
     },
     {
       "path": "scripts/training_config.py",
@@ -212,23 +222,23 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "src/inference/config.py",
-      "bytes": 2609,
-      "sha256": "3b63917887183cb8e7b8110c0c9668eb0768b7d5643e562ae7b11890042a5487"
+      "bytes": 2666,
+      "sha256": "38c8ac26a17f937ed27872dec4d57c66ebc3d758e93a1727c9207d7dd9865be6"
     },
     {
       "path": "src/inference/engine.py",
-      "bytes": 3500,
-      "sha256": "a36562601272ffb5351165477546e5de76d726bd103ee1c291a80bc191d6d028"
+      "bytes": 3949,
+      "sha256": "073951c210a842318558c78c157cba106fdfc711cd54af4d3775c3b79eff139d"
     },
     {
       "path": "src/inference/hf_backend.py",
-      "bytes": 4370,
-      "sha256": "362d91554c64dee9d2bf737a9fe9a98c5da956e9170986be09eebf34e3325e8e"
+      "bytes": 7587,
+      "sha256": "fb53175029194a335000bd7d6d80c0cbdb89357190fb633267a212fa0a77997c"
     },
     {
       "path": "src/inference/pipeline.py",
-      "bytes": 11960,
-      "sha256": "74f397602cc63a2ce60fdaa849e40ba81c469185ea921b02816d508838ee2e31"
+      "bytes": 12317,
+      "sha256": "c36266d101141ab6c1fdb71621bea1b0e1500ff9ae6b45b7a4062e8b13c7c9ce"
     },
     {
       "path": "src/inference/temperature.py",
@@ -242,8 +252,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "src/inference/xtuner_backend.py",
-      "bytes": 4330,
-      "sha256": "b8d8fb33f188d86ccdb3d4cb9d2b0faae63d8d853ef19674923e61c516efb067"
+      "bytes": 5038,
+      "sha256": "4cb19376786a28e6e6a12b937cbc1704069710b47d58de52c13088788aede5ea"
     },
     {
       "path": "src/inputs/__init__.py",
@@ -257,13 +267,13 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "src/inputs/masked.py",
-      "bytes": 12642,
-      "sha256": "f6e1c88f3d314c26bc2b4615c6469a13d2634830fb940782ec8d4a20ba235f59"
+      "bytes": 13280,
+      "sha256": "13c63ebe81e438782feb8f9e17081422b5affd4d74665678470053cd0b5b3813"
     },
     {
       "path": "src/inputs/schema.py",
-      "bytes": 7106,
-      "sha256": "d2fce8ffb8af19dca08a04eb01f4daae70ed43311d73c052ddcab797346d79bd"
+      "bytes": 8505,
+      "sha256": "9061c8aab1f30532e69cbcb958966668623947aa00ad313c86b64dea0e530627"
     },
     {
       "path": "src/model/__init__.py",
@@ -271,14 +281,19 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
+      "path": "src/model/attention_policy.py",
+      "bytes": 6998,
+      "sha256": "12d17d37506a162345eb2ecbfbd27c49bbef213cd13dd2d7280ac8c1c965aee3"
+    },
+    {
       "path": "src/model/qwen.py",
-      "bytes": 7757,
-      "sha256": "37126c4727c4d93973c0fd85c2b883ab4b90c9856e9a7f6e75390da4dffe3f22"
+      "bytes": 8227,
+      "sha256": "bde0e2061a993986b4b2c0cd61dfce61eb9072086e0fd4c51230f07c3cc607fa"
     },
     {
       "path": "src/model/size_config.py",
-      "bytes": 3727,
-      "sha256": "28adebc7aa218ebc6f2b93acd3e2fc013d34dee28e6017bd8dc2adfa1148b1e6"
+      "bytes": 3992,
+      "sha256": "f09c475531f95f0754ef4812ec5ff541ec952b18ccad3e8be55de107dff557c8"
     },
     {
       "path": "src/service/__init__.py",
@@ -351,9 +366,14 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
       "sha256": "b6f43d887fb5240549df9bdce599acc80bba1452097885a3553047a109ef1d20"
     },
     {
+      "path": "tests/test_pil_adapter.py",
+      "bytes": 1683,
+      "sha256": "53d9077a8715c62a6bb3398fa402e94d150e8357e6dfdec772b3046ec489bb6c"
+    },
+    {
       "path": "tests/test_release.py",
-      "bytes": 9180,
-      "sha256": "3ac8d869687459913f85a3990383c41765b4091b9ef14223ceb3d95bed662b95"
+      "bytes": 12372,
+      "sha256": "10fb0570388b5e617a639aeb681f7c5c3557493909191a35c45cc2bcb6970713"
     }
   ]
 }
@@ -366,9 +386,11 @@ FILE: README.md
 <p align="center">
   <a href="https://huggingface.co/spaces/internlm/intern-decision"><strong>🎮 Demo</strong></a>
   &nbsp; · &nbsp;
-  <a href="https://arxiv.org/abs/2610.22131"><strong>📄 Technical Report</strong></a>
+  <a href="https://arxiv.org/abs/2610.22131"><strong>📄 Technical Report (v1.0)</strong></a>
   &nbsp; · &nbsp;
-  <a href="https://huggingface.co/collections/internlm/intern-decision"><strong>🤗 Model Weights</strong></a>
+  <a href="https://huggingface.co/collections/internlm/intern-decision"><strong>🤗 Model Weights (v1.0)</strong></a>
+  &nbsp; · &nbsp;
+  <a href="https://huggingface.co/collections/internlm/sage-decision-15"><strong>🤗 Model Weights (v1.5)</strong></a>
 </p>
 
 <p align="center">
@@ -377,59 +399,37 @@ FILE: README.md
   <a href="docs/EVALUATION.md">Reproduce evaluations</a>
 </p>
 
-Intern-Decision turns a state, optional images, and multiple typed questions into
-decisions with probabilities. It fine-tunes the language backbone of Qwen3.5
-while freezing the vision tower and projector. Supported question types are
-`choice`, `score`, and `noul` (yes/no).
+**Sage-Decision-1.5** (v1.5, `0.8B / 2B / 4B / 9B / 27B`) and **Intern-Decision** (v1.0, `0.8B / 2B / 4B`) are multimodal native structured decision models built on Qwen3.5 / Qwen3.8. Given a shared `state`, optional `images`, and a schema of typed questions (`choice`, `score`, `noul`), the model returns calibrated probability distributions for all fields in a single forward pass without free-form text generation.
 
-This release contains training, two inference backends, benchmark scoring,
-temperature calibration, and a browser demo. It also includes the **96-case
-[distribution calibration benchmark](docs/CALIBRATION_BENCHMARK.md)**,
-its exact references, deterministic generator, and offline scorer, plus the
-seven accuracy test suites and checkpoint-specific temperature presets. Training
-data, private calibration/validation records, images, preparation pipelines, and
-model weights are not included. The runtime schema, tokenization, and collation
-support your own records. Demo examples are synthetic interface illustrations.
+Compared with v1.0, **Sage-Decision-1.5** upgrades the full-attention layers to **non-causal (bidirectional) attention** while retaining causal Gated DeltaNet recurrence, expands the single-token answer codebook to **1,203 options** without resizing embeddings, extends the family up to **9B and 27B**, and evolves through a **multi-agent collaborative Recursive Self-Improvement (RSI)** training loop. This repository provides training, native Hugging Face and XTuner inference backends (automatically supporting both v1.0 causal and v1.5 hybrid non-causal checkpoints), benchmark scoring, temperature calibration, and a browser demo.
 
 <h2 align="center">🎬 Demonstrations</h2>
-
-<p align="center">Click any preview to watch the full video.</p>
 
 <table align="center">
   <tr>
     <td align="center" width="50%">
-      <p align="center"><strong>🍄 Mario</strong></p>
-      <a href="assets/demos/Mario.mp4">
-        <img src="assets/demos/Mario.gif" width="420" alt="🍄 Mario" />
-      </a>
+      <p align="center"><strong>🚗 Autonomous Driving Planning (NAVSIM 2.0)</strong></p>
+      <img src="assets/demos/NAVSIM-2.0.gif" width="420" alt="NAVSIM 2.0 Autonomous Driving Planning" />
     </td>
     <td align="center" width="50%">
-      <p align="center"><strong>🖱️ Mouse Moving</strong></p>
-      <a href="assets/demos/Mouse-Moving.mp4">
-        <img src="assets/demos/Mouse-Moving.gif" width="420" alt="🖱️ Mouse Moving" />
-      </a>
+      <p align="center"><strong>🦾 Embodied Bimanual Control (ALOHA 14-DoF)</strong></p>
+      <img src="assets/demos/ALOHA-Bimanual.gif" width="420" alt="ALOHA 14-DoF Bimanual Handover" />
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <p align="center"><strong>🛡️ Doom · Defend</strong></p>
-      <a href="assets/demos/Doom-Defend.mp4">
-        <img src="assets/demos/Doom-Defend.gif" width="420" alt="🛡️ Doom · Defend" />
-      </a>
+      <p align="center"><strong>🧪 Wet-Lab Chemistry Interlock (Iodine Clock)</strong></p>
+      <img src="assets/demos/Iodine-Clock.gif" width="420" alt="Iodine Clock Reaction Visual Interlock" />
     </td>
     <td align="center" width="50%">
-      <p align="center"><strong>💚 Doom · Health Gathering</strong></p>
-      <a href="assets/demos/Doom-Health-Gathering.mp4">
-        <img src="assets/demos/Doom-Health-Gathering.gif" width="420" alt="💚 Doom · Health Gathering" />
-      </a>
+      <p align="center"><strong>📚 Scientific Literature Reranking (PubMedQA)</strong></p>
+      <img src="assets/demos/Literature-Rerank.gif" width="420" alt="Scientific Literature Reranking" />
     </td>
   </tr>
   <tr>
     <td align="center" colspan="2">
-      <p align="center"><strong>🌐 Browser Use</strong></p>
-      <a href="assets/demos/Browser-Use.mp4">
-        <img src="assets/demos/Browser-Use.gif" width="420" alt="🌐 Browser Use" />
-      </a>
+      <p align="center"><strong>🎮 Real-Time 3D Control (Temple Run 2)</strong></p>
+      <img src="assets/demos/Temple-Run-2.gif" width="420" alt="Temple Run 2 Real-Time 3D Control" />
     </td>
   </tr>
 </table>
@@ -445,123 +445,77 @@ Have a project to share? Submit a pull request to add it here.
 
 ## Method
 
-The objective is `autoregressive masked language modeling`. The assistant input contains a complete
-JSON skeleton with one `<decision>` token per field. Ground-truth answer symbols
-appear only in labels, never in the input. Training uses ordinary causal
-next-token alignment: the logit immediately **before** a marker predicts that
-field's answer. All fields share one causal forward pass.
+Sage-Decision-1.5 performs structured candidate scoring in a single forward pass:
 
-Training cross-entropy uses the full vocabulary. Inference restricts logits to
-the legal single-token answer symbols, applies softmax, and maps them back to
-the original labels. Question and option ordering must be preserved.
+- **Masked decision skeleton & 1,203-symbol codebook**: Each request maps every
+  question's options in order to deterministic single-token answer symbols
+  (`A`–`Z`, `a`–`z`, `0`–`9`, extended with 1,141 existing single-token CJK
+  symbols up to 1,203 options without resizing the vocabulary). The assistant
+  input contains a complete JSON skeleton with one `<decision>` token per field;
+  ground-truth symbols appear only in labels, never in the prompt.
+- **Hybrid non-causal full-attention**: Full-attention layers run bidirectional
+  (non-causal) attention across the entire request so every field and candidate
+  attends jointly to all state, visual evidence, and sibling placeholders, while
+  Gated DeltaNet linear-attention layers retain their standard causal recurrence.
+  This policy is persisted in `config.json` under `sage_decision_attention`
+  (`mode: "noncausal_full_attention"`), and logits are read at the position
+  immediately **before** each `<decision>` placeholder.
+- **Candidate probability calibration**: Training computes cross-entropy over
+  the vocabulary; inference restricts logits to each field's allowed candidate
+  symbols, takes a softmax, applies checkpoint-specific global temperature
+  scaling (`softmax(log(p) / T)`), and maps symbols back to typed JSON answers.
+- **Multi-agent collaborative RSI**: Models iterate through a closed loop of
+  targeted weakness diagnosis & data synthesis, independent cross-agent
+  verification & held-out deduplication, and full text+vision promotion gating.
 
 ## Results
 
-Intern-Decision-4B reaches **90.02% average accuracy** across seven suites (Jev: 88.74%),
-**44.16 ms mean local request latency** on an RTX 4090, and **0.550 Brier / 0.089 ECE**
-on the 96-case calibration pilot (Jev: 0.595 / 0.130). The protocols and scope differ:
-see [accuracy](#benchmark-accuracy), [latency](#rtx-4090-inference-latency), and [calibration](#known-distribution-calibration-benchmark).
+Evaluated under identical prompts and official scorers on **Public Decision
+Index 0.3** (37 public benchmarks across 5 areas, 110,087 requests) and **Public
+Vision Decision Index 0.3** (11 public multimodal benchmarks, 12,210 requests).
+**Sage-Decision-1.5** delivers large gains over v1.0 across every matched size
+and surpasses frontier commercial decision models starting from 4B, with 9B and
+27B reaching **70.60 / 76.24** and **73.76 / 79.35**.
 
-### Benchmark accuracy
+### Public Decision Index 0.3 & Public Vision Decision Index 0.3
 
-Accuracy columns are percentages; Average is the unweighted mean of the seven
-displayed suites. The seven suites contain 10,751 rows and 12,351 decisions;
-per-suite denominators are listed in [Evaluation](#evaluation-seven-suites).
-Brier and ECE are **Jevbench-Hard** metrics on 111 items. This table uses
-**max(P)** confidence and 10 equal-width bins for ECE, displayed as a fraction;
-Brier is the raw multiclass sum. Intern-Decision probabilities use the fitted
-temperatures below, with unchanged argmax predictions. Baselines use their
-reported/default probabilities; no additional temperature was fitted here.
+| Model | Public Decision Index 0.3 ↑ | Public Vision Decision Index 0.3 ↑ | Knowledge | Language | Retrieval | Tools | Arts |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| GPT-6 Luna (Decisions) | 47.34 | 59.89 | 31.34 | 51.06 | 49.37 | 68.05 | 37.13 |
+| Microsoft Decision 1.1 | 60.78 | 68.71 | 50.32 | 63.51 | 65.28 | 75.90 | 44.07 |
+| Gemini Decision 1 | 60.82 | 73.34 | 51.06 | 63.50 | 65.93 | 75.87 | 41.37 |
+| Jev 1.14 | 60.70 | 74.08 | 57.12 | 61.18 | 63.53 | 73.78 | 39.16 |
+| Intern-Decision-0.8B (v1.0) | 8.45 | 38.82 | 6.87 | 9.92 | 1.56 | 16.67 | 7.48 |
+| Intern-Decision-2B (v1.0) | 14.99 | 53.40 | 11.50 | 18.98 | 10.81 | 19.33 | 14.17 |
+| Intern-Decision-4B (v1.0) | 25.48 | 61.83 | 22.94 | 36.29 | 11.43 | 28.15 | 27.35 |
+| Sage-Decision-1.5-0.8B | 50.82 | 58.71 | 26.50 | 53.51 | 66.14 | 71.82 | 37.64 |
+| Sage-Decision-1.5-2B | 59.18 | 68.62 | 35.42 | 61.96 | 69.75 | 82.26 | 50.05 |
+| Sage-Decision-1.5-4B | 68.63 | 75.61 | 51.59 | 71.58 | 74.28 | 88.20 | 58.00 |
+| **Sage-Decision-1.5-9B** | **70.60** | **76.24** | **55.79** | **73.39** | **75.26** | **88.29** | **60.04** |
+| **Sage-Decision-1.5-27B** | **73.76** | **79.35** | **62.99** | **76.03** | **76.14** | **89.01** | **63.11** |
 
-| Model | Easy | Original | Hard | Typed Decision | ToolACE | AG News | WildJailBreak | Average | Brier ↓ | ECE ↓ | T |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| [Jev](https://docs.typesafe.ai/api) | 100.00 | 98.61 | 72.07 | 73.35 | 91.29 | 89.57 | 96.29 | 88.74 | 0.358420 | 0.094685 | — |
-| [Laya](https://github.com/NandhaKishorM/laya) | 95.83 | 72.22 | 28.83 | 35.95 | 63.87 | 92.84 | 14.84 | 57.77 | 0.804244 | 0.246455 | — |
-| [SemIf](https://github.com/TheoLeeCJ/SemIf-OpenJev) | 100.00 | 98.61 | 61.26 | 62.80 | 85.16 | 89.22 | 92.53 | 84.23 | 0.498012 | 0.112213 | 1.0 |
-| [Kev](https://github.com/jaredpalmer/kev) | 100.00 | 93.06 | 45.05 | 65.60 | 87.42 | 89.82 | 75.97 | 79.56 | 0.738253 | 0.262200 | 2.962195 |
-| [JevK5](https://github.com/allebee/jevk5) | 100.00 | 97.22 | 73.87 | 64.50 | 80.97 | 89.13 | 90.45 | 85.16 | 0.366162 | 0.046672 | 1.532 |
-| Intern-Decision-0.8B | 97.92 | 80.56 | 52.25 | 77.35 | 94.52 | 88.61 | 64.48 | 79.38 | 0.529519 | 0.065710 | 2.747761 |
-| Intern-Decision-2B | 100.00 | 84.72 | 63.96 | 79.35 | 96.45 | 89.96 | 78.33 | 84.68 | 0.437256 | 0.100208 | 2.100509 |
-| Intern-Decision-4B | 100.00 | 98.61 | 73.87 | 80.55 | 96.45 | 90.82 | 89.86 | 90.02 | 0.346762 | 0.065267 | 1.992418 |
+### Probability calibration
 
-See [the reproduction guide](docs/EVALUATION.md).
+Each checkpoint's global temperature `T` is fitted by NLL minimization on a 20%
+source-group split across 35 Public Decision Index 0.3 benchmarks and evaluated
+on the remaining 80% split (87,334 requests), with Top-10 ranking checks on
+`ToolRet` and `BRIGHT`.
 
-## RTX 4090 inference latency
-
-Local measurements use one NVIDIA RTX 4090, BF16, SDPA, native Hugging Face
-inference, Transformers 5.14.1 and flash-linear-attention 0.4.2. Each request
-contains 289 input tokens and three fields (choice, yes/no and score), answered
-in one forward pass with the checkpoint-specific temperature applied.
-
-| **Model** | **Mean** | **Median / P50** | **P95** |
-| -------------------- | --------- | ---------------- | --------- |
-| Jev | 109.70 ms | 106.30 ms | 146.70 ms |
-| Intern-Decision-0.8B | 33.98 ms | 33.44 ms | 37.50 ms |
-| Intern-Decision-2B | 33.28 ms | 33.15 ms | 33.55 ms |
-| Intern-Decision-4B | 44.16 ms | 44.03 ms | 44.60 ms |
-
-## Known-distribution calibration benchmark
-
-The bundled [96-case benchmark](benchmarks/known-distribution-pilot-v1/README.md)
-is a small calibration pilot with six categories, 24 families and 48 paired
-settings. Questions ask for random
-outcomes; exact reference distributions are stored separately from model inputs.
-It is evaluation-only: do not fit temperatures or train on its references.
-
-### Evaluation results
-
-All three settings have **96/96 valid predictions**, with 16 cases per category.
-Intern-Decision-4B is evaluated with its final checkpoint and fixed XTuner backend. Temperature **T=1.992418**
-was fitted on a separate calibration split; this benchmark was not used for
-fitting or selection. Calibration preserved every predicted argmax label.
-Jev results use `jev-1.13.0`.
-
-Each cell is **expected multiclass Brier / expected ECE**; lower is better.
-Brier includes irreducible outcome randomness. ECE uses 10 equal-width bins
-and valid returned confidence, falling back to max(P), unlike the max(P)-only
-hard-benchmark table above. These are scores
-against exact reference distributions, not sampled-label accuracy.
-
-| Category | Intern-Decision-4B, uncalibrated | Intern-Decision-4B, calibrated | Jev |
-|---|---:|---:|---:|
-| Direct randomness and support | 0.483 / 0.181 | 0.421 / 0.129 | 0.490 / 0.216 |
-| Composed events and mixtures | 0.677 / 0.254 | 0.577 / 0.150 | 0.682 / 0.274 |
-| History, conditioning, and hidden state | 0.711 / 0.219 | 0.613 / 0.108 | 0.657 / 0.113 |
-| Daily evidence and observation bias | 0.701 / 0.328 | 0.575 / 0.210 | 0.603 / 0.114 |
-| Selective disclosure and probability puzzles | 0.540 / 0.119 | 0.510 / 0.049 | 0.483 / 0.138 |
-| Sequential and combinatorial processes | 0.656 / 0.180 | 0.605 / 0.058 | 0.657 / 0.116 |
-| **Overall (pooled)** | 0.628 / 0.213 | 0.550 / 0.089 | 0.595 / 0.130 |
-
-Calibration reduces overall Brier from **0.628 to 0.550** and expected ECE
-from **0.213 to 0.089**, below Jev's **0.595 / 0.130** on this pilot.
-Overall Brier averages the 96 cases; overall ECE is recomputed across all
-cases and is **not** the arithmetic mean of category ECE. The paired option
-variants make this a small diagnostic study, not 96 independent trials.
-
-### Run the evaluation
-
-Score your saved model/API predictions using Python 3.10+ (standard library only):
-
-```bash
-python -m src.eval.score_known_distribution \
-  --dataset benchmarks/known-distribution-pilot-v1 \
-  --predictions /path/to/predictions.jsonl \
-  --output outputs/calibration-benchmark
-```
-
-The fresh output directory contains `summary.md` (category and overall Brier/ECE),
-`metrics.json` (all metrics and bins), and `scored.jsonl` (per-case scores).
-Overall ECE pools all cases; it is not the mean of category ECE.
-See [the scoring guide](docs/CALIBRATION_BENCHMARK.md) for response formats,
-inference examples, formulas, validation and limitations.
+| Model | Default `T` | Held-Out Acc | Raw ECE ↓ | Calibrated ECE ↓ | Raw NLL ↓ | Calibrated NLL ↓ | Retrieval Top-10 Preserved |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Sage-Decision-1.5-0.8B | 1.153619 | 66.17% | 4.36% | 1.36% | 0.8819 | 0.8750 | 100% (0 changed) |
+| Sage-Decision-1.5-2B | 1.178300 | 72.44% | 4.05% | 1.39% | 0.7557 | 0.7462 | 100% (0 changed) |
+| Sage-Decision-1.5-4B | 1.125386 | 79.84% | 1.88% | 1.21% | 0.5789 | 0.5753 | 100% (0 changed) |
+| **Sage-Decision-1.5-9B** | **1.139244** | **81.48%** | **1.66%** | **0.61%** | **0.5304** | **0.5266** | **100% (0 changed)** |
+| **Sage-Decision-1.5-27B** | **1.134724** | **83.67%** | **1.22%** | **0.94%** | **0.4728** | **0.4691** | **100% (0 changed)** |
 
 ## Installation
 
 Use Linux, Python 3.12, and CUDA for the trained backends. Run commands from
 this repository root. Keep HF, XTuner, and LMDeploy in separate virtual
-environments; the tested HF and XTuner Transformers versions differ. HF and
-XTuner use local HF checkpoint directories including weights, processor,
-tokenizer, chat template, and `<decision>` token.
+environments. HF and XTuner use local HF checkpoint directories including
+weights, processor, tokenizer, chat template, `<decision>` token, and
+`sage_decision_attention` policy metadata in `config.json`.
 
 LMDeploy accepts either a Hugging Face model ID or a local HF checkpoint
 directory containing the same files. To use local weights, replace
@@ -577,13 +531,17 @@ source .venv-hf/bin/activate
 python -m pip install -r requirements-inference.txt -r requirements-eval.txt
 ```
 
-This backend loads `Qwen3_5ForConditionalGeneration` directly and requires no
-XTuner import or compatibility patch. Do not put `runtime/xtuner` on its
-`PYTHONPATH`. A compatible PyTorch CUDA wheel must be available for your system.
+This backend loads `Qwen3_5ForConditionalGeneration` directly (`torch==2.9.1`,
+`torchvision==0.24.1`, `transformers==5.14.1`), automatically applies the
+checkpoint's `sage_decision_attention` non-causal full-attention policy, and
+requires no XTuner import or compatibility patch. Do not put `runtime/xtuner`
+on its `PYTHONPATH`. Installing `flash-linear-attention` and `causal-conv1d` on
+CUDA GPUs enables fused Gated DeltaNet kernels (otherwise Transformers falls
+back to its exact PyTorch reference implementation).
 
-### XTuner training and inference
+### XTuner training and inference (v1.0)
 
-Model execution uses XTuner with the supplied runtime adaptations. The
+Model execution for v1.0 uses XTuner with the supplied runtime adaptations. The
 upstream source revision is pinned; no third-party source or datasets are
 vendored into this publication folder.
 
@@ -608,6 +566,26 @@ compatibility hooks; launchers enable it only for XTuner. CUDA development
 tools may be needed by optional extensions. The HF environment remains
 independent. Different kernels and BF16 rounding can produce probability
 differences between backends; do not claim bitwise backend equivalence.
+
+### XTuner training and inference (v1.5)
+
+Sage-Decision-1.5 training and XTuner inference use a separate environment
+(`requirements-xtuner-v1.5.txt`) with PyTorch 2.9.1 (CUDA 12.8), Transformers
+5.2+, FlashAttention, and XTuner:
+
+```bash
+python3.12 -m venv .venv-xtuner-v15
+source .venv-xtuner-v15/bin/activate
+python -m pip install torch==2.9.1 torchvision==0.24.1 \
+  --index-url https://download.pytorch.org/whl/cu128
+python -m pip install -r requirements-xtuner-v1.5.txt -r requirements-eval.txt
+mkdir -p third_party
+git clone https://github.com/InternLM/xtuner.git third_party/xtuner
+python -m pip install --no-deps -e third_party/xtuner
+# Install FlashAttention-3 (or flash-attn) and causal-conv1d matching your Torch/CUDA toolchain.
+python -m pip install causal-conv1d --no-build-isolation
+export XTUNER_PATH="$PWD/third_party/xtuner"
+```
 
 ### LMDeploy
 
@@ -731,7 +709,17 @@ bash scripts/train.sh
 ```
 
 `configs/training/qwen35.py` reads architecture dimensions from the base
-checkpoint and supports the 0.8B, 2B, 4B and 9B dense Qwen3.5 variants.
+checkpoint and supports the 0.8B, 2B, 4B and 9B dense Qwen3.5 variants (v1.0
+causal training). For **v1.5** training (0.8B, 2B, 4B, 9B, and 27B dense
+Qwen3.5 / Qwen3.8 with `noncausal_full_attention`, 1,203-symbol codebook, and
+automatic `sage_decision_attention` export to `config.json`), use
+`configs/training/qwen35_v15.py` in `.venv-xtuner-v15`:
+
+```bash
+export TRAIN_CONFIG=configs/training/qwen35_v15.py
+export ATTENTION_MODE=noncausal_full_attention
+bash scripts/train.sh
+```
 The launcher records the user-selected configuration and hashes, performs
 training on user-supplied records, and saves only the final HF checkpoint. It does not automatically
 resume a prior run. Runtime tokenization rejects invalid/overlength rows.
@@ -1117,9 +1105,11 @@ FILE: README_zh-CN.md
 <p align="center">
   <a href="https://huggingface.co/spaces/internlm/intern-decision"><strong>🎮 在线演示</strong></a>
   &nbsp; · &nbsp;
-  <a href="https://arxiv.org/abs/2610.22131"><strong>📄 技术报告</strong></a>
+  <a href="https://arxiv.org/abs/2610.22131"><strong>📄 技术报告 (v1.0)</strong></a>
   &nbsp; · &nbsp;
-  <a href="https://huggingface.co/collections/internlm/intern-decision"><strong>🤗 模型权重</strong></a>
+  <a href="https://huggingface.co/collections/internlm/intern-decision"><strong>🤗 模型权重 (v1.0)</strong></a>
+  &nbsp; · &nbsp;
+  <a href="https://huggingface.co/collections/internlm/sage-decision-15"><strong>🤗 模型权重 (v1.5)</strong></a>
 </p>
 
 <p align="center">
@@ -1128,56 +1118,37 @@ FILE: README_zh-CN.md
   <a href="docs/EVALUATION.md">评测复现指南</a>
 </p>
 
-Intern-Decision 将状态、可选图片和多个结构化问题转换为决策与概率。
-模型基于 Qwen3.5 微调语言主干，同时冻结视觉编码器和投影层。
-支持 `choice`（选择）、`score`（评分）和 `noul`（是非）三类问题。
+**Sage-Decision-1.5**（v1.5，覆盖 `0.8B / 2B / 4B / 9B / 27B`）与 **Intern-Decision**（v1.0，覆盖 `0.8B / 2B / 4B`）是基于 Qwen3.5 / Qwen3.8 打造的多模态原生结构化决策模型。输入共享环境 `state`、可选多视角 `images` 及结构化问题（支持 `choice`、`score`、`noul`），模型单次前向直接输出全部字段的校准概率分布，无需生成开放式文本。
 
-本目录提供训练、双后端推理、基准评分、温度校准和浏览器演示代码，并包含
-**[96 条概率分布校准基准](docs/CALIBRATION_BENCHMARK.md)**、精确参考分布、
-确定性生成器和离线评分脚本，以及七项准确率测试集和绑定 checkpoint 的温度预设。
-训练数据、内部校准/验证记录、图片、数据准备流程和模型权重不包含在本目录中。
-运行时 schema、tokenization 和 collator 支持用户自行提供的记录。
-演示中的例子是独立编写的合成接口示例。
+相比初代 v1.0，**Sage-Decision-1.5** 将全注意力层升级为**非因果双向注意力**并保留 Gated DeltaNet 线性层因果递推，无需扩词表即把单 token 候选码本扩展至 **1,203 选项**，将参数谱系拓展至 **9B 与 27B**，并依托**多智能体协作递归自我改进（RSI）**闭环迭代演进。本仓库提供训练、HF 原生与 XTuner 双推理后端（自动兼容 v1.0 因果与 v1.5 混合非因果权重）、基准评分、温度校准与浏览器演示代码。
 
-<h2 align="center">🎬 演示视频</h2>
-
-<p align="center">点击预览，观看完整视频。</p>
+<h2 align="center">🎬 演示效果</h2>
 
 <table align="center">
   <tr>
     <td align="center" width="50%">
-      <p align="center"><strong>🍄 马里奥</strong></p>
-      <a href="assets/demos/Mario.mp4">
-        <img src="assets/demos/Mario.gif" width="420" alt="🍄 马里奥" />
-      </a>
+      <p align="center"><strong>🚗 自动驾驶端到端规划（NAVSIM 2.0）</strong></p>
+      <img src="assets/demos/NAVSIM-2.0.gif" width="420" alt="NAVSIM 2.0 自动驾驶规划" />
     </td>
     <td align="center" width="50%">
-      <p align="center"><strong>🖱️ 鼠标移动</strong></p>
-      <a href="assets/demos/Mouse-Moving.mp4">
-        <img src="assets/demos/Mouse-Moving.gif" width="420" alt="🖱️ 鼠标移动" />
-      </a>
+      <p align="center"><strong>🦾 具身智能双臂控制（ALOHA 14-DoF）</strong></p>
+      <img src="assets/demos/ALOHA-Bimanual.gif" width="420" alt="ALOHA 双臂空中交接" />
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <p align="center"><strong>🛡️ Doom · 防守</strong></p>
-      <a href="assets/demos/Doom-Defend.mp4">
-        <img src="assets/demos/Doom-Defend.gif" width="420" alt="🛡️ Doom · 防守" />
-      </a>
+      <p align="center"><strong>🧪 湿法化学实验视觉联锁（碘钟反应）</strong></p>
+      <img src="assets/demos/Iodine-Clock.gif" width="420" alt="碘钟反应视觉联锁" />
     </td>
     <td align="center" width="50%">
-      <p align="center"><strong>💚 Doom · 收集生命值</strong></p>
-      <a href="assets/demos/Doom-Health-Gathering.mp4">
-        <img src="assets/demos/Doom-Health-Gathering.gif" width="420" alt="💚 Doom · 收集生命值" />
-      </a>
+      <p align="center"><strong>📚 科研文献多维精排（PubMedQA）</strong></p>
+      <img src="assets/demos/Literature-Rerank.gif" width="420" alt="科研文献精排与循证判断" />
     </td>
   </tr>
   <tr>
     <td align="center" colspan="2">
-      <p align="center"><strong>🌐 浏览器操作</strong></p>
-      <a href="assets/demos/Browser-Use.mp4">
-        <img src="assets/demos/Browser-Use.gif" width="420" alt="🌐 浏览器操作" />
-      </a>
+      <p align="center"><strong>🎮 动态 3D 实时交互控制（Temple Run 2）</strong></p>
+      <img src="assets/demos/Temple-Run-2.gif" width="420" alt="Temple Run 2 实时交互控制" />
     </td>
   </tr>
 </table>
@@ -1193,112 +1164,51 @@ Intern-Decision 将状态、可选图片和多个结构化问题转换为决策�
 
 ## 方法
 
-训练目标为**自回归掩码语言建模（autoregressive masked language modeling）**。
-assistant 输入包含完整的 JSON 骨架，每个字段对应一个 `<decision>` 标记。
-真实答案符号只出现在 labels 中，不进入输入。训练采用普通因果 next-token 对齐：
-标记**前一位置**的 logit 预测该字段的答案。所有字段共享一次因果前向计算。
+Sage-Decision-1.5 在单次前向计算中完成多字段结构化候选打分：
 
-训练交叉熵覆盖完整词表；推理将 logits 限制在合法的单 token 答案符号上，
-执行 softmax 后映射回原始标签。问题和选项的顺序必须保留。
+- **掩码决策骨架与 1,203 符号码本**：保留问题与选项顺序，将每题候选项依次映射为单 token 符号（前 62 位为 `A`–`Z`、`a`–`z`、`0`–`9`，后接 1,141 个词表已有单 token 汉字，无需扩充词表）。assistant 输入为含 `<decision>` 占位符的完整 JSON 骨架，真实答案符号仅出现在 labels 中，不进入输入。
+- **混合非因果全注意力**：全注意力层采用**非因果（双向）注意力**，使每个决策位与候选项均可联合感知全部状态、视觉证据及同批占位字段；Gated DeltaNet 线性注意力层保持原始因果递推。该策略持久化写入 `config.json` 的 `sage_decision_attention`（`mode: "noncausal_full_attention"`），并在每个 `<decision>` 占位符的**前一位置**读取 logits。
+- **候选概率校准**：训练在词表上计算交叉熵；推理将 logits 限制在当前字段的合法候选符号集合内执行 softmax，应用 checkpoint 专属全局温度缩放（`softmax(log(p) / T)`）后映射回原始类型化 JSON 答案。
+- **多智能体协作 RSI**：通过定向弱项诊断与数据补强、跨智能体独立审核与测试集去重隔离、文本+视觉全量评测择优晋级，实现决策能力持续演进。
 
 ## 结果
 
-Intern-Decision-4B 在七项基准上的**平均准确率为 90.02%**（Jev：88.74%），
-在 RTX 4090 上的**本地请求平均延迟为 44.16 ms**，在 96 条校准 pilot 上达到
-**0.550 Brier / 0.089 ECE**（Jev：0.595 / 0.130）。这些结果的评测协议和范围不同，
-分别见[基准准确率](#基准准确率)、[推理延迟](#rtx-4090-推理延迟)和[校准基准](#已知分布校准基准)。
+在统一题面与官方评分器下，于 **Public Decision Index 0.3**（5 大领域、37 项公开基准、110,087 条请求）与 **Public Vision Decision Index 0.3**（11 项公开视觉基准、12,210 条请求）完成评测。**Sage-Decision-1.5** 全尺寸较初代 v1.0 大幅跃升，4B 起即在双模态超过多款商业决策模型，9B 与 27B 分别达到 **70.60 / 76.24** 与 **73.76 / 79.35**。
 
-### 基准准确率
+### Public Decision Index 0.3 与 Public Vision Decision Index 0.3
 
-准确率列以百分数表示；Average 为表中七项准确率的算术平均。
-七项共 10,751 行、12,351 个决策，各项分母见[七项基准评测](#七项基准评测)。
-Brier 和 ECE 是 **111 条 Jevbench-Hard 的指标**。该表使用 **max(P)** 作为置信度，
-ECE 采用 10 个等宽区间，以小数显示；Brier 使用原始多类别求和定义。
-Intern-Decision 的概率应用下表中的拟合温度，argmax 预测保持不变。
-基线使用其已报告或默认的概率，本次未为它们额外拟合温度。
+| 模型 | Public Decision Index 0.3 ↑ | Public Vision Decision Index 0.3 ↑ | Knowledge | Language | Retrieval | Tools | Arts |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| GPT-6 Luna (Decisions) | 47.34 | 59.89 | 31.34 | 51.06 | 49.37 | 68.05 | 37.13 |
+| Microsoft Decision 1.1 | 60.78 | 68.71 | 50.32 | 63.51 | 65.28 | 75.90 | 44.07 |
+| Gemini Decision 1 | 60.82 | 73.34 | 51.06 | 63.50 | 65.93 | 75.87 | 41.37 |
+| Jev 1.14 | 60.70 | 74.08 | 57.12 | 61.18 | 63.53 | 73.78 | 39.16 |
+| Intern-Decision-0.8B (v1.0) | 8.45 | 38.82 | 6.87 | 9.92 | 1.56 | 16.67 | 7.48 |
+| Intern-Decision-2B (v1.0) | 14.99 | 53.40 | 11.50 | 18.98 | 10.81 | 19.33 | 14.17 |
+| Intern-Decision-4B (v1.0) | 25.48 | 61.83 | 22.94 | 36.29 | 11.43 | 28.15 | 27.35 |
+| Sage-Decision-1.5-0.8B | 50.82 | 58.71 | 26.50 | 53.51 | 66.14 | 71.82 | 37.64 |
+| Sage-Decision-1.5-2B | 59.18 | 68.62 | 35.42 | 61.96 | 69.75 | 82.26 | 50.05 |
+| Sage-Decision-1.5-4B | 68.63 | 75.61 | 51.59 | 71.58 | 74.28 | 88.20 | 58.00 |
+| **Sage-Decision-1.5-9B** | **70.60** | **76.24** | **55.79** | **73.39** | **75.26** | **88.29** | **60.04** |
+| **Sage-Decision-1.5-27B** | **73.76** | **79.35** | **62.99** | **76.03** | **76.14** | **89.01** | **63.11** |
 
-| 模型 | Easy | Original | Hard | Typed Decision | ToolACE | AG News | WildJailBreak | Average | Brier ↓ | ECE ↓ | T |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| [Jev](https://docs.typesafe.ai/api) | 100.00 | 98.61 | 72.07 | 73.35 | 91.29 | 89.57 | 96.29 | 88.74 | 0.358420 | 0.094685 | — |
-| [Laya](https://github.com/NandhaKishorM/laya) | 95.83 | 72.22 | 28.83 | 35.95 | 63.87 | 92.84 | 14.84 | 57.77 | 0.804244 | 0.246455 | — |
-| [SemIf](https://github.com/TheoLeeCJ/SemIf-OpenJev) | 100.00 | 98.61 | 61.26 | 62.80 | 85.16 | 89.22 | 92.53 | 84.23 | 0.498012 | 0.112213 | 1.0 |
-| [Kev](https://github.com/jaredpalmer/kev) | 100.00 | 93.06 | 45.05 | 65.60 | 87.42 | 89.82 | 75.97 | 79.56 | 0.738253 | 0.262200 | 2.962195 |
-| [JevK5](https://github.com/allebee/jevk5) | 100.00 | 97.22 | 73.87 | 64.50 | 80.97 | 89.13 | 90.45 | 85.16 | 0.366162 | 0.046672 | 1.532 |
-| Intern-Decision-0.8B | 97.92 | 80.56 | 52.25 | 77.35 | 94.52 | 88.61 | 64.48 | 79.38 | 0.529519 | 0.065710 | 2.747761 |
-| Intern-Decision-2B | 100.00 | 84.72 | 63.96 | 79.35 | 96.45 | 89.96 | 78.33 | 84.68 | 0.437256 | 0.100208 | 2.100509 |
-| Intern-Decision-4B | 100.00 | 98.61 | 73.87 | 80.55 | 96.45 | 90.82 | 89.86 | 90.02 | 0.346762 | 0.065267 | 1.992418 |
+### 置信度校准
 
-复现步骤见[评测指南](docs/EVALUATION.md)。
+各尺寸全局温度 `T` 在 35 项 Public Decision Index 0.3 基准的 20% 来源分组上通过最小化 NLL 拟合，并在其余 80% 划分（87,334 条请求）上评估，同时在 `ToolRet` 与 `BRIGHT` 上验证 Top-10 排序保持不变。
 
-## RTX 4090 推理延迟
-
-本地测量使用单张 NVIDIA RTX 4090、BF16、SDPA、Hugging Face 原生推理、
-Transformers 5.14.1 和 flash-linear-attention 0.4.2。每个请求包含 289 个输入 token
-和三个字段（选择、是非、评分），在一次前向计算中完成，并应用对应 checkpoint 的温度。
-
-| **模型** | **平均值** | **中位数 / P50** | **P95** |
-| -------------------- | --------- | ---------------- | --------- |
-| Jev | 109.70 ms | 106.30 ms | 146.70 ms |
-| Intern-Decision-0.8B | 33.98 ms | 33.44 ms | 37.50 ms |
-| Intern-Decision-2B | 33.28 ms | 33.15 ms | 33.55 ms |
-| Intern-Decision-4B | 44.16 ms | 44.03 ms | 44.60 ms |
-
-## 已知分布校准基准
-
-随仓库提供的 [96 条基准](benchmarks/known-distribution-pilot-v1/README.md)
-是一个小规模校准 pilot，包含六个类别、24 个问题族和 48 组成对设置。
-问题询问随机结果；精确参考分布与模型输入分开保存。
-该基准仅用于评测，不得使用其参考答案训练模型或拟合温度。
-
-### 评测结果
-
-三种设置均获得 **96/96 条有效预测**，每个类别包含 16 条。
-Intern-Decision-4B 使用最终 checkpoint 和固定的 XTuner 后端评测。
-温度 **T=1.992418** 在独立校准划分上拟合，本基准未参与拟合或选择。
-温度校准保留了每条预测的 argmax 标签。Jev 使用 `jev-1.13.0`。
-
-每个单元格为**期望多类别 Brier / 期望 ECE**，越低越好。
-Brier 包含结果本身不可消除的随机性。ECE 使用 10 个等宽区间，优先采用返回的有效
-置信度，否则使用 max(P)；这与上方 Hard 表仅使用 max(P) 的口径不同。
-这些指标根据精确参考分布计算，不是针对采样标签计算的准确率。
-
-| 类别 | Intern-Decision-4B, 未校准 | Intern-Decision-4B, 已校准 | Jev |
-|---|---:|---:|---:|
-| 直接随机性与可能性支持集 | 0.483 / 0.181 | 0.421 / 0.129 | 0.490 / 0.216 |
-| 复合事件与混合分布 | 0.677 / 0.254 | 0.577 / 0.150 | 0.682 / 0.274 |
-| 历史信息、条件概率与隐藏状态 | 0.711 / 0.219 | 0.613 / 0.108 | 0.657 / 0.113 |
-| 日常证据与观测偏差 | 0.701 / 0.328 | 0.575 / 0.210 | 0.603 / 0.114 |
-| 选择性披露与概率谜题 | 0.540 / 0.119 | 0.510 / 0.049 | 0.483 / 0.138 |
-| 序列与组合过程 | 0.656 / 0.180 | 0.605 / 0.058 | 0.657 / 0.116 |
-| **总体（合并计算）** | 0.628 / 0.213 | 0.550 / 0.089 | 0.595 / 0.130 |
-
-校准使总体 Brier 从 **0.628 降至 0.550**，期望 ECE 从 **0.213 降至 0.089**，
-低于 Jev 在本 pilot 上的 **0.595 / 0.130**。
-总体 Brier 对 96 条样本取平均；总体 ECE 合并所有样本重新计算，
-**不是**各类别 ECE 的算术平均。选项顺序变体成对出现，
-因此这是一个小规模诊断研究，不能视为 96 次独立试验。
-
-### 运行评测
-
-使用 Python 3.10+ 对保存的模型/API 预测评分，仅需标准库：
-
-```bash
-python -m src.eval.score_known_distribution \
-  --dataset benchmarks/known-distribution-pilot-v1 \
-  --predictions /path/to/predictions.jsonl \
-  --output outputs/calibration-benchmark
-```
-
-新建输出目录包含 `summary.md`（分类及总体 Brier/ECE）、`metrics.json`
-（完整指标和分桶）以及 `scored.jsonl`（逐条评分）。
-总体 ECE 合并全部样本计算，不是类别 ECE 的均值。
-响应格式、推理示例、公式、验证方法和局限见[评分指南](docs/CALIBRATION_BENCHMARK.md)。
+| 模型 | 默认温度 `T` | 留出集准确率 | 校准前 ECE ↓ | 校准后 ECE ↓ | 校准前 NLL ↓ | 校准后 NLL ↓ | 检索 Top-10 排序保持 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Sage-Decision-1.5-0.8B | 1.153619 | 66.17% | 4.36% | 1.36% | 0.8819 | 0.8750 | 100% (0 变化) |
+| Sage-Decision-1.5-2B | 1.178300 | 72.44% | 4.05% | 1.39% | 0.7557 | 0.7462 | 100% (0 变化) |
+| Sage-Decision-1.5-4B | 1.125386 | 79.84% | 1.88% | 1.21% | 0.5789 | 0.5753 | 100% (0 变化) |
+| **Sage-Decision-1.5-9B** | **1.139244** | **81.48%** | **1.66%** | **0.61%** | **0.5304** | **0.5266** | **100% (0 变化)** |
+| **Sage-Decision-1.5-27B** | **1.134724** | **83.67%** | **1.22%** | **0.94%** | **0.4728** | **0.4691** | **100% (0 变化)** |
 
 ## 安装
 
 模型后端使用 Linux、Python 3.12 和 CUDA。请从仓库根目录执行命令。
-HF、XTuner 和 LMDeploy 应分别创建虚拟环境；HF 和 XTuner 使用不同的已验证 Transformers 版本。
-HF 和 XTuner 使用本地 HF checkpoint 目录，须包含权重、processor、tokenizer、chat template 和 `<decision>` token。
+HF、XTuner 和 LMDeploy 应分别创建虚拟环境。
+HF 和 XTuner 使用本地 HF checkpoint 目录，须包含权重、processor、tokenizer、chat template、`<decision>` token 以及 `config.json` 中的 `sage_decision_attention` 策略字段。
 
 LMDeploy 同时支持 Hugging Face 模型 ID 和包含相同文件的本地 HF checkpoint 目录。使用本地权重时，将 [LMDeploy 服务部署](#lmdeploy-服务部署)命令中的 `internlm/Intern-Decision-4B` 替换为 `/path/to/Intern-Decision-4B`，保留 `--model-name Intern-Decision-4B`，使 API 请求示例继续使用相同的模型名。
 
@@ -1310,13 +1220,11 @@ source .venv-hf/bin/activate
 python -m pip install -r requirements-inference.txt -r requirements-eval.txt
 ```
 
-该后端直接加载 `Qwen3_5ForConditionalGeneration`，无需导入 XTuner 或加载兼容补丁。
-不要将 `runtime/xtuner` 加入其 `PYTHONPATH`。
-系统需要可用且兼容的 PyTorch CUDA wheel。
+该后端直接加载 `Qwen3_5ForConditionalGeneration`（`torch==2.9.1`、`torchvision==0.24.1`、`transformers==5.14.1`），自动读取 `config.json` 中的 `sage_decision_attention` 启用非因果全注意力策略，无需导入 XTuner 或加载兼容补丁。不要将 `runtime/xtuner` 加入其 `PYTHONPATH`。在 CUDA GPU 上安装 `flash-linear-attention` 与 `causal-conv1d` 可启用融合 Gated DeltaNet 算子（未安装时 Transformers 会自动回退到精确的 PyTorch 参考实现）。
 
-### XTuner 训练与推理
+### XTuner 训练与推理（v1.0）
 
-模型通过 XTuner 和随附的运行时适配执行。上游源码版本已固定；
+v1.0 模型通过 XTuner 和随附的运行时适配执行。上游源码版本已固定；
 本发布目录不内置 XTuner 的第三方源码或数据集。
 
 ```bash
@@ -1339,6 +1247,24 @@ export XTUNER_PATH="$PWD/third_party/xtuner"
 启动脚本仅在 XTuner 环境中启用。可选扩展可能需要 CUDA 开发工具。
 HF 环境保持独立。不同算子和 BF16 舍入可能造成后端间的概率差异，
 不能假定两个后端逐位一致。
+
+### XTuner 训练与推理（v1.5）
+
+Sage-Decision-1.5 训练与 XTuner 推理使用独立的依赖清单（`requirements-xtuner-v1.5.txt`），基于 PyTorch 2.9.1（CUDA 12.8）、Transformers 5.2+、FlashAttention 与 XTuner：
+
+```bash
+python3.12 -m venv .venv-xtuner-v15
+source .venv-xtuner-v15/bin/activate
+python -m pip install torch==2.9.1 torchvision==0.24.1 \
+  --index-url https://download.pytorch.org/whl/cu128
+python -m pip install -r requirements-xtuner-v1.5.txt -r requirements-eval.txt
+mkdir -p third_party
+git clone https://github.com/InternLM/xtuner.git third_party/xtuner
+python -m pip install --no-deps -e third_party/xtuner
+# 按本机 Torch/CUDA 工具链安装 FlashAttention-3（或 flash-attn）与 causal-conv1d。
+python -m pip install causal-conv1d --no-build-isolation
+export XTUNER_PATH="$PWD/third_party/xtuner"
+```
 
 ### LMDeploy
 
@@ -1440,7 +1366,13 @@ bash scripts/train.sh
 ```
 
 `configs/training/qwen35.py` 从基础 checkpoint 读取架构维度，
-支持 Qwen3.5 的 0.8B、2B、4B 和 9B dense 版本。
+支持 Qwen3.5 的 0.8B、2B、4B 和 9B dense 版本（v1.0 因果训练）。如需运行 **v1.5** 训练（支持 Qwen3.5 / Qwen3.8 的 0.8B、2B、4B、9B 和 27B dense、`noncausal_full_attention`、1,203 扩展码本以及导出时自动写入 `config.json` 的 `sage_decision_attention`），请在 `.venv-xtuner-v15` 环境中使用 `configs/training/qwen35_v15.py`：
+
+```bash
+export TRAIN_CONFIG=configs/training/qwen35_v15.py
+export ATTENTION_MODE=noncausal_full_attention
+bash scripts/train.sh
+```
 启动脚本记录用户选择的配置和哈希，在用户提供的记录上训练，并仅保存最终 HF checkpoint。
 脚本不会自动恢复此前运行；运行时 tokenization 会拒绝无效或超长记录。
 `training-config.json` 与 HF checkpoint 的 `config.json` 分开保存。
@@ -1590,19 +1522,48 @@ FILE: release-manifest.json
 {
   "files": {
     ".gitignore": "4fd09897f06f06ec7d41a06c22b71202c927b80fc4294055dc3978ef318aff0d",
-    "configs/inference/default.json": "348d218e170faff81b99dd39c456293fbd0b84e1b3a0af70057e08039826e60a",
+    ".pytest_cache/.gitignore": "3ed731b65d06150c138e2dadb0be0697550888a6b47eb8c45ecc9adba8b8e9bd",
+    ".pytest_cache/CACHEDIR.TAG": "37dc88ef9a0abeddbe81053a6dd8fdfb13afb613045ea1eb4a5c815a74a3bde4",
+    ".pytest_cache/README.md": "73fd6fccdd802c419a6b2d983d6c3173b7da97558ac4b589edec2dfe443db9ad",
+    ".pytest_cache/v/cache/lastfailed": "628908930dd07d5af181986190532ff06b88e17a5fb4ec5404e902c312528080",
+    ".pytest_cache/v/cache/nodeids": "25363054bbc72ba26d56180f413c9e75ba910695920830e49445fbe0d0e6f5d3",
+    "README.md": "810abbf26d67f4f944ea10866d7d1967ca896043905cdefeb99ce51e8800eb38",
+    "README_zh-CN.md": "87f2c2863567c762bf610eeafeb9a012890ae82687e5fe1139ab346e0107ea8b",
+    "assets/demos/ALOHA-Bimanual.gif": "98b964ca1d13d17fc56f6b38fccb15d723bc2dccd22c1cfa01d8ca08abd25c9e",
+    "assets/demos/Iodine-Clock.gif": "64c7d462263ac85190ca4d5069028677aebebb797eb55d282095007616acf079",
+    "assets/demos/Literature-Rerank.gif": "e1240d2ddd8e5734a7995e2c8b33ef123ffabac322e9844294618c93dcd19884",
+    "assets/demos/NAVSIM-2.0.gif": "6d81a62bcf007c1cccc16b23f69e1c7df56f3a44ad73091c71276437ccfacfa2",
+    "assets/demos/Temple-Run-2.gif": "4c48b5422bfcdbd7c18aec04455ccc134fb86a38e5164b3ecb2068767597d94a",
+    "benchmarks/accuracy-v1/LICENSE-APACHE-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "benchmarks/accuracy-v1/agnews/test.jsonl": "4ff1cad1531f29cbfce572e3ddb73666626fd19663691ea3cb4093f46e1edd08",
+    "benchmarks/accuracy-v1/jevbench/LICENSE.txt": "f19087a5d676ccb87f8ab2fedf7e8d79fe71e09b966f2b59eb4c38f5a4590a63",
+    "benchmarks/accuracy-v1/jevbench/easy.jsonl": "3b8afa6e55e4decf1c8e116910443215690951dd51e15b7a6e4b813bc83c1eae",
+    "benchmarks/accuracy-v1/jevbench/hard.jsonl": "5ed49f0a43a468993747a22b007fe65fc1187ed433d3c3a95ff9b69a293a8e34",
+    "benchmarks/accuracy-v1/jevbench/original.jsonl": "157c355d5d07fba47d516acdb048607a5ee4ef14347bbf87cf67dac73d1a193e",
+    "benchmarks/accuracy-v1/manifest.json": "fb77cf303bac4fe917a300641022c3110849928ae425f415708b2aa885db98a7",
+    "benchmarks/accuracy-v1/toolace/test.jsonl": "259a600d06c616c6b8bcc2138ec1e96be9eda0eb1817e871e57509c1be94ab2b",
+    "benchmarks/accuracy-v1/typed_decisions/test.jsonl": "fa43c0389d9dbdf18cf1afe75c73f320d7620f3bb2a8be19e7cca7df5e78588f",
+    "benchmarks/accuracy-v1/wildjailbreak/test.jsonl": "2b14e5449850463b530e92493244c4f4a888d91ff4b458130e17f661d2ce8938",
+    "benchmarks/known-distribution-pilot-v1/README.md": "1e8900f70b0f2d3f198b0d096efc44e681b6d8d9628d87050fe7668a5637c60f",
+    "benchmarks/known-distribution-pilot-v1/inputs.jsonl": "54a2c97dffd972aa0c2ca0ba9386d79a63e369a1bd4f6913ed533ae32f0aff91",
+    "benchmarks/known-distribution-pilot-v1/manifest.json": "b97ad361a78bf4eca493b174036633ebfdc39ff3ba4a31c46000b08ac0d0780c",
+    "benchmarks/known-distribution-pilot-v1/references.jsonl": "2aed5e4ac334a4caa234bf784796008a6d2be285619564bbc01df3dc7d765eb6",
+    "benchmarks/temperature-presets.json": "14403ea2f7f69a81fff43944e266a96d976fed6998b2ed7d28faa560f1e78e77",
+    "configs/inference/default.json": "10b486030b47eb6cb650998387079ccedd9d719e5c86ccf2497611d2bd92e2db",
     "configs/training/qwen35.py": "271dc4b11beab4acdb571d70fe866d8c5ab4eac86e31753fb18b395931774ecf",
-    "docs/DATA.md": "b7871382a40d16c5fd27f4cec1cda9364bcbdf5acad4e3f207d46a3e6ee8a04d",
+    "configs/training/qwen35_v15.py": "09a2a7af6d4db439058ad2794f79636b74ed5d73f23125c0b9cfcbba50290cc1",
+    "docs/CALIBRATION_BENCHMARK.md": "cbe5bef1870bfab0e63b22daf6e9892cab0383de9dd3c2a9c5faa390568a78ef",
+    "docs/DATA.md": "13de20746ea83cbed7b2d9a78cd7b19a49eb78b30468a7c50cf116ed9d6bfdc3",
+    "docs/EVALUATION.md": "bab3986ea7df5c36359dbeb94ee4279eb94d154c5cdc38edd346c9b4619688cf",
     "pyproject.toml": "d63294102df9891ad76808fd77508e5112a27facfd7825515748cfc56628417f",
-    "README.md": "17015c3ca0bee81ee54fbbb1547d5a0abd6d8dcddbfe61d64a857ede4fb40dba",
-    "README_zh-CN.md": "16774222e04a03a2fa829d5a1086d1e85f7e3f6754961649e5f3a98165d0ff73",
     "requirements-eval.txt": "f99f9ef677d66b25514c058e368eaa6196e6abb3594fbcc36c555dfd6b5779d5",
-    "requirements-inference.txt": "b6363ecc257d61434db66269b998fb471159ab5275d24f8281e4556522e74cb4",
+    "requirements-inference.txt": "114c982182434951735d8fc362f30c7637e8d5ae27412e32d3ea5d0b0bd78047",
+    "requirements-xtuner-v1.5.txt": "0cefecdca0ae227e1dcda9cee1b462b01882167d7508f5a799b7596ef497793c",
     "requirements-xtuner.txt": "6196ddf3b3ccfb28da595497543a3e2740e44e9d324733b6883bb83ec8260cda",
     "runtime/xtuner/sitecustomize.py": "a6aef7d6e0df4e5d8a2d63992c8957bb520bbe91ced981806ed05ef2bbdfaae1",
     "scripts/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "scripts/demo.sh": "c393d291387eef78499cd7e01714e26692257376ec68dd98909ba4dbf0fc3eaa",
-    "scripts/train.sh": "ffe8e55d3e3050501370b30dae01ffc1bb15f2a7cf33d2dba8fd57c364caddf3",
+    "scripts/train.sh": "de887e34bd7c3e3d158d982d951a3af8afcaad465d5379141683da0d617ed4bb",
     "scripts/training_config.py": "77f531a0a4b3640875823338a917a8850c6b816db2e9f8176ebaa69ccf21f6fe",
     "scripts/verify_checkpoint.py": "b765f8ad5f7298ff62c1648bc2f01134e8045f42742ef8e799e7b2c12832898a",
     "src/__init__.py": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
@@ -1611,23 +1572,30 @@ FILE: release-manifest.json
     "src/eval/collect.py": "cfe7fc293aaae693732bd735b242eb4a866403e7d630ad51e732b3b291fefb0e",
     "src/eval/fit.py": "ad2d1dce401548455e7d925246be566bcbae684fef58dc15ee60058da0262e66",
     "src/eval/jev.py": "4ed77727c81e077158e6b5788b18e0271f02306a20d52420fec85a2f6099403d",
+    "src/eval/known_distribution.py": "f2006424998d76a0797922a641aae3a22d373f8f5b0cd100d86e3211f0e39864",
     "src/eval/replay.py": "f0ddd059dca670a5d3c611182d54afee81282c17837e40bdbd71606f2055e876",
+    "src/eval/run_pilot.py": "e46ff8ce0a03137bf9b7cfb737548a7ce24793cc1360ef5a73a6dcc31ac4012c",
+    "src/eval/score_known_distribution.py": "da1f07085416107873ecd51012dd4ee6af1476118c73812e070de91faf1c5a25",
+    "src/eval/tables.py": "7b068958da9ca94fcab642d192dcb0cc373c7fc23bd32562c3127cf5371f5832",
+    "src/eval/use_temperature.py": "ab2a3c065ca6368033befcd15856bfb0204aa9d3d137c6ea932ca29f06a44354",
+    "src/eval/verify_bundle.py": "eae88b09666655fef455b6550f72e7f196d6a742a23bd2b22c06f2072ae45666",
     "src/inference/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "src/inference/__main__.py": "1df835034a0d9fd2e6319106e56e197fbdca673a75eb2cc4f9fc9ebdeca92135",
-    "src/inference/config.py": "3b63917887183cb8e7b8110c0c9668eb0768b7d5643e562ae7b11890042a5487",
-    "src/inference/engine.py": "a36562601272ffb5351165477546e5de76d726bd103ee1c291a80bc191d6d028",
-    "src/inference/hf_backend.py": "362d91554c64dee9d2bf737a9fe9a98c5da956e9170986be09eebf34e3325e8e",
-    "src/inference/pipeline.py": "74f397602cc63a2ce60fdaa849e40ba81c469185ea921b02816d508838ee2e31",
+    "src/inference/config.py": "38c8ac26a17f937ed27872dec4d57c66ebc3d758e93a1727c9207d7dd9865be6",
+    "src/inference/engine.py": "073951c210a842318558c78c157cba106fdfc711cd54af4d3775c3b79eff139d",
+    "src/inference/hf_backend.py": "fb53175029194a335000bd7d6d80c0cbdb89357190fb633267a212fa0a77997c",
+    "src/inference/pipeline.py": "c36266d101141ab6c1fdb71621bea1b0e1500ff9ae6b45b7a4062e8b13c7c9ce",
     "src/inference/temperature.py": "e1dee52415b606337d95b1a96793127811e8623ed5a404bfa4bd5111dbd327a9",
     "src/inference/thinking.py": "5af443bc81bec24e528e4962791a85f3253edf386fb192fce002b97f7608381a",
-    "src/inference/xtuner_backend.py": "b8d8fb33f188d86ccdb3d4cb9d2b0faae63d8d853ef19674923e61c516efb067",
+    "src/inference/xtuner_backend.py": "4cb19376786a28e6e6a12b937cbc1704069710b47d58de52c13088788aede5ea",
     "src/inputs/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "src/inputs/dataset.py": "a48e73df7ef86bffcb04e0dc59fb731f965721a47bc5ab7adec8903004997264",
-    "src/inputs/masked.py": "f6e1c88f3d314c26bc2b4615c6469a13d2634830fb940782ec8d4a20ba235f59",
-    "src/inputs/schema.py": "d2fce8ffb8af19dca08a04eb01f4daae70ed43311d73c052ddcab797346d79bd",
+    "src/inputs/masked.py": "13c63ebe81e438782feb8f9e17081422b5affd4d74665678470053cd0b5b3813",
+    "src/inputs/schema.py": "9061c8aab1f30532e69cbcb958966668623947aa00ad313c86b64dea0e530627",
     "src/model/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "src/model/qwen.py": "37126c4727c4d93973c0fd85c2b883ab4b90c9856e9a7f6e75390da4dffe3f22",
-    "src/model/size_config.py": "28adebc7aa218ebc6f2b93acd3e2fc013d34dee28e6017bd8dc2adfa1148b1e6",
+    "src/model/attention_policy.py": "12d17d37506a162345eb2ecbfbd27c49bbef213cd13dd2d7280ac8c1c965aee3",
+    "src/model/qwen.py": "bde0e2061a993986b4b2c0cd61dfce61eb9072086e0fd4c51230f07c3cc607fa",
+    "src/model/size_config.py": "f09c475531f95f0754ef4812ec5ff541ec952b18ccad3e8be55de107dff557c8",
     "src/service/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "src/service/app.py": "ae7b8ead41805806b2fc15b6a7c42e029605ee4f85b0f5ad3ff9f64dcfffd664",
     "src/service/examples.py": "f61942659fe2a254ab4276c3936fb218db554b446d772c39b8e82030c965421e",
@@ -1639,43 +1607,11 @@ FILE: release-manifest.json
     "tests/check_inference.py": "df18097fb0a944a73834119f6798e652310f09ed3ecbbea3d0e78b18ee3bf230",
     "tests/check_temperature.py": "b36c880d4ad904727ea5d663693c578d84f364a3ddd1c22535da36f4abd23bee",
     "tests/check_training_runtime.py": "1c4b16295c85d3decf8f2ab32fdf2a1eccc4ee3d69649af5c3153ee0ba80c163",
-    "tests/test_release.py": "3ac8d869687459913f85a3990383c41765b4091b9ef14223ceb3d95bed662b95",
-    "src/eval/known_distribution.py": "f2006424998d76a0797922a641aae3a22d373f8f5b0cd100d86e3211f0e39864",
-    "src/eval/score_known_distribution.py": "da1f07085416107873ecd51012dd4ee6af1476118c73812e070de91faf1c5a25",
-    "tests/test_known_distribution.py": "b6f43d887fb5240549df9bdce599acc80bba1452097885a3553047a109ef1d20",
     "tests/test_benchmark_bundle.py": "08c4ec94ef2777b29a777eb709b4ff88cf656b3a6cc925fe07a82fa826bfd7aa",
-    "docs/CALIBRATION_BENCHMARK.md": "cbe5bef1870bfab0e63b22daf6e9892cab0383de9dd3c2a9c5faa390568a78ef",
-    "benchmarks/known-distribution-pilot-v1/inputs.jsonl": "54a2c97dffd972aa0c2ca0ba9386d79a63e369a1bd4f6913ed533ae32f0aff91",
-    "benchmarks/known-distribution-pilot-v1/references.jsonl": "2aed5e4ac334a4caa234bf784796008a6d2be285619564bbc01df3dc7d765eb6",
-    "benchmarks/known-distribution-pilot-v1/manifest.json": "b97ad361a78bf4eca493b174036633ebfdc39ff3ba4a31c46000b08ac0d0780c",
-    "benchmarks/known-distribution-pilot-v1/README.md": "1e8900f70b0f2d3f198b0d096efc44e681b6d8d9628d87050fe7668a5637c60f",
-    "benchmarks/temperature-presets.json": "5f616a8b849e749783c2d000dee9487c38ea81a172ec8a38b4590837042d250f",
-    "docs/EVALUATION.md": "bab3986ea7df5c36359dbeb94ee4279eb94d154c5cdc38edd346c9b4619688cf",
     "tests/test_evaluation_workflow.py": "1442844e7e5590efc944204b134bbc5635c92fc160ced0c15293fe69a0436c7e",
-    "src/eval/run_pilot.py": "e46ff8ce0a03137bf9b7cfb737548a7ce24793cc1360ef5a73a6dcc31ac4012c",
-    "src/eval/tables.py": "7b068958da9ca94fcab642d192dcb0cc373c7fc23bd32562c3127cf5371f5832",
-    "src/eval/use_temperature.py": "ab2a3c065ca6368033befcd15856bfb0204aa9d3d137c6ea932ca29f06a44354",
-    "src/eval/verify_bundle.py": "eae88b09666655fef455b6550f72e7f196d6a742a23bd2b22c06f2072ae45666",
-    "benchmarks/accuracy-v1/LICENSE-APACHE-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
-    "benchmarks/accuracy-v1/manifest.json": "fb77cf303bac4fe917a300641022c3110849928ae425f415708b2aa885db98a7",
-    "benchmarks/accuracy-v1/agnews/test.jsonl": "4ff1cad1531f29cbfce572e3ddb73666626fd19663691ea3cb4093f46e1edd08",
-    "benchmarks/accuracy-v1/jevbench/easy.jsonl": "3b8afa6e55e4decf1c8e116910443215690951dd51e15b7a6e4b813bc83c1eae",
-    "benchmarks/accuracy-v1/jevbench/hard.jsonl": "5ed49f0a43a468993747a22b007fe65fc1187ed433d3c3a95ff9b69a293a8e34",
-    "benchmarks/accuracy-v1/jevbench/LICENSE.txt": "f19087a5d676ccb87f8ab2fedf7e8d79fe71e09b966f2b59eb4c38f5a4590a63",
-    "benchmarks/accuracy-v1/jevbench/original.jsonl": "157c355d5d07fba47d516acdb048607a5ee4ef14347bbf87cf67dac73d1a193e",
-    "benchmarks/accuracy-v1/toolace/test.jsonl": "259a600d06c616c6b8bcc2138ec1e96be9eda0eb1817e871e57509c1be94ab2b",
-    "benchmarks/accuracy-v1/typed_decisions/test.jsonl": "fa43c0389d9dbdf18cf1afe75c73f320d7620f3bb2a8be19e7cca7df5e78588f",
-    "benchmarks/accuracy-v1/wildjailbreak/test.jsonl": "2b14e5449850463b530e92493244c4f4a888d91ff4b458130e17f661d2ce8938",
-    "assets/demos/Browser-Use.gif": "17305c56d2d95504978f6479f10b2bc8daa342daab54bfecda629fed8793d28f",
-    "assets/demos/Browser-Use.mp4": "e004942a74a04cef99760a510924385b3aee19751d952793f2f67cdbca4cd7cb",
-    "assets/demos/Doom-Defend.gif": "7251e69dc7d70e6853b9b7fc88fc5a149b121c7eb4054ae445e95048e3989ce6",
-    "assets/demos/Doom-Defend.mp4": "04b72510db65b36da384e389fb700d28f1381a214dd751862a74bf7cf0a78770",
-    "assets/demos/Doom-Health-Gathering.gif": "d44f761a1f246d96a9a0c7438b2dbcc8124f2cfb53d792099b0159d66f819219",
-    "assets/demos/Doom-Health-Gathering.mp4": "97e878a25ad16700117a90c2454f79759dcc23f0f3c2194a52ac2975298e90aa",
-    "assets/demos/Mario.gif": "34e766233785888f8a1a8b9707dd76226be901c79718d86b5b57e252e93d15c7",
-    "assets/demos/Mario.mp4": "05bd49d3f9e442ef40091c27e4d99e8d63e5ea4698018bababdbb7f2500ce24d",
-    "assets/demos/Mouse-Moving.gif": "fa4457b55bb10d1daf8a7b93c746170ca946aa5237eee1a109f0a09b998ea643",
-    "assets/demos/Mouse-Moving.mp4": "85fe20634ddce8a6ecb4a35ece29227017cdf68716acba5b1e1b58106a164f63"
+    "tests/test_known_distribution.py": "b6f43d887fb5240549df9bdce599acc80bba1452097885a3553047a109ef1d20",
+    "tests/test_pil_adapter.py": "53d9077a8715c62a6bb3398fa402e94d150e8357e6dfdec772b3046ec489bb6c",
+    "tests/test_release.py": "10fb0570388b5e617a639aeb681f7c5c3557493909191a35c45cc2bcb6970713"
   }
 }
 
@@ -1694,6 +1630,7 @@ FILE: requirements-inference.txt
 ================================================
 # Native HF backend; use a separate environment from XTuner.
 torch==2.9.1
+torchvision==0.24.1
 transformers==5.14.1
 safetensors>=0.4,<1
 Pillow>=10,<13
@@ -1702,6 +1639,49 @@ fastapi>=0.115,<1
 uvicorn>=0.30,<1
 httpx>=0.27,<1
 pydantic>=2.8,<3
+python-dotenv>=1,<2
+
+
+
+================================================
+FILE: requirements-xtuner-v1.5.txt
+================================================
+# Install CUDA 12.8 PyTorch 2.9.1 + XTuner + FlashAttention-3 / flash-attn separately as described in README.
+transformers>=5.2.0,<6
+tokenizers>=0.22.1
+datasets>=3,<4
+numpy>=1.26,<3
+safetensors>=0.6,<1
+Pillow>=10,<13
+pydantic>=2.8,<3
+einops
+loguru
+mmengine==0.11.0rc2
+openpyxl
+peft>=0.14.0
+scikit-image
+scipy
+sentencepiece
+tiktoken
+cyclopts
+transformers_stream_generator
+opencv-python-headless<=4.12.0.88
+tensorboard
+xxhash
+imageio
+timm
+codetiming
+GitPython
+mathruler
+pylatexenc
+py-libnuma
+pyarrow
+astor
+deepspeed==0.17.5
+flash-linear-attention==0.4.2
+fastapi>=0.115,<1
+uvicorn>=0.30,<1
+httpx>=0.27,<1
 python-dotenv>=1,<2
 
 
@@ -1816,6 +1796,120 @@ FILE: benchmarks/temperature-presets.json
         "model-projector-0001-save_rank0.safetensors": "a918679313b12c1d31659cd3b492e8be53c616217c2f7ec658ed7f0fdfa22ee0",
         "special_tokens_map.json": "02c0c88f275a15197a3b600ccd6ae7976e9b8b67e8eb5d7500d256d91cb6791b",
         "added_tokens.json": "f1073c68b68e68ea82a576cf0865df14fc71408681b35724a4d17a214db5a97d"
+      }
+    },
+    "sage-decision-1.5-0.8b": {
+      "temperature": 1.1536185292707715,
+      "method": "temperature-scaling",
+      "fit_split": "calibration",
+      "inference_backend": "hf",
+      "checkpoint_hashes": {
+        "config.json": "db02e813706061667dd9a68b11dbbd2baa0acac165b3637ba62e76683dfad521",
+        "model.safetensors.index.json": "f71a08fca77f74382c1b358bbf958bdbc9f82008c1bd7e9a842fc412eeec3ba9",
+        "tokenizer.json": "43d60aa08045cab4d8165c8d104ea2badefa956be2750be0dcb0daa86dc9786e",
+        "tokenizer_config.json": "5ce7343f1e37a556bd0839385c2a1447292a77bb11229d7d17fd1dc26ffa5d5c",
+        "chat_template.jinja": "273d8e0e683b885071fb17e08d71e5f2a5ddfb5309756181681de4f5a1822d80",
+        "preprocessor_config.json": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516",
+        "vocab.json": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003",
+        "merges.txt": "a9d356d7bdf1ef4949e3e748e95b8e10ad9d4e2e838eddc38a0a7b6b94d1db8d",
+        "model-language-0001-save_rank0.safetensors": "3028ea7e8073dcee511b4b8a269768217721089bca7f613dd43c6c7ce0f5436a",
+        "model-projector-0001-save_rank0.safetensors": "52e764804f04eaa35576d21e9b815567314402b86371d54a5bfb27b43e710d8f",
+        "model-vision-0001-save_rank0.safetensors": "bf8e03e3be40018e51037b46bb8ebe0471e2aceb394ad988632cce2c87d2e177"
+      }
+    },
+    "sage-decision-1.5-2b": {
+      "temperature": 1.1782997930562398,
+      "method": "temperature-scaling",
+      "fit_split": "calibration",
+      "inference_backend": "hf",
+      "checkpoint_hashes": {
+        "config.json": "848c0865a4486228be8ec7daa620b5ea29b1fe9a953825730cf1efdbef18d64c",
+        "model.safetensors.index.json": "0181b2e695c344cecef9e601d0fffaacc3f27688d0da6cc9426b2a7d168e9d4a",
+        "tokenizer.json": "43d60aa08045cab4d8165c8d104ea2badefa956be2750be0dcb0daa86dc9786e",
+        "tokenizer_config.json": "5ce7343f1e37a556bd0839385c2a1447292a77bb11229d7d17fd1dc26ffa5d5c",
+        "chat_template.jinja": "273d8e0e683b885071fb17e08d71e5f2a5ddfb5309756181681de4f5a1822d80",
+        "preprocessor_config.json": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516",
+        "vocab.json": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003",
+        "merges.txt": "a9d356d7bdf1ef4949e3e748e95b8e10ad9d4e2e838eddc38a0a7b6b94d1db8d",
+        "model-language-0001-save_rank0.safetensors": "3b174e2cefa3760f6a432008bfe75b0dcbbcf9804b660c9414b7d6d4e377a860",
+        "model-projector-0001-save_rank0.safetensors": "038708fc0504708c44ae52c4f0f6b99b070b426c68d000999656fe31c5933873",
+        "model-vision-0001-save_rank0.safetensors": "ca0e18ef7b32cab7d52f27f4b52a9907bce9eb8e7b0d46c26bbddecb1d10b812"
+      }
+    },
+    "sage-decision-1.5-4b": {
+      "temperature": 1.1253858183213197,
+      "method": "temperature-scaling",
+      "fit_split": "calibration",
+      "inference_backend": "hf",
+      "checkpoint_hashes": {
+        "config.json": "baae185430952dd4a87fab73a82af9927864b15c7bc49b702304c14388861a04",
+        "model.safetensors.index.json": "871fdd1393bc783da69f760386b0747c9d73c57c5bf5e9134b461dfdb92922fc",
+        "tokenizer.json": "43d60aa08045cab4d8165c8d104ea2badefa956be2750be0dcb0daa86dc9786e",
+        "tokenizer_config.json": "5ce7343f1e37a556bd0839385c2a1447292a77bb11229d7d17fd1dc26ffa5d5c",
+        "chat_template.jinja": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+        "preprocessor_config.json": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516",
+        "vocab.json": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003",
+        "merges.txt": "a9d356d7bdf1ef4949e3e748e95b8e10ad9d4e2e838eddc38a0a7b6b94d1db8d",
+        "model-language-0001-save_rank0.safetensors": "3c8dcb89eaefae2449f94464deeb496dc579c496025c06550bdc2edf682f6ffb",
+        "model-language-0002-save_rank0.safetensors": "ccc4600cdae613b593aeca62bfcaf0194274fc9b0c6c032a3a9c869359c30741",
+        "model-projector-0001-save_rank0.safetensors": "b932448f07f7eeed564341c3900e01d29df48efdc554300f2484538b0f86d148",
+        "model-vision-0001-save_rank0.safetensors": "cf1793360eb8e8f1de0678df1a4c8b0b9042ae79e618aff1fa24c30f3b41b233"
+      }
+    },
+    "sage-decision-1.5-9b": {
+      "temperature": 1.139243905411924,
+      "method": "temperature-scaling",
+      "fit_split": "calibration",
+      "inference_backend": "hf",
+      "checkpoint_hashes": {
+        "config.json": "811b83a5895eb1a71ea7e8b1d589871e0c76a11e58c097441d4dbb2983106ab7",
+        "model.safetensors.index.json": "f31e18fa3218d9f02c64b799d3976d8b5b2b5c3e5cc3ce4b4109333da3c7d732",
+        "tokenizer.json": "43d60aa08045cab4d8165c8d104ea2badefa956be2750be0dcb0daa86dc9786e",
+        "tokenizer_config.json": "5ce7343f1e37a556bd0839385c2a1447292a77bb11229d7d17fd1dc26ffa5d5c",
+        "chat_template.jinja": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+        "preprocessor_config.json": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516",
+        "vocab.json": "4ab0d5c096294054b66444a116a20baf6e29998fc1fae410ffe4b6fadbc56b5c",
+        "merges.txt": "3bd640ba6d8da8f5844f3548b7e2184fc664dd670e1447e425a48dbaaad1ef43",
+        "added_tokens.json": "ab2e9b1c90c5ca600e19c289b004270037136ae80bc3dec86dfed5c9c9bf180b",
+        "special_tokens_map.json": "b45d5199bdc04263268574be822f8d8d17f1ad18814ecff93ccb18637bd66a6d",
+        "model-language-0001-save_rank0.safetensors": "b4261fc873fc1a8512aff6f32229459c9de43dfce7da5f0c8ff27c9a639d06c8",
+        "model-language-0002-save_rank0.safetensors": "3145ac9859af8a4897737166606d0e0a5d87809c76a8e5e2f70bb94200114f1b",
+        "model-language-0003-save_rank0.safetensors": "9198df8bb303ec7beba3a46eeb036b04c6980648932ce9b0f529895e0bc9708c",
+        "model-language-0004-save_rank0.safetensors": "cd804c8df29dda70061a339638fde66053588b4cb5abccfdc29f48b58265be0c",
+        "model-language-0005-save_rank0.safetensors": "17d496ea94d387fd20799d90d4b62a30de35ed84d796464cacfaf3f568bf76be",
+        "model-projector-0001-save_rank0.safetensors": "7a2354b750b4eb0eb7ead8e3f3c1a8e9222bbf5a3bfa51e1824983815a20db36",
+        "model-vision-0001-save_rank0.safetensors": "d208746b025bd60ff41f39c9b129ab88c5ec3da85d1fcd1752f1712577608757"
+      }
+    },
+    "sage-decision-1.5-27b": {
+      "temperature": 1.1347239323314537,
+      "method": "temperature-scaling",
+      "fit_split": "calibration",
+      "inference_backend": "hf",
+      "checkpoint_hashes": {
+        "config.json": "b228cfc5a52cd1d50fee74161247e6431f754703b18d952c4cbec54871ff90f9",
+        "model.safetensors.index.json": "99036bd9d67b6c80752bf69c49cd6d0c614d366aace7a78b77e057d9aa5c36c9",
+        "tokenizer.json": "43d60aa08045cab4d8165c8d104ea2badefa956be2750be0dcb0daa86dc9786e",
+        "tokenizer_config.json": "5ce7343f1e37a556bd0839385c2a1447292a77bb11229d7d17fd1dc26ffa5d5c",
+        "chat_template.jinja": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+        "preprocessor_config.json": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516",
+        "vocab.json": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003",
+        "merges.txt": "a9d356d7bdf1ef4949e3e748e95b8e10ad9d4e2e838eddc38a0a7b6b94d1db8d",
+        "model-language-0001-save_rank0.safetensors": "6e6411038aa3961e2b8a18f730677353e7396d1b125e4d3913dee071460e433f",
+        "model-language-0002-save_rank0.safetensors": "9202bc2a70bf4766aade09e4e885d43f21511c9ed2c42d9b7f846a71a454fcd9",
+        "model-language-0003-save_rank0.safetensors": "78b8ac90477c488f9fce0dde00e26bc32092ee9782ee306df657e1e5d8edb8aa",
+        "model-language-0004-save_rank0.safetensors": "42436dc9fe3715ee5eebc432605a12274634d30b10609f69f062e23c0de684b8",
+        "model-language-0005-save_rank0.safetensors": "7b2fcd56482bf7b7532049c5f49a8aa212d26fe5f5d20e4900c0853c538bca7c",
+        "model-language-0006-save_rank0.safetensors": "5c16d32e9b8d445412ddea2a76e635ea5bc286cf4c9c3c51ea33dccdb25403f4",
+        "model-language-0007-save_rank0.safetensors": "f4d036323b40ba85a3a20981b8fb62f8e7b9bdd627ca79bec71ea3d98064dbec",
+        "model-language-0008-save_rank0.safetensors": "014252d2d0f78406bc12f9930464b67499170af574ee327a4f4f503d8a38d1f5",
+        "model-language-0009-save_rank0.safetensors": "d29b110810dd3502f9bc51e9675040aece84aefb12f148f5d9b9ed7efab9c50d",
+        "model-language-0010-save_rank0.safetensors": "daac6714a6eef8f7ff86a1212eabfe54caaf3000953ac4199f1d03e3174917ee",
+        "model-language-0011-save_rank0.safetensors": "d76a96e4039176d92926defa39854884d8298b50a6f2746ac2d4160f2862e8df",
+        "model-language-0012-save_rank0.safetensors": "1c8a53b540897afe7ea968161433523095a0fc78a8257cebb7d37a5128994c6f",
+        "model-language-0013-save_rank0.safetensors": "c93612c8fe4c48bef72b25daed2889789a05727ed8fa222723efc448dfffc3c3",
+        "model-projector-0001-save_rank0.safetensors": "a49710dbc08022f1acc921a748a5c69822c243d87d6e90b327a9a2c93e04107d",
+        "model-vision-0001-save_rank0.safetensors": "f6a18ddc83fbdb903f78e282473256ca51935c4a5954b291da248ffe15d9abea"
       }
     }
   }
@@ -3020,8 +3114,8 @@ FILE: configs/inference/default.json
 ================================================
 {
   "backend": "hf",
-  "checkpoint": "checkpoints/intern-decision",
-  "max_length": 8192,
+  "checkpoint": "checkpoints/sage-decision-1.5",
+  "max_length": 32768,
   "device": "cuda",
   "dtype": "bfloat16",
   "attn_implementation": "sdpa",
@@ -3102,6 +3196,161 @@ else:
     tokenize_fn = MaskedOpenaiTokenizeFunctionConfig(
         chat_template="qwen3.5-vl",
         max_length=SAMPLE_MAX_LENGTH,
+    )
+    dataset_class = "JsonlDataset"
+    dataset_name = "text"
+    collator_name = "src.inputs.masked.masked_sft_llm_collator"
+
+dataloader_config = DataloaderConfig(
+    dataset_config_list=[
+        {
+            "dataset": UniversalDatasetConfig(
+                name=dataset_name,
+                anno_path=DATA_PATH,
+                class_name=dataset_class,
+                media_root=MEDIA_ROOT,
+                sample_ratio=float(os.environ.get("DATASET_SAMPLE_RATIO", "1.0")),
+                cache_dir=os.path.join(WORK_DIR, "jsonl_cache"),
+                disable_filter=True,
+            ),
+            "tokenize_fn": tokenize_fn,
+        }
+    ],
+    pack_level=os.environ.get("PACK_LEVEL", "soft"),
+    pack_max_length=PACK_MAX_LENGTH,
+    pack_to_max_length=True,
+    pack_chunk_size=int(os.environ.get("PACK_CHUNK_SIZE", "10000")),
+    pack_workers=int(os.environ.get("PACK_WORKERS", "4")),
+    global_pack=_env_flag("GLOBAL_PACK", True),
+    group_by_length=_env_flag("GROUP_BY_LENGTH", True),
+    collator=collator_name,
+    pack_extra_buffer_size=int(os.environ.get("PACK_EXTRA_BUFFER_SIZE", "20")),
+    num_workers=int(os.environ.get("DATALOADER_NUM_WORKERS", "4")),
+)
+
+trainer = TrainerConfig(
+    model_cfg=model_cfg,
+    load_from=MODEL_PATH,
+    tokenizer_path=MODEL_PATH,
+    strict_load=True,
+    resume_cfg=None,
+    fsdp_cfg=FSDPConfig(
+        recompute_ratio=float(os.environ.get("RECOMPUTE_RATIO", "1.0")),
+        vision_recompute_ratio=float(os.environ.get("VISION_RECOMPUTE_RATIO", "0.0")),
+        torch_compile=_env_flag("MODEL_COMPILE", False),
+        checkpoint_preserve_rng_state=False,
+    ),
+    optim_cfg=AdamWConfig(
+        lr=float(os.environ.get("LR", "2e-6")),
+        weight_decay=float(os.environ.get("WEIGHT_DECAY", "0.01")),
+        foreach=False,
+    ),
+    dataloader_cfg=dataloader_config,
+    lr_cfg=LRConfig(
+        lr_type="cosine",
+        warmup_ratio=float(os.environ.get("WARMUP_RATIO", "0.03")),
+        lr_min=float(os.environ.get("LR_MIN", "2e-7")),
+    ),
+    loss_cfg=CELossConfig(
+        mode=os.environ.get("LOSS_MODE", "chunk"),
+        chunk_size=int(os.environ.get("LOSS_CHUNK_SIZE", "1024")),
+        loss_reduction=os.environ.get("LOSS_REDUCTION", "token"),
+    ),
+    global_batch_size=int(os.environ.get("GLOBAL_BATCH_SIZE", "16")),
+    total_epoch=int(os.environ.get("TOTAL_EPOCH", "2")),
+    sp_size=int(os.environ.get("SP_SIZE", "1")),
+    checkpoint_interval=int(os.environ.get("CHECKPOINT_INTERVAL", "500")),
+    hf_interval=int(os.environ.get("HF_INTERVAL", "500")),
+    work_dir=Path(WORK_DIR),
+)
+
+# Final HF checkpoint only; no automatic resume or benchmark-based selection.
+trainer.seed = 42
+trainer.checkpoint_interval = None
+trainer.snapshot_interval = None
+trainer.hf_interval = None
+trainer.auto_resume = False
+
+
+
+================================================
+FILE: configs/training/qwen35_v15.py
+================================================
+"""Masked autoregressive Qwen3.5 training configuration.
+
+The universal JSONL compiler in src.inputs.masked puts a single decision marker
+in each assistant field. XTuner supplies the distributed/FSDP engine while the
+masked labels keep the loss on those marker positions.
+"""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+from xtuner.v1.config import AdamWConfig, FSDPConfig, LRConfig
+from xtuner.v1.datasets import DataloaderConfig
+from xtuner.v1.loss import CELossConfig
+from xtuner.v1.model.base import HFSaveCfg
+from xtuner.v1.train import TrainerConfig
+
+from src.inputs.dataset import UniversalDatasetConfig
+from src.inputs.masked import MaskedOpenaiTokenizeFunctionConfig, MaskedQwen3VLTokenizeFnConfig
+from src.inputs.schema import CODEBOOK_CAPACITY
+from src.model.attention_policy import checked, install_export_hook
+from src.model.size_config import decision_config_from_hf
+
+
+def _env_flag(name: str, default: bool = False) -> bool:
+    return os.environ.get(name, "1" if default else "0").lower() in {"1", "true", "yes", "on"}
+
+
+MODEL_PATH = os.environ["MODEL_PATH"]
+DATA_PATH = os.environ["DATA_PATH"]
+MEDIA_ROOT = os.environ.get("MEDIA_ROOT", "")
+WORK_DIR = os.environ.get("WORK_DIR", "outputs/train")
+SAMPLE_MAX_LENGTH = int(os.environ.get("SAMPLE_MAX_LENGTH", "32768"))
+PACK_MAX_LENGTH = int(os.environ.get("PACK_MAX_LENGTH", str(SAMPLE_MAX_LENGTH)))
+ATTENTION_MODE = checked(os.environ.get("ATTENTION_MODE", "noncausal_full_attention"))
+CAPACITY = int(os.environ.get("CODEBOOK_CAPACITY", str(CODEBOOK_CAPACITY)))
+FREEZE_VISION = _env_flag("FREEZE_VISION", True)
+FREEZE_PROJECTOR = _env_flag("FREEZE_PROJECTOR", True)
+IS_MULTIMODAL = bool(MEDIA_ROOT)
+
+install_export_hook(ATTENTION_MODE)
+
+# Supports Qwen3.5 / Qwen3.8 dense variants across 0.8B, 2B, 4B, 9B, and 27B.
+model_cfg = decision_config_from_hf(
+    MODEL_PATH,
+    attention_mode=ATTENTION_MODE,
+    hf_save_cfg=HFSaveCfg(fp32_keys_pattern=None),
+    only_llm_forward=not IS_MULTIMODAL,
+    freeze_vision=FREEZE_VISION,
+    freeze_projector=FREEZE_PROJECTOR,
+    freeze_language=False,
+    compile_cfg=_env_flag("MODEL_COMPILE", False),
+)
+
+if IS_MULTIMODAL:
+    tokenize_fn = MaskedQwen3VLTokenizeFnConfig(
+        chat_template="qwen3.5-vl",
+        processor_path=MODEL_PATH,
+        media_root=MEDIA_ROOT,
+        max_length=SAMPLE_MAX_LENGTH,
+        capacity=CAPACITY,
+        llm_pack_weight=float(os.environ.get("LLM_PACK_WEIGHT", "1.0")),
+        visual_pack_weight=float(os.environ.get("VISUAL_PACK_WEIGHT", "0.0")),
+        max_pixels=int(os.environ.get("MAX_PIXELS", str(16384 * 32 * 32))),
+        rand_video_max_frames=int(os.environ.get("RAND_VIDEO_MAX_FRAMES", "24")),
+    )
+    dataset_class = "VLMJsonlDataset"
+    dataset_name = "vlm"
+    collator_name = "src.inputs.masked.masked_qwen3_vl_collator"
+else:
+    tokenize_fn = MaskedOpenaiTokenizeFunctionConfig(
+        chat_template="qwen3.5-vl",
+        max_length=SAMPLE_MAX_LENGTH,
+        capacity=CAPACITY,
     )
     dataset_class = "JsonlDataset"
     dataset_name = "text"
@@ -3423,8 +3672,11 @@ messages as training records.
 `choice` labels follow the insertion order of `criteria`; the compiler maps
 them to `A`, `B`, … without changing their meaning. `score` list labels are
 strings `"0"`, `"1"`, … . `noul` always orders labels as `no`, `yes`.
-The runtime has 62 single-token candidate symbols. The HTTP interface accepts
-1–16 fields per request; do not mistake that service limit for a dataset split.
+The runtime codebook supports up to **1,203** single-token candidate symbols
+(62 ASCII symbols `A`–`Z`, `a`–`z`, `0`–`9` followed by 1,141 existing
+single-token CJK characters; v1.0 checkpoints use the first 62 ASCII symbols).
+The HTTP interface accepts 1–16 fields per request; do not mistake that service
+limit for a dataset split.
 
 问题和选项顺序必须保持不变。`targets` 只提供监督标签；ID、来源、标准答案、解释和
 `gold_probs` 不会作为模型证据。训练使用硬标签，不使用软概率目标。
@@ -4064,11 +4316,12 @@ export DS_BUILD_OPS=0 DS_BUILD_FP_QUANTIZER=0
 mkdir -p "$WORK_DIR"
 # Record settings before any optimizer update. This is training I/O, not a data builder.
 "$PYTHON_BIN" -m scripts.training_config
+TRAIN_CONFIG="${TRAIN_CONFIG:-configs/training/qwen35.py}"
 MASTER_PORT="${MASTER_PORT:-$("$PYTHON_BIN" -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1]); s.close()')}"
 "$PYTHON_BIN" -m torch.distributed.run \
   --nproc-per-node="${NPROC_PER_NODE:-4}" --nnodes=1 --node-rank=0 \
   --master-addr=127.0.0.1 --master-port="$MASTER_PORT" --tee 3 \
-  -m xtuner.v1.train.cli.sft --config configs/training/qwen35.py \
+  -m xtuner.v1.train.cli.sft --config "$TRAIN_CONFIG" \
   2>&1 | tee "$WORK_DIR/training.log"
 
 
@@ -6174,7 +6427,8 @@ class InferenceConfig(BaseModel):
     processor_path: str | None = None
     media_root: str = ""
     calibration_path: str | None = None
-    max_length: int = Field(default=8192, ge=1)
+    max_length: int = Field(default=32768, ge=1)
+    max_pixels: int | None = Field(default=None, ge=1)
     device: str = "cuda"
     dtype: Literal["bfloat16", "float16", "float32"] = "bfloat16"
     attn_implementation: Literal["sdpa", "eager", "flash_attention_2"] = "sdpa"
@@ -6228,7 +6482,7 @@ class DecisionEngine:
         checkpoint,
         processor_path=None,
         media_root="",
-        max_length=8192,
+        max_length=32768,
         calibration_path=None,
         backend="xtuner",
         **backend_options,
@@ -6251,6 +6505,7 @@ class DecisionEngine:
         self.backend_name = backend
         self.backend = backend_class(checkpoint, processor_path, media_root, max_length, **backend_options)
         self.tokenizer = self.backend.tokenizer
+        self.attention_mode = getattr(self.backend, "attention_mode", "causal")
 
     @classmethod
     def from_config(cls, config):
@@ -6261,6 +6516,7 @@ class DecisionEngine:
             config.max_length,
             config.calibration_path,
             backend=config.backend,
+            max_pixels=config.max_pixels,
             device=config.device,
             dtype=config.dtype,
             attn_implementation=config.attn_implementation,
@@ -6268,15 +6524,20 @@ class DecisionEngine:
 
     def predict(self, row):
         compiled, logits, length, inference_ms = self.backend.score(row)
+        symbol_to_id = getattr(self.backend, "symbol_to_id", None)
         answers = {}
         for index, field in enumerate(compiled.fields):
             question = row["questions"][field]
             options = _options(question)
             values = [value for value, _ in options]
-            encoded = [self.tokenizer.encode(s, add_special_tokens=False) for s in compiled.symbols[field]]
-            if any(len(ids) != 1 for ids in encoded):
-                raise ValueError("Candidate symbols must each encode to a single token")
-            probabilities = torch.softmax(logits[index, [ids[0] for ids in encoded]].float(), dim=-1).cpu().tolist()
+            if symbol_to_id is not None:
+                candidate_ids = [symbol_to_id[s] for s in compiled.symbols[field]]
+            else:
+                encoded = [self.tokenizer.encode(s, add_special_tokens=False) for s in compiled.symbols[field]]
+                if any(len(ids) != 1 for ids in encoded):
+                    raise ValueError("Candidate symbols must each encode to a single token")
+                candidate_ids = [ids[0] for ids in encoded]
+            probabilities = torch.softmax(logits[index, candidate_ids].float(), dim=-1).cpu().tolist()
             probs = dict(zip(values, probabilities))
             best = min(values, key=lambda value: (-probs[value], value))
             kind = question["type"]
@@ -6293,6 +6554,7 @@ class DecisionEngine:
             "answers": answers,
             "usage": {"input_tokens": length, "output_tokens": len(answers)},
             "timing": {"inference_ms": round(inference_ms, 2)},
+            "attention_mode": self.attention_mode,
         }
         return scale_result(result, self.temperature) if self.calibration_path else result
 
@@ -6309,9 +6571,41 @@ from pathlib import Path
 
 import torch
 from PIL import Image
-from transformers import AutoProcessor, AutoTokenizer, Qwen3_5ForConditionalGeneration
+from transformers import AutoProcessor, AutoTokenizer, Qwen2VLImageProcessor, Qwen3_5ForConditionalGeneration
 
-from src.inputs.schema import DECISION_TOKEN, compile_row
+from src.inputs.schema import CODEBOOK_CAPACITY, DECISION_TOKEN, build_codebook, compile_row
+from src.model.attention_policy import apply_hf_attention_policy
+
+
+class _PilImageProcessorAdapter:
+    """Minimal PIL-backed image processor fallback when torchvision is unavailable."""
+
+    def __init__(self, image_processor, tokenizer):
+        self.image_processor = image_processor
+        self.tokenizer = tokenizer
+        self.image_token = getattr(tokenizer, "image_token", None) or "<|image_pad|>"
+        self.image_token_id = tokenizer.convert_tokens_to_ids(self.image_token)
+
+    def apply_chat_template(self, *args, **kwargs):
+        return self.tokenizer.apply_chat_template(*args, **kwargs)
+
+    def __call__(self, text, images, return_tensors="pt", padding=False):
+        img_inputs = self.image_processor(images=images, return_tensors=return_tensors)
+        merge_length = self.image_processor.merge_size**2
+        # Expand each original placeholder once, without matching inserted image tokens.
+        parts = text[0].split(self.image_token)
+        grids = img_inputs["image_grid_thw"]
+        if len(parts) - 1 != len(grids):
+            raise ValueError(f"Found {len(parts) - 1} image placeholders for {len(grids)} images")
+        chunks = [parts[0]]
+        for grid, suffix in zip(grids, parts[1:]):
+            num_tokens = int(grid.prod().item()) // merge_length
+            chunks.extend((self.image_token * num_tokens, suffix))
+        rendered = "".join(chunks)
+        batch = self.tokenizer(rendered, add_special_tokens=False, return_tensors=return_tensors)
+        batch["mm_token_type_ids"] = (batch["input_ids"] == self.image_token_id).int()
+        batch.update(img_inputs)
+        return batch
 
 
 class HFBackend:
@@ -6320,26 +6614,33 @@ class HFBackend:
         checkpoint,
         processor_path=None,
         media_root="",
-        max_length=8192,
+        max_length=32768,
+        max_pixels=None,
         device="cuda",
         dtype="bfloat16",
         attn_implementation="sdpa",
+        capacity=CODEBOOK_CAPACITY,
         **kwargs,
     ):
         self.checkpoint = str(Path(checkpoint).resolve())
         self.media_root = Path(media_root or ".").resolve()
-        self.max_length = max_length
+        self.max_length = int(max_length)
         self.device = torch.device(device)
-        self.tokenizer = AutoTokenizer.from_pretrained(checkpoint, local_files_only=True)
-        if DECISION_TOKEN not in self.tokenizer.get_added_vocab():
-            raise ValueError("Checkpoint must include its trained decision tokenizer")
-        self.marker_id = self.tokenizer.convert_tokens_to_ids(DECISION_TOKEN)
-        self.processor = AutoProcessor.from_pretrained(processor_path or checkpoint, local_files_only=True)
-        # Preserve the trained decision token and exact chat template.
-        self.processor.tokenizer = self.tokenizer
+        self.tokenizer = AutoTokenizer.from_pretrained(self.checkpoint, local_files_only=True)
+        marker_id = self.tokenizer.convert_tokens_to_ids(DECISION_TOKEN)
+        if marker_id is None or marker_id == self.tokenizer.unk_token_id:
+            raise ValueError("Checkpoint must include its trained <decision> marker token")
+        self.marker_id = int(marker_id)
+        self.symbols, self.code_ids = build_codebook(self.tokenizer, int(capacity))
+        self.symbol_to_id = dict(zip(self.symbols, self.code_ids))
+
+        self._processor_path = str(Path(processor_path).resolve()) if processor_path else self.checkpoint
+        self._max_pixels = int(max_pixels) if max_pixels is not None else None
+        self.processor = None
+
         self.model = (
             Qwen3_5ForConditionalGeneration.from_pretrained(
-                checkpoint,
+                self.checkpoint,
                 dtype=getattr(torch, dtype),
                 local_files_only=True,
                 attn_implementation=attn_implementation,
@@ -6349,9 +6650,27 @@ class HFBackend:
         )
         if self.marker_id >= self.model.get_input_embeddings().weight.shape[0]:
             raise ValueError("Decision marker exceeds checkpoint vocabulary")
+        self.attention_mode, self.noncausal_layers = apply_hf_attention_policy(self.model, self.checkpoint)
+
+    def _get_processor(self):
+        if self.processor is None:
+            try:
+                processor = AutoProcessor.from_pretrained(self._processor_path, local_files_only=True)
+                processor.tokenizer = self.tokenizer
+            except ImportError:
+                image_processor = Qwen2VLImageProcessor.from_pretrained(self._processor_path, local_files_only=True)
+                processor = _PilImageProcessorAdapter(image_processor, self.tokenizer)
+            if self._max_pixels is not None and hasattr(processor, "image_processor"):
+                image_processor = processor.image_processor
+                if hasattr(image_processor, "size") and isinstance(image_processor.size, dict):
+                    image_processor.size = dict(image_processor.size, longest_edge=self._max_pixels)
+                if hasattr(image_processor, "max_pixels"):
+                    image_processor.max_pixels = self._max_pixels
+            self.processor = processor
+        return self.processor
 
     def encode(self, row):
-        compiled = compile_row(row, include_targets=False)
+        compiled = compile_row(row, include_targets=False, answer_symbols=self.symbols)
         messages = copy.deepcopy(compiled.messages)
         images = []
         if row.get("images"):
@@ -6368,7 +6687,8 @@ class HFBackend:
                     converted.append(part)
             messages[1]["content"] = converted
         # Keep the empty think block and complete assistant skeleton used in training.
-        template = self.processor if images else self.tokenizer
+        processor = self._get_processor() if images else None
+        template = processor if images else self.tokenizer
         text = template.apply_chat_template(
             messages,
             tokenize=False,
@@ -6377,7 +6697,7 @@ class HFBackend:
             add_vision_id=True,
         )
         if images:
-            batch = self.processor(text=[text], images=images, return_tensors="pt", padding=False)
+            batch = processor(text=[text], images=images, return_tensors="pt", padding=False)
         else:
             batch = self.tokenizer(text, add_special_tokens=False, return_tensors="pt")
         length = batch["input_ids"].shape[-1]
@@ -6420,10 +6740,10 @@ from pathlib import Path
 
 from src.inference.temperature import argmax
 from src.inference.thinking import ThinkingError
-from src.inputs.schema import ANSWER_SYMBOLS, compile_row
+from src.inputs.schema import ANSWER_SYMBOLS, CODEBOOK_CAPACITY, compile_row
 
 
-def validate_request(request, allow_images=False):
+def validate_request(request, allow_images=False, answer_symbols=None):
     if not isinstance(request, dict) or "state" not in request:
         raise ValueError("Supply a JSON object containing state and questions.")
     images = request.get("images") or []
@@ -6437,6 +6757,8 @@ def validate_request(request, allow_images=False):
     questions = request.get("questions")
     if not isinstance(questions, dict) or not 1 <= len(questions) <= 16:
         raise ValueError("Supply 1–16 questions.")
+    symbols = answer_symbols if answer_symbols is not None else ANSWER_SYMBOLS
+    capacity = len(symbols) if answer_symbols is not None else CODEBOOK_CAPACITY
     clean = {}
     for name, question in questions.items():
         if not isinstance(name, str) or not name:
@@ -6456,15 +6778,18 @@ def validate_request(request, allow_images=False):
                         raise ValueError
                 except (ValueError, TypeError) as exc:
                     raise ValueError("Score option keys must be finite numbers.") from exc
-        if kind != "noul" and not 1 <= len(criteria) <= len(ANSWER_SYMBOLS):
-            raise ValueError(f"Supply 1–{len(ANSWER_SYMBOLS)} options.")
+        if kind != "noul" and not 1 <= len(criteria) <= capacity:
+            raise ValueError(f"Supply 1–{capacity} options.")
         clean[name] = {
             key: copy.deepcopy(question[key]) for key in ("type", "instructions", "criteria") if key in question
         }
     row = {"state": copy.deepcopy(request["state"]), "questions": clean}
     if images:
         row["images"] = list(images)
-    compile_row(row, include_targets=False)
+    if answer_symbols is not None or all(
+        q["type"] == "noul" or len(q["criteria"]) <= len(ANSWER_SYMBOLS) for q in clean.values()
+    ):
+        compile_row(row, include_targets=False, answer_symbols=symbols)
     return row
 
 
@@ -6939,27 +7264,45 @@ from transformers import AutoTokenizer
 from xtuner.v1.data_proto import SequenceContext
 
 from src.inputs.masked import (
+    CODEBOOK_CAPACITY,
     DECISION_TOKEN,
     MaskedOpenaiTokenizeFunction,
     MaskedQwen3VLTokenizeFunction,
+    build_codebook,
     compile_row,
 )
+from src.model.attention_policy import checkpoint_attention_policy
 from src.model.size_config import decision_config_from_hf
 
 
 class XTunerBackend:
-    def __init__(self, checkpoint, processor_path=None, media_root="", max_length=8192, **kwargs):
+    def __init__(
+        self,
+        checkpoint,
+        processor_path=None,
+        media_root="",
+        max_length=32768,
+        max_pixels=None,
+        capacity=CODEBOOK_CAPACITY,
+        **kwargs,
+    ):
         os.environ["XTUNER_HF_IMPL"] = "1"
         checkpoint = Path(checkpoint).resolve()
         self.checkpoint = str(checkpoint)
         self.tokenizer = AutoTokenizer.from_pretrained(checkpoint, local_files_only=True)
-        if DECISION_TOKEN not in self.tokenizer.get_added_vocab():
-            raise ValueError("Checkpoint must include its trained decision tokenizer")
-        self.marker_id = self.tokenizer.convert_tokens_to_ids(DECISION_TOKEN)
+        marker_id = self.tokenizer.convert_tokens_to_ids(DECISION_TOKEN)
+        if marker_id is None or marker_id == self.tokenizer.unk_token_id:
+            raise ValueError("Checkpoint must include its trained <decision> marker token")
+        self.marker_id = int(marker_id)
+        self.symbols, self.code_ids = build_codebook(self.tokenizer, int(capacity))
+        self.symbol_to_id = dict(zip(self.symbols, self.code_ids))
+        self.attention_mode, _ = checkpoint_attention_policy(checkpoint)
+
         self.text_fn = MaskedOpenaiTokenizeFunction(
             self.tokenizer,
             chat_template="qwen3.5-vl",
             max_length=max_length,
+            capacity=int(capacity),
         )
         self.image_fn = MaskedQwen3VLTokenizeFunction(
             self.tokenizer,
@@ -6968,12 +7311,15 @@ class XTunerBackend:
             media_root=media_root,
             chat_template="qwen3.5-vl",
             max_length=max_length,
+            max_pixels=max_pixels,
+            capacity=int(capacity),
         )
         self.text_fn.set_state("runtime")
         self.image_fn.set_state("runtime")
         self.model = (
             decision_config_from_hf(
                 checkpoint,
+                attention_mode=self.attention_mode,
                 only_llm_forward=False,
                 freeze_vision=True,
                 freeze_projector=True,
@@ -6990,7 +7336,7 @@ class XTunerBackend:
 
     @torch.inference_mode()
     def score(self, row):
-        compiled = compile_row(row, include_targets=False)
+        compiled = compile_row(row, include_targets=False, answer_symbols=self.symbols)
         item = (self.image_fn if row.get("images") else self.text_fn)(row, include_targets=False)
         ids = item["input_ids"]
         positions = [i - 1 for i, token in enumerate(ids) if token == self.marker_id]
@@ -7097,11 +7443,14 @@ from xtuner.v1.datasets.sft_tokenize_fn.openai import OpenaiTokenizeFunction
 # Compatibility exports for existing training/evaluation callers.
 from src.inputs.schema import (  # noqa: F401
     ANSWER_SYMBOLS,
+    CODEBOOK_CAPACITY,
     DECISION_TOKEN,
+    OPTION_TOKEN,
     SYSTEM_PROMPT,
     CompiledExample,
     _answer_value,
     _options,
+    build_codebook,
     compile_row,
 )
 
@@ -7162,13 +7511,15 @@ def _mask_labels(item: DataItem | QwenVL3DataItem, marker_id: int, target_ids: l
 class MaskedOpenaiTokenizeFunction(OpenaiTokenizeFunction):
     def __init__(self, tokenizer, *args, **kwargs):
         self.length_limit = kwargs.pop("max_length", None)
-        tokenizer.add_special_tokens({"additional_special_tokens": [DECISION_TOKEN]})
+        self.capacity = int(kwargs.pop("capacity", CODEBOOK_CAPACITY))
+        self.symbols, self.code_ids = build_codebook(tokenizer, self.capacity)
+        tokenizer.add_special_tokens({"additional_special_tokens": [DECISION_TOKEN, OPTION_TOKEN]})
         self.decision_token_id = tokenizer.convert_tokens_to_ids(DECISION_TOKEN)
         super().__init__(tokenizer, *args, max_length=None, **kwargs)
 
     def __call__(self, item: dict | list, include_targets=True, **kwargs):
         raw = item if isinstance(item, dict) else {"questions": {}, "state": item}
-        compiled = compile_row(raw, include_targets=include_targets)
+        compiled = compile_row(raw, include_targets=include_targets, answer_symbols=self.symbols)
         target_ids = _target_ids(self.tokenizer, compiled) if include_targets else [-100] * len(compiled.fields)
         tokenized = super().__call__({"messages": compiled.messages}, **kwargs)
         _check_length(tokenized, self.length_limit)
@@ -7177,7 +7528,7 @@ class MaskedOpenaiTokenizeFunction(OpenaiTokenizeFunction):
     def hash(self):
         return hashlib.sha256(
             (Path(__file__).read_bytes() + Path(__file__).with_name("schema.py").read_bytes())
-            + str(self.length_limit).encode()
+            + f"{self.length_limit}:{self.capacity}".encode()
         ).hexdigest()[:32]
 
 
@@ -7185,13 +7536,15 @@ class MaskedQwen3VLTokenizeFunction(Qwen3VLTokenizeFunction):
     def __init__(self, tokenizer, *args, **kwargs):
         self.media_root = kwargs.pop("media_root", "")
         self.length_limit = kwargs.pop("max_length", None)
-        tokenizer.add_special_tokens({"additional_special_tokens": [DECISION_TOKEN]})
+        self.capacity = int(kwargs.pop("capacity", CODEBOOK_CAPACITY))
+        self.symbols, self.code_ids = build_codebook(tokenizer, self.capacity)
+        tokenizer.add_special_tokens({"additional_special_tokens": [DECISION_TOKEN, OPTION_TOKEN]})
         self.decision_token_id = tokenizer.convert_tokens_to_ids(DECISION_TOKEN)
         super().__init__(tokenizer, *args, max_length=None, **kwargs)
 
     def __call__(self, item: dict, media_root: str = "", include_targets=True, **kwargs):
         media_root = media_root or self.media_root
-        compiled = compile_row(item, include_targets=include_targets)
+        compiled = compile_row(item, include_targets=include_targets, answer_symbols=self.symbols)
         target_ids = _target_ids(self.tokenizer, compiled) if include_targets else [-100] * len(compiled.fields)
         _attach_image_sizes(compiled.messages, media_root)
         tokenized = super().__call__({"messages": compiled.messages}, media_root=media_root, **kwargs)
@@ -7215,7 +7568,7 @@ class MaskedQwen3VLTokenizeFunction(Qwen3VLTokenizeFunction):
     def hash(self):
         return hashlib.sha256(
             (Path(__file__).read_bytes() + Path(__file__).with_name("schema.py").read_bytes())
-            + f"{self.length_limit}:{self.media_root}:{self.image_processor.size}".encode()
+            + f"{self.length_limit}:{self.capacity}:{self.media_root}:{self.image_processor.size}".encode()
         ).hexdigest()[:32]
 
 
@@ -7230,6 +7583,7 @@ class MaskedOpenaiTokenizeFunctionConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
     chat_template: str = "qwen3.5-vl"
     max_length: int | None = None
+    capacity: int = CODEBOOK_CAPACITY
     hash: str | None = None
 
     def build(self, tokenizer, tokenizer_hash=None, anno_name=None, **kwargs):
@@ -7237,6 +7591,7 @@ class MaskedOpenaiTokenizeFunctionConfig(BaseModel):
             tokenizer,
             chat_template=self.chat_template,
             max_length=self.max_length,
+            capacity=self.capacity,
             hash=self.hash,
             tokenizer_hash=tokenizer_hash,
         )
@@ -7248,6 +7603,7 @@ class MaskedQwen3VLTokenizeFnConfig(BaseModel):
     processor_path: str
     media_root: str = ""
     max_length: int | None = None
+    capacity: int = CODEBOOK_CAPACITY
     llm_pack_weight: float = 1.0
     visual_pack_weight: float = 0.0
     max_pixels: int | None = None
@@ -7263,6 +7619,7 @@ class MaskedQwen3VLTokenizeFnConfig(BaseModel):
             anno_name=anno_name or "dataset.jsonl",
             chat_template=self.chat_template,
             max_length=self.max_length,
+            capacity=self.capacity,
             llm_pack_weight=self.llm_pack_weight,
             visual_pack_weight=self.visual_pack_weight,
             max_pixels=self.max_pixels,
@@ -7379,6 +7736,8 @@ from dataclasses import dataclass
 from typing import Any
 
 DECISION_TOKEN = "<decision>"
+OPTION_TOKEN = "<decision_option>"
+CODEBOOK_CAPACITY = 1203
 ANSWER_SYMBOLS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
 SYSTEM_PROMPT = (
     "You are a careful decision assistant. Use the state and decision schema in "
@@ -7396,6 +7755,31 @@ class CompiledExample:
     fields: tuple[str, ...]
     symbols: dict[str, tuple[str, ...]]
     targets: dict[str, str] | None
+
+
+def build_codebook(tokenizer, capacity: int = CODEBOOK_CAPACITY) -> tuple[tuple[str, ...], tuple[int, ...]]:
+    """Build the deterministic single-token answer codebook matching training.
+
+    Preserves the 62 ASCII symbols (A-Z, a-z, 0-9) first, then appends existing
+    single-token CJK characters up to ``capacity`` without resizing embeddings.
+    """
+    symbols = list(ANSWER_SYMBOLS)
+    for symbol in symbols:
+        if len(tokenizer.encode(symbol, add_special_tokens=False)) != 1:
+            raise ValueError(f"Not a single-token answer symbol: {symbol!r}")
+    for code in range(0x4E00, 0xA000):
+        if len(symbols) >= capacity:
+            break
+        symbol = chr(code)
+        if len(tokenizer.encode(symbol, add_special_tokens=False)) == 1:
+            symbols.append(symbol)
+    if len(symbols) < capacity:
+        raise ValueError(f"Insufficient single-token answer symbols: found {len(symbols)}, need {capacity}")
+    symbols = symbols[:capacity]
+    ids = [tokenizer.encode(symbol, add_special_tokens=False)[0] for symbol in symbols]
+    if len(set(ids)) != len(ids):
+        raise ValueError("Answer codebook contains duplicate token IDs")
+    return tuple(symbols), tuple(ids)
 
 
 def _json(value: Any) -> str:
@@ -7474,7 +7858,11 @@ def _message_content(row: Mapping[str, Any], user_text: str) -> str | list[dict[
     return content
 
 
-def compile_row(row: Mapping[str, Any], include_targets: bool = True) -> CompiledExample:
+def compile_row(
+    row: Mapping[str, Any],
+    include_targets: bool = True,
+    answer_symbols: tuple[str, ...] | str = ANSWER_SYMBOLS,
+) -> CompiledExample:
     questions = row.get("questions")
     if not isinstance(questions, Mapping) or not questions:
         raise ValueError(f"{row.get('id', '<missing id>')}: questions must be a non-empty object")
@@ -7492,11 +7880,11 @@ def compile_row(row: Mapping[str, Any], include_targets: bool = True) -> Compile
         options = _options(question)
         if not options:
             raise ValueError(f"{row.get('id', '<missing id>')}: question {field!r} has no options")
-        if len(options) > len(ANSWER_SYMBOLS):
-            raise ValueError(f"At most {len(ANSWER_SYMBOLS)} single-token answer symbols are supported")
+        if len(options) > len(answer_symbols):
+            raise ValueError(f"At most {len(answer_symbols)} single-token answer symbols are supported")
         field_name = str(field)
         fields.append(field_name)
-        field_symbols = tuple(ANSWER_SYMBOLS[: len(options)])
+        field_symbols = tuple(answer_symbols[: len(options)])
         symbols[field_name] = field_symbols
         schema_lines.append(f"{field_name}: {question.get('instructions', '')}")
         for symbol, (value, description) in zip(field_symbols, options):
@@ -7518,7 +7906,7 @@ def compile_row(row: Mapping[str, Any], include_targets: bool = True) -> Compile
         f"{state}\n"
         "## Decision schema\n" + "\n".join(schema_lines)
     )
-    if DECISION_TOKEN in user_text:
+    if DECISION_TOKEN in user_text or OPTION_TOKEN in user_text:
         raise ValueError("Reserved decision marker appears in input evidence")
     skeleton = json.dumps(dict.fromkeys(fields, DECISION_TOKEN), ensure_ascii=False, indent=4)
     messages = [
@@ -7542,6 +7930,180 @@ FILE: src/model/__init__.py
 
 
 ================================================
+FILE: src/model/attention_policy.py
+================================================
+"""Hybrid attention policy persistence and runtime patching for Sage-Decision-1.5.
+
+Supports both ``causal`` (v1.0) and ``noncausal_full_attention`` (v1.5, where
+full-attention layers run bidirectional attention across each unpadded request
+while Gated DeltaNet linear-attention layers retain causal recurrence).
+"""
+
+from __future__ import annotations
+
+import json
+from functools import wraps
+from pathlib import Path
+
+KEY = "sage_decision_attention"
+LEGACY_KEY = "intern_decision_attention"
+MODES = ("causal", "noncausal_full_attention")
+
+
+def checked(mode: str) -> str:
+    if mode not in MODES:
+        raise ValueError(f"Unsupported attention mode: {mode!r}")
+    return mode
+
+
+def checkpoint_attention_policy(path: str | Path) -> tuple[str, int | None]:
+    """Read attention policy metadata from a checkpoint's ``config.json``."""
+    config = json.loads((Path(path) / "config.json").read_text(encoding="utf-8"))
+    entry = config.get(KEY)
+    if entry is None:
+        entry = config.get(LEGACY_KEY)
+    if entry is None:
+        return "causal", None
+    if not isinstance(entry, dict) or entry.get("version") != 1:
+        raise ValueError("Invalid persisted attention policy in config.json")
+    mode = checked(entry.get("mode"))
+    expected_full = entry.get("full_attention_layers")
+    if expected_full is None:
+        text_cfg = config.get("text_config", config)
+        layer_types = text_cfg.get("layer_types")
+        if layer_types:
+            expected_full = sum(kind == "full_attention" for kind in layer_types)
+    return mode, int(expected_full) if expected_full is not None else None
+
+
+def _noncausal_hf_pre_hook(module, args, kwargs):
+    hidden_states = args[0] if args else kwargs.get("hidden_states")
+    if hidden_states is not None and hidden_states.shape[0] != 1:
+        raise RuntimeError(
+            "Non-causal full-attention HF inference expects a single unpadded sequence (batch_size == 1)."
+        )
+    new_args = list(args)
+    if len(new_args) >= 3:
+        new_args[2] = None
+    new_kwargs = dict(kwargs)
+    if "attention_mask" in new_kwargs:
+        new_kwargs["attention_mask"] = None
+    new_kwargs["is_causal"] = False
+    return tuple(new_args), new_kwargs
+
+
+def apply_hf_attention_policy(model, checkpoint: str | Path) -> tuple[str, int]:
+    """Configure Hugging Face ``Qwen3_5ForConditionalGeneration`` full-attention layers."""
+    mode, expected_full = checkpoint_attention_policy(checkpoint)
+    if mode == "causal":
+        return mode, 0
+
+    language_model = getattr(getattr(model, "model", model), "language_model", None)
+    if language_model is None or not hasattr(language_model, "layers"):
+        raise RuntimeError("Could not locate language_model.layers on Qwen3_5ForConditionalGeneration")
+
+    patched = 0
+    for layer in language_model.layers:
+        block_type = getattr(layer, "block_type", None) or getattr(layer, "layer_type", None)
+        if block_type == "full_attention" or (block_type is None and hasattr(layer, "self_attn")):
+            if not hasattr(layer, "self_attn"):
+                raise RuntimeError("Full-attention layer is missing self_attn; refusing silent causal fallback")
+            layer.self_attn.is_causal = False
+            layer.self_attn.register_forward_pre_hook(_noncausal_hf_pre_hook, with_kwargs=True)
+            patched += 1
+
+    if expected_full is not None and patched != expected_full:
+        raise RuntimeError(
+            f"Patched {patched} full-attention layers, expected {expected_full}; refusing silent causal fallback"
+        )
+    if patched == 0:
+        raise RuntimeError("No full-attention layers found to patch for noncausal_full_attention")
+    return mode, patched
+
+
+def _wrap_noncausal_xtuner_attn(fn):
+    @wraps(fn)
+    def call(*args, **kwargs):
+        if kwargs.get("cu_seqlens_q") is None or kwargs.get("cu_seqlens_k") is None:
+            raise ValueError("Noncausal attention requires explicit sequence boundaries")
+        kwargs["causal"] = False
+        return fn(*args, **kwargs)
+
+    return call
+
+
+def apply_xtuner_attention_policy(language_model, mode: str, expected_full: int | None = None) -> int:
+    """Configure XTuner Qwen3.5 full-attention layers to run non-causally."""
+    mode = checked(mode)
+    if mode == "causal":
+        return 0
+    layers = language_model.layers.values() if isinstance(language_model.layers, dict) else language_model.layers
+    patched = 0
+    for layer in layers:
+        if hasattr(layer, "self_attn") and hasattr(layer.self_attn, "attn_impl_func"):
+            layer.self_attn.attn_impl_func = _wrap_noncausal_xtuner_attn(layer.self_attn.attn_impl_func)
+            patched += 1
+    if expected_full is None:
+        layer_types = getattr(getattr(language_model, "config", None), "layers_type", None)
+        if layer_types:
+            expected_full = list(layer_types).count("full_attention")
+    if expected_full is not None and patched != expected_full:
+        raise RuntimeError(
+            f"Patched {patched} XTuner full-attention layers, expected {expected_full}; refusing silent causal fallback"
+        )
+    if patched == 0:
+        raise RuntimeError("No XTuner full-attention layers found to patch for noncausal_full_attention")
+    return patched
+
+
+def save_attention_policy(checkpoint: str | Path, mode: str) -> None:
+    """Persist ``sage_decision_attention`` metadata into an exported HF ``config.json``."""
+    mode = checked(mode)
+    path = Path(checkpoint) / "config.json"
+    config = json.loads(path.read_text(encoding="utf-8"))
+    text = config.get("text_config", config)
+    layer_types = text.get("layer_types")
+    if layer_types:
+        full = sum(kind == "full_attention" for kind in layer_types)
+        linear = len(layer_types) - full
+    else:
+        count = int(text["num_hidden_layers"])
+        full = count // int(text.get("full_attention_interval", 4))
+        linear = count - full
+    config.pop(LEGACY_KEY, None)
+    config[KEY] = {
+        "version": 1,
+        "mode": mode,
+        "full_attention_layers": full,
+        "gated_delta_net_layers": linear,
+        "gated_delta_net": "unchanged causal recurrence",
+        "head": "marker",
+    }
+    pending = path.with_name("config.json.attention-pending")
+    pending.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
+    pending.replace(path)
+
+
+def install_export_hook(mode: str) -> None:
+    """Install a synchronous XTuner export hook that writes ``sage_decision_attention``."""
+    checked(mode)
+    from xtuner.v1.train.trainer import Trainer
+
+    if getattr(Trainer, "_sage_attention_policy_installed", False):
+        return
+    native = Trainer._finalize_hf_save
+
+    def finalize(self, finalized_hf_path, step, epoch, delete_hf_dirs):
+        native(self, finalized_hf_path, step, epoch, delete_hf_dirs)
+        if self.rank == 0:
+            save_attention_policy(finalized_hf_path, mode)
+
+    Trainer._finalize_hf_save = finalize
+    Trainer._sage_attention_policy_installed = True
+
+
+
+================================================
 FILE: src/model/qwen.py
 ================================================
 """Qwen3.5 with checked loading and sequence-isolated causal convolution."""
@@ -7555,6 +8117,8 @@ import torch.nn.functional as F
 from safetensors import safe_open
 from xtuner.v1.model import Qwen3_5_VLDense4BConfig
 from xtuner.v1.model.compose.qwen3_vl.modeling_qwen3_vl import Qwen3VLForConditionalGeneration
+
+from src.model.attention_policy import apply_xtuner_attention_policy, checked
 
 
 def nonreentrant_checkpoint(module, *, preserve_rng_state=True):
@@ -7642,10 +8206,15 @@ class DecisionQwen(Qwen3VLForConditionalGeneration):
         for module in self.language_model.modules():
             if hasattr(module, "causal_conv1d_fn"):
                 module.causal_conv1d_fn = packed_causal_conv1d
-        if any(p.requires_grad for p in self.vision_tower.parameters()):
-            raise ValueError("Vision tower must remain frozen")
-        if any(p.requires_grad for p in self.multi_modal_projector.parameters()):
-            raise ValueError("Vision projector must remain frozen")
+        mode = checked(getattr(config, "attention_mode", "causal"))
+        if mode == "noncausal_full_attention":
+            apply_xtuner_attention_policy(self.language_model, mode)
+        if getattr(config, "freeze_vision", True) and any(p.requires_grad for p in self.vision_tower.parameters()):
+            raise ValueError("Vision tower must remain frozen when freeze_vision=True")
+        if getattr(config, "freeze_projector", True) and any(
+            p.requires_grad for p in self.multi_modal_projector.parameters()
+        ):
+            raise ValueError("Vision projector must remain frozen when freeze_projector=True")
 
     def from_hf(self, hf_path, strict=True):
         super().from_hf(hf_path, strict=True)
@@ -7695,6 +8264,8 @@ class DecisionQwen(Qwen3VLForConditionalGeneration):
 
 
 class DecisionQwenConfig(Qwen3_5_VLDense4BConfig):
+    attention_mode: str = "causal"
+
     def build(self):
         # Project-local adaptation of XTuner's fixed reentrant wrapper.
         # The frozen visual modules do not need activation checkpointing.
@@ -7718,13 +8289,16 @@ from xtuner.v1.model.dense.qwen3_5_text import Qwen3_5_VLTextDense4BConfig
 from xtuner.v1.module.attention import GatedDeltaNetConfig, MHAConfig
 from xtuner.v1.module.rope import RopeParametersConfig
 
+from src.model.attention_policy import checkpoint_attention_policy
 from src.model.qwen import DecisionQwenConfig
 
 
-def decision_config_from_hf(path, **kwargs):
+def decision_config_from_hf(path, attention_mode=None, **kwargs):
     hf = json.loads((Path(path) / "config.json").read_text())
     assert hf["model_type"] == "qwen3_5"
     t, v = hf["text_config"], hf["vision_config"]
+    if attention_mode is None:
+        attention_mode, _ = checkpoint_attention_policy(path)
     assert t.get("full_attention_interval", 4) == 4
     expected = ["full_attention" if (i + 1) % 4 == 0 else "linear_attention" for i in range(t["num_hidden_layers"])]
     assert t["layer_types"] == expected
@@ -7769,7 +8343,7 @@ def decision_config_from_hf(path, **kwargs):
                 "hidden_act",
             ]
         },
-        tie_word_embeddings=hf["tie_word_embeddings"],
+        tie_word_embeddings=hf.get("tie_word_embeddings", t.get("tie_word_embeddings", False)),
         attention=MHAConfig(
             with_gate=t["attn_output_gate"],
             num_attention_heads=t["num_attention_heads"],
@@ -7800,6 +8374,7 @@ def decision_config_from_hf(path, **kwargs):
         vision_config=vision,
         projector_config=projector,
         text_config=text,
+        attention_mode=attention_mode,
         **{k: hf[k] for k in ["image_token_id", "video_token_id", "vision_start_token_id", "vision_end_token_id"]},
         **kwargs,
     )
@@ -9505,6 +10080,47 @@ def test_option_reversal_keeps_the_same_question_and_truth():
 
 
 ================================================
+FILE: tests/test_pil_adapter.py
+================================================
+"""CPU-only regression checks for the single-request PIL fallback."""
+
+import unittest
+from unittest.mock import Mock
+
+import torch
+
+from src.inference.hf_backend import _PilImageProcessorAdapter
+
+
+class PilAdapterTest(unittest.TestCase):
+    def setUp(self):
+        self.tokenizer = Mock(image_token="<|image_pad|>")
+        self.tokenizer.convert_tokens_to_ids.return_value = 42
+        self.tokenizer.return_value = {"input_ids": torch.tensor([[0, 42]])}
+        self.images = Mock(merge_size=2)
+        self.adapter = _PilImageProcessorAdapter(self.images, self.tokenizer)
+
+    def test_each_original_placeholder_uses_its_own_grid(self):
+        for sides in ((2,), (2, 3), (3, 2), (2, 2), (2, 3, 4)):
+            with self.subTest(sides=sides):
+                grids = torch.tensor([[1, 2 * side, 2 * side] for side in sides])
+                self.images.return_value = {"image_grid_thw": grids}
+                token = self.tokenizer.image_token
+                text = "before " + " between ".join([token] * len(sides)) + " after"
+                self.adapter([text], images=[object() for _ in sides])
+                expanded = " between ".join(token * (side**2) for side in sides)
+                self.assertEqual(self.tokenizer.call_args.args[0], f"before {expanded} after")
+
+    def test_rejects_extra_or_missing_placeholders(self):
+        self.images.return_value = {"image_grid_thw": torch.tensor([[1, 4, 4]])}
+        for text in ("none", "<|image_pad|> and <|image_pad|>"):
+            with self.subTest(text=text), self.assertRaisesRegex(ValueError, "placeholders"):
+                self.adapter([text], images=[object()])
+        self.tokenizer.assert_not_called()
+
+
+
+================================================
 FILE: tests/test_release.py
 ================================================
 """Synthetic checks for prompt isolation, evaluation and calibration integrity."""
@@ -9714,6 +10330,76 @@ class ReleaseTests(unittest.TestCase):
         ]
         updated, _ = fit_temperature(rows)
         self.assertEqual(baseline["temperature"], updated["temperature"])
+
+    def test_sage_attention_policy_and_extended_codebook(self):
+        import torch
+
+        from src.inputs.schema import ANSWER_SYMBOLS, build_codebook
+        from src.model.attention_policy import (
+            KEY,
+            apply_hf_attention_policy,
+            checkpoint_attention_policy,
+            save_attention_policy,
+        )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            ckpt = Path(tmp)
+            cfg = {
+                "model_type": "qwen3_5",
+                "text_config": {
+                    "num_hidden_layers": 4,
+                    "layer_types": ["linear_attention", "linear_attention", "linear_attention", "full_attention"],
+                },
+            }
+            (ckpt / "config.json").write_text(json.dumps(cfg))
+            self.assertEqual(checkpoint_attention_policy(ckpt), ("causal", None))
+
+            save_attention_policy(ckpt, "noncausal_full_attention")
+            saved = json.loads((ckpt / "config.json").read_text())
+            self.assertIn(KEY, saved)
+            self.assertEqual(checkpoint_attention_policy(ckpt), ("noncausal_full_attention", 1))
+
+            captured = {}
+
+            class DummySelfAttn(torch.nn.Module):
+                def __init__(self):
+                    super().__init__()
+                    self.is_causal = True
+
+                def forward(self, hidden_states, position_embeddings=None, attention_mask=None, **kwargs):
+                    captured["attention_mask"] = attention_mask
+                    captured["is_causal"] = kwargs.get("is_causal", self.is_causal)
+                    return hidden_states, None
+
+            layers = [
+                SimpleNamespace(block_type="linear_attention"),
+                SimpleNamespace(block_type="linear_attention"),
+                SimpleNamespace(block_type="linear_attention"),
+                SimpleNamespace(block_type="full_attention", self_attn=DummySelfAttn()),
+            ]
+            dummy_model = SimpleNamespace(model=SimpleNamespace(language_model=SimpleNamespace(layers=layers)))
+            mode, patched = apply_hf_attention_policy(dummy_model, ckpt)
+            self.assertEqual((mode, patched), ("noncausal_full_attention", 1))
+            self.assertFalse(layers[3].self_attn.is_causal)
+            layers[3].self_attn(torch.zeros(1, 4, 8), attention_mask=torch.ones(1, 1, 4, 4))
+            self.assertIsNone(captured["attention_mask"])
+            self.assertFalse(captured["is_causal"])
+
+        class DummyTokenizer:
+            def encode(self, text, add_special_tokens=False):
+                return [ord(text)] if len(text) == 1 else [1, 2]
+
+        symbols, ids = build_codebook(DummyTokenizer(), capacity=100)
+        self.assertEqual(len(symbols), 100)
+        self.assertEqual(len(set(ids)), 100)
+        self.assertEqual("".join(symbols[:62]), ANSWER_SYMBOLS)
+        row = {
+            "state": "pick one",
+            "questions": {"q": {"type": "choice", "criteria": {f"opt_{i}": str(i) for i in range(80)}}},
+            "targets": {"q": {"label": "opt_79"}},
+        }
+        compiled = compile_row(row, answer_symbols=symbols)
+        self.assertEqual(compiled.targets["q"], symbols[79])
 
 
 if __name__ == "__main__":

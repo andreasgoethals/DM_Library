@@ -2,10 +2,10 @@ DM Library source snapshot
 Do not edit: regenerate with scripts/dumps/refresh_repositories.py
 {
   "upstream": "https://huggingface.co/h2oai/h2o-lightning-4b",
-  "revision": "0035e3cf8c9945d227c49a55e5eef725090cd0e5",
-  "revision_date": "2026-12-07T23:08:38.000Z",
+  "revision": "16910602afefc1ac381cc2a2e6f4fd51856b8ac4",
+  "revision_date": "2026-12-17T19:28:43.000Z",
   "slug": "h2oai/h2o-lightning-4b",
-  "retrieved_utc": "2026-12-14T15:14:51+00:00",
+  "retrieved_utc": "2026-12-22T20:21:53+00:00",
   "identity_source": "https://huggingface.co/h2oai/h2o-lightning-4b",
   "included_files": 39,
   "excluded_files": 19,
@@ -42,8 +42,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "README.md",
-      "bytes": 72105,
-      "sha256": "3c812af79cdcc4a64f582978a5b47f960f2322389ce3282f61ff9a490902295f"
+      "bytes": 72932,
+      "sha256": "fa08796faafeed606b866a8dd8921d62b9a9f12ac5583fcf1f3e78baf34446aa"
     },
     {
       "path": "assets.py",
@@ -152,8 +152,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "test_card.py",
-      "bytes": 21116,
-      "sha256": "44b7487d0de5e6cfac33c19f382beba54327c62c31dc5c9e7f279e15e3049b10"
+      "bytes": 21154,
+      "sha256": "6d1789d2cf8b632d454cab1808ccd3d9374d6c319e74a056fcc91bb8e330417e"
     },
     {
       "path": "test_reason_escalate.py",
@@ -518,9 +518,11 @@ Run the Decision Index kit (edition 0.3) against the server, from a second shell
 its own environment:
 
 ```bash
-uv venv --python 3.12 kit && VIRTUAL_ENV=kit uv pip install "decision-index[vision] @ git+https://github.com/apolinario/decision-index@f8552a1" pillow==13.0.0 numpy
+git clone https://github.com/apolinario/decision-index && git -C decision-index checkout -q f8552a1
+uv venv --python 3.12 kit && VIRTUAL_ENV=kit uv pip install -e "./decision-index[vision,rebuild]" pillow==13.0.0 numpy
 . kit/bin/activate
-decision-index suite download --edition 0.3 --dir suite-0.3
+decision-index suite rebuild --work work                 # builds the 0.3 text suite from its pinned public sources
+# then run the `suite import` command from the README in decision-index/: it checks the hashes and writes suite-0.3/
 bash h2o-lightning-4b/di_tools/di_text_sharded.sh suite-0.3 http://127.0.0.1:8741 h2oai/h2o-lightning-4b runs/text 16
 decision-index vision run --dir <vision suite dir> --engine decide --option base_url=http://127.0.0.1:8741 \
   --option path=/v1/systemone --option protocol=decisions --option model=h2oai/h2o-lightning-4b \
@@ -535,7 +537,13 @@ decision-index vision score --dir <vision suite dir> --results runs/vision/resul
   --option base_url=http://127.0.0.1:8741 --option model=h2oai/h2o-lightning-4b --out runs/text`, which reads the same
   rows in one process and takes much longer. A different split batches requests differently on the engine, so
   individual answers can move slightly (see [Limitations](#limitations)).
-- `<vision suite dir>` is the pinned Decision Index vision suite (`decision-index vision verify --dir` must pass on it).
+- The kit builds the 0.3 text suite on your machine from pinned public sources: about 7 GB of downloads, 18 GB of space and half an hour.
+  One source, [HLE](https://huggingface.co/datasets/cais/hle), needs you to accept its terms on Hugging Face and log in
+  first. `suite download` does not work for this edition: its dataset is not public. With a local copy of the 0.3 suite,
+  skip both steps and pass its folder.
+- The per-item results behind our scores are in [h2oai/h2o-lightning-4b-decision-index](https://huggingface.co/datasets/h2oai/h2o-lightning-4b-decision-index).
+- `<vision suite dir>` is the pinned Decision Index vision suite, which the kit also builds on your machine (see its README);
+  `decision-index vision verify --dir` must pass on it.
 - `max_pixels=1638400` is the shim's image budget, so the kit sends each image at the size the model reads it first;
   the image re-read reads the same image again at its larger budget.
 
@@ -1077,7 +1085,7 @@ test-suite label shares informed training label shares for those Decision Index 
 
 ## Disclosures
 
-- No JevBench or ImageJevBench data, public or otherwise, was used for training.
+- No JevBench data was used for training.
 - No rules keyed to any benchmark item's wording, id or answer; no network calls at serving time (except fetching an
   image URL a request supplies).
 - Price basis for an evaluator: Qwen3.5-4B at bf16, one output token per decision; 646 mean input tokens on JevBench's
@@ -10355,8 +10363,8 @@ class StaticTest(unittest.TestCase):
             self.assertIn(h, BODY)
         di = " ".join(section("## Recommended: how to run for the Decision Index").split())
         for w in ("hf download h2oai/h2o-lightning-4b --revision", "bash h2o-lightning-4b/run_decision_index.sh",
-                  '"decision-index[vision] @ git+https://github.com/apolinario/decision-index@f8552a1"',
-                  "decision-index suite download --edition 0.3 --dir suite-0.3",
+                  'git clone https://github.com/apolinario/decision-index && git -C decision-index checkout -q f8552a1', '-e "./decision-index[vision,rebuild]"',
+                  "decision-index suite rebuild --work work",
                   "bash h2o-lightning-4b/di_tools/di_text_sharded.sh suite-0.3 http://127.0.0.1:8741 h2oai/h2o-lightning-4b runs/text 16",
                   "decision-index run --edition 0.3 --suite-dir suite-0.3 --engine http", "decision-index vision score",
                   "--option base_url=http://127.0.0.1:8741",

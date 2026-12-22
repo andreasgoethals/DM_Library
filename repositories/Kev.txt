@@ -2,10 +2,10 @@ DM Library source snapshot
 Do not edit: regenerate with scripts/dumps/refresh_repositories.py
 {
   "upstream": "https://github.com/jaredpalmer/kev",
-  "revision": "3293aa87b21a121ea36939f684e740e9d1de9cc6",
-  "revision_date": "2026-12-13T14:03:43Z",
+  "revision": "c81e69a95987f5bc66e42914492c4e1da675b98e",
+  "revision_date": "2026-12-22T14:04:37Z",
   "slug": "jaredpalmer/kev",
-  "retrieved_utc": "2026-12-14T15:15:07+00:00",
+  "retrieved_utc": "2026-12-22T20:22:29+00:00",
   "identity_source": "https://github.com/jaredpalmer/kev/blob/main/docs/model-cards/kev-27b.md",
   "included_files": 254,
   "excluded_files": 2808,
@@ -62,8 +62,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "AGENTS.md",
-      "bytes": 73006,
-      "sha256": "38e89617151acdfb8d7c557b09aa674906d30375eb45740fcc1361fbf1871224"
+      "bytes": 73549,
+      "sha256": "5351895e7a737750ec1bfe8f00dd6bf834cc62e56d27c010546bb1e4aca1908c"
     },
     {
       "path": "LICENSE",
@@ -77,8 +77,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "README.md",
-      "bytes": 46600,
-      "sha256": "c1a871b1745f46b977cb50bda6a35d1d108260c32edf577b76fdbe231f209d08"
+      "bytes": 47024,
+      "sha256": "c7779d5da06db6176c9842bd20f935121965cbaebb8e8e021dd42f0e0a43a7ed"
     },
     {
       "path": "docs/autoresearch.md",
@@ -557,13 +557,13 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "kev/rounds.py",
-      "bytes": 96716,
-      "sha256": "2975bede7250812aecea36b17c0aefda6b389dc3a50e782e82e7566a7168c270"
+      "bytes": 96735,
+      "sha256": "0f4274ff6009ce9b05e7b64ab53c78b9b9b7c31b17a1fa80ab382c5dbc5e1696"
     },
     {
       "path": "kev/serve.py",
-      "bytes": 24285,
-      "sha256": "0e63ae29293018df7af0e82026f8ce3fb7d03333a7f467bc98e6aeef183eba97"
+      "bytes": 28126,
+      "sha256": "247cfd0843291028ab176626152db0b661a7c21591a508421cf799ef3965b63b"
     },
     {
       "path": "kev/shared_prefix.py",
@@ -1047,28 +1047,28 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "skills/kev-deploy/README.md",
-      "bytes": 2724,
-      "sha256": "f8bdfac3eca5ecfaa582d9a51f9c10e546a80dcefd620213c8ed742cf20fc4eb"
+      "bytes": 2966,
+      "sha256": "b2ffd872089fe149c3120aa551e34353e562b32aee1670f51136c3726df8dd23"
     },
     {
       "path": "skills/kev-deploy/SKILL.md",
-      "bytes": 12724,
-      "sha256": "2156a90c81023baea4380d56f578c9a4204854b8b94833ed11e445229a837f31"
+      "bytes": 13105,
+      "sha256": "5b186e50b81f130864b4d1a9c992144b8819f4a492b2e18d17afc41f1a5ffed0"
     },
     {
       "path": "skills/kev-deploy/scripts/kev_serve.py",
-      "bytes": 8605,
-      "sha256": "766c9687b359e3175973aa5b675190cd0ca5e583f716ea2ee0b13f47cdbf25e3"
+      "bytes": 8906,
+      "sha256": "bd6862752f563785110a8cad29efedb522fef9d21ca05e773065b2d545eb463c"
     },
     {
       "path": "skills/kev-finetune/README.md",
-      "bytes": 4487,
-      "sha256": "bc61ab013c918c3ba1b8a10f97382371d884d96d3e8dd63890b9591c7ecbf8d6"
+      "bytes": 5116,
+      "sha256": "32111eedbe993e99245590dc599d2478ba718e5122c08e70fb731b2b0a722f4a"
     },
     {
       "path": "skills/kev-finetune/SKILL.md",
-      "bytes": 11763,
-      "sha256": "72ce587c7fbdaa5a8392a472f544ae03a007eff5ce89fd66f4b2110e9165a91b"
+      "bytes": 12145,
+      "sha256": "2af60359b4a7d5076e9f0b7bbc1709124e018032ccce3808f36357cf9be5d579"
     },
     {
       "path": "skills/kev-finetune/assets/workload.example.json",
@@ -1112,8 +1112,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "skills/kev-finetune/scripts/kev_modal.py",
-      "bytes": 37587,
-      "sha256": "650ea07706a6ec3953ad665f7494b6f4f888ba0f05c484ed03d41ee7181835b4"
+      "bytes": 37888,
+      "sha256": "33ad1deaf947d4e87e6a63cdbeff2ecf5c4fd6b63af605eb2b1570d51a2ddc6e"
     },
     {
       "path": "skills/kev-finetune/scripts/plan_size.py",
@@ -1212,13 +1212,13 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "tests/test_rounds.py",
-      "bytes": 100519,
-      "sha256": "8dcf904cfe0af057889b9bc846ca2bf74ca28c1d836e8e7f068f7350034e8cd7"
+      "bytes": 104453,
+      "sha256": "ef220e9ec291a11478527e01f81a5f21aef261648853c99701ca1ec94874b01c"
     },
     {
       "path": "tests/test_skill_scripts.py",
-      "bytes": 41172,
-      "sha256": "5e50732191094141c3b2c1d84af5635192d985f7f209c097a040bc3e97cf0125"
+      "bytes": 42246,
+      "sha256": "6fcf6fc8ba93597bd172e5a8c94a628de79e52ae7f40859bc0a45ae43b9f4e4f"
     },
     {
       "path": "tests/test_train_scheduler.py",
@@ -1227,8 +1227,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "tests/test_unit.py",
-      "bytes": 200606,
-      "sha256": "d5443a5a8ae75ab1da87199b94b70148a53e83bca956908d110b0732aef1cc30"
+      "bytes": 213947,
+      "sha256": "6c07925873a58dd5e931306d5bfc297ae98b5dd69105ee9d84046add78cb5f2c"
     },
     {
       "path": "tools/review/README.md",
@@ -1588,6 +1588,8 @@ A request may carry any number of questions. The server runs them a token budget
 | `KEV_TRUNCATE_STATES=1` | Read the first 65,536 tokens of a longer state instead of refusing it; every response then has `truncated` and `usage.state_tokens` / `state_tokens_used` |
 | `KEV_DTYPE=fp32` | Serve the exact fp32 path the evaluations use (bf16 is the default on GPUs) |
 | `KEV_API_KEY` | Require a bearer key |
+| `KEV_MAX_BODY_BYTES` | Cap HTTP request bodies in bytes (default `4194304`, 4 MiB; `0` disables); larger bodies get a 413 before JSON parsing or tokenization |
+| `KEV_MAX_PENDING_ADMISSIONS` | Maximum requests waiting for or running preprocessing and tokenization on `/v1/systemone` (positive integer, default `64` per server). Excess requests get a 503. A cancelled request keeps its slot until preprocessing finishes. |
 
 ## How It Works
 
@@ -2115,6 +2117,10 @@ Title Case sections, API tables, Authors + License); model cards are formal.
     `usage.state_tokens` / `state_tokens_used` (the SDK ignores the extra fields); a default server's body is unchanged. `/v1/models` reports `max_state_tokens` and
     `truncate_states`. No per-request switch: TypeSafe's own endpoint would ignore it. Benchmarks never truncate (`LocalPredictor` encodes strictly within the suite's context);
     `--remote` turns an endpoint's 400/413/422 into `ContextOverflow` at once (rejected under `skip_overlong`, else a clean stop), retries only 408/429/5xx and connection errors.
+    On /v1/systemone, Server.answer_async runs preparation and encoding off the event loop. KEV_MAX_PENDING_ADMISSIONS
+    (positive integer, default 64) caps waiting and running encodes per server (503 when full). Only the event loop enqueues the result.
+    Before admission, kev.serve (`_BodyLimitMiddleware`, `KEV_MAX_BODY_BYTES`, 4 MiB default, `0` disables) refuses oversized HTTP bodies with 413 before JSON
+    parsing or tokenization (declared `Content-Length`, missing `Content-Length`, and under-declared `Content-Length` streams).
     Before admission, kev.serve (`prepare`) and the Space also run `kev.api.prepare_request`: a state, instruction or criterion nested more than `MAX_DEPTH` = 32
     levels deep is a 422 (`gr.Error` in the Space; render pads every line by its depth and recurses once per level), and with date facts on so is a state with more
     than `MAX_DATES` = 128 distinct dates, whose 8,128+ pairwise sentences are past the state limit anyway. Benchmarks and builders call `with_date_facts` unbounded.
@@ -50504,7 +50510,7 @@ def compare(candidate, parent, rule, lengths=None):
             panel.update(_by_length(spec, c, p, lengths))
         for ref, d in spec.get("versus", {}).items():
             keep = panel_filter(spec, candidate.root)
-            rows = [r for r in read_json(candidate.root / d / "rows.json") if r["variant"] == "clean" and keep(r)]   # a reference as it served itself
+            rows = [r for r in scored_rows(read_json(candidate.root / d / "rows.json")) if r["id"] not in candidate.drop and keep(r)]   # a reference as it served itself
             panel.setdefault("versus", {})[ref] = {m: {"reference": metrics(rows)[m], **paired(c, rows, m)} for m in spec.get("metrics", ())}
         out["panels"][name] = panel
     if rule.get("unknowable"):
@@ -51017,7 +51023,8 @@ Run: uv run --extra serve python -m kev.serve --run runs/kev --port 8008
 TypeSafe-compatible: POST /v1/systemone, GET /v1/models, the `x-typesafe-request-id` response header, and bearer auth
 when KEV_API_KEY is set (unset = open server, the local default). Demo extras: POST /v1/systemone/permute (one Choice
 under several option orders) and POST /v1/systemone/separate (each question in its own pass, for the packed-vs-separate
-comparison). KEV_PREFIX_CACHE / KEV_PREFIX_MIN_TOKENS / KEV_PREFIX_MAX_TOKENS size the state-prefix cache; KEV_DATE_FACTS=1 opts into the
+comparison). KEV_PREFIX_CACHE / KEV_PREFIX_MIN_TOKENS / KEV_PREFIX_MAX_TOKENS size the state-prefix cache; KEV_MAX_BODY_BYTES caps
+HTTP request bodies (413 before JSON parsing or tokenization); KEV_DATE_FACTS=1 opts into the
 date preprocessing (api.prepare_request, which also bounds how deeply request values may nest). A state over kev.model.SERVE_MAX_STATE tokens is refused with a 422 (kev.model.admit);
 KEV_TRUNCATE_STATES=1 reads its first SERVE_MAX_STATE tokens instead, and then every response says whether it did. Backend
 and precision follow LoadOptions (KEV_BACKEND, KEV_DTYPE, ...): on Apple Silicon a hybrid checkpoint runs on MLX
@@ -51043,6 +51050,7 @@ PREFIX_MAX_TOKENS = int(os.environ.get("KEV_PREFIX_MAX_TOKENS", "65536"))  # sta
 DATE_FACTS = os.environ.get("KEV_DATE_FACTS", "0") == "1"
 TRUNCATE_STATES = os.environ.get("KEV_TRUNCATE_STATES", "0") == "1"    # unset = a state over SERVE_MAX_STATE tokens gets a 422; 1 = read its first SERVE_MAX_STATE tokens, and every response says whether it did (truncated, usage.state_tokens / state_tokens_used)
 API_KEY = os.environ.get("KEV_API_KEY")                                  # unset = open server; set = require Authorization: Bearer <key>, as the TypeSafe clients always send
+MAX_BODY_BYTES = int(os.environ.get("KEV_MAX_BODY_BYTES", str(4 * 1024 * 1024)))   # HTTP request body limit in bytes (4 MiB; 0 disables): refused with 413 before JSON parsing or tokenization
 MAX_BATCH = 64                                                           # requests the model thread takes at once (kev.cuda_graphs splits them to fit its buffers)
 MODEL_NAMES = ("kev-latest", "jev-latest")                               # both names serve this checkpoint; jev-latest is the TypeSafe SDK default model, so an unconfigured client works
 
@@ -51121,9 +51129,13 @@ class Server:
     truncate_states: bool = field(default_factory=lambda: TRUNCATE_STATES)   # KEV_TRUNCATE_STATES; off: an over-length state is refused (kev.model.admit)
 
     def __post_init__(self):
+        limit = int(os.environ.get("KEV_MAX_PENDING_ADMISSIONS", str(MAX_BATCH)))
+        if limit < 1: raise ValueError("KEV_MAX_PENDING_ADMISSIONS must be at least 1")
+        self.admissions = threading.BoundedSemaphore(limit)
         self.release_date = self.release_date or self.checkpoint.release_date()
         self.prefix_cache = PrefixCache(PREFIX_CACHE_SIZE, int(PREFIX_MIN_TOKENS) if PREFIX_MIN_TOKENS else self.model.prefix_min_tokens)
         self.queue, self.stopping = queue.Queue(), threading.Event()
+        self.queue_lock = threading.Lock()
         # the model thread gives up the GIL at every CUDA sync and waits to get it back while the event loop parses and
         # answers requests; at Python's default 5 ms switch interval those waits stretched a batch's model time ~2x.
         # Process-wide, so close() puts it back.
@@ -51135,10 +51147,14 @@ class Server:
 
     def close(self):
         """Stop the model thread after its current batch; requests still queued fail, and so do later ones (submit)."""
-        if self.stopping.is_set(): return
-        self.stopping.set(); self.thread.join()
+        with self.queue_lock:
+            if self.stopping.is_set(): return
+            self.stopping.set()
+        self.thread.join()
         while not self.queue.empty():
-            self.queue.get_nowait()[1].set_exception(RuntimeError("the server stopped")); self.queue.task_done()
+            _, done = self.queue.get_nowait()
+            if done.set_running_or_notify_cancel(): done.set_exception(HTTPException(503, "the server is stopping"))
+            self.queue.task_done()
         sys.setswitchinterval(self.switch_interval)
 
     def submit(self, rec):
@@ -51147,14 +51163,22 @@ class Server:
         model time of the batch the request ran in (not its wait in the queue). A record kev.model.admit refuses (a state
         over SERVE_MAX_STATE tokens unless truncate_states, a question row over SERVE_MAX_BRANCH) is a 422 here, before
         it reaches the model."""
+        return self._enqueue(self._encode(rec))
+
+    def _encode(self, rec):
         if self.stopping.is_set(): raise HTTPException(503, "the server is stopping")
-        try: enc = admit(self.model, self.tok, rec, truncate=self.truncate_states)
+        try: return admit(self.model, self.tok, rec, truncate=self.truncate_states)
         except ValueError as e:   # ContextOverflow, or a record the encoder cannot take
             state = isinstance(e, ContextOverflow) and e.max_state is not None
             raise HTTPException(422, str(e) + (f"; or start the server with KEV_TRUNCATE_STATES=1 to read only its first {e.max_state:,} tokens (responses then say truncated: true)" if state else ""))
-        done = Future()
-        self.queue.put((enc, done))
-        return done
+
+    def _enqueue(self, enc):
+        # An encode can outlive close(). Never put a future on a queue whose consumer has stopped.
+        with self.queue_lock:
+            if self.stopping.is_set(): raise HTTPException(503, "the server is stopping")
+            done = Future()
+            self.queue.put((enc, done))
+            return done
 
     def probs(self, rec):
         return self.submit(rec).result()
@@ -51170,12 +51194,15 @@ class Server:
             while len(batch) < MAX_BATCH:
                 try: batch.append(self.queue.get_nowait())
                 except queue.Empty: break
+            active = [(enc, done) for enc, done in batch if done.set_running_or_notify_cancel()]
+            for _ in range(len(batch) - len(active)): self.queue.task_done()
+            if not active: continue
             try:
-                with self.lock: results = self._run([enc for enc, _ in batch])
+                with self.lock: results = self._run([enc for enc, _ in active])
             except Exception as e:   # every request of the batch gets the error; the thread lives on
                 traceback.clear_frames(e.__traceback__)   # the batch's futures keep the exception, and its frames held the failed pass's tensors (142 MiB, a 3,578-token state on Kev-0.8B); the traceback keeps its lines
-                results = [e] * len(batch)
-            for (_, done), result in zip(batch, results):
+                results = [e] * len(active)
+            for (_, done), result in zip(active, results):
                 (done.set_exception if isinstance(result, Exception) else done.set_result)(result)
                 self.queue.task_done()
             if graphs is not None and graphs.capture_due(idle=False):
@@ -51214,11 +51241,31 @@ class Server:
         rec, meta = to_record(prepare(req))
         return self._body(req, meta, *self.probs(rec))
 
-    async def answer_async(self, req):
-        """answer() for the event loop: a request waiting on the model thread holds no worker thread, so a container takes
-        as many concurrent requests as its batches can absorb (FastAPI runs sync endpoints on a 40-thread pool)."""
+    def _prepare(self, req):
         rec, meta = to_record(prepare(req))
-        return self._body(req, meta, *await asyncio.wrap_future(self.submit(rec)))
+        return self._encode(rec), meta
+
+    async def answer_async(self, req):
+        """Bound both waiting and running encodes. Only the event loop can send their results to the model."""
+        if self.stopping.is_set(): raise HTTPException(503, "the server is stopping")
+        if not self.admissions.acquire(blocking=False):
+            raise HTTPException(503, "too many requests waiting for admission")
+        try:
+            work = asyncio.get_running_loop().run_in_executor(None, self._prepare, req)
+        except BaseException:
+            self.admissions.release()
+            raise
+
+        def finished(f):
+            self.admissions.release()
+            if not f.cancelled(): f.exception()  # observe failures even if the client task has gone away
+
+        # Cancelling the waiter cannot stop a running tokenizer. Keep its slot until the worker actually finishes.
+        work.add_done_callback(finished)
+        enc, meta = await asyncio.shield(work)
+        done = self._enqueue(enc)
+        try: return self._body(req, meta, *await asyncio.wrap_future(done))
+        finally: done.cancel()  # succeeds only before the model thread claims this request
 
     def _body(self, req, meta, ps, m):
         """The TypeSafe body. A server that may truncate (truncate_states) also says, on every response, whether it did:
@@ -51239,7 +51286,61 @@ def prepare(req):
     except ValueError as e: raise HTTPException(422, str(e)) from e
 
 
+class _BodyTooLarge(Exception):
+    pass
+
+
+class _BodyLimitMiddleware:
+    """Refuse HTTP bodies over MAX_BODY_BYTES with 413 before FastAPI buffers, parses JSON or tokenizes."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        limit = MAX_BODY_BYTES
+        if scope["type"] != "http" or limit <= 0:
+            await self.app(scope, receive, send)
+            return
+        too_large = lambda: JSONResponse({"detail": f"request body exceeds {limit:,} bytes (KEV_MAX_BODY_BYTES)"}, 413)
+        for k, v in scope.get("headers") or ():
+            if k.lower() == b"content-length":
+                try:
+                    if int(v) > limit:
+                        await too_large()(scope, receive, send)
+                        return
+                except ValueError:
+                    pass
+        seen, exceeded, started = 0, False, False
+
+        async def limited_receive():
+            nonlocal seen, exceeded
+            msg = await receive()
+            if msg["type"] == "http.request":
+                seen += len(msg.get("body", b""))
+                if seen > limit:
+                    exceeded = True
+                    raise _BodyTooLarge
+            return msg
+
+        async def tracked_send(msg):
+            nonlocal started
+            if exceeded:
+                return
+            if msg["type"] == "http.response.start":
+                started = True
+            await send(msg)
+
+        try:
+            await self.app(scope, limited_receive, tracked_send)
+        except _BodyTooLarge:
+            if started:
+                raise
+        if exceeded and not started:
+            await too_large()(scope, receive, send)
+
+
 app = FastAPI(title="kev")
+app.add_middleware(_BodyLimitMiddleware)
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"], expose_headers=["x-typesafe-request-id", "server-timing"])
 
 
@@ -77990,6 +78091,10 @@ The deploy prints `https://<your-workspace>--kev-api.modal.run`. Keep the key: r
 client = TypeSafeClient(api_key=KEV_API_KEY, base_url="https://<your-workspace>--kev-api.modal.run", model="kev-latest")
 ```
 
+At deploy time, `KEV_MAX_PENDING_ADMISSIONS` overrides the cap on queued and running async request preparation
+(positive integer, default 64 per server), and `KEV_MAX_BODY_BYTES` overrides the HTTP body cap (default 4 MiB;
+`0` disables it).
+
 | Model | Set | GPU ($/h while up) | Warm model time, 6 questions (new / repeated state) | First request after idle |
 | --- | --- | --- | --- | --- |
 | Kev-0.8B | `KEV_MODEL=jaredpalmer/kev-0.8b` | L4 (0.80) | 23 / 16 ms | ~40 s |
@@ -78087,6 +78192,11 @@ runs: without it Modal takes the first region with a free GPU, which can be anot
 Frankfurt and added ~150 ms to every round trip from the US). A pinned region costs 1.15-1.75x on Modal; pin it near the
 callers for latency-sensitive use. `KEV_TRUNCATE_STATES=1` reads the first 65,536 tokens of a longer document instead
 of refusing it (see Long documents under Troubleshooting).
+
+Set `KEV_MAX_PENDING_ADMISSIONS` at deploy time to a positive integer to cap queued and running async request preparation
+(including tokenization) per server; excess requests get HTTP 503. Set `KEV_MAX_BODY_BYTES` to limit HTTP request bodies
+in bytes; oversized bodies get HTTP 413, and `0` disables the cap. If unset, Kev defaults to 64 pending admissions and a
+4 MiB body cap.
 
 ### Throughput
 
@@ -78218,7 +78328,8 @@ KEV_FLASH=1 (direct HTTP through a Modal Server in KEV_REGION: bypasses the Func
 requests per container; keeps one paid GPU container up, since it cannot wake from zero quickly; the URL is
 https://<workspace>--<app>-kev.<region>.modal.direct), KEV_APP_NAME (default "kev"; one app per
 endpoint), KEV_TRUNCATE_STATES=1 (read the first 65,536 tokens of a longer state, and say so on every response, instead
-of refusing it with a 422). The image installs the kev package at
+of refusing it with a 422), KEV_MAX_PENDING_ADMISSIONS (positive limit on queued or running async request preparation,
+default 64), and KEV_MAX_BODY_BYTES (HTTP request body limit, default 4 MiB; 0 disables it). The image installs the kev package at
 KEV_REF; weights, compiled kernels and their autotuning results are cached on the `kev-hf-cache` volume, so only the first
 cold start downloads and compiles them. A request that waits longer than 150 s for a cold start gets an HTTP 303 to a
 result URL (Modal's web limit): follow redirects (`curl -L`) or warm the endpoint first.
@@ -78228,7 +78339,7 @@ import time
 
 import modal
 
-KEV_REF = "63cb7e57b5dfb017908c10b32267e6c01f8bba97"   # github.com/jaredpalmer/kev commit whose kev package this endpoint runs
+KEV_REF = "4f35de8bd3d90552eb02b69e78e6717b693e3616"   # github.com/jaredpalmer/kev commit whose kev package this endpoint runs
 # GPU preference lists (Modal takes the first with capacity), from runs/serve-*/, runs/fused-27b-*/ and runs/serving-*/report.json in the repo.
 # An L4 is enough for the 0.8B but runs out of compute on the 4B; the L40S is the cheapest GPU that answers the 4B in tens
 # of milliseconds, the H100 the fastest for the 4B and 9B. The A100 is slower than the L40S here and costs more. Kev-27B
@@ -78241,6 +78352,7 @@ GPU_FOR = {"jaredpalmer/kev-0.8b": ["L4", "L40S"], "jaredpalmer/kev-4b": ["L40S"
 SETTINGS = {"KEV_MODEL": "jaredpalmer/kev-4b", "KEV_APP_NAME": "kev", "KEV_MIN_CONTAINERS": "0", "KEV_GPU": "", "KEV_REGION": "", "KEV_FLASH": "0",
             "KEV_TRUNCATE_STATES": "0"}   # read by kev.serve in the container (kev.serve.Server.truncate_states)
 SETTINGS = {k: os.environ.get(k, v) for k, v in SETTINGS.items()}
+SETTINGS.update({k: os.environ[k] for k in ("KEV_MAX_PENDING_ADMISSIONS", "KEV_MAX_BODY_BYTES") if k in os.environ})
 MODEL = SETTINGS["KEV_MODEL"]
 GPU = SETTINGS["KEV_GPU"].split(",") if SETTINGS["KEV_GPU"] else GPU_FOR.get(MODEL.split("@")[0])
 if not GPU:
@@ -78337,6 +78449,9 @@ generate data, train, show you the numbers, deploy, and clean up. The rest of th
 - Python 3.10+ and [uv](https://docs.astral.sh/uv/); `uvx modal setup` once for a [Modal](https://modal.com) account
   (training costs about $1 per Kev-4B run on an H100; serving on an L4 scales to zero).
 - Optional: an OpenAI-compatible API key to generate training data (~$0.25 per 1000 records with gpt-4.1-mini).
+- Prefer [Hugging Face Jobs](https://huggingface.co/docs/hub/jobs-overview)? See
+  [a community launcher that fine-tunes on HF Jobs and compares against the released model](https://github.com/davanstrien/uv-scripts/blob/3a37048927d8ee27a632bfc2da3c0b723456cdb6/classification/train-kev.py)
+  instead of Modal. Note that the script pins the `kev-1.0` tag, which is behind `main`.
 
 ## The recipe
 
@@ -78354,6 +78469,9 @@ generate data, train, show you the numbers, deploy, and clean up. The rest of th
    Prints baseline vs fine-tuned, raw vs calibrated; writes `runs/x-v1/result.json` and `errors.jsonl`.
 6. **Deploy**: `KEV_SERVE_SECRET=kev-serve-key KEV_SERVE_RUN=x-v1 modal deploy scripts/kev_modal.py`, then point your
    TypeSafe client's `base_url` at the printed URL (`references/deploy.md`).
+   At deploy time, `KEV_MAX_PENDING_ADMISSIONS` overrides the cap on queued and running async request preparation
+   (positive integer, default 64 per server), and `KEV_MAX_BODY_BYTES` overrides the HTTP body cap (default 4 MiB;
+   `0` disables it).
 7. **Tear down**: `modal run scripts/kev_modal.py::teardown --everything --yes`.
 
 Iterate between 3 and 5: read `errors.jsonl`, tighten the labelling rules in the spec, add records, retrain as `x-v2`,
@@ -78517,6 +78635,12 @@ KEV_SERVE_SECRET=kev-serve-key KEV_SERVE_RUN=x-v1 modal deploy scripts/kev_modal
 
 Prints the URL of a TypeSafe System One endpoint (`POST /v1/systemone`, `GET /v1/models`) serving calibrated
 probabilities in bf16 on an L4 (0.8B/4B; `KEV_SERVE_GPU=A100-80GB` for 9B), scaling to zero after 5 idle minutes.
+
+Set `KEV_MAX_PENDING_ADMISSIONS` at deploy time to a positive integer to cap queued and running async request preparation
+(including tokenization) per server; excess requests get HTTP 503. Set `KEV_MAX_BODY_BYTES` to limit HTTP request bodies
+in bytes; oversized bodies get HTTP 413, and `0` disables the cap. If unset, Kev defaults to 64 pending admissions and a
+4 MiB body cap.
+
 Then change the user's existing client: TypeSafe SDK -> `base_url=URL, api_key=<key>, model="kev-latest"`; AI SDK or
 raw HTTP -> post the same body to `URL/v1/systemone` with `Authorization: Bearer <key>`. Instructions and option names
 must match training. Confirm with `evaluate --remote URL` (needs `KEV_REMOTE_API_KEY`). Details, local serving
@@ -79609,7 +79733,9 @@ kev.benchmark / kev.serve code the released checkpoints were built and measured 
 volume `kev-finetune-runs` under /runs/<name> (names are immutable: a new attempt needs a new name); base weights are
 cached on `kev-hf-cache`. Environment (read at launch time): KEV_GPU (training GPU, default H100), KEV_SERVE_GPU (default L4;
 L40S for the 4B under load, H100 or L40S for the 9B), KEV_SERVE_RUN (run name on the volume or a Hub id), KEV_SERVE_SECRET (Modal secret holding
-KEV_API_KEY for bearer auth, read by kev.serve itself), KEV_HF_SECRET (Modal secret holding HF_TOKEN, needed by publish), KEV_APP_NAME, KEV_REF.
+KEV_API_KEY for bearer auth, read by kev.serve itself), KEV_HF_SECRET (Modal secret holding HF_TOKEN, needed by publish),
+KEV_APP_NAME, KEV_REF, KEV_MAX_PENDING_ADMISSIONS (positive limit on queued or running async request preparation,
+default 64), and KEV_MAX_BODY_BYTES (HTTP request body limit, default 4 MiB; 0 disables it).
 """
 import json
 import os
@@ -79624,8 +79750,9 @@ import modal
 # Launch-time settings that the container must see identically: they travel in the image env (names only, never secret
 # values). The module is re-evaluated inside the container, and a Secret list or a served run that differs there either
 # fails the container ("Function has N dependencies but got M") or serves the wrong model.
-SETTINGS = {"KEV_APP_NAME": "kev-finetune", "KEV_REF": "63cb7e57b5dfb017908c10b32267e6c01f8bba97", "KEV_SERVE_RUN": "jaredpalmer/kev-4b", "KEV_HF_SECRET": "", "KEV_SERVE_SECRET": ""}
+SETTINGS = {"KEV_APP_NAME": "kev-finetune", "KEV_REF": "4f35de8bd3d90552eb02b69e78e6717b693e3616", "KEV_SERVE_RUN": "jaredpalmer/kev-4b", "KEV_HF_SECRET": "", "KEV_SERVE_SECRET": ""}
 SETTINGS = {k: os.environ.get(k, v) for k, v in SETTINGS.items()}
+SETTINGS.update({k: os.environ[k] for k in ("KEV_MAX_PENDING_ADMISSIONS", "KEV_MAX_BODY_BYTES") if k in os.environ})
 APP_NAME, KEV_REF, SERVE_RUN = SETTINGS["KEV_APP_NAME"], SETTINGS["KEV_REF"], SETTINGS["KEV_SERVE_RUN"]
 KEV_REPO = "https://github.com/jaredpalmer/kev.git"
 KEV_ROOT = "/kev"
@@ -86403,6 +86530,57 @@ def test_panel_exclusions_leave_both_sides_alike(tmp_path):
     assert rounds.readout({**spec, "rule": {**spec["rule"], "panels": {"main": {k: v for k, v in spec["rule"]["panels"]["main"].items() if k not in rounds.EXCLUDE_KEYS}}}}, tmp_path)["arms"]["x-wise"]["panels"]["main"]["n"] == 120
 
 
+def test_versus_uses_the_same_scored_cohort_and_drop_ids_as_the_panel(tmp_path):
+    """A panel's `versus` reference drops unknowable rows and `drop_ids` alongside `panel_filter`, matching `Side.panel` and
+    `paired_bootstrap`, so `candidate - delta` equals `reference` and duplicated dropped ids do not abort the comparison."""
+    spec = _excluding_round(tmp_path)
+    unk = _rows(tmp_path, "runs/unk", [f"u/{i}" for i in range(20)], 14, source="unknowable")
+    for r in unk: r.update(p=[0.0, 0.0, 1.0], label=0)   # all wrong if scored: drags an unfiltered reference down
+    ref = _rows(tmp_path, "runs/ref-main", [f"m/{i}" for i in range(80)], 15)
+    for i, r in enumerate(ref): r.update(source="abcd"[i % 4], task="abcd"[i % 4] + ("2" if i % 8 == 7 else "1" if i % 4 == 3 else ""))
+    write_json(tmp_path / "runs/ref-main/rows.json", ref + unk)
+    for d in ("runs/p-main", "runs/r99-x-trained-main", "runs/r99-x-wise-main"):
+        write_json(tmp_path / d / "rows.json", read_json(tmp_path / d / "rows.json") + unk)
+    spec["rule"]["panels"]["main"].update(reads=["main"], metrics=["acc", "brier"], versus={"ref": "runs/ref-main"})
+    spec["rule"]["criteria"] = {"acc": {"left": "main.acc.lower", "op": ">", "right": -1}}   # temperature-free: no Brier criterion on a pooled read
+
+    main = rounds.readout(spec, tmp_path)["arms"]["x-wise"]["panels"]["main"]
+    for m in ("acc", "brier"):
+        assert main[m]["candidate"] - main["versus"]["ref"][m]["delta"] == pytest.approx(main["versus"]["ref"][m]["reference"])
+
+    spec["drop_ids"] = ["m/9"]   # a single dropped id in source b: dropped on both sides and on versus, so pairing still holds
+    single = rounds.readout(spec, tmp_path)["arms"]["x-wise"]["panels"]["main"]
+    assert single["n"] == main["n"] - 1
+
+    for d in ("runs/p-main", "runs/r99-x-trained-main", "runs/r99-x-wise-main", "runs/ref-main"):
+        rows = read_json(tmp_path / d / "rows.json")
+        dup = next(r for r in rows if r["id"] == "m/5")   # source b, kept by panel_filter unless listed in drop_ids
+        write_json(tmp_path / d / "rows.json", rows + [dict(dup)])
+    spec["drop_ids"] = ["m/5", "m/9"]   # one duplicated id and one single id, both in source b
+    dropped = rounds.readout(spec, tmp_path)["arms"]["x-wise"]["panels"]["main"]
+    assert dropped["n"] == main["n"] - 2
+    for m in ("acc", "brier"):
+        assert dropped[m]["candidate"] - dropped["versus"]["ref"][m]["delta"] == pytest.approx(dropped["versus"]["ref"][m]["reference"])
+
+
+def test_round_29_devtest_versus_drops_duplicated_devtools_ids():
+    """Round 29's `confirm.tests` `devtest` panel compares against committed `runs/r27c-9b-cand-devtest`, which carries both
+    copies of `codereviewer/cls-test/19245` listed in `drop_ids`."""
+    r29 = rounds.load(ROOT / "experiments/rounds/r29.json")
+    r27_devtest = read_json(ROOT / "runs/r27-verdict/9b-tests.json")["panels"]["devtest"]
+    panel_spec = r29["confirm"]["tests"]["panels"]["devtest"]
+    cand = rounds.Side(None, {"devtest": "runs/r27c-9b-cand-devtest"}, ROOT, r29["drop_ids"],
+                       pool=rounds.Pool(["runs/r27-9b-r18a-r3cal", "runs/r18-9b-joint-lr2e5-v9"],
+                                        {"runs/r18-9b-joint-lr2e5-v9": ["mmlu_pro"], "runs/r27-9b-r18a-r3cal": r29["temperature"]["sources"]["r3cal"]},
+                                        ["runs/r18-9b/00-trial-0/transfer"]))
+    parent = rounds.Side("runs/night2-9b-du/00-trial-0", {"devtest": "runs/r27c-9b-parent-devtest"}, ROOT, r29["drop_ids"])
+    report = rounds.compare(cand, parent, {"panels": {"devtest": panel_spec}, "criteria": {}})
+    devtest = report["panels"]["devtest"]
+    assert devtest["n"] == r27_devtest["n"] == 771 and devtest["excluded"] == r27_devtest["excluded"] == 300
+    assert devtest["versus"]["kev-9b-v2"]["acc"]["reference"] == r27_devtest["acc"]["candidate"]
+    assert devtest["versus"]["kev-9b-v2"]["acc"]["delta"] == 0.0
+
+
 def test_an_exclude_file_is_checked_against_its_hash_and_may_be_absent(tmp_path):
     """A private exclusion list is registered by its sha256: a changed file is refused; an absent one (no access) leaves the
     arm incomplete and is listed like absent rows, never silently ignored."""
@@ -87014,6 +87192,35 @@ def test_modal_direct_server_uses_native_concurrency_and_application_auth(monkey
 def test_modal_direct_server_requires_a_routing_region(monkeypatch):
     with pytest.raises(SystemExit, match="set KEV_REGION"):
         modal_deployment(monkeypatch, KEV_FLASH="1")
+
+
+@pytest.mark.parametrize("script", ["kev-deploy/scripts/kev_serve.py", "kev-finetune/scripts/kev_modal.py"])
+@pytest.mark.parametrize("limits", [
+    {},
+    {"KEV_MAX_PENDING_ADMISSIONS": "3", "KEV_MAX_BODY_BYTES": "16384"},
+    {"KEV_MAX_BODY_BYTES": "0"},
+    {"KEV_MAX_PENDING_ADMISSIONS": "1"},
+], ids=["unset", "both-set", "body-limit-disabled", "admissions-only"])
+def test_modal_image_serving_limits(monkeypatch, script, limits):
+    import modal
+    import runpy
+
+    limit_names = ("KEV_MAX_PENDING_ADMISSIONS", "KEV_MAX_BODY_BYTES")
+    for key in (*limit_names, "KEV_FLASH", "KEV_MODEL"):
+        monkeypatch.delenv(key, raising=False)
+    for key, value in limits.items():
+        monkeypatch.setenv(key, value)
+
+    image_env = {}
+    original_env = modal.Image.env
+
+    def record_env(self, vars):
+        image_env.update({key: vars[key] for key in limit_names if key in vars})
+        return original_env(self, vars)
+
+    monkeypatch.setattr(modal.Image, "env", record_env)
+    runpy.run_path(str(ROOT / "skills" / script))
+    assert image_env == limits
 
 
 def record(state, dept="billing", urgent=True, level=1):
@@ -88218,6 +88425,129 @@ def request(words, instructions="which team"):
             "questions": {"team": {"type": "choice", "instructions": instructions, "criteria": {"billing": None, "shipping": None, "refund": None}}}}
 
 
+@pytest.mark.parametrize("limit", ["0", "-1"])
+def test_serve_invalid_admission_limit(tiny_model, monkeypatch, limit):
+    from kev import serve
+    tok, model = tiny_model
+    monkeypatch.setenv("KEV_MAX_PENDING_ADMISSIONS", limit)
+    with pytest.raises(ValueError, match="KEV_MAX_PENDING_ADMISSIONS"):
+        serve.Server(SimpleNamespace(release_date=lambda: "2026-01-01"), tok, model, "cpu").close()
+
+
+@pytest.fixture
+def admission_server(tiny_model, monkeypatch):
+    from kev import serve
+    tok, model = tiny_model
+    monkeypatch.setenv("KEV_MAX_PENDING_ADMISSIONS", "1")
+    monkeypatch.setattr(serve, "API_KEY", "")
+    s = serve.Server(SimpleNamespace(release_date=lambda: "2026-01-01"), tok, model, "cpu")
+    monkeypatch.setattr(serve, "server", lambda: s)
+    yield s
+    s.close()
+
+
+@pytest.mark.parametrize("action", ["progress", "cancel", "shutdown", "overload"])
+def test_serve_pending_admission(admission_server, monkeypatch, action):
+    """Stop the first encode. The loop can still run, cancel, close or turn away another request."""
+    import asyncio, threading
+    import httpx
+    from kev import serve
+    s, admit = admission_server, serve.admit
+    release = threading.Event()
+
+    async def exercise():
+        loop, entered = asyncio.get_running_loop(), asyncio.Event()
+
+        def paused(*args, **kwargs):
+            loop.call_soon_threadsafe(entered.set)
+            if not release.wait(5): raise AssertionError("event loop did not advance during admission")
+            return admit(*args, **kwargs)
+
+        monkeypatch.setattr(serve, "admit", paused)
+        req = SystemOneRequest(**request(2))
+        task = asyncio.create_task(s.answer_async(req))
+        try:
+            await asyncio.wait_for(entered.wait(), 10)
+            if task.done(): await task
+            if action == "shutdown":
+                s.close()
+                with pytest.raises(serve.HTTPException) as stopped: await s.answer_async(req)
+                assert stopped.value.status_code == 503 and stopped.value.detail == "the server is stopping"
+            elif action in ("cancel", "overload"):
+                if action == "cancel":
+                    task.cancel()
+                    with pytest.raises(asyncio.CancelledError): await task
+                async with httpx.AsyncClient(transport=httpx.ASGITransport(app=serve.app), base_url="http://test") as client:
+                    r = await asyncio.wait_for(client.post("/v1/systemone", json=request(1)), 2)
+                    assert r.status_code == 503 and r.json()["detail"]
+        finally:
+            release.set()
+        if action == "shutdown":
+            with pytest.raises(serve.HTTPException) as stopped: await asyncio.wait_for(task, 5)
+            assert stopped.value.status_code == 503
+        elif action != "cancel":
+            assert (await asyncio.wait_for(task, 10))["answers"]
+
+    asyncio.run(exercise())  # waits for any encode still running after cancellation
+    assert s.batched_requests == (0 if action in ("cancel", "shutdown") else 1)
+    assert s.queue.empty()
+    if action == "cancel":
+        monkeypatch.setattr(serve, "admit", admit)
+        assert asyncio.run(s.answer_async(SystemOneRequest(**request(1))))["answers"]
+        assert s.batched_requests == 1
+
+
+def test_serve_stopped_skips_preparation(admission_server, monkeypatch):
+    import asyncio
+    from kev import serve
+    admission_server.close()
+    monkeypatch.setattr(serve, "prepare", lambda req: pytest.fail("prepared a request after shutdown"))
+    with pytest.raises(serve.HTTPException) as stopped:
+        asyncio.run(admission_server.answer_async(SystemOneRequest(**request(1))))
+    assert stopped.value.status_code == 503
+
+
+def test_serve_cancel_queued_request(admission_server, monkeypatch):
+    """Cancel the second request while the first owns the model. A third request still gets an answer."""
+    import asyncio, threading
+    s = admission_server
+    run, put = s.model.probs_batch, s.queue.put
+    release = threading.Event()
+
+    async def exercise():
+        loop, busy, queued = asyncio.get_running_loop(), asyncio.Event(), asyncio.Event()
+
+        def paused(*args):
+            loop.call_soon_threadsafe(busy.set)
+            assert release.wait(10)
+            return run(*args)
+
+        def enqueue(item):
+            put(item)
+            loop.call_soon_threadsafe(queued.set)
+
+        monkeypatch.setattr(s.model, "probs_batch", paused)
+        req = SystemOneRequest(**request(2))
+        first = asyncio.create_task(s.answer_async(req))
+        try:
+            await asyncio.wait_for(busy.wait(), 5)
+            monkeypatch.setattr(s.queue, "put", enqueue)
+            second = asyncio.create_task(s.answer_async(req))
+            await asyncio.wait_for(queued.wait(), 5)
+            second.cancel()
+            with pytest.raises(asyncio.CancelledError): await second
+            queued.clear()
+            third = asyncio.create_task(s.answer_async(req))
+            await asyncio.wait_for(queued.wait(), 5)
+        finally:
+            release.set()
+        await asyncio.wait_for(first, 10)
+        assert (await asyncio.wait_for(third, 10))["answers"]
+
+    asyncio.run(exercise())
+    assert s.batched_requests == 2
+
+
 def test_serve_refuses_an_over_length_state(tiny_serve):
     """The default: a state one token over the limit is a 422 that says how long it is, the limit, and how to fix it
     (the TypeSafe SDKs raise it as TypeSafeUnprocessableEntityError with this text: tests/test_api.py)."""
@@ -88278,6 +88608,145 @@ def test_serve_date_facts_refuses_too_many_dates(tiny_serve, monkeypatch):
     state = " ".join((date(2026, 1, 1) + timedelta(days=i)).isoformat() for i in range(129))
     code, body = tiny_serve({**request(2), "state": state})
     assert code == 422 and "more than 128 distinct dates" in body["detail"] and "token limit" not in body["detail"]
+
+
+def test_serve_refuses_oversized_body_before_parsing(tiny_model, monkeypatch):
+    """The default 4 MiB body cap refuses oversized HTTP bodies with 413 before JSON parsing or tokenization
+    (declared Content-Length, missing Content-Length, and under-declared Content-Length), keeps the detail envelope
+    and response headers, and lets bearer auth reject unauthenticated callers first."""
+    import asyncio, json, re
+    from fastapi.testclient import TestClient
+    from kev import serve
+    tok, model = tiny_model
+    s = serve.Server(SimpleNamespace(release_date=lambda: "2026-01-01"), tok, model, "cpu")
+    try:
+        monkeypatch.setattr(serve, "server", lambda: s)
+        reached = []
+        orig_prepare, orig_admit = serve.prepare, serve.admit
+        def spy_prepare(req):
+            reached.append("prepare")
+            return orig_prepare(req)
+        def spy_admit(*a, **kw):
+            reached.append("admit")
+            return orig_admit(*a, **kw)
+        monkeypatch.setattr(serve, "prepare", spy_prepare)
+        monkeypatch.setattr(serve, "admit", spy_admit)
+
+        limit = 4 * 1024 * 1024
+        base = json.dumps(request(1)).encode()
+        at_limit = base + b" " * (limit - len(base))
+        over_limit = at_limit + b" "
+        assert len(at_limit) == limit and len(over_limit) == limit + 1
+
+        with TestClient(serve.app) as client:
+            ok = client.post("/v1/systemone", content=at_limit, headers={"content-type": "application/json"})
+            assert ok.status_code == 200 and reached == ["prepare", "admit"]
+            reached.clear()
+
+            # Declared Content-Length over 4 MiB -> 413 without parsing or admission, preserving envelope & headers.
+            r = client.post("/v1/systemone", content=over_limit,
+                            headers={"content-type": "application/json", "origin": "https://example.com", "x-typesafe-request-id": "req-cap-1"})
+            assert r.status_code == 413 and "KEV_MAX_BODY_BYTES" in r.json()["detail"]
+            assert r.headers["x-typesafe-request-id"] == "req-cap-1"
+            assert re.fullmatch(r"app;dur=\d+\.\d", r.headers["server-timing"])
+            assert r.headers["access-control-allow-origin"] == "*"
+            assert reached == []
+
+            # Chunked stream (no Content-Length) over 4 MiB -> 413 with the same envelope and headers.
+            half = b" " * (limit // 2)
+            rc = client.post("/v1/systemone", content=iter((base, half, half)),
+                             headers={"content-type": "application/json", "origin": "https://example.com"})
+            assert rc.status_code == 413 and "detail" in rc.json()
+            assert rc.headers["x-typesafe-request-id"] and re.fullmatch(r"app;dur=\d+\.\d", rc.headers["server-timing"])
+            assert rc.headers["access-control-allow-origin"] == "*"
+            assert reached == []
+
+            # Bearer auth runs outside the body cap: unauthenticated callers get 401, authenticated ones get 413.
+            monkeypatch.setattr(serve, "API_KEY", "secret-key")
+            ra = client.post("/v1/systemone", content=over_limit, headers={"content-type": "application/json"})
+            assert ra.status_code == 401 and reached == []
+            rb = client.post("/v1/systemone", content=over_limit,
+                             headers={"content-type": "application/json", "authorization": "Bearer secret-key"})
+            assert rb.status_code == 413 and reached == []
+            monkeypatch.setattr(serve, "API_KEY", None)
+
+        # Direct ASGI check: both missing Content-Length and under-declared Content-Length stop reading on chunk 2
+        # (chunk 3 is never pulled) and return 413 without invoking prepare/admit.
+        for extra_headers in ([], [(b"content-length", b"64")]):
+            chunks = iter([
+                {"type": "http.request", "body": base + b" " * (limit // 2), "more_body": True},
+                {"type": "http.request", "body": b" " * (limit // 2), "more_body": True},
+                {"type": "http.request", "body": b" ", "more_body": False},
+            ])
+            pulled, sent = 0, []
+            async def fake_receive():
+                nonlocal pulled
+                pulled += 1
+                return next(chunks)
+            async def fake_send(msg):
+                sent.append(msg)
+            scope = {"type": "http", "asgi": {"version": "3.0"}, "http_version": "1.1", "method": "POST",
+                     "scheme": "http", "path": "/v1/systemone", "raw_path": b"/v1/systemone", "query_string": b"",
+                     "headers": [(b"content-type", b"application/json"), (b"x-typesafe-request-id", b"req-stream"), *extra_headers]}
+            asyncio.run(serve.app(scope, fake_receive, fake_send))
+            start = next(m for m in sent if m["type"] == "http.response.start")
+            resp_headers = {k.decode(): v.decode() for k, v in start["headers"]}
+            resp_body = json.loads(b"".join(m.get("body", b"") for m in sent if m["type"] == "http.response.body"))
+            assert pulled == 2 and start["status"] == 413 and "detail" in resp_body
+            assert resp_headers["x-typesafe-request-id"] == "req-stream"
+            assert re.fullmatch(r"app;dur=\d+\.\d", resp_headers["server-timing"])
+            assert reached == []
+    finally:
+        s.close()
+
+
+def test_serve_max_body_bytes_env_var():
+    """KEV_MAX_BODY_BYTES sets a custom byte limit and 0 disables the default 4 MiB cap."""
+    import os, subprocess, sys
+
+    custom = (
+        "import asyncio, json\n"
+        "from fastapi.testclient import TestClient\n"
+        "from kev import serve\n"
+        "at = b'{\"x\":\"' + b'a' * 248 + b'\"}'\n"
+        "over = at + b' '\n"
+        "assert len(at) == 256 and len(over) == 257\n"
+        "with TestClient(serve.app) as client:\n"
+        "    assert client.post('/v1/systemone', content=at, headers={'content-type': 'application/json'}).status_code == 422\n"
+        "    r = client.post('/v1/systemone', content=over, headers={'content-type': 'application/json'})\n"
+        "    assert r.status_code == 413 and '256 bytes' in r.json()['detail']\n"
+        "    rc = client.post('/v1/systemone', content=iter((b'{' + b' ' * 150, b' ' * 150, b'}')), headers={'content-type': 'application/json'})\n"
+        "    assert rc.status_code == 413 and '256 bytes' in rc.json()['detail']\n"
+        "chunks = iter([\n"
+        "    {'type': 'http.request', 'body': b'{' + b' ' * 150, 'more_body': True},\n"
+        "    {'type': 'http.request', 'body': b' ' * 150, 'more_body': True},\n"
+        "    {'type': 'http.request', 'body': b'}', 'more_body': False},\n"
+        "])\n"
+        "pulled, sent = [0], []\n"
+        "async def recv():\n"
+        "    pulled[0] += 1\n"
+        "    return next(chunks)\n"
+        "async def send(m): sent.append(m)\n"
+        "scope = {'type': 'http', 'asgi': {'version': '3.0'}, 'http_version': '1.1', 'method': 'POST',\n"
+        "         'scheme': 'http', 'path': '/v1/systemone', 'raw_path': b'/v1/systemone', 'query_string': b'',\n"
+        "         'headers': [(b'content-type', b'application/json'), (b'content-length', b'10')]}\n"
+        "asyncio.run(serve.app(scope, recv, send))\n"
+        "assert pulled[0] == 2 and any(m.get('status') == 413 for m in sent)\n"
+    )
+    root = Path(__file__).resolve().parents[1]
+    res = subprocess.run([sys.executable, "-c", custom], cwd=root, env={**os.environ, "KEV_MAX_BODY_BYTES": "256"}, capture_output=True, text=True)
+    assert res.returncode == 0, res.stderr
+
+    disabled = (
+        "from fastapi.testclient import TestClient\n"
+        "from kev import serve\n"
+        "body = b'{\"x\":1}' + b' ' * (4 * 1024 * 1024)\n"
+        "with TestClient(serve.app) as client:\n"
+        "    r = client.post('/v1/systemone', content=body, headers={'content-type': 'application/json'})\n"
+        "    assert r.status_code == 422\n"
+    )
+    res0 = subprocess.run([sys.executable, "-c", disabled], cwd=root, env={**os.environ, "KEV_MAX_BODY_BYTES": "0"}, capture_output=True, text=True)
+    assert res0.returncode == 0, res0.stderr
 
 
 def test_serve_models_card_reports_the_state_limit(tiny_model, monkeypatch):
