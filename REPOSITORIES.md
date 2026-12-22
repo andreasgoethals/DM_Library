@@ -35,7 +35,7 @@ code snapshots and need not equal the dates of the filed papers.
 | [LiquidD1_Omni600M.txt](repositories/LiquidD1_Omni600M.txt) | [LiquidAI/d1-omni-600M](https://huggingface.co/LiquidAI/d1-omni-600M) | Encoder-based text/image/audio decisions | 02b55d7076f1 | 9 | LFM Open License v1.0 |
 | [PerplexityDecider.txt](repositories/PerplexityDecider.txt) | [perplexity-ai/pplx-decider-v1.1-27b](https://huggingface.co/perplexity-ai/pplx-decider-v1.1-27b) | Decision readout, training and data construction | 61eca6f0005b | 33 | Apache-2.0; NOTICE retained |
 | [AnyJev.txt](repositories/AnyJev.txt) | [nokia-applied-research/AnyJev](https://github.com/nokia-applied-research/AnyJev) | Training-free typed readout, order marginalization and selective prediction | 35311c589557 | 66 | Apache-2.0; third-party notices retained |
-| [StartLuxDecision.txt](repositories/StartLuxDecision.txt) | [StartLuxLabs/StartLux-Decision](https://github.com/StartLuxLabs/StartLux-Decision) | Instant/deliberative inference, readout controls and adaptation | d5131ecd586f | 136 | Apache-2.0 |
+| [StartLuxDecision.txt](repositories/StartLuxDecision.txt) | [StartLuxLabs/StartLux-Decision](https://github.com/StartLuxLabs/StartLux-Decision) | Instant/deliberative inference, readout controls and adaptation | d5131ecd586f | 136 | Code Apache-2.0, weights CC BY-NC 4.0 |
 | [TabJev.txt](repositories/TabJev.txt) | [official source](https://github.com/edamame-labs/tab-jev) | Feature extraction and tabular prediction | 5ee5d3bc929f | 20 | Apache-2.0 |
 | [Drex.txt](repositories/Drex.txt) | [official source](https://github.com/nace-ai/drex-decision-models) | Drex request specification and inference | 112f75b54e32 | 36 | See individual model licenses |
 | [Sieve.txt](repositories/Sieve.txt) | [official source](https://github.com/sthanika-ai/Sieve) | Sieve inference and evaluation | 3fbe1ddb78ac | 49 | Apache-2.0 |
@@ -91,7 +91,7 @@ trajectories are not part of the snapshot.
 ## `SearchJev.txt`
 
 **Identity:** Cao et al. (2026), *SearchJev: A Calibrated System-1 Model
-for Search Agents*, links [EvoScientist/SearchJev](https://arxiv.org/html/2610.05107v1).
+for Search Agents*, links [EvoScientist/SearchJev](https://github.com/EvoScientist/SearchJev).
 This release contains training and inference code, including the task schema.
 
 - `training/modeling.py` — `restricted_menu_logits` exposes candidate-restricted
@@ -110,7 +110,7 @@ averaging. This source archive alone does not reproduce trained checkpoints or s
 ## `SIIDecision.txt`
 
 **Identity:** the filed v2 of Duan et al. (2026), *General Decision Models:
-Benchmarking and Insights Beyond Jev*, identifies [SII-Decision](https://arxiv.org/html/2610.03935v2).
+Benchmarking and Insights Beyond Jev*, identifies [SII-Decision](https://github.com/amazingljy1206/SII-Decision).
 The earlier InnerJev URL redirects to this canonical GitHub repository; it is one
 implementation, so only one stable snapshot is registered.
 
@@ -130,7 +130,7 @@ contract. JEVal data and checkpoint files remain upstream.
 ## `JevBenchmarking.txt`
 
 **Identity:** Section 3.7 of Deußer et al. (2026), *Evaluating and Benchmarking
-the System One Model Jev*, gives this [official repository](https://arxiv.org/html/2609.37647v1).
+the System One Model Jev*, gives this [official repository](https://github.com/AppliedMachineLearning-Lab/jev-benchmarking).
 The snapshot retains the harness and analysis while excluding the large response
 archive and generated result tables.
 
@@ -284,7 +284,7 @@ and license notices. No training data, vocabulary or weights are downloaded.
 ## `AnyJev.txt`
 
 **Identity:** Zhang et al. (2026), *AnyJev Technical Report*, links the Nokia
-[official implementation](https://arxiv.org/html/2610.00831v1). It adds a substantial
+[official implementation](https://github.com/nokia-applied-research/AnyJev). It adds a substantial
 training-free alternative to the model-specific implementations already covered.
 
 - `anyjev/decider.py` — `Decider` connects prompt construction, backend scoring
@@ -310,9 +310,11 @@ not a release of a newly trained foundation model.
 
 ## `StartLuxDecision.txt`
 
+The repository licenses its code under Apache-2.0. The authors specify CC BY-NC 4.0 for the weights in Appendix A.4.
+
 **Identity:** Zhuang et al. (2026), *StartLux-Decision: AutoThink Decision Models
 with Reinforcement Learning for Calibrated Deliberative Decisions*, links the
-[official implementation](https://arxiv.org/html/2610.17309v1). It adds both
+[official implementation](https://github.com/StartLuxLabs/StartLux-Decision). It adds both
 instant and deliberative decision inference with multiple supported backends.
 
 - `startlux_decide/pipeline.py` — `Decider`, `Decision` and `default_controls`
@@ -345,14 +347,14 @@ System1Arena, Jeff, Tev1, H2OLightning, Kev and VLLMDecision2. Narrow study-spec
 supplements can be linked from paper summaries without adding another maintained
 dump; model websites and duplicative adapters do not qualify merely by existing.
 
-Rechecked against primary sources on **2026-10-20**:
+The filed *Typed Decision Models on Tabular Data* paper does not identify an author-owned implementation repository.
+
+The October coverage check and December follow-up distinguish three releases.
 
 Li et al. (2026), *JEV-as-a-Judge: Accept When Confident, Escalate When Unsure*,
 describes a supplementary reproduction package in
-[the filed v5 paper](https://arxiv.org/html/2609.26550v5).
-The [author project repository](https://github.com/yubol-bobo/jev-as-a-judge)
-and its README identify it as a static website with a manuscript and figures;
-they do not supply the experimental implementation or the anonymous supplement.
+[Appendix Q of the filed v6 paper](https://arxiv.org/abs/2609.26550v6).
+On 22 December 2026 the [author project repository](https://github.com/yubol-bobo/jev-as-a-judge/tree/c2c823ea70ce5bc6a499ee28692cb75d9a6c35ef) contained a website, manuscript and figures. Its 14 tree entries included no experiment scripts or reproduction archive.
 The similarly named [RoundTable02 project](https://github.com/RoundTable02/Jev-as-a-judge)
 describes a different frozen pairwise-evaluation study, and
 [the third-party cascade scaffold](https://github.com/dataelvisliang/jev-as-a-judge-scaffold)
@@ -368,10 +370,10 @@ expose the released model's internals. TypeSafe's adapter similarly does not exp
 Jev internals. These are documented availability boundaries, not missing refresh
 registrations; the unsuccessful search is not proof that no future release exists.
 
-The owner-requested OpenAI, Inception, Upstage and Fastino sources document hosted
-decision endpoints. No official implementation or weight release for those exact
-decision models was verified on 23 October. General client SDKs are not substitutes
-for model internals. The Tev1 source snapshot's MIT notice likewise does not settle
+The 23 October check found hosted endpoints for OpenAI, Inception and Upstage
+without corresponding weight releases. Fastino also provides a downloadable
+[GLiDE-27B checkpoint](https://huggingface.co/fastino/GLiDE-27B). A client SDK
+alone does not document how a service implements a model. The Tev1 source snapshot's MIT notice likewise does not settle
 its unfinished weight license. See [DECISION_MODELS.md](DECISION_MODELS.md) for
 the model-level access distinctions, including Jeff's non-commercial weights.
 
@@ -427,7 +429,7 @@ Common decision requests, metrics and closed-loop environment protocols. Source 
 
 Jeff 1.1 includes the decision head and model wrapper in `src/jeff/head.py` and `src/jeff/model.py`. The supervised training recipe lives in `src/jeff/train.py`, the released configurations in `configs/train/`, and the optional second pass in `src/jeff/reasoning.py`. The overview table identifies the filed revision.
 
-The filed Typed Decision Models on Tabular Data PDF does not identify an author-owned implementation repository. This is an availability boundary, not evidence that no future release will appear. Jeff serves the separately released trained models; it should not be confused with the independently registered SII-Decision implementation.
+Jeff serves the separately released trained models; it should not be confused with the independently registered SII-Decision implementation.
 
 ## `Tev1.txt`
 

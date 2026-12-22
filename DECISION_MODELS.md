@@ -1,6 +1,6 @@
 # Decision models
 
-On **14 December 2026** the six additional checkpoint cards below were reviewed
+The FinJev entry reflects the paper revision of 19 December 2026. On **14 December 2026** the six additional checkpoint cards below were reviewed
 and the listed base rates for Jev, Solar Decide, GLiDE and OpenAI Decisions were
 rechecked. Other prices reflect the October and November reviews. The table covers
 systems that score supplied outcomes for classification, routing, ranking or
@@ -44,6 +44,7 @@ hardware and hosting still cost money.
 | pplx-decider family (v1.1 reference) | true | 2026-10-06 public v1.1 announcement; checkpoint committed 2026-10-05 privately | Perplexity AI | Nominal 27B; full stored tensors about 26.085B | [Card/code](https://huggingface.co/perplexity-ai/pplx-decider-v1.1-27b); [public announcement](https://community.perplexity.ai/t/pplx-decider-v1-1-27b-our-updated-open-weights-multimodal-decision-model-is-now-available/6286) | Text/JSON state and images | Typed choice/yes-no/score probabilities using the released readout | Configured positions 262,144; a validated end-to-end decision context at that length is not established by the card | Self-hosted; no universal token price | Apache-2.0; exact mask/head/temperature behavior is checkpoint-specific |
 | d1-3B and d1-omni-600M | false | 2026-10-07 open-weight release | Liquid AI | d1-3B: 3.12B; experimental omni: 587M | [Release](https://www.liquid.ai/blog/d1-open); [3B card](https://huggingface.co/LiquidAI/d1-3B); [omni card](https://huggingface.co/LiquidAI/d1-omni-600M) | Text/JSON and images; omni additionally supports text + audio | Choice, yes/no and ordinal-score probabilities in a forward pass | 3B: 32,768; omni: 16,384 combined positions, image mode cuts state/question text to 896 tokens; audio up to 30 s | Self-hosted weights; hosted d1 tariff not verified here | LFM Open License v1.0, including a commercial-revenue condition; not permissive open source under this table's definition |
 | Microsoft-Decision-1 | false | 2026-10-09 announcement | Microsoft | Qwen3.5-9B-derived; exact deployed total not disclosed | [Official announcement](https://commandline.microsoft.com/microsoft-decision-1-model-foundry/); [OpenRouter offering](https://openrouter.ai/microsoft/microsoft-decision-1) | State/context and fixed options/rubrics | Yes/no, choice, rating and rubric-based probability scores | OpenRouter offering: 32,768 tokens; verify separate Foundry deployment terms | OpenRouter: $0.042 / $0; this is the reseller's published offering, not a verified universal Foundry rate | Hosted through Foundry/OpenRouter; no public decision weights verified |
+| StartLux-Decision | false | Paper dated 2026-10-12 | StartLux Labs, Zhuang et al. | 0.8B to 27B | [Paper](https://arxiv.org/abs/2610.17309) · [Code](https://github.com/StartLuxLabs/StartLux-Decision) | Text and a question with candidate options | Option probabilities, with optional deliberation | Up to 26 option letters per group. Context varies by checkpoint | Self-hosted | Code Apache-2.0, weights CC BY-NC 4.0 (Appendix A.4) |
 | Jeff 1.0 and 1.1 | false | 1.0 report 2026-10-12, 1.1 report revision 2026-11-19 | Jonathan Geuter, Andrew Cheng and David Alvarez-Melis | Gemma 4 12B and 31B, Qwen3.5-4B and Qwen3.6-27B with decision heads | [Paper](https://arxiv.org/abs/2610.17205v2) · [Training and serving code](https://github.com/j-geuter/Jeff) · [1.1 model card](https://huggingface.co/jgeuter/Jeff-1.1-Large) | Text state, typed question and supplied options | Choice, yes/no or ordered-score probabilities. Version 1.1 can reason before returning them | 8,192 served tokens, up to 16 options | Self-hosted | Weights CC BY-NC 4.0, code Apache-2.0 |
 | Decisions API / GPT-6 Luna | false | 2026-10-06 public beta; 2026-10-22 general availability | OpenAI | Not disclosed | [GA release](https://openai.com/index/decisions-api/); [current guide](https://developers.openai.com/api/docs/guides/decisions); [pricing](https://developers.openai.com/api/docs/pricing) | Text, images, native JSON and supported conversation/tool history | Predicate probability, choice distribution/confidence, rubric score/distribution, or refusal | Up to 400 questions/request; numeric Decisions-specific token context not verified here | $0.10 / $0; cached input $0.01; cache writes charged at current Luna rates; regional/long-context multipliers may apply | Hosted dedicated `/v1/decisions` endpoint |
 | H2O-Lightning-4B | true | Public launch day unconfirmed; Hub repository created 2026-10-02 | H2O.ai | Nominal 4B; complete Hub tensors about 4.660B | [Model card/code](https://huggingface.co/h2oai/h2o-lightning-4b); [serving configuration](https://huggingface.co/h2oai/h2o-lightning-4b/blob/main/serve_config.json) | Text/JSON record and up to 4 images | Choice, P(yes), ordinal scores and probabilities | Documented engine 40,960 tokens; separate default state cap 32,000, with truncation; up to 255 options | Self-hosted; benchmark cost estimates are not a provider tariff | Apache-2.0 for this Qwen checkpoint |
@@ -85,12 +86,12 @@ calibration under a changed policy.
 
 The boolean describes the released decision artifact, not its base model.
 Tev1's Qwen base is Apache-2.0 while the fine-tuned weight license is pending.
-Jeff's source server is Apache-2.0 while its decision weights explicitly use
-[CC BY-NC 4.0](https://huggingface.co/jgeuter/Jeff-1.0-Large).
+Jeff and StartLux distinguish their Apache-2.0 implementation code from
+non-commercial weights. See the [Jeff 1.1 model card](https://huggingface.co/jgeuter/Jeff-1.1-Large)
+and [StartLux release](https://github.com/StartLuxLabs/StartLux-Decision).
 Liquid's weights are downloadable under the
 [LFM Open License](https://huggingface.co/LiquidAI/d1-3B/blob/main/LICENSE),
-which includes a commercial-revenue limitation. These three cases therefore
-remain `false` despite local-weight availability.
+which includes a commercial-revenue limitation. A local download alone does not qualify a model for a `true` rating.
 
 A `true` row still needs the exact checkpoint's notices and data provenance.
 It does not promise a fully reproducible training corpus, an independent
@@ -152,7 +153,7 @@ move independently of application code. Compare accuracy, probability quality,
 robustness, latency and total decision cost on the same representative requests;
 provider leaderboard positions are not a universal ordering of these models.
 
-All sixteen families have dedicated primary-source records in the selected
-Decision Models Zotero collection. Their citation keys and source-specific
-summaries are in [SUMMARIES.md](SUMMARIES.md). The broader collection also contains
+The Decision Models Zotero collection includes papers and release material.
+[SUMMARIES.md](SUMMARIES.md) gives the citation key for each source and
+distinguishes evaluations from developer claims. The broader collection also contains
 evaluation papers and inference methods; those are intentionally not model rows.

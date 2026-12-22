@@ -99,17 +99,17 @@ Provider records are linked by title in the first column; "card" denotes that re
 | Intern-Decision 0.8B/2B/4B (InternLM; [*Intern-Decision-4B*](SUMMARIES.md#web-x58irxca)) | Qwen3.5; vision tower frozen [ID] | Native LM-head logit before each masked placeholder, restricted to legal symbols [ID] | Causal | **Yes**, no answers fed between fields [ID] | Open | Post-hoc temperature scaling [ID] | Paper + card |
 | SearchJev 0.8B/4B (research) | Qwen3.5 + LoRA [SJ] | Single-token option labels via existing LM head [SJ] | Causal | n.d. | Code snapshot; weight release not established | Soft-target cross-entropy + Brier; held-out temperature per output type [SJ] | Paper |
 | SII-Decision 4B/27B (research) | Qwen3.5-4B / Qwen3.8-27B [GDM] | Backbone's single-token label readout [GDM] | Causal | n.d. | Open [GDM] | Reasoning-to-readout self-distillation with KL anchor; no gold labels [GDM] | Paper (authors' own benchmark) |
-| StartLux-Decision Instant / AutoThink 4B/9B/27B (research) | Qwen3.5 / Qwen3.8 [SL] | Option letter at final prompt position; ≤26 options, grouping beyond [SL] | Instant: bidirectional in full-attention layers; AutoThink: causal, gated reasoning [SL] | No: questions scored independently [SL] | Open [SL] | RLCD² decision-weighted proper-score reward; policy-aware calibration [SL] | Paper |
+| StartLux-Decision Instant / AutoThink 4B/9B/27B (research) | Qwen3.5 / Qwen3.8 [SL] | Option letter at final prompt position; ≤26 options, grouping beyond [SL] | Instant: bidirectional in full-attention layers; AutoThink: causal, gated reasoning [SL] | No: questions scored independently [SL] | CC BY-NC 4.0 weights [SL] | RLCD² decision-weighted proper-score reward; policy-aware calibration [SL] | Paper |
 | Jeff 1.1 (research) | Gemma 4 12B/31B, Qwen3.5-4B, Qwen3.6-27B [IJ] | Answer-letter head + LoRA, optional confidence-triggered reasoning [IJ] | Causal for 31B, bidirectional decision pass for the other three [IJ] | One question per forward pass (Appendix A) | Non-commercial weights | Per-type temperature scaling [IJ] | Paper and released code |
 | AnyJev (readout recipe) | Any frozen open LLM [AJ] | Restricted label logits, label-prior division, cyclic option rotations [AJ] | Unchanged | No: one prefill per rotation [AJ] | Code only; no new weights | Separately fitted temperature [AJ] | Paper |
 | LLM-as-Jev (readout + fine-tuning recipe) | Qwen3.5-4B, Qwen3-0.6B [LJ] | Joint likelihood of prefix-free numeric suffixes [LJ] | Unchanged | No | No verified code | KL-anchored listwise LoRA [LJ] | Paper |
-| FinJev (Yang et al., [*FinJev: A System One Model for Multi-Task Financial Risk Scoring*](SUMMARIES.md#finjev-a-system-one-model-for-multi-task-financial-risk-scoring)) | Clef-Flash 9B with LoRA | Clef decision head | Inherited from Clef-Flash | Binary and ordered risk questions | Downloadable adapter | Supervised probability losses, then queue rewards in the paper’s second stage | Paper and [release code](REPOSITORIES.md#finjev) |
+| FinJev (Yang et al., [*FinJev: A System One Model for Multi-Task Financial Risk Scoring*](SUMMARIES.md#finjev-a-system-one-model-for-multi-task-financial-risk-scoring)) | Clef-Flash 9B with LoRA | Clef decision head | Inherited from Clef-Flash | Yes. All questions for one financial case share a forward pass (§3.1) | Downloadable adapter | Supervised probability losses, then queue rewards in the paper’s second stage | Paper and [release code](REPOSITORIES.md#finjev) |
 | Clef / Clef-flash (Cloudflare; [*Introducing Clef: our open-source decision models, and new RL fine-tuning platform*](SUMMARIES.md#web-mwjhy75j)) | Qwen backbones, nominal 27B / 9B | Joint-schema head with option-specific evidence routing | Cross-field attention in head | Yes (provider) | Open | Smoothed cross-entropy + Brier; later RL objective | Provider claim + inference code |
 | Strands Decider 2B ([*Introducing Strands Decider 2B: a small, open source, decision model*](SUMMARIES.md#web-gi68ips2)) | Qwen3.5-2B torso | Pointer head (an earlier slot-head alternative was removed upstream in October) | Causal | n.d. | Open | Temperature fitted per question kind (code) | Provider claim + training code |
 | Decision 2.0 family (vLLM Semantic Router; [*Decision-2.0-Vega-27B*](SUMMARIES.md#web-bh58bep7)) | Size labels 0.6B–27B; Vega 29.37B actual | Candidate readout | n.d. | Yes: simultaneous choice, yes/no and score (card) | Open | n.d. | Model card + code |
 | d3-turbo (vLLM Semantic Router; [model card](SUMMARIES.md#web-4sx3r3c2)) | Nominal 27B, 26.09B stored tensors | Shared-state typed heads; choice, yes/no, ordinal score, box and track | Single state read (provider); exact mask checkpoint-specific | Yes | Apache-2.0 | Provider reports calibration; transfer unverified | Pinned model card |
 | Bespoke-Nimble-9B ([model card](SUMMARIES.md#web-qpqupnhn)) | Qwen3.5-9B + LoRA adapter | Field-by-field option scoring | Backbone-dependent | No shared multi-field pass | Apache-2.0 adapter; base required | Current card uses temperature 1.0, no fitted temperature | Pinned model card; evaluated in [AJ] |
-| SII-Decision-27B-Full ([model card](SUMMARIES.md#web-bv5nwe2l)) | Qwen3.8-27B; full-rank adaptation | Reasoning-distilled first-token option scores | Causal | Independent question scoring | Apache-2.0 | Single-checkpoint 58-benchmark score, not a multi-seed mean | Pinned model card; related research [GDM] |
+| SII-Decision-27B-Full ([model card](SUMMARIES.md#web-bv5nwe2l)) | Qwen3.8-27B; full-rank adaptation | Reasoning-distilled first-token option scores | Causal | Independent question scoring | Apache-2.0 | n.d. | Pinned model card, single checkpoint across 58 benchmarks. Related research [GDM] |
 | pplx-decider-v1.1-27b (Perplexity; [*pplx-decider-v1.1-27b*](SUMMARIES.md#web-de9kqqlx)) | Nominal 27B | Separate decision readout | Noncausal full-attention layers (card; also noted in [SL]) | n.d. | Open | One saved temperature | Model card + code |
 | H2O-Lightning-4B ([*H2O-Lightning-4B*](SUMMARIES.md#web-skwpxqtg)) | Qwen3.5-4B | Serving shim over choice, yes/no and score | One-way or two-way reading mode | n.d. | Open | Saved calibration plus yes/no adjustment | Model card + code |
 | d1-3B / d1-omni-600M (Liquid AI; [*Open d1: Edge decision models for text, vision, and audio*](SUMMARIES.md#web-4u52t7rc)) | Distinct backbones; omni is a 587M encoder | Decision head | Omni: encoder | n.d. | Downloadable, commercial-use condition | n.d. | Provider claim + inference code |
@@ -126,8 +126,9 @@ Provider records are linked by title in the first column; "card" denotes that re
 *Interpretation:* the open releases converge on a Qwen-family decoder with a
 restricted readout and a stored temperature; they differ mainly in head design,
 attention mask, how questions share a pass and how much task-family data they
-saw. None of the hosted systems discloses architecture, so differences between
-hosted and open models cannot be attributed to any of the five levers.
+saw. Microsoft names the Qwen3.5-9B backbone of its hosted model. The hosted
+services disclose too little about the other design choices and training data
+to isolate the source of a performance difference.
 
 ## Timeline & lineage
 
@@ -310,8 +311,7 @@ distribution.
 
 **Calibration under shift and after selection.** Cao et al. 2026 (*SearchJev: A Calibrated System-1 Model for Search Agents*) train against soft targets
 with proper-scoring losses; held-out families keep accuracy while calibration
-worsens (Table 5). The v2 one-hot ablation slightly improves mean ID ECE;
-soft targets improve some OOD accuracies but worsen rewriting ECE. Proper-scoring
+worsens (Table 5). In v3, the one-hot variant has lower mean in-distribution ECE (Table 3). Soft targets improve some out-of-distribution accuracies but worsen rewriting ECE. Proper-scoring
 training alone therefore does not establish uniformly better calibration. Zhuang et al. 2026 (*StartLux-Decision: AutoThink Decision
 Models with Reinforcement Learning for Calibrated Deliberative Decisions*) show
 that selection and routing shift confidence–accuracy gaps, and policy-aware
@@ -333,7 +333,7 @@ repeat-noise floor), 0.293 for first-token Qwen3.8-27B and 0.122 for its
 verbalized probabilities; Jev's three single-label yes/no probabilities sum to
 about 1.14. Rafe and Das 2026 (*Benchmarking System One decision models against
 trained classifiers and language models for automated decision gates*) show that
-a statistically guaranteed 5% risk leaves Jev only 0.528 coverage, and that an
+a 5% risk bound covers 52.8% of CLINC-150 and 8.3% of typed-decisions, and that an
 in-scope risk target does not reject out-of-scope inputs.
 
 *Interpretation:* record the probability object, task mixture, aggregation,
@@ -350,7 +350,7 @@ A third test asks which cases the user actually keeps. In [Evaluating Jev-Style 
 
 ### When the evidence is missing
 
-What if the correct answer is absent from the menu? Churilova and Sergazinov (2026), [*Under Insufficient Evidence, Decision Models Become Confidently Wrong, and a Decision Sink Fixes It*](SUMMARIES.md#under-insufficient-evidence-decision-models-become-confidently-wrong-and-a-decision-sink-fixes-it), give the model an explicit way to decline. Relative preferences among the original answers can remain strong even after the supporting passage disappears. The new option lets the model signal that loss without making all the original answers equally likely.
+What happens when the evidence needed to choose an answer disappears but the options stay the same? Churilova and Sergazinov (2026), [*Under Insufficient Evidence, Decision Models Become Confidently Wrong, and a Decision Sink Fixes It*](SUMMARIES.md#under-insufficient-evidence-decision-models-become-confidently-wrong-and-a-decision-sink-fixes-it), give the model an explicit way to decline. Relative preferences among the original answers can remain strong even after the supporting passage disappears. The new option lets the model signal that loss without making all the original answers equally likely.
 
 This changes how to evaluate a confidence gate. On intact documents the original answers retain nearly the same accuracy when the sink is ignored, yet a system that honors the winning option would defer 10–21% of these cases. Report how many answerable requests proceed, how many unsupported answers slip through and what review costs. A lower confident-error rate alone cannot settle the choice of threshold.
 
@@ -405,7 +405,7 @@ BrowseComp-Plus questions, hybrids with SearchJev-4B reach 54% versus 45% for
 System 2 alone and 46% for a Jev 1.13 hybrid, at far lower active time. The
 SearchJev runs record no explicit short-decision fallback calls, so the gain does
 not isolate the confidence gate, whose threshold is specified as 0.8
-(Table 10). The v2 component ablations attribute the largest observed accuracy
+(Table 10). In v3, the component comparisons in Table 4 show the largest accuracy
 drops to replacing sufficiency (30 and 10 points at 0.8B/4B); differences from
 replacing post-hoc verification reflect stochastic reruns, not a causal verification
 effect. Duan et al. 2026 (*General Decision Models:
@@ -505,7 +505,7 @@ the evidence and its limits.
 | Stable taxonomy with labelled training data | Fine-tuned classifier | Rafe and Das 2026 (*Benchmarking System One decision models against trained classifiers and language models for automated decision gates*): DeBERTa-v3-large most accurate on every labelled task but one. Sharma et al. 2026 (*TypedBench: A Benchmark for Calibration, Framing Sensitivity, and Cost in System One Decision Models*): per-question DistilBERT reaches 1.000 on a rule-derived priority task. Not a supervision-matched architecture test |
 | No labels, evidence in the input, bounded options, high volume or tight latency | Decision model | Duan et al. 2026 (*General Decision Models: Benchmarking and Insights Beyond Jev*): decision models lead on long-context and document tasks. Chen et al. 2026 (*System1-Arena: Which Decisions Can Be Left to System 1?*): best System-1 models match fast closed LLMs on static accuracy with better Brier scores at about one-quarter of the latency. Zhang et al. 2026 (*Typed Decision Models on Tabular Data*): comparable accuracy at lower cost |
 | Answer must be derived: computation, code, expert knowledge, forecasting | Reasoning LLM, or a decision model with gated reasoning | Li et al. 2026 (*JEV-as-a-Judge: Accept When Confident, Escalate When Unsure*): Jev trails GPT-6 by 7–28 points on derived verdicts. Duan et al.: 3–6 points behind in medicine, finance and law. Chen et al.: reasoning LLM most accurate at about 70× a fast LLM's cost. Zhuang et al. 2026 (*StartLux-Decision: AutoThink Decision Models with Reinforcement Learning for Calibrated Deliberative Decisions*) and Li and Wagle 2026 (*LLM-as-Jev: LLMs Are Already Jev-Style Decision Models -- When and How to Fine-Tune Them*): reasoning lifts decision accuracy substantially |
-| Mixed easy and hard traffic | Confidence cascade with a threshold frozen on separate data | Li et al.: frozen and prospective cascades match or beat the fallback at lower cost. Rafe and Das: an intent-trained first stage escalating to Gemma-4-31B matches Gemma at about Jev's price. Zhu et al. 2026 (*Intern-Decision: Efficient Multimodal Decision Making with Autoregressive Masked Language Modeling*): one handoff point is two items worse than the large model but faster. Sharma et al.: uncertain answers can be spread across nearly all requests, so per-answer savings may not become per-request savings |
+| Mixed easy and hard traffic | Confidence cascade with a threshold frozen on separate data | Li et al. beat GPT-6 on the pooled frozen test but trailed on JudgeBench alone. With thresholds set per workload, the prospective test matched GPT-6 at lower cost. Rafe and Das: an intent-trained first stage escalating to Gemma-4-31B matches Gemma at about Jev's price. Zhu et al. 2026 (*Intern-Decision: Efficient Multimodal Decision Making with Autoregressive Masked Language Modeling*): one handoff point is two items worse than the large model but faster. Sharma et al.: uncertain answers can be spread across nearly all requests, so per-answer savings may not become per-request savings |
 | Multi-step or closed-loop control | Planner LLM; decision model only for bounded sub-judgments | Duan et al.: τ-bench success falls from 77.6% to 66.1% with Jev choosing actions. Chen et al.: small System-1 models rarely succeed in closed loops (at most 3.1%). Cao et al. 2026 (*SearchJev: A Calibrated System-1 Model for Search Agents*): gains come from a hybrid that keeps a larger planner |
 | An open LLM is already deployed, or weights must be controlled | Frozen restricted readout first, then anchored LoRA on represented families | Li and Wagle; Geuter et al. 2026 (*Releasing the Inner Jev: A Simple Recipe for Open Decision Models*); Zhang et al. 2026 (*AnyJev Technical Report*). Check transfer outside trained families and general-behavior drift |
 | Probabilities feed expected values, costs or combined beliefs | Validate the full distribution before use, whatever the model | Duan et al.: distorted analytic distributions. Li, He and Li 2026 (*Beyond Calibration: Do a Typed-Decision Model's Probabilities Obey the Probability Axioms?*): incoherence across question forms. Sharma et al.: acting on probabilities can double cost |

@@ -2,6 +2,8 @@
 
 ## 2026-12-22
 
+- Corrected model access and licensing, five implementation links, SearchJev version references and the scope of reported routing and throughput gains.
+
 - Filed FinJev v2 and separated the effect of supervised training from budget-aware post-training in the summary, synthesis and model inventory.
 - Updated the H2O Lightning, Intern-Decision, JevOut, Kev, StartLux and Strands Decider snapshots and traced the revised JevOut evaluation code.
 

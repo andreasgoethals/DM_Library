@@ -157,8 +157,8 @@ on 6 October, separately from the private checkpoint commit on 5 October.
 These three date corrections were applied to the existing Zotero records on
 20 October 2026; citation keys, collection memberships and attachments were preserved.
 The web registry retains the primary evidence and the distinct artifact dates.
-Web-only registration is limited to blog posts and model cards; it cannot excuse a
-missing research-paper PDF. Future authorized web-source additions require a
+Web sources can include release posts, model cards, software and API documentation.
+A web entry cannot substitute for an available research-paper PDF. Future authorized web-source additions require a
 reviewed registry entry, summary, overview row, synthesis entry and changelog line.
 
 ## Maintenance tools and checks
@@ -226,9 +226,7 @@ No unrelated infrastructure snapshot is inherited. Cite source symbols and paths
 never generated-dump line numbers.
 
 Anything above 95 MB must be explicitly ignored and documented with its targeted
-regeneration command. Current snapshots are below that threshold. Rechecked on
-20 October 2026: Li's author repository publishes a website and manuscript, but
-does not supply the experimental supplement; Microsoft-Decision-1's release links
+regeneration command. Current snapshots are below that threshold. On 22 December 2026 the author repository for *JEV-as-a-Judge* still contained the website and manuscript without the experimental supplement. The October check found that Microsoft-Decision-1's release links
 hosted access without model implementation code. See the evidence and exclusions
 under [coverage boundaries](REPOSITORIES.md#coverage-boundaries).
 
