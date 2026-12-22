@@ -75,23 +75,28 @@ The collection's numeric prefix is not part of its identity.
 
 ## Setup and repository layout
 
-Python 3.10+ and Git are required. A fresh local virtual environment is optional;
-do not copy another library's environment.
+The maintenance tools use Python 3.14, Git and uv. Packaging is disabled.
+Consumers can read the library without installing any dependencies. Use a
+separate external environment per checkout. Run this in PowerShell from the
+standalone repository root, choosing a distinct work directory for any other clone.
 
 ```powershell
-python -m venv .venv
+$work = Join-Path $HOME 'Project Work/DM Library'
+$env:UV_PROJECT_ENVIRONMENT = Join-Path $work '.venv'
+$env:UV_CACHE_DIR = Join-Path $HOME 'Project Work/_Shared/Package Cache/uv'
+$env:UV_LINK_MODE = 'copy'
+$env:PYTHONDONTWRITEBYTECODE = '1'
+$env:TEMP = $env:TMP = Join-Path $work 'temp'
+New-Item -ItemType Directory -Force -Path $env:TEMP | Out-Null
+uv sync --locked --python 3.14
+if ($LASTEXITCODE) { throw 'Locked sync failed' }
+& "$env:UV_PROJECT_ENVIRONMENT\Scripts\Activate.ps1"
 ```
 
-```powershell
-.venv\Scripts\Activate.ps1
-```
-
-```powershell
-python -m pip install -r requirements.txt
-```
-
-This is a knowledge base, not an installable model package. Dependencies support
-maintenance only; downstream projects need not install them.
+Run the Python commands below in that shell. For a single offline check,
+`uv run --locked python -B scripts/maintain.py --check-only --only docs`
+uses the same environment. Keep the lock with its manifest when restoring a
+revision. The legacy direct pins in `requirements.txt` omit transitive dependencies.
 
 ```text
 papers/<year>/MM_Author_et_al._Title.pdf

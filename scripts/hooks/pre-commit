@@ -1,7 +1,10 @@
 #!/bin/sh
 # DM Library: fast offline checks. Install with python scripts/hooks/install.py.
 set -e
-if [ -x ".venv/Scripts/python.exe" ]; then PY=".venv/Scripts/python.exe"
+work="$HOME/Project Work/DM Library"
+if [ -f "$work/.project-root" ] && [ "$(cat "$work/.project-root")" = "$(cygpath -aw . 2>/dev/null)" ]; then
+    PY="$work/.venv/Scripts/python.exe"
+elif [ -x ".venv/Scripts/python.exe" ]; then PY=".venv/Scripts/python.exe"
 elif [ -x ".venv/bin/python" ]; then PY=".venv/bin/python"
 elif command -v python >/dev/null 2>&1; then PY="python"
 elif command -v python3 >/dev/null 2>&1; then PY="python3"

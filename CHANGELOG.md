@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-22
+
+- Locked the maintenance dependencies for Python 3.14 and added support for a checkout-specific external environment in the offline hook.
+
 ## 2026-12-21
 
 - Added FinJev and compared recall at two review budgets against TabPFN v2. Registered the authors’ training and evaluation code for local extraction and ordered the December papers by filed date.

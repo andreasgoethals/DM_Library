@@ -1,4 +1,5 @@
-# Maintenance tools only; this knowledge base is not an installable package.
-pypdf>=5.1
-gitingest>=0.1.4
-# Audits and downstream propagation otherwise use Python's standard library.
+# Direct maintenance dependencies for legacy callers. Use uv sync --locked
+# with the external environment in README.md for a reproducible installation.
+gitingest==0.3.1
+loguru==0.7.3
+pypdf==6.11.0
