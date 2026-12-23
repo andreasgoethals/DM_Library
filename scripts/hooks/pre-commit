@@ -1,8 +1,23 @@
 #!/bin/sh
 # DM Library: fast offline checks. Install with python scripts/hooks/install.py.
 set -e
-work="$HOME/Project Work/DM Library"
-if [ -f "$work/.project-root" ] && [ "$(cat "$work/.project-root")" = "$(cygpath -aw . 2>/dev/null)" ]; then
+# Match the registered checkout before using an external interpreter.
+# Git for Windows also supports direct sh.exe invocation from PowerShell.
+if [ -x /usr/bin/cygpath.exe ]; then PATH=/usr/bin:$PATH; fi
+work=
+if command -v cygpath >/dev/null 2>&1; then
+    root=$(cygpath -aw .)
+    for dir in "$HOME"/"Project Work/Literature/checkouts"/* "$HOME/Project Work/DM Library"; do
+        [ -f "$dir/.project-root" ] || continue
+        [ "$(cat "$dir/.project-root")" = "$root" ] || continue
+        if [ -n "$work" ] || [ -L "$dir" ] || [ -L "$dir/.project-root" ]; then
+            echo "pre-commit: ambiguous or linked checkout registration." >&2
+            exit 1
+        fi
+        work=$dir
+    done
+fi
+if [ -n "$work" ]; then
     PY="$work/.venv/Scripts/python.exe"
 elif [ -x ".venv/Scripts/python.exe" ]; then PY=".venv/Scripts/python.exe"
 elif [ -x ".venv/bin/python" ]; then PY=".venv/bin/python"

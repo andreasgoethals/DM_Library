@@ -77,21 +77,27 @@ The collection's numeric prefix is not part of its identity.
 
 The maintenance tools use Python 3.14, Git and uv. Packaging is disabled.
 Consumers can read the library without installing any dependencies. Use a
-separate external environment per checkout. Run this in PowerShell from the
-standalone repository root, choosing a distinct work directory for any other clone.
+separate external environment per checkout. On a managed workstation, run
+these commands from the standalone repository root in PowerShell.
 
 ```powershell
-$work = Join-Path $HOME 'Project Work/DM Library'
+$paths = project-uv paths | ConvertFrom-Json
+$work = $paths.PROJECT_WORK_DIR
+if ($LASTEXITCODE -or !$work) { throw 'Check the checkout registration' }
+project-uv sync --locked --python 3.14
+if ($LASTEXITCODE) { throw 'Locked sync failed' }
 $env:UV_PROJECT_ENVIRONMENT = Join-Path $work '.venv'
-$env:UV_CACHE_DIR = Join-Path $HOME 'Project Work/_Shared/Package Cache/uv'
+$env:UV_CACHE_DIR = $paths.UV_CACHE_DIR
 $env:UV_LINK_MODE = 'copy'
 $env:PYTHONDONTWRITEBYTECODE = '1'
 $env:TEMP = $env:TMP = Join-Path $work 'temp'
-New-Item -ItemType Directory -Force -Path $env:TEMP | Out-Null
-uv sync --locked --python 3.14
-if ($LASTEXITCODE) { throw 'Locked sync failed' }
 & "$env:UV_PROJECT_ENVIRONMENT\Scripts\Activate.ps1"
 ```
+
+Without the workstation launcher, set `UV_PROJECT_ENVIRONMENT` to a unique
+external path, set `UV_LINK_MODE=copy`, run `uv sync --locked --python 3.14`
+and activate that environment. The optional Git hook also checks for a
+registered interpreter before falling back to local or active Python.
 
 Run the Python commands below in that shell. For a single offline check,
 `uv run --locked python -B scripts/maintain.py --check-only --only docs`

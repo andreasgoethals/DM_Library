@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-23
+
+- Use the checkout registration for setup and offline Git checks so each library uses its own locked environment.
+
 ## 2026-12-22
 
 - Corrected model access and licensing, five implementation links, SearchJev version references and the scope of reported routing and throughput gains.
