@@ -49,18 +49,21 @@ to another (*interpretation*):
    scales in matched runs; they note that this prevents reusing a
    question-independent document encoding. The pplx-decider card describes
    noncausal full-attention layers as part of its inference contract.
-3. **Multi-field single pass.** Zhu et al. 2026 (*Intern-Decision: Efficient
+3. **Sharing work across questions.** Zhu et al. 2026 (*Intern-Decision: Efficient
    Multimodal Decision Making with Autoregressive Masked Language Modeling*)
    read every schema field from one causal pass without feeding answers between
-   fields. Clef, Decision 2.0 and hosted APIs describe several questions per
-   request; whether those share one pass is a provider statement or undisclosed.
-   StartLux instead scores questions as separate rows.
+   fields. A multi-question request need not work that way. StartLux and
+   Decision 2.0 Vega score one row per question. Vega can batch those rows or
+   optionally reuse their common prefix. A shared input alone tells us little
+   about the computational cost of adding a field.
 4. **Calibration training.** Proper-scoring losses (SearchJev's soft-target
    cross-entropy plus Brier; Clef's smoothed cross-entropy plus Brier, per its
    release post), RL against proper scores (RLCD² in StartLux; RLCD as described
    by Laya's developers and by the Jev launch post), self-distilled teacher
-   distributions (SII-Decision) and post-hoc temperature scaling, which nearly
-   every open release ships as a checkpoint-specific constant.
+   distributions (SII-Decision) and post-hoc temperature scaling. StartLux
+   refits temperatures after averaging weights. Vega returns raw probabilities
+   at temperature one. Check the released configuration before assuming that
+   the scores have been recalibrated.
 5. **Selective computation.** Direct readout can be followed by gated reasoning
    (StartLux AutoThink; GLiDE), option-rotation averaging (Zhang et al. 2026,
    *AnyJev Technical Report*) or escalation to a larger model (SearchJev; Li et
@@ -88,7 +91,7 @@ are not repeated. Evidence keys name the sources:
 **[S1A]** Chen et al. 2026, [*System1-Arena: Which Decisions Can Be Left to System 1?*](SUMMARIES.md#system1-arena-which-decisions-can-be-left-to-system-1).
 Provider records are linked by title in the first column; "card" denotes that record.
 
-| Model (provider) | Backbone / size | Readout | Attention | Several fields in one pass? | Weights | Calibration method | Evidence type |
+| Model (provider) | Backbone / size | Readout | Attention | How are multiple fields scored? | Weights | Calibration method | Evidence type |
 |---|---|---|---|---|---|---|---|
 | Jev 1.13 (TypeSafe; [*Introducing System One Models & Jev*](SUMMARIES.md#web-qezz55x7)) | n.d. [RD] | n.d.; probabilities on a two-decimal grid [BC, RD] | n.d. | Launch post describes parallel outputs; bundling ten questions moved answers no more than repeating a request [BC] | Hosted only | Launch post describes RLCD; under-confident on TypedBench [TB] | Provider claim; independent black-box evaluations |
 | Decision 1.0 ([X. Liu et al., *Decision 1.0*](SUMMARIES.md#decision-1-0-towards-open-decision-foundation-models)) | Kai/Lex 0.57B each, four Qwen3.5-derived models 0.75–7.94B deployed | Type-specific encoder paths or shared causal candidate readout | Bidirectional or causal by variant | Per packed question | Open weights | Model-specific temperature fitting and workflow training | Developer report, Tables 1–3 |
@@ -99,14 +102,14 @@ Provider records are linked by title in the first column; "card" denotes that re
 | Intern-Decision 0.8B/2B/4B (InternLM; [*Intern-Decision-4B*](SUMMARIES.md#web-x58irxca)) | Qwen3.5; vision tower frozen [ID] | Native LM-head logit before each masked placeholder, restricted to legal symbols [ID] | Causal | **Yes**, no answers fed between fields [ID] | Open | Post-hoc temperature scaling [ID] | Paper + card |
 | SearchJev 0.8B/4B (research) | Qwen3.5 + LoRA [SJ] | Single-token option labels via existing LM head [SJ] | Causal | n.d. | Code snapshot; weight release not established | Soft-target cross-entropy + Brier; held-out temperature per output type [SJ] | Paper |
 | SII-Decision 4B/27B (research) | Qwen3.5-4B / Qwen3.8-27B [GDM] | Backbone's single-token label readout [GDM] | Causal | n.d. | Open [GDM] | Reasoning-to-readout self-distillation with KL anchor; no gold labels [GDM] | Paper (authors' own benchmark) |
-| StartLux-Decision Instant / AutoThink 4B/9B/27B (research) | Qwen3.5 / Qwen3.8 [SL] | Option letter at final prompt position; ≤26 options, grouping beyond [SL] | Instant: bidirectional in full-attention layers; AutoThink: causal, gated reasoning [SL] | No: questions scored independently [SL] | CC BY-NC 4.0 weights [SL] | RLCD² decision-weighted proper-score reward; policy-aware calibration [SL] | Paper |
+| StartLux-Decision Instant 0.8B/2B/4B/9B/27B and AutoThink 4B/9B/27B (research) | Qwen3.5 / Qwen3.8 [SL] | Option letter at final prompt position; ≤26 options, grouping beyond [SL] | Instant: bidirectional in full-attention layers; AutoThink: causal, gated reasoning [SL] | No: questions scored independently [SL] | CC BY-NC 4.0 weights [SL] | RLCD² decision-weighted proper-score reward; policy-aware calibration [SL] | Paper |
 | Jeff 1.1 (research) | Gemma 4 12B/31B, Qwen3.5-4B, Qwen3.6-27B [IJ] | Answer-letter head + LoRA, optional confidence-triggered reasoning [IJ] | Causal for 31B, bidirectional decision pass for the other three [IJ] | One question per forward pass (Appendix A) | Non-commercial weights | Per-type temperature scaling [IJ] | Paper and released code |
 | AnyJev (readout recipe) | Any frozen open LLM [AJ] | Restricted label logits, label-prior division, cyclic option rotations [AJ] | Unchanged | No: one prefill per rotation [AJ] | Code only; no new weights | Separately fitted temperature [AJ] | Paper |
 | LLM-as-Jev (readout + fine-tuning recipe) | Qwen3.5-4B, Qwen3-0.6B [LJ] | Joint likelihood of prefix-free numeric suffixes [LJ] | Unchanged | No | No verified code | KL-anchored listwise LoRA [LJ] | Paper |
 | FinJev (Yang et al., [*FinJev: A System One Model for Multi-Task Financial Risk Scoring*](SUMMARIES.md#finjev-a-system-one-model-for-multi-task-financial-risk-scoring)) | Clef-Flash 9B with LoRA | Clef decision head | Inherited from Clef-Flash | Yes. All questions for one financial case share a forward pass (§3.1) | Downloadable adapter | Supervised probability losses, then queue rewards in the paper’s second stage | Paper and [release code](REPOSITORIES.md#finjev) |
 | Clef / Clef-flash (Cloudflare; [*Introducing Clef: our open-source decision models, and new RL fine-tuning platform*](SUMMARIES.md#web-mwjhy75j)) | Qwen backbones, nominal 27B / 9B | Joint-schema head with option-specific evidence routing | Cross-field attention in head | Yes (provider) | Open | Smoothed cross-entropy + Brier; later RL objective | Provider claim + inference code |
 | Strands Decider 2B ([*Introducing Strands Decider 2B: a small, open source, decision model*](SUMMARIES.md#web-gi68ips2)) | Qwen3.5-2B torso | Pointer head (an earlier slot-head alternative was removed upstream in October) | Causal | n.d. | Open | Temperature fitted per question kind (code) | Provider claim + training code |
-| Decision 2.0 family (vLLM Semantic Router; [*Decision-2.0-Vega-27B*](SUMMARIES.md#web-bh58bep7)) | Size labels 0.6B–27B; Vega 29.37B actual | Candidate readout | n.d. | Yes: simultaneous choice, yes/no and score (card) | Open | n.d. | Model card + code |
+| Decision 2.0 family (vLLM Semantic Router; [*Decision-2.0-Vega-27B*](SUMMARIES.md#web-bh58bep7)) | Size labels 0.6B–27B; Vega 29.37B actual | Candidate readout | n.d. | Vega batches separate rows, with optional prefix reuse | Open | Vega uses temperature 1 | Model card + code |
 | d3-turbo (vLLM Semantic Router; [model card](SUMMARIES.md#web-4sx3r3c2)) | Nominal 27B, 26.09B stored tensors | Shared-state typed heads; choice, yes/no, ordinal score, box and track | Single state read (provider); exact mask checkpoint-specific | Yes | Apache-2.0 | Provider reports calibration; transfer unverified | Pinned model card |
 | Bespoke-Nimble-9B ([model card](SUMMARIES.md#web-qpqupnhn)) | Qwen3.5-9B + LoRA adapter | Field-by-field option scoring | Backbone-dependent | No shared multi-field pass | Apache-2.0 adapter; base required | Current card uses temperature 1.0, no fitted temperature | Pinned model card; evaluated in [AJ] |
 | SII-Decision-27B-Full ([model card](SUMMARIES.md#web-bv5nwe2l)) | Qwen3.8-27B; full-rank adaptation | Reasoning-distilled first-token option scores | Causal | Independent question scoring | Apache-2.0 | n.d. | Pinned model card, single checkpoint across 58 benchmarks. Related research [GDM] |
@@ -123,10 +126,10 @@ Provider records are linked by title in the first column; "card" denotes that re
 | Mercury Decide (Inception; [*Mercury Decide: Create a decision*](SUMMARIES.md#web-ps2pzgda)) | n.d. | n.d. | n.d. | Shared state, named questions | Hosted only | n.d. | Provider API reference |
 | Decisions API, GPT-6 Luna (OpenAI; [*Build more responsive apps with the Decisions API*](SUMMARIES.md#web-q9x2h26h)) | n.d. | n.d. | n.d. | Up to 400 questions per request; pass structure n.d. | Hosted only | n.d. | Provider claim; evaluated in [S1A] |
 
-*Interpretation:* the open releases converge on a Qwen-family decoder with a
-restricted readout and a stored temperature; they differ mainly in head design,
-attention mask, how questions share a pass and how much task-family data they
-saw. Microsoft names the Qwen3.5-9B backbone of its hosted model. The hosted
+*Interpretation:* many open releases combine a Qwen-family decoder with a
+restricted readout. Head design, attention mask, calibration, reuse of shared
+inputs and exposure to similar tasks all vary.
+Microsoft names the Qwen3.5-9B backbone of its hosted model. The hosted
 services disclose too little about the other design choices and training data
 to isolate the source of a performance difference.
 
@@ -325,16 +328,19 @@ deployment certificate.
 (*TypedBench: A Benchmark for Calibration, Framing Sensitivity, and Cost in System
 One Decision Models*) compare ECE with a finite-sample null and find almost every
 model and question above it; Jev is systematically under-confident yet ranks its
-own errors best, while acting on its probabilities under a 2:1 cost costs 2,300
-versus 1,080 per 10⁴ decisions for its top answer. Li, He and Li 2026 (*Beyond
+own errors best. For 500 priority tickets, assigning too low a priority costs
+two units per level and assigning too high a priority costs one. Minimising
+expected loss under Jev's probabilities incurs 2,300 units per 10,000 decisions.
+Choosing its top answer costs 1,080. Li, He and Li 2026 (*Beyond
 Calibration: Do a Typed-Decision Model's Probabilities Obey the Probability
 Axioms?*) find mean negation violation of 0.064 for Jev (about five times its
 repeat-noise floor), 0.293 for first-token Qwen3.8-27B and 0.122 for its
 verbalized probabilities; Jev's three single-label yes/no probabilities sum to
 about 1.14. Rafe and Das 2026 (*Benchmarking System One decision models against
 trained classifiers and language models for automated decision gates*) show that
-a 5% risk bound covers 52.8% of CLINC-150 and 8.3% of typed-decisions, and that an
-in-scope risk target does not reject out-of-scope inputs.
+Learn-then-Test at 90% confidence and a 5% risk limit covers 52.8% of Jev’s
+CLINC-150 decisions and 8.3% of its typed decisions. A separate gate calibrated
+on in-scope requests still accepts 31% of out-of-scope requests.
 
 *Interpretation:* record the probability object, task mixture, aggregation,
 label prevalence and calibration split. Evaluate frozen thresholds on disjoint
@@ -346,7 +352,7 @@ Consider two systems that each report 90% confidence. One may be systematically 
 
 In [Beyond Ranking: Are Decision Models Calibrated Relevance Scorers?](SUMMARIES.md#beyond-ranking-are-decision-models-calibrated-relevance-scorers), Zhuang et al. (2026) find a clear example of the first pattern. Of the DL21 pairs that Jev scores above 0.9, just 66% are labelled relevant. A two-parameter correction fitted on DL19 improves the scale enough to support query-specific cutoffs. In [When Can You Trust a Jev Probability? Typed Decision Models as Measurements](SUMMARIES.md#when-can-you-trust-a-jev-probability-typed-decision-models-as-measurements), Sifa et al. (2026) show why that remedy has limits. In their controlled training runs a correctness-only reward can drive confidence towards certainty. Temperature scaling can improve average calibration without restoring the missing separation between right and wrong answers. Adding a Brier term helps preserve it.
 
-A third test asks which cases the user actually keeps. In [Evaluating Jev-Style Decision Models Against LLM Judges for Data Selection](SUMMARIES.md#evaluating-jev-style-decision-models-against-llm-judges-for-data-selection), Gondara et al. (2026) compare predicted quality with human approval in the top quarter selected by each scorer. Every scorer is too optimistic there. On their two datasets even 100 labelled examples for recalibration bring mean selection calibration error below 0.05 for every scorer. A useful audit therefore reports reliability over all cases, how well confidence ranks errors, and the error rate among decisions that pass the deployed threshold.
+A third test asks which cases the user actually keeps. In [Evaluating Jev-Style Decision Models Against LLM Judges for Data Selection](SUMMARIES.md#evaluating-jev-style-decision-models-against-llm-judges-for-data-selection), Gondara et al. (2026) compare predicted quality with human approval in the top quarter selected by each scorer. Every scorer is too optimistic there. With 100 labels, mean selection calibration error falls below 0.05 for every scorer across 20 draws, but the 90th percentile reaches 0.077. No tested label budget improves Kev-4B on HelpSteer2. Evaluate recalibration against the released scores on held-out decisions. A useful audit therefore reports reliability over all cases, how well confidence ranks errors, and the error rate among decisions that pass the deployed threshold.
 
 ### When the evidence is missing
 
@@ -465,7 +471,7 @@ denominators and the conflicts that limit them.
 | Decision Index | Community leaderboard: 70 open models plus Jev, 120,340 frozen requests from 38 benchmarks, native prompts (Rafe and Das 2026, *Benchmarking System One decision models against trained classifiers and language models for automated decision gates*) | Public part guided StartLux development (Zhuang et al. 2026, *StartLux-Decision: AutoThink Decision Models with Reinforcement Learning for Calibrated Deliberative Decisions*) and is cited in provider cards; no per-item answers released |
 | DecisionPivot | 13 generated families × 600 items, mostly contrast pairs; 34,104-item reused-task track (Zhuang et al.) | Introduced by the StartLux authors; independent of their development choices, not of their team |
 | OpenDecisions | 2,352 questions, eleven families, 23 languages, built to mirror JevBench composition (Geuter et al.) | Authors' own validation set; includes synthetic and model-labelled items; Capability is a composite |
-| JEVal | 11,257 bilingual instances from 36 datasets (Duan et al. 2026, *General Decision Models: Benchmarking and Insights Beyond Jev*) | Authors' own benchmark, on which their model leads |
+| JEVal | 11,257 bilingual instances from 36 datasets (Duan et al. 2026, *General Decision Models: Benchmarking and Insights Beyond Jev*) | On the 10,938 choice and binary questions, SII-Decision-27B leads decision models (79.24%) and has the lowest ECE (0.0149). GPT-6-Luna leads overall accuracy (80.93%). |
 | SearchDecision-Bench | Search routing, relevance, sufficiency, navigation and verification (Cao et al. 2026, *SearchJev: A Calibrated System-1 Model for Search Agents*) | Authors' own, task-specific; end-to-end test is one run on 100 questions |
 | TypedBench | Seven rule-based generators, nine suites; null-ECE reference and cost matrices (Sharma et al. 2026, *TypedBench: A Benchmark for Calibration, Framing Sensitivity, and Cost in System One Decision Models*) | Evaluates others' models; templated inputs trade naturalness for derivable labels |
 | System1-Arena | 92,125 questions, 105 tasks, 268 sources; 138 environments, 127 in the headline loop table; 30 models (Chen et al. 2026, *System1-Arena: Which Decisions Can Be Left to System 1?*) | Evaluates others' models; one draw per request, inherited label noise, changing hosted APIs |
@@ -517,6 +523,8 @@ the evidence and its limits.
 A team that can review only a small fraction of cases needs to know how many events fall inside that fraction. Yang et al. (2026), [*FinJev: A System One Model for Multi-Task Financial Risk Scoring*](SUMMARIES.md#finjev-a-system-one-model-for-multi-task-financial-risk-scoring), show why the cutoff matters. The supervised FinJev checkpoint leads TabPFN v2 on macro ROC-AUC (0.7805 versus 0.7601). At a 10% review budget it also captures more positives (38.49% versus 36.34%). At 5% the point estimates narrowly favor TabPFN v2 (26.57% versus 26.33%). A team choosing between them should compare recall and its uncertainty at its own capacity.
 
 Version 2 tests whether training against the review cutoff changes the answer. After training on queues, macro ROC-AUC changes from 0.7805 to 0.7807, while recall at 10% rises by 0.71 percentage points to 39.20%. At 5%, the gain is only 0.18 points, to 26.51%, still just below TabPFN v2’s point estimate. Moving a few positives across the review threshold can matter even when the average ordering of positive and negative pairs barely changes. The small gap at 5% warrants a paired comparison before choosing a system.
+
+The held-out mean hides a different pattern. At a 10% review budget, recall rises from 29.45% to 32.57% across two sources. Simulated CardSim alone gains 6.23 points (43.00% to 49.23%). Subtracting CardSim from twice each reported mean puts French motor claims near 15.9% in both cases, within rounding. The aggregate gain gives little evidence of better transfer to those claims.
 
 FinJev shares supervision across risk tasks, the trees fit each task separately and TabPFN v2 receives up to 10,000 labelled rows per task as context. The experiment measures those complete strategies. Its two transfer tests compare FinJev with other language models, leaving open how a locally trained tabular model would fare once labels became available.
 

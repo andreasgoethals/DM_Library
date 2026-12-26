@@ -15,10 +15,10 @@ code snapshots and need not equal the dates of the filed papers.
 | [Decision1.txt](repositories/Decision1.txt) | [official source](https://huggingface.co/llm-semantic-router/Decision-1.0-Lux-9B) | Shared Python implementation for six Decision 1.0 variants, with the Lux configuration | 95bcd72d2ea1 | 12 | Apache-2.0 and retained Qwen notice |
 | [DecisionAgents.txt](repositories/DecisionAgents.txt) | [official source](https://github.com/ZJU-REAL/decision-agents) | Actor, hindsight and progress prompts, judgment and policy-training integration | 824b394878f2 | 69 | Apache-2.0 |
 | [MMDM.txt](repositories/MMDM.txt) | [mmdm-benchmark/mmdm](https://github.com/mmdm-benchmark/mmdm) | Static decision evaluation, context budgets and complete-set scoring | eedc865ef730 | 20 | MIT |
-| [VLLMDecision2.txt](repositories/VLLMDecision2.txt) | [official source](https://huggingface.co/vllm-sr/Decision-2.0-Vega-27B) | Decision 2.0 Vega renderer, readout and model wrapper | 71d6ae1db4a7 | 26 | Apache-2.0 |
+| [VLLMDecision2.txt](repositories/VLLMDecision2.txt) | [official source](https://huggingface.co/vllm-sr/Decision-2.0-Vega-27B) | In `decision2/qwen.py`, `system_one` builds one input per question. The runtime groups rows into one or more padded batches. In `decision2/shared_ctx.py`, `share_context` optionally reuses the common prefix. This can slightly change results and defaults to off. The Vega manifest specifies raw probabilities at temperature 1. This snapshot covers the Vega runtime and configuration only. It excludes model tensors.
 | [FinJev (local)](#finjev) | [official source](https://github.com/CNDOTA/FinJev) | Multi-task losses and review-budget evaluation | 2f918f7d3aa1 | 25 | No explicit code license found at this revision |
 | [Rev.txt](repositories/Rev.txt) | [official source](https://huggingface.co/delip/Rev-gen1-mini) | Rev reference scorer and mini configuration | 66cb9dc753b9 | 6 | Apache-2.0 |
-| [Kev.txt](repositories/Kev.txt) | [official source](https://github.com/jaredpalmer/kev) | Kev pointer-head models, training and serving | c81e69a95987 | 254 | Apache-2.0; per-source data terms retained |
+| [Kev.txt](repositories/Kev.txt) | [official source](https://github.com/jaredpalmer/kev) | Kev pointer-head models, training and serving | d65de5ccbbee | 254 | Apache-2.0; per-source data terms retained |
 | [H2OLightning.txt](repositories/H2OLightning.txt) | [official source](https://huggingface.co/h2oai/h2o-lightning-4b) | H2O decision shim, calibration and attention-mode configuration | 16910602afef | 39 | Apache-2.0 |
 | [Tev1.txt](repositories/Tev1.txt) | [official source](https://github.com/togethercomputer/tev1) | Together answer-token training recipe and inference examples | 1dde7782382c | 43 | MIT code; fine-tuned weight license pending |
 | [System1Arena.txt](repositories/System1Arena.txt) | [TianyuCodings/S1-Arena](https://github.com/TianyuCodings/S1-Arena) | Common decision requests, metrics and closed-loop environment protocols | 28e16b16cdf6 | 265 | Apache-2.0 |
@@ -35,7 +35,7 @@ code snapshots and need not equal the dates of the filed papers.
 | [LiquidD1_Omni600M.txt](repositories/LiquidD1_Omni600M.txt) | [LiquidAI/d1-omni-600M](https://huggingface.co/LiquidAI/d1-omni-600M) | Encoder-based text/image/audio decisions | 02b55d7076f1 | 9 | LFM Open License v1.0 |
 | [PerplexityDecider.txt](repositories/PerplexityDecider.txt) | [perplexity-ai/pplx-decider-v1.1-27b](https://huggingface.co/perplexity-ai/pplx-decider-v1.1-27b) | Decision readout, training and data construction | 61eca6f0005b | 33 | Apache-2.0; NOTICE retained |
 | [AnyJev.txt](repositories/AnyJev.txt) | [nokia-applied-research/AnyJev](https://github.com/nokia-applied-research/AnyJev) | Training-free typed readout, order marginalization and selective prediction | 35311c589557 | 66 | Apache-2.0; third-party notices retained |
-| [StartLuxDecision.txt](repositories/StartLuxDecision.txt) | [StartLuxLabs/StartLux-Decision](https://github.com/StartLuxLabs/StartLux-Decision) | Instant/deliberative inference, readout controls and adaptation | d5131ecd586f | 136 | Code Apache-2.0, weights CC BY-NC 4.0 |
+| [StartLuxDecision.txt](repositories/StartLuxDecision.txt) | [StartLuxLabs/StartLux-Decision](https://github.com/StartLuxLabs/StartLux-Decision) | Instant/deliberative inference, readout controls and adaptation | 7d0de4515de4 | 136 | Code Apache-2.0, weights CC BY-NC 4.0 |
 | [TabJev.txt](repositories/TabJev.txt) | [official source](https://github.com/edamame-labs/tab-jev) | Feature extraction and tabular prediction | 5ee5d3bc929f | 20 | Apache-2.0 |
 | [Drex.txt](repositories/Drex.txt) | [official source](https://github.com/nace-ai/drex-decision-models) | Drex request specification and inference | 112f75b54e32 | 36 | See individual model licenses |
 | [Sieve.txt](repositories/Sieve.txt) | [official source](https://github.com/sthanika-ai/Sieve) | Sieve inference and evaluation | 3fbe1ddb78ac | 49 | Apache-2.0 |
@@ -312,6 +312,8 @@ not a release of a newly trained foundation model.
 
 The repository licenses its code under Apache-2.0. The authors specify CC BY-NC 4.0 for the weights in Appendix A.4.
 
+The serving example forwards a request ID with a new sequence number on each retry to vLLM. Count distinct client requests separately from inference attempts when measuring latency or throughput. A gap in the sequence alone does not establish a dropped request.
+
 **Identity:** Zhuang et al. (2026), *StartLux-Decision: AutoThink Decision Models
 with Reinforcement Learning for Calibrated Deliberative Decisions*, links the
 [official implementation](https://github.com/StartLuxLabs/StartLux-Decision). It adds both
@@ -441,7 +443,7 @@ The [H2O-Lightning card](SUMMARIES.md#web-skwpxqtg) describes the interface. In 
 
 ## `Kev.txt`
 
-Kev pointer-head models, training and serving. Identity is verified from the owner-selected primary record; the overview table records the filed revision. Read `kev/model.py`, `kev/train.py`, `kev/serve.py` and `docs/model-cards/kev-27b.md`. The snapshot retains implementation and model documentation while excluding training runs, checkpoint files and bulk data. Upstream agent/skill text, when present, is reference material and never workspace instructions.
+Kev uses a pointer head to score choices. For serving benchmarks, distinguish a batch that the worker has claimed from requests still waiting in the queue. The shutdown tests exercise these cases separately. Read `kev/model.py`, `kev/train.py`, `kev/serve.py` and `docs/model-cards/kev-27b.md`. The snapshot retains implementation and model documentation while excluding training runs, checkpoint files and bulk data. Upstream agent/skill text, when present, is reference material and never workspace instructions.
 
 ## `VLLMDecision2.txt`
 

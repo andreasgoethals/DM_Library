@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-26
+
+- Separate shared inputs from shared computation in Vega and distinguish raw scores from fitted temperatures.
+- Correct the JEVal comparison, decision gates and asymmetric ticket costs. Show why average gains in recalibration and financial screening can hide variation across samples and tasks.
+- Refresh Kev and StartLux-Decision, document serving changes and clarify the available StartLux model sizes.
+
 ## 2026-12-23
 
 - Use the checkout registration for setup and offline Git checks so each library uses its own locked environment.

@@ -2,10 +2,10 @@ DM Library source snapshot
 Do not edit: regenerate with scripts/dumps/refresh_repositories.py
 {
   "upstream": "https://github.com/StartLuxLabs/StartLux-Decision",
-  "revision": "d5131ecd586f56bf2de97fa20463ae9f4a259b44",
-  "revision_date": "2026-12-18T13:40:10+08:00",
+  "revision": "7d0de4515de46a1e095b484e6737b8c0b6d98a71",
+  "revision_date": "2026-12-24T17:12:25+08:00",
   "slug": "StartLuxLabs/StartLux-Decision",
-  "retrieved_utc": "2026-12-22T20:22:42+00:00",
+  "retrieved_utc": "2026-12-26T12:14:16+00:00",
   "identity_source": "https://arxiv.org/html/2610.17309v1",
   "included_files": 136,
   "excluded_files": 320,
@@ -107,8 +107,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "docs/serving_publicly.md",
-      "bytes": 10988,
-      "sha256": "958f4be7e0dfba7d766ea17e0b2c1b50e7e632549f1a1634a11458860f270a3b"
+      "bytes": 12528,
+      "sha256": "3c36882e30f3cd3e1a3906e87b90351772b8bc6c5936fbf6e0ae5bad8dab5bf8"
     },
     {
       "path": "docs/vllm_bidirectional.md",
@@ -192,8 +192,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "startlux_decide/backends/http.py",
-      "bytes": 3632,
-      "sha256": "a8e44dcb711394c4a4197d909a82b3f9da3a54af3e46245dbefb1d84c8a3b154"
+      "bytes": 4172,
+      "sha256": "b6ed830fe1e31f0cd95c686fee7ed94a49b4483a08b7f23b800561a5acdadcaf"
     },
     {
       "path": "startlux_decide/backends/llamacpp.py",
@@ -212,8 +212,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "startlux_decide/backends/vllm.py",
-      "bytes": 20648,
-      "sha256": "d187ea81f9c6e3b59897238ab112a956c9f0bacefdce0bcf6ce1959bcf23632c"
+      "bytes": 20901,
+      "sha256": "b0c321568ac12793571897cd4174f8be87da98cee9d0ae86af04716a0c48f447"
     },
     {
       "path": "startlux_decide/bench.py",
@@ -222,8 +222,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "startlux_decide/cli.py",
-      "bytes": 21887,
-      "sha256": "70904f1f63887c9b9217ec95539439156623f2b21bd3a8241802dbbba444b1ad"
+      "bytes": 22433,
+      "sha256": "1ad89a36d5a40801d13fb361fea8efd75c497095aed7c88dd9676d28dbea9eba"
     },
     {
       "path": "startlux_decide/controls.py",
@@ -242,8 +242,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "startlux_decide/launch.py",
-      "bytes": 18154,
-      "sha256": "5d52c98ebb4b1efbd05f4159a6bb08f1a4d61d930fd382426f0c8ec79dd507d8"
+      "bytes": 18307,
+      "sha256": "d9b3ebd6128bc6e535b53f9fc4f18e72ea1eabb2f2c80596d3b4ef778fd6e872"
     },
     {
       "path": "startlux_decide/loops.py",
@@ -277,8 +277,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "startlux_decide/server.py",
-      "bytes": 15303,
-      "sha256": "afe91af48576c201e7d5fbe0c8b93131b3ce98f2c34a8a094dfc6865fff810c1"
+      "bytes": 15418,
+      "sha256": "076770c1df2112d73427dda184932a4ca8496db97d893d9efc40ff2e171cfb6e"
     },
     {
       "path": "startlux_decide/serving.py",
@@ -322,8 +322,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "tests/test_cli.py",
-      "bytes": 7557,
-      "sha256": "5ab592233d075848f47394022d1ab80d2ab33fbd0bd98e61f90b9ad8685b2e07"
+      "bytes": 8746,
+      "sha256": "1464be324b6cd1bd3a19cd5dc116b3648d67f3c78f914e9f5a4b5be4adf4ebff"
     },
     {
       "path": "tests/test_controls.py",
@@ -342,8 +342,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "tests/test_http_engines.py",
-      "bytes": 22241,
-      "sha256": "f7fa1e193a5508fc096fc64f823dc51d8b57a6e75214433e3ee0eaaf441f8410"
+      "bytes": 26750,
+      "sha256": "cdfd19e8d43830661aacf96b5344ad87211ccdac7a7d7ca9937d2e8f2023ffde"
     },
     {
       "path": "tests/test_images.py",
@@ -352,8 +352,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "tests/test_launch.py",
-      "bytes": 9310,
-      "sha256": "8c323c7bc4ce05af59c4adc2e0b461841191e2c43dd7164f856c96c3352361bf"
+      "bytes": 9420,
+      "sha256": "6e55cd14ddecb639c1ccb64daf8537cea2064f092b52200f6940b8ad3fcb287e"
     },
     {
       "path": "tests/test_list_criteria.py",
@@ -407,8 +407,8 @@ Do not edit: regenerate with scripts/dumps/refresh_repositories.py
     },
     {
       "path": "tests/test_public_server.py",
-      "bytes": 20808,
-      "sha256": "20b2475b9cec50ae63d86f175d11fd3345d75983dcd3cd571220ef05a23e8f27"
+      "bytes": 20989,
+      "sha256": "c03d213e7e876e062796036fff769368547103a825c664bf23eb69f2d1b73cf6"
     },
     {
       "path": "tests/test_readout.py",
@@ -2414,6 +2414,35 @@ When a client disconnects and `serve` cancels the handler, both logs (if enabled
 This status appears only in the logs. It means the HTTP connection closed during the request and does not
 confirm that the engine stopped computing. Token counts and phase timings are null if unavailable.
 
+### Following a request into vLLM
+
+For each completion or chat completion POST, `serve` sends `X-Request-Id: <request_id>-<sequence>` to vLLM.
+The prefix matches the StartLux response headers and access log. Each retry gets a fresh sequence number.
+The counter is shared by all requests in one process, so numbers can have gaps and restart with the process.
+Use a distinct client ID per request across replicas, or omit the header to let StartLux generate one.
+
+StartLux forwards the ID even when vLLM request logging is off (the default). For troubleshooting,
+add the flag below to the command that starts vLLM and restart the affected servers.
+
+| How you start vLLM | Flag to enable request logging |
+|---|---|
+| `startlux-decide serve --launch-vllm` | `--vllm-log-requests` |
+| `startlux-decide launch-vllm` | `--vllm-log-requests` |
+| `vllm serve` managed separately | `--enable-log-requests` on vLLM itself |
+
+Keep vLLM at INFO for request IDs and sampling parameters. DEBUG can also log prompts and token IDs.
+Keep sensitive data out of IDs, restrict log access and rotate the per-GPU logs. Remove the flag and restart
+after troubleshooting. The StartLux `--request-log` option records request content and is unnecessary here.
+
+For example, after sending `X-Request-Id: probe-abc123`, search all GPU logs in the configured log directory:
+
+```sh
+grep -F -- 'probe-abc123-' vllm_logs/vllm_*_gpu*.log
+```
+
+vLLM can prepend `cmpl-` or `chatcmpl-` and append a prompt index. A single attempt can appear on multiple
+lines, and an attempt that never reached vLLM may have no entry.
+
 ## Request log
 
 `--request-log DIR` keeps what clients sent and what they got back, for operators who must keep it (for example to
@@ -2449,8 +2478,7 @@ policy to its users, so declare the retention there too.
 - [ ] `--openrouter-models-file` written for this deployment (id, name, created, description, country code, capacity)
       and the output modality confirmed with OpenRouter.
 - [ ] `--access-log` on, with rotation. `--request-log` only when content must be kept, with a retention job and the
-      data policy saying so. vLLM with the launcher's flags writes no prompts to its logs; do not add request logging
-      to it.
+      data policy saying so. Leave vLLM request logging off for normal public operation.
 - [ ] A process supervisor that restarts the server and stops it with SIGTERM (the server then stops the vLLM servers it
       launched), with enough open files for the in-flight requests (two sockets each). `serve` raises its own soft
       limit to 65,536 at start, within the hard limit, and warns when the hard limit keeps it below 8,192.
@@ -3344,6 +3372,8 @@ def _add_vllm_launch(p: argparse.ArgumentParser, prefix: str = "") -> None:
     p.add_argument("--gpus", type=_gpus, default=["0"], help="GPUs, one server each (default 0)")
     p.add_argument(f"--{prefix}base-port", type=int, default=8001, help="port of the first server (default 8001)")
     p.add_argument(f"--{prefix}log-dir", default="vllm_logs", help="server logs (default vllm_logs)")
+    p.add_argument("--vllm-log-requests", action="store_true",
+                   help="log request IDs and parameters on launched vLLM servers (off by default, DEBUG may log prompts)")
     p.add_argument(f"--{prefix}python", default=sys.executable, help="the Python that runs vLLM (default: this one)")
     p.add_argument("--quantization", choices=("fp8",), help="vLLM weight quantization (re-measure before use)")
     p.add_argument("--gpu-memory-utilization", type=float, default=0.88, help="share of each GPU vLLM may use (0.88)")
@@ -3496,6 +3526,9 @@ def cmd_serve(a: argparse.Namespace) -> int:
     from .pipeline import default_controls
     from .server import create_app
 
+    if a.vllm_log_requests and (a.backend != "vllm" or not a.launch_vllm):
+        raise SystemExit("--vllm-log-requests requires --launch-vllm with the vllm backend. "
+                         "For external vLLM servers, set --enable-log-requests on vLLM itself.")
     limit = raise_open_file_limit()
     if limit and limit[1] != limit[0]:
         logging.info("open-file limit raised from %d to %d", *limit)
@@ -3525,7 +3558,7 @@ def cmd_serve(a: argparse.Namespace) -> int:
                                       max_model_len=a.max_model_len,
                                       gpu_memory_utilization=a.gpu_memory_utilization, quantization=a.quantization,
                                       mtp=not a.no_mtp, max_images=0 if a.no_images else a.max_images,
-                                      max_pixels=a.max_pixels)
+                                      max_pixels=a.max_pixels, log_requests=a.vllm_log_requests)
                 logging.info("starting %d vLLM server(s), logs in %s; %s", len(a.gpus), a.vllm_log_dir,
                              servers.settings())
                 servers.up(a.startup_timeout)
@@ -3583,7 +3616,8 @@ def cmd_launch(a: argparse.Namespace) -> int:
 
     servers = VLLMServers(a.model, a.gpus, a.base_port, a.host, a.log_dir, a.python, a.served_model_name,
                           a.max_model_len, a.gpu_memory_utilization, a.quantization, mtp=not a.no_mtp,
-                          max_images=0 if a.no_images else a.max_images, max_pixels=a.max_pixels)
+                          max_images=0 if a.no_images else a.max_images, max_pixels=a.max_pixels,
+                          log_requests=a.vllm_log_requests)
     print(servers.settings(), file=sys.stderr, flush=True)
     if a.dry_run:
         for gpu, (cmd, _) in zip(a.gpus, servers.plan()):
@@ -4233,7 +4267,7 @@ MAX_IMAGES = 8                      # images per request a server takes (launch 
 def server_command(python: str, model: str, port: int, host: str = "127.0.0.1", served_name: str = "m",
                    max_model_len: int = MAX_MODEL_LEN, gpu_memory_utilization: float = GPU_MEMORY_UTILIZATION,
                    quantization: str | None = None, prefix_caching: bool = False, mtp_tokens: int = 0,
-                   images: int = 0, max_pixels: int = MAX_PIXELS) -> list[str]:
+                   images: int = 0, max_pixels: int = MAX_PIXELS, log_requests: bool = False) -> list[str]:
     """The command line of one vLLM server with the release flags. `prefix_caching`: prefix caching and chunked
     prefill on (AutoThink folders on vLLM 0.31 or later), else both off; `mtp_tokens` > 0: MTP speculative
     decoding with that many draft tokens; `images` > 0: that many images per request, resized to at most
@@ -4255,6 +4289,8 @@ def server_command(python: str, model: str, port: int, host: str = "127.0.0.1", 
         if not prefix_caching:              # a step may hold a whole prompt: see the module docstring
             cmd += ["--skip-mm-profiling"]
     cmd += ["--disable-uvicorn-access-log"]
+    if log_requests:
+        cmd += ["--enable-log-requests"]
     if mtp_tokens:
         cmd += ["--speculative-config",
                 json.dumps({"method": "mtp", "num_speculative_tokens": mtp_tokens}, separators=(",", ":"))]
@@ -4360,6 +4396,7 @@ class VLLMServers:
     max_images: int = MAX_IMAGES            # images per request on vLLM 0.31 or later (0: text only)
     max_pixels: int = MAX_PIXELS
     procs: list = field(default_factory=list)
+    log_requests: bool = False
 
     def __post_init__(self):
         if self.max_model_len is None:
@@ -4423,7 +4460,7 @@ class VLLMServers:
         caching, mtp, images = self.prefix_caching, self.mtp_tokens, self.images
         return [(server_command(self.python, self.model, self.base_port + i, self.host, self.served_name,
                                 self.max_model_len, self.gpu_memory_utilization, self.quantization, caching, mtp,
-                                images, self.max_pixels),
+                                images, self.max_pixels, log_requests=self.log_requests),
                  server_env(str(g), self.bidirectional)) for i, g in enumerate(self.gpus)]
 
     def start(self) -> None:
@@ -5871,6 +5908,7 @@ from typing import Callable
 from aiohttp import web
 
 from .backends.base import Backend, BackendError
+from .backends.http import request_id
 from .controls import Controls, RequestError
 from .modelcfg import ModelFolder
 from .pipeline import Decider
@@ -5914,6 +5952,7 @@ async def _envelope(request: web.Request, handler: Callable) -> web.StreamRespon
     rid = request.headers.get("x-request-id", "")
     rid = rid if _REQUEST_ID.fullmatch(rid) else uuid.uuid4().hex
     request[_RID] = rid
+    token = request_id.set(rid)
     try:
         response = await handler(request)
     except asyncio.CancelledError:
@@ -5931,6 +5970,8 @@ async def _envelope(request: web.Request, handler: Callable) -> web.StreamRespon
         log.error("request %s failed with %s:\n%s", rid, type(e).__name__,
                   "".join(traceback.format_tb(e.__traceback__)))
         response = error(500, f"internal error ({type(e).__name__}); request id {rid}", ["server"], "internal_error")
+    finally:
+        request_id.reset(token)
     response.headers["x-request-id"] = rid
     response.headers["x-typesafe-request-id"] = rid
     _write_logs(request, response.status, t0, response)
@@ -7749,11 +7790,21 @@ FILE: startlux_decide/backends/http.py
 from __future__ import annotations
 
 import asyncio
+import itertools
 import json
 import re
+from contextvars import ContextVar
 from typing import Any, AsyncIterator
 
 from .base import BackendError, BackendRequestError
+
+request_id: ContextVar[str | None] = ContextVar("startlux_request_id", default=None)
+_attempt_ids = itertools.count(1)
+
+
+def _headers(rid: str | None) -> dict | None:
+    """Give each POST attempt its own engine id, even if the previous attempt is still running."""
+    return {"X-Request-Id": f"{rid}-{next(_attempt_ids)}"} if rid else None
 
 
 def base_url(url: str) -> str:
@@ -7773,7 +7824,8 @@ def new_session(timeout: float, connections: int = 2048) -> Any:
                                  connector=aiohttp.TCPConnector(limit=connections))
 
 
-async def request_json(session: Any, url: str, body: dict | None, attempts: int, retry_delay: float = 1.0) -> dict:
+async def request_json(session: Any, url: str, body: dict | None, attempts: int, retry_delay: float = 1.0,
+                       *, rid: str | None = None) -> dict:
     """POST `body` as JSON (GET when None) and return the JSON answer. A 400, 413 or 422 answer is final
     (BackendRequestError: the engine refused the request); connection errors, timeouts and other statuses are tried
     again after 1, 2, 3 ... times `retry_delay` seconds, up to `attempts` tries in all (BackendError after the last)."""
@@ -7781,7 +7833,7 @@ async def request_json(session: Any, url: str, body: dict | None, attempts: int,
     last = "no attempt"
     for attempt in range(attempts):
         try:
-            call = session.get(url) if body is None else session.post(url, json=body)
+            call = session.get(url) if body is None else session.post(url, json=body, headers=_headers(rid))
             async with call as r:
                 if r.status == 200:
                     return await r.json()
@@ -7796,7 +7848,8 @@ async def request_json(session: Any, url: str, body: dict | None, attempts: int,
     raise BackendError(f"{url}: no answer after {attempts} attempts ({last})")
 
 
-async def open_stream(session: Any, url: str, body: dict, attempts: int, retry_delay: float = 1.0) -> Any:
+async def open_stream(session: Any, url: str, body: dict, attempts: int, retry_delay: float = 1.0,
+                      *, rid: str | None = None) -> Any:
     """POST `body` for a streamed answer and return the response once its status is 200; the caller reads it and
     closes it. Failures before that are handled as in request_json: 400, 413 and 422 are final (BackendRequestError),
     connection errors and other statuses are tried again, BackendError after the last try."""
@@ -7804,7 +7857,7 @@ async def open_stream(session: Any, url: str, body: dict, attempts: int, retry_d
     last = "no attempt"
     for attempt in range(attempts):
         try:
-            r = await session.post(url, json=body)
+            r = await session.post(url, json=body, headers=_headers(rid))
         except (aiohttp.ClientError, asyncio.TimeoutError) as e:
             last = f"{type(e).__name__}: {e}"
         else:
@@ -8795,6 +8848,7 @@ Every call of one question goes to the same server (``lane()``, round robin over
 from __future__ import annotations
 
 import asyncio
+import contextvars
 import itertools
 import re
 from typing import Any, AsyncIterator, Awaitable, Callable, Sequence
@@ -8802,7 +8856,7 @@ from typing import Any, AsyncIterator, Awaitable, Callable, Sequence
 from ..images import PASS_THROUGH_TEMPLATE, Media, split_prompt
 from ..prompt import check_tokenizer, from_systemone, messages, plain_prompt
 from .base import Backend, BackendError, BackendRequestError, Generation, Sampling, StreamEvent
-from .http import base_url, new_session, open_stream, request_json, sse_events
+from .http import base_url, new_session, open_stream, request_id, request_json, sse_events
 
 Transport = Callable[[str, Any], Awaitable[Any]]      # (url, JSON body or None for GET) -> JSON response; for a body
                                                       # with "stream": an async iterator of the JSON events
@@ -8834,9 +8888,10 @@ class WaveScheduler:
     async def submit(self, body: dict) -> dict:
         if self._task is None:
             self._queue = asyncio.Queue()
-            self._task = asyncio.ensure_future(self._worker())
+            # The worker outlives its first caller. Each send needs its own submitter's request id.
+            self._task = contextvars.Context().run(asyncio.create_task, self._worker())
         fut = asyncio.get_running_loop().create_future()
-        await self._queue.put((body, fut))
+        await self._queue.put((body, fut, contextvars.copy_context()))
         return await fut
 
     async def _worker(self) -> None:
@@ -8845,15 +8900,15 @@ class WaveScheduler:
             await asyncio.sleep(self.gather_s)
             while len(batch) < self.max_wave and not self._queue.empty():
                 batch.append(self._queue.get_nowait())
-            batch = [(b, f) for b, f in batch if not f.done()]          # callers that gave up meanwhile
+            batch = [item for item in batch if not item[1].done()]      # callers that gave up meanwhile
             sends = []
-            for body, fut in batch:
+            for body, fut, context in batch:
                 # A disconnected caller must stop its own HTTP request without cancelling the rest of the wave.
-                send = asyncio.ensure_future(self._send(body))
+                send = context.run(asyncio.ensure_future, self._send(body))
                 fut.add_done_callback(lambda f, task=send: task.cancel() if f.cancelled() else None)
                 sends.append(send)
             results = await asyncio.gather(*sends, return_exceptions=True)
-            for (_, fut), r in zip(batch, results):
+            for (_, fut, _), r in zip(batch, results):
                 if fut.done():
                     continue
                 if isinstance(r, BaseException):
@@ -9089,7 +9144,7 @@ class VLLMBackend(Backend):
             events = await self._transport(url + endpoint(body), body)
         else:
             response = await open_stream(self._session, url + endpoint(body), body, self.attempts,
-                                         self.retry_delay)
+                                         self.retry_delay, rid=request_id.get())
             events = sse_events(response)
         tokens, seen, finish, last, done = 0, 0, None, "", False
         try:
@@ -9128,7 +9183,7 @@ class VLLMBackend(Backend):
     async def _request(self, url: str, body: dict | None) -> dict:
         if self._transport is not None:
             return await self._transport(url, body)
-        return await request_json(self._session, url, body, self.attempts, self.retry_delay)
+        return await request_json(self._session, url, body, self.attempts, self.retry_delay, rid=request_id.get())
 
 
 
@@ -10249,6 +10304,25 @@ class CliTest(unittest.TestCase):
         self.assertIn("--port 8002", lines[1])
         self.assertIn("--limit-mm-per-prompt '{\"image\":0,\"video\":0}'", lines[0])
 
+    def test_vllm_logging_dry_run(self):
+        args = ("launch-vllm", "--model", self.auto, "--gpus", "0,1", "--python", "py", "--dry-run")
+        self.assertNotIn("--enable-log-requests", run_cli(*args)[1])
+        self.assertEqual(run_cli(*args, "--vllm-log-requests")[1].count("--enable-log-requests"), 2)
+
+    @unittest.skipUnless(importlib.util.find_spec("aiohttp"), "needs aiohttp")
+    def test_serve_vllm_logging(self):
+        args = ("serve", "--model", self.auto)
+        with mock.patch.object(cli, "raise_open_file_limit", return_value=None), \
+                mock.patch.object(cli, "load_tokenizer"), mock.patch("aiohttp.web.run_app"), \
+                mock.patch("startlux_decide.launch.VLLMServers") as servers:
+            servers.return_value.urls = ["8001"]
+            run_cli(*args, "--launch-vllm")
+            self.assertFalse(servers.call_args.kwargs["log_requests"])
+            run_cli(*args, "--launch-vllm", "--vllm-log-requests")
+            self.assertTrue(servers.call_args.kwargs["log_requests"])
+            with self.assertRaisesRegex(SystemExit, "--enable-log-requests"):
+                run_cli(*args, "--vllm-url", "8001", "--vllm-log-requests")
+
     def test_launch_dry_run_on_vllm_031(self):
         with open(os.path.join(self.auto, "config.json"), "w") as f:
             json.dump({"text_config": {"mtp_num_hidden_layers": 1}}, f)
@@ -10773,25 +10847,30 @@ import os
 import random
 import unittest
 import unittest.mock
+from dataclasses import replace
 from types import SimpleNamespace
 
 from startlux_decide.backends.base import BackendError, BackendRequestError, Sampling
 from startlux_decide.backends.fake import FakeTokenizer
 from startlux_decide.controls import Controls
+from startlux_decide.images import Media
 from startlux_decide.pipeline import Decider
 from startlux_decide.readout import probabilities
+from startlux_decide.serving import ServeOptions
 
 from . import reference_impl as ref
 from .fake_vllm import FakeVLLM
 from .test_golden import MODES, folder_for, random_question, random_settings, random_state
+from .test_pipeline import AUTO, QUESTIONS
 
 try:
     import aiohttp
     from aiohttp import web
-    from aiohttp.test_utils import TestServer
+    from aiohttp.test_utils import TestClient, TestServer
 
     from startlux_decide.backends.llamacpp import LlamaCppBackend
     from startlux_decide.backends.vllm import VLLMBackend
+    from startlux_decide.server import create_app
 except ImportError:                       # the pure-logic suite runs without aiohttp
     aiohttp = None
 
@@ -10803,10 +10882,12 @@ class FakeServer:
 
     def __init__(self, handler, event_delay=0.0):
         self.handler, self.calls, self.event_delay = handler, 0, event_delay
+        self.request_ids = []
 
     async def _serve(self, request):
         self.calls += 1
         body = await request.json() if request.method == "POST" else None
+        self.request_ids.append(request.headers.get("X-Request-Id"))
         status, out = await self.handler(str(request.url), body)
         if status != 200:
             return web.Response(status=status, text=out)
@@ -10862,6 +10943,74 @@ async def reference_complete(session, url, body):
 
 @unittest.skipIf(aiohttp is None, "needs aiohttp")
 class VLLMOverHTTPTest(unittest.IsolatedAsyncioTestCase):
+    async def test_request_ids_across_waves_and_streams(self):
+        for version in ("0.26.0", "0.31.0"):
+            fake = FakeVLLM(version=version, kinds=("endless",), burst=8)
+            attempts = []
+            failed = set()
+
+            async def handle(url, body):
+                if body and "marker-" in body["prompt"]:
+                    kind = "read" if "logprobs" in body else "stream" if body.get("stream") else "chunk"
+                    attempts.append((body["prompt"], kind))
+                    if kind not in failed:                # retry both JSON and stream setup
+                        failed.add(kind)
+                        return 503, "busy"
+                return 200, await fake(url, body)
+
+            async with FakeServer(handle) as srv:
+                backend = VLLMBackend([srv.url], FakeTokenizer(), wave_gather=0.01, retry_delay=0)
+                log = unittest.mock.Mock()
+                app = create_app(AUTO, backend, "test", options=ServeOptions(access_log=log))
+                async with TestClient(TestServer(app)) as client:
+                    self.assertEqual(srv.request_ids, [None, None, None])  # discovery and probe
+
+                    async def decide(marker, rid):
+                        body = {"state": marker, "questions": {"team": QUESTIONS["team"]},
+                                "think_mode": "always", "think_budget": 64}
+                        r = await client.post("/v1/systemone", json=body, headers={"X-Request-Id": rid})
+                        self.assertEqual(r.status, 200, await r.text())
+                        self.assertEqual(r.headers["X-Request-Id"], r.headers["X-Typesafe-Request-Id"])
+                        return r.headers["X-Request-Id"]
+
+                    ids = await asyncio.gather(decide("marker-A", "client.A"), decide("marker-B", "client-B"))
+                    self.assertEqual(ids, ["client.A", "client-B"])
+                    # Reuse the same wave worker after the original callers have left.
+                    ids.append(await decide("marker-C", "invalid id"))
+                    self.assertRegex(ids[-1], r"^[0-9a-f]{32}$")
+                    self.assertCountEqual([c.args[0]["request_id"] for c in log.write.call_args_list], ids)
+            generation = "stream" if backend.streams else "chunk"
+            values = srv.request_ids[3:]
+            self.assertEqual(len(values), len(attempts))
+            self.assertEqual(len(set(values)), len(values))
+            for marker, rid in zip(("marker-A", "marker-B", "marker-C"), ids):
+                calls = [(kind, value) for (prompt, kind), value in zip(attempts, values) if marker in prompt]
+                self.assertEqual({kind for kind, _ in calls}, {"read", generation})
+                for _, value in calls:
+                    self.assertIsNotNone(value)
+                    parent, _, seq = value.rpartition("-")
+                    self.assertEqual(parent, rid)
+                    self.assertTrue(seq.isdigit())
+
+    async def test_chat_request_ids_with_shared_prefix(self):
+        fake = FakeVLLM(version="0.31.0", kinds=("endless",), burst=8)
+        media = Media(images=[object()], raw=[(b"test", "image/png")], tokens=[64])
+        body = {"state": "evidence " * 600, "questions": QUESTIONS, "images": ["test"],
+                "think_mode": "always", "think_budget": 64}
+        async with FakeServer(vllm_handler(fake)) as srv:
+            backend = VLLMBackend([srv.url], FakeTokenizer())
+            app = create_app(replace(AUTO, vision=True), backend, "test")
+            async with TestClient(TestServer(app)) as client:
+                with unittest.mock.patch("startlux_decide.pipeline.load_media", return_value=media):
+                    r = await client.post("/v1/decisions", json=body)
+                    self.assertEqual(r.status, 200, await r.text())
+                rid = r.headers["X-Request-Id"]
+        self.assertEqual(len(fake.prefills), 1)
+        self.assertTrue(any(b.get("stream") for _, _, b in fake.chat))
+        self.assertEqual(len(fake.chat), len(srv.request_ids[3:]))
+        for value in srv.request_ids[3:]:
+            self.assertRegex(value, rf"^{rid}-[0-9]+$")
+
     async def test_against_release_proxy_with_waves(self):
         r = random.Random(99)
         cases = 0
@@ -11494,6 +11643,7 @@ class CommandTest(unittest.TestCase):
         for switch in RELEASE_SWITCHES:
             self.assertIn(switch, cmd)
         self.assertNotIn("--quantization", cmd)
+        self.assertNotIn("--enable-log-requests", cmd)
         self.assertEqual(server_command("p", "m", 1, quantization="fp8")[-2:], ["--quantization", "fp8"])
 
     def test_environment(self):
@@ -11575,6 +11725,7 @@ class VersionFlagsTest(unittest.TestCase):
 
     def test_vllm_031_autothink_with_mtp(self):
         cmd, s = self.command(self.folder(), "0.31.0")
+        self.assertNotIn("--enable-log-requests", cmd)
         for switch in ("--enable-prefix-caching", "--enable-chunked-prefill"):
             self.assertIn(switch, cmd)
         for switch in RELEASE_SWITCHES:
@@ -13036,6 +13187,7 @@ import warnings
 from unittest import mock
 
 from startlux_decide.backends.fake import FakeBackend
+from startlux_decide.backends.http import request_id
 from startlux_decide.modelcfg import load_model_folder
 from startlux_decide.serving import (AccessLog, ApiKeys, RequestLog, ServeOptions, WatchedFile, parse_models_document,
                                      tls_context)
@@ -13300,6 +13452,7 @@ class RequestLogTest(PublicServerTest):
 
     async def test_cancellation_before_body(self):
         async def cancel(request):
+            self.assertEqual(request_id.get(), request.headers["x-request-id"])
             raise asyncio.CancelledError
 
         for closing in (False, True):
@@ -13309,6 +13462,7 @@ class RequestLogTest(PublicServerTest):
             request.match_info.route.resource.canonical = request.path
             with self.assertRaises(asyncio.CancelledError):
                 await _envelope(request, cancel)
+            self.assertIsNone(request_id.get())
         # A cancellation on a live connection is not a client disconnect.
         access, = self.no_secrets_anywhere()
         content, = self.lines()
