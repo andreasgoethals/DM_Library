@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-28
+
+- Exclude local credential files from Git while keeping example configurations visible.
+
 ## 2026-12-26
 
 - Separate shared inputs from shared computation in Vega and distinguish raw scores from fitted temperatures.
